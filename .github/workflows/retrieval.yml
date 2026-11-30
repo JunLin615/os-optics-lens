@@ -1,0 +1,39 @@
+name: Lens retrieval
+
+on:
+  pull_request:
+    branches: [main]
+    paths: &inputs
+      - '.github/workflows/retrieval.yml'
+      - 'src/os_optics_lens/**'
+      - 'tests/**'
+      - 'records/**'
+      - 'licenses/**'
+      - 'LICENSE'
+      - 'acceptance/**'
+      - 'docs/RETRIEVAL.md'
+      - 'pyproject.toml'
+  push:
+    branches: [main]
+    paths: *inputs
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Retrieval, index and CLI
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Run the source regression suites
+        env:
+          PYTHONPATH: src:tests
+        run: python -m unittest -v test_query_unit test_evaluate_unit test_build_foundation test_build test_cli

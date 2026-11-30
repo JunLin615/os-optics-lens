@@ -37,6 +37,26 @@ A single record or correction can come directly in a focused pull request. Descr
 
 The **Lens intake** check reports the result for routine data submissions and attaches a `lens-intake-report` JSON artifact. Maintainers review changes to the retrieval code, record contract or validation rules. A draft data PR can show a representative Project when a format or validation change is under discussion.
 
+## Check retrieval and packaging
+
+Run these commands from the repository root with Python 3.13, the version used in CI.
+
+**Retrieval, index and CLI** exercises field discovery, query evaluation, index creation and rebuild, and the source CLI against the committed corpus. Run it for changes to the retrieval code, tests, corpus, acceptance fixtures or the query example in `docs/RETRIEVAL.md`:
+
+```bash
+PYTHONPATH=src:tests python -m unittest -v test_query_unit test_evaluate_unit test_build_foundation test_build test_cli
+```
+
+**Installed wheel retrieval** builds the package when the build configuration, packaged code, data, licenses, README or wheel verifier changes. Use a fresh directory outside the checkout:
+
+```bash
+scratch=$(mktemp -d)
+python -m pip wheel --no-deps . --wheel-dir "$scratch/dist"
+python scripts/verify_wheel.py "$scratch"/dist/*.whl --scratch "$scratch" --pretty
+```
+
+The verifier installs the wheel into a clean environment offline, runs the bundled search fixture, exports its native Project and compares its SHA-256 with the record. It also rebuilds the index from the installed corpus and checks the snapshot ID. The workflow attaches the JSON results as `lens-wheel-report`.
+
 ## Prepare a collection or batch
 
 - Propose a collection identity, identify its maintainers and pin the source revision or edition where possible. Describe how source record IDs map to contributed records and how future updates can be tracked.
