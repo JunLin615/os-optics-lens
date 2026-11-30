@@ -60,7 +60,7 @@
  },
  "native_project": {
   "path": "records/flaresim-canon/flaresim-canon-canon-ef200mm-f2-8l-ii-usm/project.json",
-  "sha256": "a85c962af351378bbd092f1c2d0a9d959c3b756646dd075abad1ee26fbf13f92",
+  "sha256": "f73b71fdb4f4eefda41caab1fb3d3f898620e41650b0c4edb4191c857a873c0f",
   "engine_version": "0.14.0",
   "catalog_version": "2026-11-25.1",
   "instance_id": "LENS",
@@ -110,13 +110,13 @@
  },
  "first_order": {
   "effective_focal_length_mm": {
-   "value": 195.1662184705232,
+   "value": 195.16609262869943,
    "basis": "ENGINE_COMPUTED",
    "definition": "Paraxial EFL at 587.5618 nm",
    "conditions": "Primary wavelength 587.5618 nm (air), object at infinity."
   },
   "back_focal_length_mm": {
-   "value": 69.85206638625314,
+   "value": 69.8519513197534,
    "basis": "ENGINE_COMPUTED",
    "definition": "Paraxial distance from the final surface vertex to the rear focal point",
    "conditions": {
@@ -141,8 +141,8 @@
    "engine_version": "0.14.0",
    "basis": "ENGINE_COMPUTED",
    "method": "Thick-lens ABCD at the primary wavelength through the committed Project",
-   "effective_focal_length_mm": 195.1662184705232,
-   "back_focal_length_mm": 69.85206638625314,
+   "effective_focal_length_mm": 195.16609262869943,
+   "back_focal_length_mm": 69.8519513197534,
    "wavelength_nm": 587.5618,
    "comparison": {
     "rule": "per quantity: |engine - source| <= atol + rtol * scale",
@@ -151,8 +151,8 @@
     "tolerance_basis": "the corpus states the focal length to two decimals, and each glass is modelled from the printed nd and vd rather than substituted, so the allowance is the larger of half a unit in the stated focal length and 5.00e-03",
     "effective_focal_length": {
      "source_mm": 195.2,
-     "engine_mm": 195.1662184705232,
-     "absolute_difference_mm": 0.03378152947678359,
+     "engine_mm": 195.16609262869943,
+     "absolute_difference_mm": 0.03390737130055754,
      "scale_mm": 195.2,
      "scale_basis": "|EFL|",
      "tolerance_mm": 0.9760099999999999,
@@ -178,6 +178,18 @@
    "definition": "Diameter of the declared iris opening in the native Project",
    "source_model_id": "LENS-STOP",
    "system_aperture": false
+  },
+  "entrance_pupil_f_number": {
+   "value": 3.7505555691975454,
+   "basis": "PROJECT_DERIVED",
+   "conditions": {
+    "method": "axial_paraxial_clear_apertures",
+    "convention": "efl_over_admitted_entrance_pupil_diameter",
+    "conjugate": "infinite_to_finite",
+    "field": "on_axis",
+    "wavelength_nm": 587.5618
+   },
+   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
   }
  },
  "field": {
@@ -523,7 +535,7 @@
   "engine_version": "0.14.0",
   "solids_findings": [],
   "evidence_notes": [
-   "The corpus states the design focal length as 195.20 mm; the engine gives 195.166218 mm.",
+   "The corpus states the design focal length as 195.20 mm; the engine gives 195.166093 mm.",
    "The modelled field of 12.648 deg gives a paraxial image diameter estimate of 43.26 mm at 195.166 mm EFL."
   ]
  },
@@ -548,5 +560,5 @@
   }
  ],
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False)",
- "record_hash": "46eb088fa46dfc856d161f753a0714b3334f1877e207451e3f1672494292d767"
+ "record_hash": "3064879951897f6ccc646a03b5cef90e8e4dd8cc5a5a76710b548ee691c6adb2"
 }

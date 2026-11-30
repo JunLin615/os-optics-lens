@@ -60,7 +60,7 @@
  },
  "native_project": {
   "path": "records/flaresim-canon/flaresim-canon-canon-ef300mm-f2-8l-is-usm/project.json",
-  "sha256": "dbdbfd23992a4eb4f2385d6b4d6050aaa526a704f299e3e7e759bc2743906a2c",
+  "sha256": "4b8f0eecde60a050520a0d30f9d0d45c0608ccce81eb1439a288c4006a5fa967",
   "engine_version": "0.14.0",
   "catalog_version": "2026-11-25.1",
   "instance_id": "LENS",
@@ -110,13 +110,13 @@
  },
  "first_order": {
   "effective_focal_length_mm": {
-   "value": 293.6091017712274,
+   "value": 293.60918584570186,
    "basis": "ENGINE_COMPUTED",
    "definition": "Paraxial EFL at 587.5618 nm",
    "conditions": "Primary wavelength 587.5618 nm (air), object at infinity."
   },
   "back_focal_length_mm": {
-   "value": 59.32660348355705,
+   "value": 59.32658211113942,
    "basis": "ENGINE_COMPUTED",
    "definition": "Paraxial distance from the final surface vertex to the rear focal point",
    "conditions": {
@@ -141,8 +141,8 @@
    "engine_version": "0.14.0",
    "basis": "ENGINE_COMPUTED",
    "method": "Thick-lens ABCD at the primary wavelength through the committed Project",
-   "effective_focal_length_mm": 293.6091017712274,
-   "back_focal_length_mm": 59.32660348355705,
+   "effective_focal_length_mm": 293.60918584570186,
+   "back_focal_length_mm": 59.32658211113942,
    "wavelength_nm": 587.5618,
    "comparison": {
     "rule": "per quantity: |engine - source| <= atol + rtol * scale",
@@ -151,8 +151,8 @@
     "tolerance_basis": "the corpus states the focal length to two decimals, and each glass is modelled from the printed nd and vd rather than substituted, so the allowance is the larger of half a unit in the stated focal length and 5.00e-03",
     "effective_focal_length": {
      "source_mm": 293.58,
-     "engine_mm": 293.6091017712274,
-     "absolute_difference_mm": 0.029101771227431072,
+     "engine_mm": 293.60918584570186,
+     "absolute_difference_mm": 0.02918584570187477,
      "scale_mm": 293.58,
      "scale_basis": "|EFL|",
      "tolerance_mm": 1.46791,
@@ -178,6 +178,18 @@
    "definition": "Diameter of the declared iris opening in the native Project",
    "source_model_id": "LENS-STOP",
    "system_aperture": false
+  },
+  "entrance_pupil_f_number": {
+   "value": 4.172328209339394,
+   "basis": "PROJECT_DERIVED",
+   "conditions": {
+    "method": "axial_paraxial_clear_apertures",
+    "convention": "efl_over_admitted_entrance_pupil_diameter",
+    "conjugate": "infinite_to_finite",
+    "field": "on_axis",
+    "wavelength_nm": 587.5618
+   },
+   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
   }
  },
  "field": {
@@ -698,7 +710,7 @@
   "engine_version": "0.14.0",
   "solids_findings": [],
   "evidence_notes": [
-   "The corpus states the design focal length as 293.58 mm; the engine gives 293.609102 mm.",
+   "The corpus states the design focal length as 293.58 mm; the engine gives 293.609186 mm.",
    "The modelled field of 8.429 deg gives a paraxial image diameter estimate of 43.27 mm at 293.609 mm EFL."
   ]
  },
@@ -707,7 +719,7 @@
    "metric": "distortion",
    "basis": "DERIVED",
    "field_deg": 2.9501,
-   "value_percent": 0.3302,
+   "value_percent": 0.3301,
    "definition": "signed radial distortion at the stated field angle: the traced chief ray's image height against the paraxial reference, positive outward",
    "reference_projection": "RECTILINEAR",
    "condition": "nominal configuration, object at infinity, at the image plane the Project places"
@@ -723,5 +735,5 @@
   }
  ],
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False)",
- "record_hash": "71a9e1cf5b67ccd3aeb612d1621bf667b1f4e77fb488c3be7b873135e5c27af8"
+ "record_hash": "9eeb077602214705a683d5efc67b4dc8ebf0acdaf995896708813f86452af8a8"
 }

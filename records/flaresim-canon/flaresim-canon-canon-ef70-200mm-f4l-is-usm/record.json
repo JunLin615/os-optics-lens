@@ -60,7 +60,7 @@
  },
  "native_project": {
   "path": "records/flaresim-canon/flaresim-canon-canon-ef70-200mm-f4l-is-usm/project.json",
-  "sha256": "7c42896cf98b4463ac7197f0192446d5628598d7de9144097a4fa24797f62ea9",
+  "sha256": "107a6862923c8b0f4647a523438194a95a1d55863171c22f9483c0955fc27ce5",
   "engine_version": "0.14.0",
   "catalog_version": "2026-11-25.1",
   "instance_id": "LENS",
@@ -100,7 +100,7 @@
  },
  "image_format": {
   "image_circle_diameter_mm": {
-   "value": 43.2665,
+   "value": 43.2664,
    "basis": "DERIVED",
    "eligible_for": "DISCOVERY_ONLY",
    "definition": "Twice the paraxial image height at the outer modelled field. Geometric coverage remains unconfirmed."
@@ -110,13 +110,13 @@
  },
  "first_order": {
   "effective_focal_length_mm": {
-   "value": 72.10963680212889,
+   "value": 72.10951299174738,
    "basis": "ENGINE_COMPUTED",
    "definition": "Paraxial EFL at 587.5618 nm",
    "conditions": "Primary wavelength 587.5618 nm (air), object at infinity."
   },
   "back_focal_length_mm": {
-   "value": 54.495732897092736,
+   "value": 54.49560746590726,
    "basis": "ENGINE_COMPUTED",
    "definition": "Paraxial distance from the final surface vertex to the rear focal point",
    "conditions": {
@@ -141,8 +141,8 @@
    "engine_version": "0.14.0",
    "basis": "ENGINE_COMPUTED",
    "method": "Thick-lens ABCD at the primary wavelength through the committed Project",
-   "effective_focal_length_mm": 72.10963680212889,
-   "back_focal_length_mm": 54.495732897092736,
+   "effective_focal_length_mm": 72.10951299174738,
+   "back_focal_length_mm": 54.49560746590726,
    "wavelength_nm": 587.5618,
    "comparison": {
     "rule": "per quantity: |engine - source| <= atol + rtol * scale",
@@ -151,8 +151,8 @@
     "tolerance_basis": "the corpus states the focal length to two decimals, and each glass is modelled from the printed nd and vd rather than substituted, so the allowance is the larger of half a unit in the stated focal length and 5.00e-03",
     "effective_focal_length": {
      "source_mm": 72.11,
-     "engine_mm": 72.10963680212889,
-     "absolute_difference_mm": 0.0003631978711098327,
+     "engine_mm": 72.10951299174738,
+     "absolute_difference_mm": 0.0004870082526196029,
      "scale_mm": 72.11,
      "scale_basis": "|EFL|",
      "tolerance_mm": 0.36056,
@@ -178,6 +178,18 @@
    "definition": "Diameter of the declared iris opening in the native Project",
    "source_model_id": "LENS-STOP",
    "system_aperture": false
+  },
+  "entrance_pupil_f_number": {
+   "value": 5.681182169619812,
+   "basis": "PROJECT_DERIVED",
+   "conditions": {
+    "method": "axial_paraxial_clear_apertures",
+    "convention": "efl_over_admitted_entrance_pupil_diameter",
+    "conjugate": "infinite_to_finite",
+    "field": "on_axis",
+    "wavelength_nm": 587.5618
+   },
+   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
   }
  },
  "field": {
@@ -768,7 +780,7 @@
   "engine_version": "0.14.0",
   "solids_findings": [],
   "evidence_notes": [
-   "The corpus states the design focal length as 72.11 mm; the engine gives 72.109637 mm.",
+   "The corpus states the design focal length as 72.11 mm; the engine gives 72.109513 mm.",
    "The modelled field of 33.399 deg gives a paraxial image diameter estimate of 43.27 mm at 72.110 mm EFL."
   ]
  },
@@ -777,7 +789,7 @@
    "metric": "distortion",
    "basis": "DERIVED",
    "field_deg": 11.6896,
-   "value_percent": -1.392,
+   "value_percent": -1.3918,
    "definition": "signed radial distortion at the stated field angle: the traced chief ray's image height against the paraxial reference, positive outward",
    "reference_projection": "RECTILINEAR",
    "condition": "nominal configuration, object at infinity, at the image plane the Project places"
@@ -786,12 +798,12 @@
    "metric": "distortion",
    "basis": "DERIVED",
    "field_deg": 16.6995,
-   "value_percent": -2.9306,
+   "value_percent": -2.9304,
    "definition": "signed radial distortion at the stated field angle: the traced chief ray's image height against the paraxial reference, positive outward",
    "reference_projection": "RECTILINEAR",
    "condition": "nominal configuration, object at infinity, at the image plane the Project places"
   }
  ],
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False)",
- "record_hash": "178e27142b75fba4aab6e19657d178d20c84aea278165ff57cb754126e8b5488"
+ "record_hash": "1adb4f53f963b9e26c4db1d0db732893bb199621a2de1ef0777b881d81adb42d"
 }

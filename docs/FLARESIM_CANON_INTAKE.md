@@ -145,9 +145,10 @@ cannot carry at the format diagonal, mostly wide angles near 100°: the traced c
 closer than a few tenths of a millimetre to the stop centre, or leaves the surface domain first.
 They are deferred, not re-aimed.
 
-## Corpus repairs made for this batch
+## Repairs made for this batch
 
-The batch tool was fixed where the corpus is the problem, and every fix is described here:
+The batch tool was fixed where the corpus is the problem, and where the tool itself was wrong.
+Every fix is described here:
 
 1. **A header that names a patent example.** 36 Canon files print `name: US 8,427,762 Example 3`
    (or a similar example) instead of the product; the product survives only in the file name. The
@@ -162,11 +163,27 @@ The batch tool was fixed where the corpus is the problem, and every fix is descr
    steps and could jump over a root that sits at the edge of a steep surface's usable domain. It now
    retries at 0.25 mm and keeps the bracket nearest the axis. This recovered `EF20mm f2.8 USM`,
    which is accepted at −2.3 % distortion; no acceptance gate changed.
-4. **Format screening and duplicate Projects.** The batch tool gained the `FORMAT_OUTSIDE_SERIES`
+4. **Clear apertures pinned at 8 mm.** The surface-domain cap scanned only 8 mm from the axis, so
+   every clear semi-diameter outside the stop was pinned at 7.76 mm and the Projects admitted
+   f/6.4 on a design the name sells at f/2.9. The cap now scans to 1.3× the traced envelope. The
+   intake checker exposed this; the committed Projects carry the corrected apertures, and their
+   `aperture.entrance_pupil_f_number` states the admitted value.
+5. **An overlap at the derived apertures.** The 10 % aperture retry ran only when the import was
+   refused; a Project the import accepted but the project check refused for overlapping element
+   bodies was reported as a conversion failure. The retry now also covers
+   `OPTICAL_BODIES_OVERLAP`, which recovered `Canon 45mm F2.8` at 0.93 of the traced envelope.
+6. **First-order wavelength.** The paraxial analysis is now evaluated at 587.5618 nm, the
+   wavelength the record declares and the checker recomputes, instead of the vacuum equivalent.
+   The stored EFL and BFL match the checker's values exactly.
+7. **The checker's aperture fact.** Each record stores the intake report's
+   `entrance_pupil_f_number` sample under `aperture.entrance_pupil_f_number`, with its
+   `PROJECT_DERIVED` basis and conditions, as the contribution guide requires for a new Project
+   with an f-number.
+8. **Format screening and duplicate Projects.** The batch tool gained the `FORMAT_OUTSIDE_SERIES`
    outcome the series needs, and a `DUPLICATE_PROJECT` outcome so that two byte-identical Projects
    would be represented once. No duplicate arose here; the second `EF24mm f1.4L II USM` source is a
    different prescription and both files defer on the field gate.
-5. **Record text.** The record's field notes and the `FIELD_FROM_SERIES_FORMAT` approximation now
+9. **Record text.** The record's field notes and the `FIELD_FROM_SERIES_FORMAT` approximation now
    name the series diagonal, because this batch derives the field from the format rather than from
    the source outline. The image-circle estimate is the paraxial `2·EFL·tan(half field)`.
 

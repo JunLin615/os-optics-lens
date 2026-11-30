@@ -60,7 +60,7 @@
  },
  "native_project": {
   "path": "records/flaresim-canon/flaresim-canon-canon-ef50mm-f1-4-usm/project.json",
-  "sha256": "0bfd07a4ac8aae7589467eb99d404e0b4685a539cd62bf69ac091903e59ce91b",
+  "sha256": "5f7849fa4bbbe3a575cb18651f4e05463fd65305dfd58bba31b2ebdc6d1e7b34",
   "engine_version": "0.14.0",
   "catalog_version": "2026-11-25.1",
   "instance_id": "LENS",
@@ -110,13 +110,13 @@
  },
  "first_order": {
   "effective_focal_length_mm": {
-   "value": 52.69104660138983,
+   "value": 52.69096165274487,
    "basis": "ENGINE_COMPUTED",
    "definition": "Paraxial EFL at 587.5618 nm",
    "conditions": "Primary wavelength 587.5618 nm (air), object at infinity."
   },
   "back_focal_length_mm": {
-   "value": 39.600609014932026,
+   "value": 39.60051962627532,
    "basis": "ENGINE_COMPUTED",
    "definition": "Paraxial distance from the final surface vertex to the rear focal point",
    "conditions": {
@@ -141,8 +141,8 @@
    "engine_version": "0.14.0",
    "basis": "ENGINE_COMPUTED",
    "method": "Thick-lens ABCD at the primary wavelength through the committed Project",
-   "effective_focal_length_mm": 52.69104660138983,
-   "back_focal_length_mm": 39.600609014932026,
+   "effective_focal_length_mm": 52.69096165274487,
+   "back_focal_length_mm": 39.60051962627532,
    "wavelength_nm": 587.5618,
    "comparison": {
     "rule": "per quantity: |engine - source| <= atol + rtol * scale",
@@ -151,8 +151,8 @@
     "tolerance_basis": "the corpus states the focal length to two decimals, and each glass is modelled from the printed nd and vd rather than substituted, so the allowance is the larger of half a unit in the stated focal length and 5.00e-03",
     "effective_focal_length": {
      "source_mm": 52.7,
-     "engine_mm": 52.69104660138983,
-     "absolute_difference_mm": 0.00895339861017419,
+     "engine_mm": 52.69096165274487,
+     "absolute_difference_mm": 0.009038347255135193,
      "scale_mm": 52.7,
      "scale_basis": "|EFL|",
      "tolerance_mm": 0.26351,
@@ -178,6 +178,18 @@
    "definition": "Diameter of the declared iris opening in the native Project",
    "source_model_id": "LENS-STOP",
    "system_aperture": false
+  },
+  "entrance_pupil_f_number": {
+   "value": 3.3848421163730498,
+   "basis": "PROJECT_DERIVED",
+   "conditions": {
+    "method": "axial_paraxial_clear_apertures",
+    "convention": "efl_over_admitted_entrance_pupil_diameter",
+    "conjugate": "infinite_to_finite",
+    "field": "on_axis",
+    "wavelength_nm": 587.5618
+   },
+   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
   }
  },
  "field": {
@@ -488,7 +500,7 @@
   "engine_version": "0.14.0",
   "solids_findings": [],
   "evidence_notes": [
-   "The corpus states the design focal length as 52.70 mm; the engine gives 52.691047 mm.",
+   "The corpus states the design focal length as 52.70 mm; the engine gives 52.690962 mm.",
    "The modelled field of 44.636 deg gives a paraxial image diameter estimate of 43.26 mm at 52.691 mm EFL."
   ]
  },
@@ -497,7 +509,7 @@
    "metric": "distortion",
    "basis": "DERIVED",
    "field_deg": 15.6227,
-   "value_percent": -0.9592,
+   "value_percent": -0.959,
    "definition": "signed radial distortion at the stated field angle: the traced chief ray's image height against the paraxial reference, positive outward",
    "reference_projection": "RECTILINEAR",
    "condition": "nominal configuration, object at infinity, at the image plane the Project places"
@@ -506,12 +518,12 @@
    "metric": "distortion",
    "basis": "DERIVED",
    "field_deg": 22.3181,
-   "value_percent": -1.8287,
+   "value_percent": -1.8285,
    "definition": "signed radial distortion at the stated field angle: the traced chief ray's image height against the paraxial reference, positive outward",
    "reference_projection": "RECTILINEAR",
    "condition": "nominal configuration, object at infinity, at the image plane the Project places"
   }
  ],
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False)",
- "record_hash": "aba7e99fc01600a2fa5a198e0e395976af4df64eeb1322bc008b291eb91186f5"
+ "record_hash": "a3709ed9bd157a82f43109310aa5ae83ec1a76cabc5f7378389700606bdd68d6"
 }

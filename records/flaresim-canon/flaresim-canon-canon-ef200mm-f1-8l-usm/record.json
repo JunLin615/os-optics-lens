@@ -60,7 +60,7 @@
  },
  "native_project": {
   "path": "records/flaresim-canon/flaresim-canon-canon-ef200mm-f1-8l-usm/project.json",
-  "sha256": "66ea32da3c3a36b6f47b0363aad21ff787a892e401faa8d7f4c79e3162edbf19",
+  "sha256": "5ed7e6b100e3bebecf602ab8609e79eaae1058bda32d43b618b8464177b69447",
   "engine_version": "0.14.0",
   "catalog_version": "2026-11-25.1",
   "instance_id": "LENS",
@@ -110,13 +110,13 @@
  },
  "first_order": {
   "effective_focal_length_mm": {
-   "value": 200.016657361873,
+   "value": 200.0164352308627,
    "basis": "ENGINE_COMPUTED",
    "definition": "Paraxial EFL at 587.5618 nm",
    "conditions": "Primary wavelength 587.5618 nm (air), object at infinity."
   },
   "back_focal_length_mm": {
-   "value": 72.08934706778865,
+   "value": 72.08889520940457,
    "basis": "ENGINE_COMPUTED",
    "definition": "Paraxial distance from the final surface vertex to the rear focal point",
    "conditions": {
@@ -141,8 +141,8 @@
    "engine_version": "0.14.0",
    "basis": "ENGINE_COMPUTED",
    "method": "Thick-lens ABCD at the primary wavelength through the committed Project",
-   "effective_focal_length_mm": 200.016657361873,
-   "back_focal_length_mm": 72.08934706778865,
+   "effective_focal_length_mm": 200.0164352308627,
+   "back_focal_length_mm": 72.08889520940457,
    "wavelength_nm": 587.5618,
    "comparison": {
     "rule": "per quantity: |engine - source| <= atol + rtol * scale",
@@ -151,8 +151,8 @@
     "tolerance_basis": "the corpus states the focal length to two decimals, and each glass is modelled from the printed nd and vd rather than substituted, so the allowance is the larger of half a unit in the stated focal length and 5.00e-03",
     "effective_focal_length": {
      "source_mm": 200.0,
-     "engine_mm": 200.016657361873,
-     "absolute_difference_mm": 0.016657361873001264,
+     "engine_mm": 200.0164352308627,
+     "absolute_difference_mm": 0.01643523086269738,
      "scale_mm": 200.0,
      "scale_basis": "|EFL|",
      "tolerance_mm": 1.00001,
@@ -178,6 +178,18 @@
    "definition": "Diameter of the declared iris opening in the native Project",
    "source_model_id": "LENS-STOP",
    "system_aperture": false
+  },
+  "entrance_pupil_f_number": {
+   "value": 5.047712222153309,
+   "basis": "PROJECT_DERIVED",
+   "conditions": {
+    "method": "axial_paraxial_clear_apertures",
+    "convention": "efl_over_admitted_entrance_pupil_diameter",
+    "conjugate": "infinite_to_finite",
+    "field": "on_axis",
+    "wavelength_nm": 587.5618
+   },
+   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
   }
  },
  "field": {
@@ -523,8 +535,8 @@
   "engine_version": "0.14.0",
   "solids_findings": [],
   "evidence_notes": [
-   "The corpus states the design focal length as 200.00 mm; the engine gives 200.016657 mm.",
-   "The modelled field of 12.347 deg gives a paraxial image diameter estimate of 43.27 mm at 200.017 mm EFL."
+   "The corpus states the design focal length as 200.00 mm; the engine gives 200.016435 mm.",
+   "The modelled field of 12.347 deg gives a paraxial image diameter estimate of 43.27 mm at 200.016 mm EFL."
   ]
  },
  "performance": [
@@ -532,7 +544,7 @@
    "metric": "distortion",
    "basis": "DERIVED",
    "field_deg": 4.3214,
-   "value_percent": -0.0976,
+   "value_percent": -0.0975,
    "definition": "signed radial distortion at the stated field angle: the traced chief ray's image height against the paraxial reference, positive outward",
    "reference_projection": "RECTILINEAR",
    "condition": "nominal configuration, object at infinity, at the image plane the Project places"
@@ -541,12 +553,12 @@
    "metric": "distortion",
    "basis": "DERIVED",
    "field_deg": 6.1735,
-   "value_percent": -0.2406,
+   "value_percent": -0.2405,
    "definition": "signed radial distortion at the stated field angle: the traced chief ray's image height against the paraxial reference, positive outward",
    "reference_projection": "RECTILINEAR",
    "condition": "nominal configuration, object at infinity, at the image plane the Project places"
   }
  ],
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False)",
- "record_hash": "c5da65b9b1075c74bd1a5bd32dbab59bbb04a0a3a55aaa074dee206f3e772605"
+ "record_hash": "f0fd5a74e64087bb490bd65899f85c3475e38d8f3c94424698e44208ab720cb5"
 }
