@@ -1,0 +1,138 @@
+{
+  "schema": "opensci.lens.record",
+  "record_schema_version": "1.1",
+  "record_id": "zoom-50x-mini-at-100eq",
+  "record_revision": 1,
+  "title": "Miniature 50× zoom at 8.507 mm (100 mm equivalent)",
+  "collection": {
+    "collection_id": "opensci-design-studies",
+    "source": "OpenSci reader-request optical design studies, batch 2",
+    "source_input": "comment_requests_batch2/05_impossible_16_800_f12_pancake/prescription.csv",
+    "source_input_sha256": "864af69f5d2b34062ec26533c7491732c49f6a9cdd2fac71e4b384f4bbcbd192",
+    "attribution": "Miniature 50× zoom at 8.507 mm (100 mm equivalent). Numerical design study by OpenSci.",
+    "contributor": "JunLin615",
+    "redistribution": "Native design study contributed under the repository MIT License.",
+    "license": {
+      "spdx": "MIT",
+      "notice_path": "LICENSE",
+      "copyright": "Copyright (c) 2026 JunLin615"
+    },
+    "original_publication": {
+      "id": "US8976271B2",
+      "reference": "Reoptimized from example 1.",
+      "url": "https://patents.google.com/patent/US8976271B2/en"
+    }
+  },
+  "native_project": {
+    "path": "records/opensci-design-studies/zoom-50x-mini-at-100eq/project.json",
+    "sha256": "25aadf5d0b1f2f656764ad65c58e44749b7bf3cb79db1f5047f3ad1e31489d92",
+    "engine_version": "0.14.0",
+    "opening_outcome": "ACCEPTED"
+  },
+  "design": {
+    "design_scope": "COMPLETE_SYSTEM",
+    "lens_type": "camera_lens",
+    "design_family_id": "zoom-50x-mini",
+    "function_tags": [
+      "imaging"
+    ],
+    "application_tags": [
+      "photography"
+    ],
+    "structure_tags": [
+      "refractive",
+      "zoom"
+    ],
+    "configuration_count": 2,
+    "powered_group_count": 13,
+    "powered_element_count": 16
+  },
+  "configurations": [
+    {
+      "configuration_id": "Infinity",
+      "label": "Infinity",
+      "conjugate": "INFINITE_TO_FINITE",
+      "first_order": {
+        "effective_focal_length_mm": {
+          "value": 8.506704459347398,
+          "basis": "ENGINE_COMPUTED",
+          "conditions": {
+            "wavelength_nm": 587.7218645194317
+          },
+          "definition": "Native d-line paraxial effective focal length."
+        }
+      },
+      "aperture": {
+        "entrance_pupil_f_number": {
+          "value": 3.0195933189732282,
+          "basis": "PROJECT_DERIVED",
+          "conditions": {
+            "method": "axial_paraxial_clear_apertures",
+            "convention": "efl_over_admitted_entrance_pupil_diameter",
+            "conjugate": "infinite_to_finite",
+            "field": "on_axis",
+            "wavelength_nm": 587.7218645194317
+          },
+          "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter.",
+          "system_aperture": true
+        },
+        "nominal_f_number": {
+          "value": 6.3,
+          "basis": "SOURCE_STATED",
+          "definition": "Nominal full-aperture design setting at infinity.",
+          "system_aperture": true
+        }
+      }
+    },
+    {
+      "configuration_id": "Focus1p5m",
+      "label": "Focus1p5m",
+      "conjugate": "FINITE_TO_FINITE",
+      "first_order": {
+        "effective_focal_length_mm": {
+          "value": 8.506704459347398,
+          "basis": "ENGINE_COMPUTED",
+          "conditions": {
+            "wavelength_nm": 587.7218645194317
+          },
+          "definition": "Native d-line paraxial effective focal length."
+        }
+      },
+      "aperture": {
+        "paraxial_working_f_number": {
+          "value": 3.023725472041097,
+          "basis": "PROJECT_DERIVED",
+          "conditions": {
+            "method": "axial_paraxial_clear_apertures",
+            "convention": "paraxial_image_space_marginal_ray",
+            "conjugate": "finite_to_finite",
+            "field": "on_axis",
+            "wavelength_nm": 587.7218645194317,
+            "object_distance_mm": 1500.0
+          },
+          "definition": "Reciprocal of twice the admitted axial marginal ray's reduced image angle.",
+          "system_aperture": true
+        }
+      }
+    }
+  ],
+  "image_format": {
+    "width_mm": 2.944,
+    "height_mm": 2.208,
+    "basis": "Native rectangular detector."
+  },
+  "spectrum": {
+    "primary_wavelength_nm": 587.7218645194317,
+    "sampling_wavelengths_nm": [
+      486.2661760731029,
+      587.7218645194317,
+      656.4506869507641
+    ],
+    "sampling_wavelengths_basis": "Native three-line source, vacuum wavelengths.",
+    "band_facets": [
+      "visible"
+    ]
+  },
+  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline.",
+  "record_hash": "340b82235bade0b527386f79ffb73df61f504f9810535c45dc7d46fce81d24af"
+}
