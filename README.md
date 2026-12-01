@@ -1,7 +1,7 @@
 # os-optics-lens
 
 <!-- BEGIN INDEX COUNTS -->
-**2,516 searchable records · 2,535 configurations**
+**2,559 searchable records · 2,578 configurations**
 <!-- END INDEX COUNTS -->
 
 A searchable library of optical prescriptions for AI agents. Start with an optical design brief, inspect relevant facts and structural details, and retrieve an editable native Project to continue design in `os-optics`.
@@ -83,6 +83,25 @@ record says which one it came from.
 The series contains 102 native Projects including the patent example. Each zoom Project represents
 one position. [Nikon FX intake](docs/NIKON_FX_INTAKE.md) records the sources, conversion decisions,
 acceptance checks and limits.
+
+## The ZEISS photography-lens series
+
+`records/zeiss/` holds ZEISS-branded photography lenses, prepared for
+[issue #20](https://github.com/JunLin615/os-optics-lens/issues/20). The batch takes its surface
+tables from the [FlareSim lens corpus](https://github.com/LocalStarlight/flaresim_nuke) at
+revision `0e28ead9` (MIT), the source the Nikon FX series also uses.
+
+| | |
+|---|---|
+| ZEISS-branded corpus files at the pinned revision | 52 |
+| Accepted records | 43 |
+| Deferred, with a reason code | 7 |
+| Conversion failed | 2 |
+
+The series contains classic Contax and Praktica-era designs, the modern ZEISS lines the corpus
+carries, the ARRI/ZEISS cinema primes and several Vario-Sonnar zoom positions. The corpus states
+no field and no format, so a record carries no field fact. [ZEISS intake](docs/ZEISS_INTAKE.md)
+records the source, the conversion decisions, the acceptance checks and the limits.
 
 ## Canon full-frame photography lenses
 
