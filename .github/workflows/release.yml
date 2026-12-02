@@ -1,0 +1,165 @@
+name: Release
+
+# A published GitHub release builds the distributions of the tagged commit and publishes them to PyPI
+# through Trusted Publishing (environment "pypi", this workflow file), with PyPI attestations.
+# The tag must be v<version> of [project].version in pyproject.toml and the tagged commit must be on main.
+#
+# A manual run (workflow_dispatch) is the build-only path: it runs every check of a release for the tag
+# it is given and uploads the distributions as a workflow artifact. It never reaches the publish job,
+# which runs only on a published release.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to validate as if it were released (e.g. v0.1.0): its commit is built when the tag exists, else the branch head. Nothing is published."
+        required: true
+        type: string
+      check_main:
+        description: "Also require the built commit to be on main (as a release does)."
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build and check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      digests: ${{ steps.pin.outputs.digests }}
+    steps:
+      - name: Check out event commit
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          # the whole history, so the tagged commit can be checked against main
+          fetch-depth: 0
+
+      - name: What to build
+        id: target
+        env:
+          EVENT: ${{ github.event_name }}
+          TAG: ${{ github.event_name == 'release' && github.event.release.tag_name || inputs.tag }}
+        run: |
+          if [ "$EVENT" = "release" ]; then
+            commit="$GITHUB_SHA"; what="the released tag $TAG"
+          elif tagged=$(git rev-parse -q --verify "refs/tags/$TAG^{commit}"); then
+            git checkout -q --detach "$tagged"
+            commit="$tagged"; what="the commit tag $TAG names"
+          else
+            commit="$GITHUB_SHA"; what="the head of $GITHUB_REF_NAME (tag $TAG does not exist: only its name is checked)"
+          fi
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Release build ($EVENT)"
+            echo "- tag: \`$TAG\`"
+            echo "- built: $what, \`$commit\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Install the build and check tools
+        run: python -m pip install 'build>=1.2' 'twine>=5' 'hatchling>=1.27'
+
+      - name: The release tag names this version and the commit is on main
+        env:
+          TAG: ${{ github.event_name == 'release' && github.event.release.tag_name || inputs.tag }}
+          CHECK_MAIN: ${{ github.event_name == 'release' || inputs.check_main }}
+          COMMIT: ${{ steps.target.outputs.commit }}
+        run: |
+          set -eu
+          version=$(python -c 'import tomllib;print(tomllib.load(open("pyproject.toml","rb"))["project"]["version"])')
+          echo "project version: $version"
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::tag $TAG does not name version $version (expected v$version)"
+            exit 1
+          fi
+          if [ "$CHECK_MAIN" = "true" ]; then
+            if ! git merge-base --is-ancestor "$COMMIT" origin/main; then
+              echo "::error::commit $COMMIT is not on main"
+              exit 1
+            fi
+            echo "commit $COMMIT is on main"
+          fi
+
+      - name: Build the distributions
+        run: python -m build --outdir dist
+
+      - name: Check metadata and contents
+        run: |
+          python -m twine check --strict dist/*.whl dist/*.tar.gz
+
+      - name: Verify the wheel in a clean, offline environment
+        run: |
+          python scripts/verify_wheel.py dist/os_optics_lens-*.whl --scratch "$RUNNER_TEMP/lens-verify" \
+            | tee "$RUNNER_TEMP/verify-wheel.json"
+
+      - name: Pin the checked bytes
+        # Nothing after this step in this job runs third-party code, and the publish job accepts
+        # exactly these digests.
+        id: pin
+        run: |
+          {
+            echo "digests<<DIGESTS_EOF"
+            (cd dist && LC_ALL=C sha256sum -- *.whl *.tar.gz | LC_ALL=C sort -k2)
+            echo "DIGESTS_EOF"
+          } >> "$GITHUB_OUTPUT"
+          {
+            echo "- checked distributions:"
+            echo '```'
+            (cd dist && LC_ALL=C sha256sum -- *.whl *.tar.gz | LC_ALL=C sort -k2)
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the checked distributions
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: |
+            dist/*.whl
+            dist/*.tar.gz
+          if-no-files-found: error
+          retention-days: 30
+
+  publish:
+    name: Publish to PyPI
+    needs: build
+    # Only a published GitHub release publishes; a manual run stops after the build job.
+    if: github.event_name == 'release' && github.event.action == 'published'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment:
+      name: pypi
+      url: https://pypi.org/project/os-optics-lens/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+
+      - name: Publish exactly the pinned bytes
+        env:
+          DIGESTS: ${{ needs.build.outputs.digests }}
+        run: |
+          printf '%s\n' "$DIGESTS" > "$RUNNER_TEMP/expected.sha256"
+          (cd dist && LC_ALL=C sha256sum -- *.whl *.tar.gz | LC_ALL=C sort -k2) > "$RUNNER_TEMP/actual.sha256"
+          diff "$RUNNER_TEMP/expected.sha256" "$RUNNER_TEMP/actual.sha256"
+
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist/
+          attestations: true
