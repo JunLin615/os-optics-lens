@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "flaresim-canon-canon-fd300mm-f5-6-ssc",
- "record_revision": 1,
+ "record_revision": 2,
  "title": "Canon FD300mm f5.6 SSC (Canon_300mm_F5.6_IF_(Canon_FD300mm_f5.6_SSC).lens)",
  "collection": {
   "collection_id": "flaresim-canon",
@@ -60,7 +60,7 @@
  },
  "native_project": {
   "path": "records/flaresim-canon/flaresim-canon-canon-fd300mm-f5-6-ssc/project.json",
-  "sha256": "adb6ca43b86875fcc2c0f6e83000e2893d37609aff201b73ed74b040753d9db7",
+  "sha256": "8063db728f6905837a533138889542106e138999ec9dc27e3c16e3ff0edded46",
   "engine_version": "0.14.0",
   "catalog_version": "2026-11-25.1",
   "instance_id": "LENS",
@@ -70,24 +70,29 @@
  },
  "spectrum": {
   "sampling_wavelengths_nm": [
+   486.266176,
+   587.721865,
+   656.450687
+  ],
+  "sampling_wavelengths_air_nm": [
    486.1327,
    587.5618,
    656.2725
   ],
-  "sampling_wavelengths_basis": "DERIVED: the corpus states no wavelength; the glasses' nd and vd define the helium d line and the hydrogen F and C lines, which are the sampling set",
+  "sampling_wavelengths_basis": "DERIVED: the corpus states no wavelength; the glasses' nd and vd define the helium d line and the hydrogen F and C lines, which are the sampling set; the Project carries their vacuum wavelengths, converted from the air lines (sampling_wavelengths_air_nm) by the engine's air model at the Project's 20 C and 101325 Pa",
   "incident_weights": [
    1,
    2,
    1
   ],
-  "primary_wavelength_nm": 587.5618,
+  "primary_wavelength_nm": 587.721865,
   "band_facets": [
    "visible"
   ],
-  "wavelength_precision": "Air nanometres at the standard reference environment, full precision.",
+  "wavelength_precision": "Vacuum nanometres, full precision, as the engine evaluates them.",
   "sampling_span_nm": {
-   "min_nm": 486.1327,
-   "max_nm": 656.2725,
+   "min_nm": 486.266176,
+   "max_nm": 656.450687,
    "basis": "SPAN_OF_STATED_SAMPLING_WAVELENGTHS",
    "eligible_for": "DISCOVERY_ONLY"
   },
@@ -100,7 +105,7 @@
  },
  "image_format": {
   "image_circle_diameter_mm": {
-   "value": 43.2635,
+   "value": 43.2636,
    "basis": "DERIVED",
    "eligible_for": "DISCOVERY_ONLY",
    "definition": "Twice the paraxial image height at the outer modelled field. Geometric coverage remains unconfirmed."
@@ -110,20 +115,20 @@
  },
  "first_order": {
   "effective_focal_length_mm": {
-   "value": 299.9795946386625,
+   "value": 299.98063442642956,
    "basis": "ENGINE_COMPUTED",
-   "definition": "Paraxial EFL at 587.5618 nm",
-   "conditions": "Primary wavelength 587.5618 nm (air), object at infinity."
+   "definition": "Paraxial EFL at 587.721865 nm",
+   "conditions": "Primary wavelength 587.721865 nm (vacuum), object at infinity."
   },
   "back_focal_length_mm": {
-   "value": 126.1440927023897,
+   "value": 126.14475553094894,
    "basis": "ENGINE_COMPUTED",
    "definition": "Paraxial distance from the final surface vertex to the rear focal point",
    "conditions": {
     "distance_kind": "paraxial_focal_distance",
     "from": "final_optical_surface_vertex",
     "to": "paraxial_rear_focal_point",
-    "wavelength_nm": 587.5618
+    "wavelength_nm": 587.721865
    }
   },
   "total_track_mm": {
@@ -141,9 +146,9 @@
    "engine_version": "0.14.0",
    "basis": "ENGINE_COMPUTED",
    "method": "Thick-lens ABCD at the primary wavelength through the committed Project",
-   "effective_focal_length_mm": 299.9795946386625,
-   "back_focal_length_mm": 126.1440927023897,
-   "wavelength_nm": 587.5618,
+   "effective_focal_length_mm": 299.98063442642956,
+   "back_focal_length_mm": 126.14475553094894,
+   "wavelength_nm": 587.721865,
    "comparison": {
     "rule": "per quantity: |engine - source| <= atol + rtol * scale",
     "atol_mm": 1e-05,
@@ -151,8 +156,8 @@
     "tolerance_basis": "the corpus states the focal length to two decimals, and each glass is modelled from the printed nd and vd rather than substituted, so the allowance is the larger of half a unit in the stated focal length and 5.00e-03",
     "effective_focal_length": {
      "source_mm": 300.0,
-     "engine_mm": 299.9795946386625,
-     "absolute_difference_mm": 0.020405361337509476,
+     "engine_mm": 299.98063442642956,
+     "absolute_difference_mm": 0.019365573570439665,
      "scale_mm": 300.0,
      "scale_basis": "|EFL|",
      "tolerance_mm": 1.50001,
@@ -180,14 +185,14 @@
    "system_aperture": false
   },
   "entrance_pupil_f_number": {
-   "value": 7.882086336752519,
+   "value": 7.882113657600674,
    "basis": "PROJECT_DERIVED",
    "conditions": {
     "method": "axial_paraxial_clear_apertures",
     "convention": "efl_over_admitted_entrance_pupil_diameter",
     "conjugate": "infinite_to_finite",
     "field": "on_axis",
-    "wavelength_nm": 587.5618
+    "wavelength_nm": 587.721865
    },
    "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
   }
@@ -210,9 +215,9 @@
    "basis": "MATCHED when the chief ray of every declared field reaches the image plane; the difference from the paraxial height is the modelled distortion",
    "wavelength_aggregation": "every sampling wavelength traced separately",
    "wavelength_nm": [
-    486.1327,
-    587.5618,
-    656.2725
+    486.266176,
+    587.721865,
+    656.450687
    ],
    "paraxial_reference": "image height = EFL * tan(theta) for a rectilinear projection"
   }
@@ -239,8 +244,8 @@
      ]
     },
     "valid_band_nm": {
-     "min_nm": 486.1327,
-     "max_nm": 656.2725
+     "min_nm": 486.266,
+     "max_nm": 656.451
     },
     "basis": "SOURCE_STATED: the printed nd and vd, fitted as a three-term Sellmeier through a two-term Cauchy"
    },
@@ -263,8 +268,8 @@
      ]
     },
     "valid_band_nm": {
-     "min_nm": 486.1327,
-     "max_nm": 656.2725
+     "min_nm": 486.266,
+     "max_nm": 656.451
     },
     "basis": "SOURCE_STATED: the printed nd and vd, fitted as a three-term Sellmeier through a two-term Cauchy"
    },
@@ -287,8 +292,8 @@
      ]
     },
     "valid_band_nm": {
-     "min_nm": 486.1327,
-     "max_nm": 656.2725
+     "min_nm": 486.266,
+     "max_nm": 656.451
     },
     "basis": "SOURCE_STATED: the printed nd and vd, fitted as a three-term Sellmeier through a two-term Cauchy"
    },
@@ -311,8 +316,8 @@
      ]
     },
     "valid_band_nm": {
-     "min_nm": 486.1327,
-     "max_nm": 656.2725
+     "min_nm": 486.266,
+     "max_nm": 656.451
     },
     "basis": "SOURCE_STATED: the printed nd and vd, fitted as a three-term Sellmeier through a two-term Cauchy"
    }
@@ -395,8 +400,8 @@
   "engine_version": "0.14.0",
   "solids_findings": [],
   "evidence_notes": [
-   "The corpus states the design focal length as 300.00 mm; the engine gives 299.979595 mm.",
-   "The modelled field of 8.249 deg gives a paraxial image diameter estimate of 43.26 mm at 299.980 mm EFL."
+   "The corpus states the design focal length as 300.00 mm; the engine gives 299.980634 mm.",
+   "The modelled field of 8.249 deg gives a paraxial image diameter estimate of 43.26 mm at 299.981 mm EFL."
   ]
  },
  "performance": [
@@ -420,5 +425,5 @@
   }
  ],
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False)",
- "record_hash": "92719ecaa89ef8a3f4148b5e02853b6114009873d32191a35495e72d96fc3a75"
+ "record_hash": "22b098027787004a5d1d396f20c4c065ca9cfb887bcabb0314d857010645e736"
 }

@@ -102,6 +102,13 @@ interpret it. Source targets and side-by-side numerical comparisons belong to co
   model it declares. `os-optics` reports light outside a model's band as `OUT_OF_MODEL_SCOPE`, so
   a band rounded inward past the Project's own sources marks their results out of scope. Round a
   converted model band outward, within the bands of the materials it uses.
+- A source wavelength is a vacuum wavelength even when the glasses are defined in air. Convert air
+  lines such as F, d and C once with the engine's air model at the Project's environment, and keep
+  the air values in `sampling_wavelengths_air_nm`. A material whose law takes air wavelengths
+  (`index_reference.wavelength: AIR`) states its `source_band_nm` in air, and the engine derives its
+  vacuum `valid_band_nm` by rounding inward to 0.001 nm. State that air band so it contains the air
+  lines the law was fitted at, rounded outward to 0.001 nm, or the engine stops the Project's own
+  sources at that material (`MATERIAL_DATA_OUTSIDE_RANGE`).
 - `sampling_span_nm` gives the minimum and maximum of the sampled wavelengths for discovery.
   The bounds coincide for a Project with one sample. The legacy seed records retain
   `SPAN_OF_STATED_SAMPLING_WAVELENGTHS` and `SINGLE_WAVELENGTH_BAND` labels. The latter used a

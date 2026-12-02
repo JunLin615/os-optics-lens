@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "flaresim-canon-canon-ef35mm-f2",
- "record_revision": 1,
+ "record_revision": 2,
  "title": "Canon EF35mm f2 (Canon_36mm_F2_(Canon_EF35mm_f2).lens)",
  "collection": {
   "collection_id": "flaresim-canon",
@@ -60,7 +60,7 @@
  },
  "native_project": {
   "path": "records/flaresim-canon/flaresim-canon-canon-ef35mm-f2/project.json",
-  "sha256": "69df690817029c6ecd02b783641851f6d283f701029d86677afb14815ee4bc31",
+  "sha256": "1040472f4cb6638c2eb857dc96f34eb669d498f3b18f2c1b97e7a3e592bc0f15",
   "engine_version": "0.14.0",
   "catalog_version": "2026-11-25.1",
   "instance_id": "LENS",
@@ -70,24 +70,29 @@
  },
  "spectrum": {
   "sampling_wavelengths_nm": [
+   486.266176,
+   587.721865,
+   656.450687
+  ],
+  "sampling_wavelengths_air_nm": [
    486.1327,
    587.5618,
    656.2725
   ],
-  "sampling_wavelengths_basis": "DERIVED: the corpus states no wavelength; the glasses' nd and vd define the helium d line and the hydrogen F and C lines, which are the sampling set",
+  "sampling_wavelengths_basis": "DERIVED: the corpus states no wavelength; the glasses' nd and vd define the helium d line and the hydrogen F and C lines, which are the sampling set; the Project carries their vacuum wavelengths, converted from the air lines (sampling_wavelengths_air_nm) by the engine's air model at the Project's 20 C and 101325 Pa",
   "incident_weights": [
    1,
    2,
    1
   ],
-  "primary_wavelength_nm": 587.5618,
+  "primary_wavelength_nm": 587.721865,
   "band_facets": [
    "visible"
   ],
-  "wavelength_precision": "Air nanometres at the standard reference environment, full precision.",
+  "wavelength_precision": "Vacuum nanometres, full precision, as the engine evaluates them.",
   "sampling_span_nm": {
-   "min_nm": 486.1327,
-   "max_nm": 656.2725,
+   "min_nm": 486.266176,
+   "max_nm": 656.450687,
    "basis": "SPAN_OF_STATED_SAMPLING_WAVELENGTHS",
    "eligible_for": "DISCOVERY_ONLY"
   },
@@ -100,7 +105,7 @@
  },
  "image_format": {
   "image_circle_diameter_mm": {
-   "value": 43.2638,
+   "value": 43.2639,
    "basis": "DERIVED",
    "eligible_for": "DISCOVERY_ONLY",
    "definition": "Twice the paraxial image height at the outer modelled field. Geometric coverage remains unconfirmed."
@@ -110,20 +115,20 @@
  },
  "first_order": {
   "effective_focal_length_mm": {
-   "value": 35.507705664338935,
+   "value": 35.50780447497634,
    "basis": "ENGINE_COMPUTED",
-   "definition": "Paraxial EFL at 587.5618 nm",
-   "conditions": "Primary wavelength 587.5618 nm (air), object at infinity."
+   "definition": "Paraxial EFL at 587.721865 nm",
+   "conditions": "Primary wavelength 587.721865 nm (vacuum), object at infinity."
   },
   "back_focal_length_mm": {
-   "value": 37.82767150397711,
+   "value": 37.827767159643095,
    "basis": "ENGINE_COMPUTED",
    "definition": "Paraxial distance from the final surface vertex to the rear focal point",
    "conditions": {
     "distance_kind": "paraxial_focal_distance",
     "from": "final_optical_surface_vertex",
     "to": "paraxial_rear_focal_point",
-    "wavelength_nm": 587.5618
+    "wavelength_nm": 587.721865
    }
   },
   "total_track_mm": {
@@ -141,9 +146,9 @@
    "engine_version": "0.14.0",
    "basis": "ENGINE_COMPUTED",
    "method": "Thick-lens ABCD at the primary wavelength through the committed Project",
-   "effective_focal_length_mm": 35.507705664338935,
-   "back_focal_length_mm": 37.82767150397711,
-   "wavelength_nm": 587.5618,
+   "effective_focal_length_mm": 35.50780447497634,
+   "back_focal_length_mm": 37.827767159643095,
+   "wavelength_nm": 587.721865,
    "comparison": {
     "rule": "per quantity: |engine - source| <= atol + rtol * scale",
     "atol_mm": 1e-05,
@@ -151,8 +156,8 @@
     "tolerance_basis": "the corpus states the focal length to two decimals, and each glass is modelled from the printed nd and vd rather than substituted, so the allowance is the larger of half a unit in the stated focal length and 5.00e-03",
     "effective_focal_length": {
      "source_mm": 35.51,
-     "engine_mm": 35.507705664338935,
-     "absolute_difference_mm": 0.0022943356610625187,
+     "engine_mm": 35.50780447497634,
+     "absolute_difference_mm": 0.0021955250236587176,
      "scale_mm": 35.51,
      "scale_basis": "|EFL|",
      "tolerance_mm": 0.17756,
@@ -180,14 +185,14 @@
    "system_aperture": false
   },
   "entrance_pupil_f_number": {
-   "value": 2.7946477859814203,
+   "value": 2.794648745742513,
    "basis": "PROJECT_DERIVED",
    "conditions": {
     "method": "axial_paraxial_clear_apertures",
     "convention": "efl_over_admitted_entrance_pupil_diameter",
     "conjugate": "infinite_to_finite",
     "field": "on_axis",
-    "wavelength_nm": 587.5618
+    "wavelength_nm": 587.721865
    },
    "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
   }
@@ -210,9 +215,9 @@
    "basis": "MATCHED when the chief ray of every declared field reaches the image plane; the difference from the paraxial height is the modelled distortion",
    "wavelength_aggregation": "every sampling wavelength traced separately",
    "wavelength_nm": [
-    486.1327,
-    587.5618,
-    656.2725
+    486.266176,
+    587.721865,
+    656.450687
    ],
    "paraxial_reference": "image height = EFL * tan(theta) for a rectilinear projection"
   }
@@ -239,8 +244,8 @@
      ]
     },
     "valid_band_nm": {
-     "min_nm": 486.1327,
-     "max_nm": 656.2725
+     "min_nm": 486.266,
+     "max_nm": 656.451
     },
     "basis": "SOURCE_STATED: the printed nd and vd, fitted as a three-term Sellmeier through a two-term Cauchy"
    },
@@ -263,8 +268,8 @@
      ]
     },
     "valid_band_nm": {
-     "min_nm": 486.1327,
-     "max_nm": 656.2725
+     "min_nm": 486.266,
+     "max_nm": 656.451
     },
     "basis": "SOURCE_STATED: the printed nd and vd, fitted as a three-term Sellmeier through a two-term Cauchy"
    },
@@ -287,8 +292,8 @@
      ]
     },
     "valid_band_nm": {
-     "min_nm": 486.1327,
-     "max_nm": 656.2725
+     "min_nm": 486.266,
+     "max_nm": 656.451
     },
     "basis": "SOURCE_STATED: the printed nd and vd, fitted as a three-term Sellmeier through a two-term Cauchy"
    },
@@ -311,8 +316,8 @@
      ]
     },
     "valid_band_nm": {
-     "min_nm": 486.1327,
-     "max_nm": 656.2725
+     "min_nm": 486.266,
+     "max_nm": 656.451
     },
     "basis": "SOURCE_STATED: the printed nd and vd, fitted as a three-term Sellmeier through a two-term Cauchy"
    },
@@ -335,8 +340,8 @@
      ]
     },
     "valid_band_nm": {
-     "min_nm": 486.1327,
-     "max_nm": 656.2725
+     "min_nm": 486.266,
+     "max_nm": 656.451
     },
     "basis": "SOURCE_STATED: the printed nd and vd, fitted as a three-term Sellmeier through a two-term Cauchy"
    },
@@ -359,8 +364,8 @@
      ]
     },
     "valid_band_nm": {
-     "min_nm": 486.1327,
-     "max_nm": 656.2725
+     "min_nm": 486.266,
+     "max_nm": 656.451
     },
     "basis": "SOURCE_STATED: the printed nd and vd, fitted as a three-term Sellmeier through a two-term Cauchy"
    }
@@ -465,7 +470,7 @@
   "engine_version": "0.14.0",
   "solids_findings": [],
   "evidence_notes": [
-   "The corpus states the design focal length as 35.51 mm; the engine gives 35.507706 mm.",
+   "The corpus states the design focal length as 35.51 mm; the engine gives 35.507804 mm.",
    "The modelled field of 62.701 deg gives a paraxial image diameter estimate of 43.26 mm at 35.508 mm EFL."
   ]
  },
@@ -474,7 +479,7 @@
    "metric": "distortion",
    "basis": "DERIVED",
    "field_deg": 21.9453,
-   "value_percent": -1.1914,
+   "value_percent": -1.1916,
    "definition": "signed radial distortion at the stated field angle: the traced chief ray's image height against the paraxial reference, positive outward",
    "reference_projection": "RECTILINEAR",
    "condition": "nominal configuration, object at infinity, at the image plane the Project places"
@@ -483,12 +488,12 @@
    "metric": "distortion",
    "basis": "DERIVED",
    "field_deg": 31.3505,
-   "value_percent": -1.9156,
+   "value_percent": -1.9159,
    "definition": "signed radial distortion at the stated field angle: the traced chief ray's image height against the paraxial reference, positive outward",
    "reference_projection": "RECTILINEAR",
    "condition": "nominal configuration, object at infinity, at the image plane the Project places"
   }
  ],
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False)",
- "record_hash": "d3b4c606d93a212b4a2641ab72e7fe37452916ddd14aa070227f5ff66493d6b7"
+ "record_hash": "ef5d3bb345c84ed8bbc91d7d6bb27142bb1b56d8ee7955387825d455b6a99735"
 }

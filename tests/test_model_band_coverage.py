@@ -7,13 +7,12 @@ therefore marks its own F/C results out of scope. The ZEISS batch did that throu
 converted band limits (486.267-656.45 nm against sources at 486.266178 and 656.450688 nm).
 
 `StaticScan` reads the JSON only and runs in seconds. `EngineImaging` repeats the user-visible check with
-`os-optics` on one ZEISS and one FlareSim record and keeps a genuinely out-of-band control.
+`os-optics` on one ZEISS and one FlareSim record and keeps genuinely out-of-band controls.
 
-The FlareSim collections carry a different, still open defect: their sources are the air F/d/C values
-(486.1327, 587.5618, 656.2725 nm) in a field the engine reads as a vacuum wavelength, so the F source lies
-0.13 nm below the vacuum band of every fitted material, and the engine refuses a model band wider than its
-materials' bands. Those Projects are pinned here by the exact signature of that defect: any other
-violation fails, and the pins must be removed when the wavelength convention is corrected.
+The FlareSim collections used to configure the air F/d/C values (486.1327, 587.5618, 656.2725 nm) in a field
+the engine reads as a vacuum wavelength, so the F source lay 0.13 nm below the vacuum band of every fitted
+material and the engine stopped F light (issue #154). They now carry the vacuum lines, and the scan requires
+every Project in the corpus to be free of violations.
 """
 
 import collections
@@ -36,9 +35,10 @@ FLARESIM_COLLECTIONS = frozenset({
     "flaresim-canon", "flaresim-fujifilm-gfx", "flaresim-fujifilm-x", "flaresim-mft",
     "flaresim-sigma", "flaresim-sony", "flaresim-tamron",
 })
-# (source wavelength, band min, band max): the air F line read as a vacuum wavelength, against the
-# vacuum band of the fitted F/d/C materials.
-FLARESIM_KNOWN_VIOLATION = (Decimal("486.1327"), Decimal("486.267"), Decimal("656.451"))
+# The air F, d and C lines converted to vacuum by the engine's air model at 20 C and 101325 Pa (issue #154).
+FLARESIM_VACUUM_LINES = [Decimal("486.266176"), Decimal("587.721865"), Decimal("656.450687")]
+# The air F line the FlareSim Projects carried before #154, read by the engine as a vacuum wavelength.
+FLARESIM_AIR_F = Decimal("486.1327")
 
 ZEISS_RECORD = "zeiss/zeiss-100mm-f2-8-sonnar"
 FLARESIM_RECORD = "flaresim-canon/flaresim-canon-canon-100mm-f2-if"
@@ -107,22 +107,23 @@ class StaticScan(unittest.TestCase):
         self.assertEqual(FLARESIM_COLLECTIONS - set(self.projects), set())
 
     def test_sources_inside_declared_model_bands(self):
-        outside = {key: found[:3] for key, found in self.violations.items()
-                   if key.split("/")[0] not in FLARESIM_COLLECTIONS}
+        outside = {key: found[:3] for key, found in self.violations.items()}
         self.assertEqual(outside, {}, "source wavelengths outside the Project's own optical-model bands")
 
     def test_zeiss_sources_inside_bands(self):
         self.assertEqual(self.projects["zeiss"], 43)
         self.assertEqual([key for key in self.violations if key.startswith("zeiss/")], [])
 
-    def test_flaresim_violations_are_only_the_air_valued_f_line(self):
-        """Pins the open FlareSim wavelength-convention defect exactly (module docstring)."""
+    def test_flaresim_sources_are_the_vacuum_f_d_c_lines(self):
+        """Every FlareSim Project emits exactly the vacuum F, d and C lines (issue #154)."""
         expected = sum(self.projects[name] for name in FLARESIM_COLLECTIONS)
-        pinned = {key: found for key, found in self.violations.items() if key.split("/")[0] in FLARESIM_COLLECTIONS}
-        self.assertEqual(len(pinned), expected, "a FlareSim Project changed: update or remove this pin")
-        for key, found in pinned.items():
-            signatures = {(wavelength, low, high) for _, _, wavelength, low, high in found}
-            self.assertEqual(signatures, {FLARESIM_KNOWN_VIOLATION}, key)
+        self.assertEqual(expected, 208)
+        found = {}
+        for path in sorted(RECORDS.glob("flaresim-*/*/project.json")):
+            project = json.loads(path.read_text(encoding="utf-8"))
+            found[path.parent.name] = sorted({wavelength for _, wavelength in source_wavelengths(project)})
+        self.assertEqual(len(found), expected)
+        self.assertEqual({key: lines for key, lines in found.items() if lines != FLARESIM_VACUUM_LINES}, {})
 
     def test_scan_rules(self):
         band = {"min_nm": "486.266", "max_nm": "656.451", "status": "SPECIFIED"}
@@ -218,16 +219,31 @@ class EngineImaging(unittest.TestCase):
             self.assertEqual(states[wavelength][("KNOWN", None)], 0, wavelength)
         self.assert_in_scope(states, Decimal("587.721866"))
 
-    def test_flaresim_d_c_in_scope_and_f_pinned(self):
-        """d and C are in model scope; F is stopped by the open air/vacuum convention defect (module docstring)."""
+    def test_flaresim_f_d_c_in_model_scope(self):
+        """The vacuum F, d and C lines pass every fitted material and give KNOWN imaging quantities (#154)."""
         project = self.load(FLARESIM_RECORD)
+        sources = sorted(set(dict(source_wavelengths(project)).values()))
+        self.assertEqual(sources, FLARESIM_VACUUM_LINES)
         status, scope, states = self.evaluate(project)
-        for wavelength in (Decimal("587.5618"), Decimal("656.2725")):
+        self.assertEqual(scope, [], "the converted Project has no model-scope issue")
+        for wavelength in FLARESIM_VACUUM_LINES:
             self.assert_in_scope(states, wavelength)
-        self.assertEqual(self.observed(scope, OUT_OF_BAND), set())
-        self.assertEqual(self.observed(scope, "MATERIAL_DATA_OUTSIDE_RANGE"), {Decimal("486.1327")},
-                         "the FlareSim F line changed: update or remove this pin")
-        self.assertEqual(states[Decimal("486.1327")][("KNOWN", None)], 0)
+
+    def test_flaresim_air_f_line_control(self):
+        """The air F value read as a vacuum wavelength is still refused: it lies below the band of every
+        fitted material and of every surface-sequence model."""
+        project = self.load(FLARESIM_RECORD)
+        for component in project["components"]:
+            model = component.get("source_model") or {}
+            wavelength = model.get("wavelength_nm")
+            if wavelength is not None and engine_decimal(wavelength) == FLARESIM_VACUUM_LINES[0]:
+                model["wavelength_nm"] = float(FLARESIM_AIR_F)
+        status, scope, states = self.evaluate(project)
+        self.assertEqual(status, "OUT_OF_MODEL_SCOPE")
+        self.assertIn(FLARESIM_AIR_F, self.observed(scope, "MATERIAL_DATA_OUTSIDE_RANGE"))
+        self.assertEqual(states[FLARESIM_AIR_F][("KNOWN", None)], 0)
+        for wavelength in FLARESIM_VACUUM_LINES[1:]:
+            self.assert_in_scope(states, wavelength)
 
 
 if __name__ == "__main__":
