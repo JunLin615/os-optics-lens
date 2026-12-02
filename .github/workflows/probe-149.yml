@@ -1,0 +1,46 @@
+name: Probe 149 (temporary)
+
+# Temporary cross-platform probe for issue #149; this branch is deleted after the run.
+on:
+  push:
+    branches: [agent/claude/probe-149]
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    name: ${{ matrix.os }} py${{ matrix.python }} ${{ matrix.tests }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-latest, windows-latest]
+        python: ['3.13', '3.14']
+        tests: [head, main]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Use main's test_cli.py
+        if: matrix.tests == 'main'
+        shell: bash
+        run: git checkout origin/main -- tests/test_cli.py
+      - name: Run the platform-sensitive CLI tests five times
+        shell: bash
+        working-directory: tests
+        env:
+          PYTHONPATH: ../src
+        run: |
+          python -c "import io, sys; print(sys.version, 'DEFAULT_BUFFER_SIZE', io.DEFAULT_BUFFER_SIZE)"
+          status=0
+          for i in 1 2 3 4 5; do
+            python -m unittest -v test_cli.ProjectTest.test_stdout_reader_closing_early_is_silent \
+              test_cli.ProjectTest.test_relative_out_resolves_against_cwd 2>&1 | tail -n 25 || status=1
+          done
+          exit $status
