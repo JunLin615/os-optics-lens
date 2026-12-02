@@ -162,11 +162,13 @@ Record revision 2 changes the wavelength data and leaves the geometry as it was:
   engine lowers the band to 486.266–656.451 nm (vacuum), which is also the band of every
   surface-sequence model. The record's `materials.model_glasses[].valid_band_nm` states that vacuum
   band.
-- **Facts.** EFL, BFL, `aperture.entrance_pupil_f_number`, the spectrum facts and the evidence notes
-  are recomputed at the vacuum wavelengths with the intake checker's own functions. Across the 208
-  FlareSim records, EFL changes by at most 1.9e-5 relative, BFL by at most 2.3e-3 mm and the
-  entrance-pupil f-number by at most 2.5e-5 relative. The Canon paraxial image-circle estimate,
-  `2·EFL·tan(half field)`, follows the new EFL.
+- **Facts.** EFL, BFL, `aperture.entrance_pupil_f_number` and the spectrum facts are recomputed at
+  the vacuum wavelengths with the intake checker's own functions. So are the evidence notes that
+  quote the engine focal length or a paraxial image-circle estimate. Across the 208 FlareSim
+  records, EFL changes by at most 1.9e-5 relative, BFL by at most 2.3e-3 mm and the entrance-pupil
+  f-number by at most 2.5e-5 relative. The paraxial image-circle estimate, `2·EFL·tan(half field)`,
+  follows the new EFL. The notes that quote a traced estimate keep their revision 1 values (see
+  Field evidence).
 - **Field evidence.** The field check, the distortion samples and the traced image-circle estimates
   come from the intake tool's own chief-ray trace, which aims each field's chief ray at the stop
   centre. The tool is not in this repository. That trace was made on the revision 1 Project at the
