@@ -10,13 +10,49 @@ on:
 permissions:
   contents: read
 
+# A full sweep checks every record. It is split into 12 shards of about 233 records each (2796 records), and
+# each shard checks its records with one process per runner CPU. At the 3.9 s per record measured serially on
+# these runners, a shard stays within its timeout even without any parallel speedup. A shard with no selected
+# records only loads the corpus. The merge step refuses a missing or repeated shard; when changing the shard
+# count, change the matrix list and SHARD_COUNT together.
+
 jobs:
-  intake:
-    name: Lens intake
+  unit:
+    name: Lens intake unit tests
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 15
     env:
       PYTHONPATH: src
+    steps:
+      - name: Check out event commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Install os-optics
+        run: python -m pip install os-optics==0.14.0
+
+      - name: Run intake unit tests
+        run: python -m unittest discover -s tests -p test_contribution_check.py -v
+
+  shard:
+    name: Lens intake shard ${{ matrix.shard }}/12
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    env:
+      PYTHONPATH: src
+      SHARD_INDEX: ${{ matrix.shard }}
+      SHARD_COUNT: 12
     steps:
       - name: Check out event commit
         uses: actions/checkout@v4
@@ -33,14 +69,14 @@ jobs:
       - name: Install os-optics
         run: python -m pip install os-optics==0.14.0
 
-      - name: Run intake unit tests
-        run: python -m unittest discover -s tests -p test_contribution_check.py -v
-
       - name: Check pull request intake
         if: github.event_name == 'pull_request'
         env:
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: python scripts/check_intake.py --base "$PR_BASE_SHA" --output "$RUNNER_TEMP/lens-intake-report.json"
+        run: >-
+          python scripts/check_intake.py --base "$PR_BASE_SHA"
+          --shard "$SHARD_INDEX/$SHARD_COUNT" --jobs 0
+          --output "$RUNNER_TEMP/lens-intake-shard-$SHARD_INDEX.json"
 
       - name: Check repository intake
         if: github.event_name != 'pull_request'
@@ -51,7 +87,56 @@ jobs:
           if [[ -n "$PREVIOUS_SHA" ]] && git merge-base --is-ancestor "$PREVIOUS_SHA" HEAD; then
             args+=(--base "$PREVIOUS_SHA")
           fi
-          python scripts/check_intake.py "${args[@]}" --output "$RUNNER_TEMP/lens-intake-report.json"
+          python scripts/check_intake.py "${args[@]}" --shard "$SHARD_INDEX/$SHARD_COUNT" --jobs 0 \
+            --output "$RUNNER_TEMP/lens-intake-shard-$SHARD_INDEX.json"
+
+      - name: Upload shard report
+        if: success() || failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lens-intake-shard-${{ matrix.shard }}
+          path: ${{ runner.temp }}/lens-intake-shard-${{ matrix.shard }}.json
+          if-no-files-found: ignore
+
+  intake:
+    name: Lens intake
+    needs: [unit, shard]
+    # Run even when a shard failed or was cancelled, so that this check fails instead of being skipped.
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out event commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Download shard reports
+        uses: actions/download-artifact@v4
+        with:
+          pattern: lens-intake-shard-*
+          path: ${{ runner.temp }}/shards
+          merge-multiple: true
+
+      - name: Merge shard reports
+        run: >-
+          python scripts/check_intake.py --merge "$RUNNER_TEMP"/shards/*.json
+          --output "$RUNNER_TEMP/lens-intake-report.json"
+
+      - name: Require every intake job to succeed
+        if: always()
+        env:
+          UNIT_RESULT: ${{ needs.unit.result }}
+          SHARD_RESULT: ${{ needs.shard.result }}
+        run: |
+          echo "Unit tests: $UNIT_RESULT. Shards: $SHARD_RESULT."
+          [[ "$UNIT_RESULT" == success && "$SHARD_RESULT" == success ]]
 
       - name: Upload intake report
         if: success() || failure()

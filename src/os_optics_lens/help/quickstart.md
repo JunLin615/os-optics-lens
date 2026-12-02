@@ -62,7 +62,7 @@ null, repeat the same request with `--cursor <next_cursor>` for the next page.
 
 ```
 os-optics-lens compare lenslibrary-528155 yutong-2025-mirrorless-18-p2b \
-  --fields first_order.effective_focal_length_mm,aperture.f_number
+  --fields first_order.effective_focal_length_mm,aperture.entrance_pupil_f_number
 ```
 
 Rows with `comparable: false` name what differs (`differs_by`: unit, conditions, qualifiers,

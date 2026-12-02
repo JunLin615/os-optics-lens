@@ -14,7 +14,7 @@ A searchable library of optical prescriptions for AI agents. Start with an optic
 
 `os-optics` owns the native model and optical evaluation. `os-optics-lens` ships the prescription collection and its retrieval interface. `os-optics-kit` provides agent skills, study tools and worked cases. [Engine](https://github.com/JunLin615/os-optics) · [Kit](https://github.com/JunLin615/os-optics-kit)
 
-To add a prescription, follow [Submit a native Project](CONTRIBUTING.md#submit-a-native-project). The seed below preserves its original intake metadata.
+To add a prescription, follow [Submit a native Project](https://github.com/JunLin615/os-optics-lens/blob/main/CONTRIBUTING.md#submit-a-native-project). The seed below preserves its original intake metadata.
 
 ## The seed collection
 
@@ -39,8 +39,8 @@ os-optics project paraxial records/lenslibrary/lenslibrary-528155/project.json \
     --components LENS --wavelength-nm 587.7220645720764
 ```
 
-[Record layout and field semantics](docs/RECORD_FORMAT.md) defines the metadata.
-[Importing the LensLibrary seed collection](docs/LENSLIBRARY_IMPORT.md) records the conversion
+[Record layout and field semantics](https://github.com/JunLin615/os-optics-lens/blob/main/docs/RECORD_FORMAT.md) defines the metadata.
+[Importing the LensLibrary seed collection](https://github.com/JunLin615/os-optics-lens/blob/main/docs/LENSLIBRARY_IMPORT.md) records the conversion
 method, the material and surface decisions, the verification run and the known limits.
 
 ## The dry-objective expansion batch
@@ -56,7 +56,7 @@ with air between the specimen or cover glass and the objective.
 | Conversion failed | 0 |
 
 The batch carries a 10×/0.40 family of eight variants, a 10×/0.80 pair. Read
-[preparing the dry-objective batch](docs/DRY_OBJECTIVE_INTAKE.md) for the transcription rules, the
+[preparing the dry-objective batch](https://github.com/JunLin615/os-optics-lens/blob/main/docs/DRY_OBJECTIVE_INTAKE.md) for the transcription rules, the
 object-plane and aperture decisions and the deferrals, and the series issue
 [#26](https://github.com/JunLin615/os-optics-lens/issues/26) for the coordination record.
 
@@ -81,7 +81,7 @@ record says which one it came from.
 | Conversion failed | 1 |
 
 The series contains 102 native Projects including the patent example. Each zoom Project represents
-one position. [Nikon FX intake](docs/NIKON_FX_INTAKE.md) records the sources, conversion decisions,
+one position. [Nikon FX intake](https://github.com/JunLin615/os-optics-lens/blob/main/docs/NIKON_FX_INTAKE.md) records the sources, conversion decisions,
 acceptance checks and limits.
 
 ## The ZEISS photography-lens series
@@ -100,7 +100,7 @@ revision `0e28ead9` (MIT), the source the Nikon FX series also uses.
 
 The series contains classic Contax and Praktica-era designs, the modern ZEISS lines the corpus
 carries, the ARRI/ZEISS cinema primes and several Vario-Sonnar zoom positions. The corpus states
-no field and no format, so a record carries no field fact. [ZEISS intake](docs/ZEISS_INTAKE.md)
+no field and no format, so a record carries no field fact. [ZEISS intake](https://github.com/JunLin615/os-optics-lens/blob/main/docs/ZEISS_INTAKE.md)
 records the source, the conversion decisions, the acceptance checks and the limits.
 
 ## Canon full-frame photography lenses
@@ -108,7 +108,7 @@ records the source, the conversion decisions, the acceptance checks and the limi
 The Canon collection includes 18 native Projects from published patent numerical examples for
 full-frame photography, including wide-angle, telephoto and individual zoom positions. Each
 record identifies the publication, example and modeled configuration. The
-[collection notes](docs/CANON_FULL_FRAME_INTAKE.md) describe the material and aperture models
+[collection notes](https://github.com/JunLin615/os-optics-lens/blob/main/docs/CANON_FULL_FRAME_INTAKE.md) describe the material and aperture models
 and the conditions for the retained chief-ray traces.
 
 
@@ -145,9 +145,9 @@ approximated.
 | Deferred, with a reason | 74 |
 | Conversion failed | 0 |
 
-[Collection README](records/telescope-observation/README.md) covers the scope, the record table, the
+[Collection README](https://github.com/JunLin615/os-optics-lens/blob/main/records/telescope-observation/README.md) covers the scope, the record table, the
 aperture and stop conventions, the validation run and the deferred sources.
-[Batch manifest](records/telescope-observation/batch-telescope-observation-1.json) reports one
+[Batch manifest](https://github.com/JunLin615/os-optics-lens/blob/main/records/telescope-observation/batch-telescope-observation-1.json) reports one
 outcome per candidate.
 
 ## Search the collection
@@ -156,13 +156,17 @@ The `os-optics-lens` package ships the retriever together with a prebuilt index 
 collection it indexes. Queries run locally, using only the Python standard library (Python 3.10
 or newer). Every command prints one bounded JSON document.
 
-Until the first PyPI release, build the wheel from a checkout and install it:
+Install it from PyPI:
 
 ```
-uv build --wheel
-pip install dist/os_optics_lens-0.1.0-py3-none-any.whl
+pip install os-optics-lens
 os-optics-lens help quickstart
 ```
+
+The wheel bundles the index and the whole collection so that queries work offline. At 2,796
+records it is a download of about 30 MB that unpacks to about 215 MB in about 5,700 files; both
+grow with the collection. To install the current `main` instead, build the wheel from a checkout
+with `uv build --wheel` and install the file it writes to `dist/`.
 
 From brief to an editable Project:
 
@@ -189,9 +193,9 @@ os-optics-lens project yutong-2025-mirrorless-18-p2b --out work/p2b.project.json
 On Windows PowerShell, pass JSON requests with `--request FILE`. Outside an installed wheel,
 build an index from a checkout with `os-optics-lens index build --corpus . --out
 build/os-optics-lens-index.sqlite`, then pass `--index` to each command.
-[Retrieval](docs/RETRIEVAL.md) documents installation, the request and response formats, the
+[Retrieval](https://github.com/JunLin615/os-optics-lens/blob/main/docs/RETRIEVAL.md) documents installation, the request and response formats, the
 search semantics, the error codes and how to rebuild the index.
-[Index schema](docs/INDEX_SCHEMA.md) documents the index tables and build findings.
+[Index schema](https://github.com/JunLin615/os-optics-lens/blob/main/docs/INDEX_SCHEMA.md) documents the index tables and build findings.
 
 ## The endoscopic imaging batch
 
@@ -210,7 +214,7 @@ publication, its example and a SHA-256 of the transcribed table text.
 This source forces one decision the seed collection did not. A patent table states `nd` and `vd`, and
 two numbers do not define a dispersion curve, so **every glass is a constant index at the stated
 `nd`** and the records claim no colour correction. The stated `vd` is kept as a source fact and is
-not used. [Importing the endoscopic imaging batch](docs/ENDOSCOPIC_IMAGING_IMPORT.md) records the
+not used. [Importing the endoscopic imaging batch](https://github.com/JunLin615/os-optics-lens/blob/main/docs/ENDOSCOPIC_IMAGING_IMPORT.md) records the
 search, the conversion method, that material decision and the limits.
 
 ## Status and contributions
@@ -232,12 +236,12 @@ evidence extract beside the Project.
 | Accepted records | 11 (6 main camera, 5 ultrawide) |
 | Deferred, with a reason | 11 |
 
-[Phone main-camera and ultrawide modules](docs/PHONE_MODULE_INTAKE.md) records the transcription
+[Phone main-camera and ultrawide modules](https://github.com/JunLin615/os-optics-lens/blob/main/docs/PHONE_MODULE_INTAKE.md) records the transcription
 rules, the material and aperture models, the field evidence, the verification run and the limits.
 
-Use [ARCHITECTURE.md](ARCHITECTURE.md) for the design, [AGENTS.md](AGENTS.md) for repository rules,
-and [CONTRIBUTING.md](CONTRIBUTING.md) for proposals, single-record contributions and batch intake.
-The project uses the [MIT License](LICENSE).
+Use [ARCHITECTURE.md](https://github.com/JunLin615/os-optics-lens/blob/main/ARCHITECTURE.md) for the design, [AGENTS.md](https://github.com/JunLin615/os-optics-lens/blob/main/AGENTS.md) for repository rules,
+and [CONTRIBUTING.md](https://github.com/JunLin615/os-optics-lens/blob/main/CONTRIBUTING.md) for proposals, single-record contributions and batch intake.
+The project uses the [MIT License](https://github.com/JunLin615/os-optics-lens/blob/main/LICENSE).
 
 ## The phone-telephoto collection
 
@@ -253,18 +257,18 @@ Project.
 | Accepted records | 7 straight telephoto modules |
 | Deferred, with a reason | 15 (13 near-duplicate variants, 2 with two aperture stops) |
 
-[Phone telephoto modules](docs/PHONE_TELEPHOTO_INTAKE.md) records the transcription rules, the stop
+[Phone telephoto modules](https://github.com/JunLin615/os-optics-lens/blob/main/docs/PHONE_TELEPHOTO_INTAKE.md) records the transcription rules, the stop
 and tolerance decisions, the field evidence, the verification run and the limits. Folded periscope
 designs are out of scope for the surface-table format.
 
 ## Data sources and acknowledgments
 
-The initial prescription records are derived from Nathan Hagen's [LensLibrary](https://github.com/nzhagen/LensLibrary), using [revision `86b2c0ca`](https://github.com/nzhagen/LensLibrary/tree/86b2c0cac5a67e2112d58518230c4d8728154f4e). Thanks to Nathan Hagen for compiling and sharing the collection. See the [LensLibrary MIT notice](licenses/LensLibrary-MIT.txt) for the upstream copyright and license. The records identify the library inputs used for conversion.
+The initial prescription records are derived from Nathan Hagen's [LensLibrary](https://github.com/nzhagen/LensLibrary), using [revision `86b2c0ca`](https://github.com/nzhagen/LensLibrary/tree/86b2c0cac5a67e2112d58518230c4d8728154f4e). Thanks to Nathan Hagen for compiling and sharing the collection. See the [LensLibrary MIT notice](https://github.com/JunLin615/os-optics-lens/blob/main/licenses/LensLibrary-MIT.txt) for the upstream copyright and license. The records identify the library inputs used for conversion.
 
 The telescope and observation collection draws on MIL-HDBK-141 (a US Government work in the public
 domain), on US10527839B2 and on the MIT-licensed [optiland](https://github.com/optiland/optiland)
 sample designs. Each record states its own attribution and redistribution basis; the [collection
-README](records/telescope-observation/README.md) lists the sources and the exact revision read.
+README](https://github.com/JunLin615/os-optics-lens/blob/main/records/telescope-observation/README.md) lists the sources and the exact revision read.
 
 The LensLibrary notice must stay with the converted records in any distribution. The repository's
-own [MIT License](LICENSE) covers its code and documentation.
+own [MIT License](https://github.com/JunLin615/os-optics-lens/blob/main/LICENSE) covers its code and documentation.
