@@ -519,17 +519,43 @@ flexible targets, shortfalls and unknowns apart.
 | `FACT_MISSING` | the configuration has no such fact. `details.available_alternatives` lists related facts, which are never substituted |
 | `CONDITIONS_DIFFER` | no entry has the requested conditions. `details` shows `expected` vs `actual` for the nearest entry, or `present: false` for a member it does not state (spectrum members as `spectrum.<member>`) |
 | `AMBIGUOUS_FACTS` | several entries match. Pin more conditions or use `select` |
-| `DISCOVERY_ONLY` | the fact, or an object along or under the compared path, is discovery-only (e.g. `spectrum.sampling_span_nm`) |
+| `DISCOVERY_ONLY` | the requested fact is discovery-only by definition (`spectrum.sampling_span_nm`), whether or not the configuration has it, or a present object along or under the compared path is marked `eligible_for: DISCOVERY_ONLY` |
 | `COMPARISON_ONLY` | the request explicitly names a [historical source comparison](#provenance-checks) |
 | `COVERAGE_UNCONFIRMED` | `spectrum.continuous_coverage_nm` is not CONFIRMED or SOURCE_STATED |
 | `SAMPLING_DIFFERS` | `required_sampled_field_fractions` differs from the fact's `sampled_field_fractions`, or the fact states none |
 | `SAMPLING_UNSPECIFIED` | eligible values for an unpinned target or preference have different grids |
-| `STOP_NOT_ELIGIBLE` | a stop-dependent fact on a Project whose stop does not block light |
+| `STOP_NOT_ELIGIBLE` | the configuration has the stop-dependent fact, but its Project's stop does not block light. `details.state` gives the stop state |
 | `EVIDENCE_MISSING` | evidence is required and the fact (or every method) has no source |
 | `EVIDENCE_UNRESOLVED` | a source exists but does not resolve in the index (file, sha256 or section) |
 | `VALUE_MISSING` | the value at the predicate path is null or absent |
 | `VALUE_TYPE` | the value's type does not fit the operator |
 | `PREFERENCE_NOT_COMPARABLE` | a preference value exists only under other conditions (e.g. other cost weights) |
+
+### Reason precedence
+
+One request can fail several checks at once. The reason reported is the first that applies, in
+this order, for every form: shorthand and fixture constraints, targets, shorthand and fixture
+preferences.
+
+1. **Request guards.** They depend only on the requested fact or path, so no record could
+   answer the request. `COMPARISON_ONLY` comes first, then `DISCOVERY_ONLY` for a fact that is
+   discovery-only by definition. A constraint is guarded as a whole when its scope, or every one
+   of its predicate paths, reaches such a fact. Otherwise each predicate is guarded in step 4.
+2. **Presence.** A configuration without the requested fact (the constraint's scope or metric
+   entry, or the fact of a target or preference) is `FACT_MISSING`, whatever its stop state. No
+   stop repair would make it answerable.
+3. **Record-state guards on the present fact.** `STOP_NOT_ELIGIBLE` comes first, with the stop
+   state in `details`. Then come `CONDITIONS_DIFFER`, `AMBIGUOUS_FACTS`, a `DISCOVERY_ONLY`
+   marker on the fact, `SAMPLING_DIFFERS` and `EVIDENCE_MISSING`/`EVIDENCE_UNRESOLVED`.
+4. **Predicate paths inside the fact**, in the same order. The path's request guards come
+   first. The stop gate applies only when the value at the path is present, so an absent or null
+   value is never `STOP_NOT_ELIGIBLE`. Then come a `DISCOVERY_ONLY` marker or
+   `COVERAGE_UNCONFIRMED` along the path. The operator's checks follow: `VALUE_MISSING`,
+   `VALUE_TYPE` and the evidence of source operators. Last, `STOP_MATCH_NOT_SUPPORTED` covers a
+   match that the stop cannot support.
+
+So `FACT_MISSING` means that the record cannot answer the question. `STOP_NOT_ELIGIBLE` means
+that the record has the value but its stop does not allow the value to be used.
 
 ### Stop gates
 
@@ -544,15 +570,18 @@ stop-dependent fact inside it. For a predicate that reaches a stop-dependent fac
 with `requires_blocking_stop: true`:
 
 The configuration must have a blocking stop. Otherwise the result is `UNCONFIRMED` with reason
-`STOP_NOT_ELIGIBLE`. When the stop is eligible, evaluate the requested fact with its own
-conditions and evidence requirements. Targets and preferences use the same eligibility check.
+`STOP_NOT_ELIGIBLE`, provided the configuration has the fact. A configuration without the fact is
+`FACT_MISSING` (see [Reason precedence](#reason-precedence)). When the stop is eligible, evaluate
+the requested fact with its own conditions and evidence requirements. Targets and preferences use
+the same eligibility check.
 `fields` reports `stop_dependent` per key, and the `stop_state` facet shows the Project stop state.
 
 ### Coverage versus discovery span
 
 - `spectrum.sampling_span_nm` is the span of the sampled design wavelengths. The `band` facet and
-  the `spectral_span` filter use it, and it is marked `DISCOVERY_ONLY`. A hard constraint on it,
-  in any form, is UNCONFIRMED `DISCOVERY_ONLY`.
+  the `spectral_span` filter use it, and it is marked `DISCOVERY_ONLY`. A hard constraint,
+  target or preference on it, in any form, is UNCONFIRMED `DISCOVERY_ONLY`, even on a
+  configuration without sampled wavelengths.
 - `spectrum.continuous_coverage_nm` is established coverage. `covers_interval [a, b]` matches
   only when its state is CONFIRMED and it contains [a, b]; a source-stated coverage never confirms it. Otherwise the result
   is `COVERAGE_UNCONFIRMED`, with the sampling span shown for information.
