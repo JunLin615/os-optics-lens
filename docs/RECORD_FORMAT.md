@@ -458,8 +458,8 @@ Every constraint of a query is evaluated against one view. A record never matche
 different configurations satisfy different constraints.
 
 A reader of `record.json` resolves the view before it reads a configuration-dependent section.
-When the entries state `conjugate`, `design` has no record-wide conjugate, and each configuration
-has its own. For example, a zoom position focused at infinity is `INFINITE_TO_FINITE` and the
+An entry's `conjugate` replaces any record-wide `design.conjugate`; a configuration that has
+neither has no conjugate. For example, a zoom position focused at infinity is `INFINITE_TO_FINITE` and the
 same position focused at 2 m is `FINITE_TO_FINITE`. Compare an outcome for one configuration
 with facts from that configuration's view only.
 

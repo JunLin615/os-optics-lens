@@ -177,7 +177,8 @@ class PerConfigurationConjugate(unittest.TestCase):
         corpus = helpers.SynthCorpus(root)
         project = helpers.minimal_project([{"configuration_id": "Infinity"}, {"configuration_id": "Focus1m"}])
         cls.record = corpus.add("focus", project=project, mutate=focus_configurations)
-        assert "conjugate" not in cls.record["design"]
+        if "conjugate" in cls.record["design"]:
+            raise RuntimeError("the synthetic record must state conjugate only per configuration")
         index_path = Path(cls._tmp.name) / "index.sqlite"
         build_index(root, index_path)
         cls.index = open_index(index_path)
