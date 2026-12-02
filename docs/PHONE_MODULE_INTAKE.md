@@ -140,9 +140,9 @@ largest traced field. `patent-us10247911b2-ex03` keeps the earlier derivation (f
 7 % allowance): every enlargement tried either fails the body check or stops the chief ray at
 0.7 of the half-field, which the earlier apertures pass.
 
-No record has an error-severity finding. Three carry informational edge-thickness notes and one
-(`patent-us10247911b2-ex03`) a warning-level thick edge on its first element, all listed in the
-record's `validation.solids_findings`. The apertures are a **mechanical estimate**, flagged
+No record has an error-severity finding. Four carry informational edge-thickness notes (`ex01`,
+`ex03`, `ex08` and `ex09` of US10247911B2), and `patent-us10247911b2-ex03` also has a warning-level
+thick edge on its first element; all are listed in the record's `validation.solids_findings`. The apertures are a **mechanical estimate**, flagged
 `CLEAR_APERTURES_DERIVED`; a drawing from the manufacturer would supersede them. The outermost field
 is partly vignetted, as in a real module, but the exact vignetting is not asserted.
 
