@@ -81,7 +81,11 @@ checkout: a `.lens` reader that emits a `csv-surface-table/1` file, and the engi
 5. **Place the sources and the image plane.** Three on-axis sources at the C, d and F lines,
    100 mm before the first surface, and one observation plane where the last thickness puts the
    image. The file's air wavelengths are converted once to vacuum by the engine's air model, so
-   the Project carries 486.266178, 587.721866 and 656.450688 nm.
+   the Project carries 486.266178, 587.721866 and 656.450688 nm. Each surface-sequence model
+   declares the band 486.266–656.451 nm: the outermost source wavelengths rounded outward to
+   0.001 nm, so the Project's own F and C sources lie inside it. Revision 1 rounded the converted
+   limits inward (486.267–656.45 nm), and `os-optics` reported the F and C results
+   `OUT_OF_MODEL_SCOPE`; revision 2 widens only the declared band (#144).
 
 ## Verification
 

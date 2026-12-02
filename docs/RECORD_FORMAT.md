@@ -98,6 +98,10 @@ interpret it. Source targets and side-by-side numerical comparisons belong to co
 - `wavelength_precision` — states that these are computational values at full precision, so a
   reviewer may pass them to the engine unchanged; rounding in this document or in prose is for
   display only.
+- Every source wavelength the Project configures lies inside the `valid_band_nm` of each optical
+  model it declares. `os-optics` reports light outside a model's band as `OUT_OF_MODEL_SCOPE`, so
+  a band rounded inward past the Project's own sources marks their results out of scope. Round a
+  converted model band outward, within the bands of the materials it uses.
 - `sampling_span_nm` gives the minimum and maximum of the sampled wavelengths for discovery.
   The bounds coincide for a Project with one sample. The legacy seed records retain
   `SPAN_OF_STATED_SAMPLING_WAVELENGTHS` and `SINGLE_WAVELENGTH_BAND` labels. The latter used a
