@@ -112,7 +112,18 @@
    "value": 45.8494,
    "basis": "DERIVED",
    "eligible_for": "DISCOVERY_ONLY",
-   "definition": "Twice the traced image height at the outer modelled field; the difference from the paraxial height is the modelled distortion. Geometric coverage remains unconfirmed."
+   "definition": "Twice the traced image height at the outer modelled field; the difference from the paraxial height is the modelled distortion. Geometric coverage remains unconfirmed.",
+   "trace_conditions": {
+    "provenance": "HISTORICAL",
+    "project_revision": 1,
+    "project_sha256": "5d52b66fe38ee8b587d1d3e8b051ec776f437fef294cadf2083f7ef7868354b8",
+    "wavelength_nm": 587.5618,
+    "wavelength_medium": "air",
+    "paraxial_reference_efl_mm": 130.95671288585947,
+    "traced_by": "the FlareSim intake tool's chief ray, aimed at the stop centre and traced through the revision 1 Project; the tool is not in this repository",
+    "retraced_at_project_wavelengths": false,
+    "note": "The traced image-circle estimate keeps its revision 1 value; it was not re-traced at the vacuum d line this revision configures."
+   }
   },
   "basis": "The corpus states no image format. The field is the angle the series full frame diagonal (43.2666 mm) subtends at the stated focal length, so the image circle is that diagonal seen through the lens.",
   "format_basis": "NOT_STATED by the source; no format facet is claimed. The series scopes its inputs to full frame photography lenses, which supplies the modelled field diagonal only."
@@ -215,15 +226,30 @@
   "basis_note": "DERIVED: the angle the series full frame diagonal (43.2666 mm) subtends at the stated focal length; the source states no format",
   "projection": "RECTILINEAR",
   "verification": {
-   "state": "MATCHED",
-   "basis": "MATCHED when the chief ray of every declared field reaches the image plane; the difference from the paraxial height is the modelled distortion",
-   "wavelength_aggregation": "every sampling wavelength traced separately",
+   "state": "NOT_CHECKED",
+   "basis": "NOT_CHECKED at the vacuum sampling wavelengths this revision configures: the stop-centred chief-ray trace recorded under `historical` was made on the revision 1 Project at the air F, d and C lines and has not been repeated. os-optics 0.14.0 offers no stop-aimed chief-ray trace, and the chief ray of an os-optics run follows each field source's beam axis, a different ray, so a run does not repeat this check.",
    "wavelength_nm": [
     486.266176,
     587.721865,
     656.450687
    ],
-   "paraxial_reference": "image height = EFL * tan(theta) for a rectilinear projection"
+   "wavelength_medium": "vacuum",
+   "project_revision": 2,
+   "historical": {
+    "state": "MATCHED",
+    "basis": "MATCHED when the chief ray of every declared field reaches the image plane; the difference from the paraxial height is the modelled distortion",
+    "wavelength_aggregation": "every sampling wavelength traced separately",
+    "wavelength_nm": [
+     486.1327,
+     587.5618,
+     656.2725
+    ],
+    "paraxial_reference": "image height = EFL * tan(theta) for a rectilinear projection",
+    "wavelength_medium": "air",
+    "project_revision": 1,
+    "project_sha256": "5d52b66fe38ee8b587d1d3e8b051ec776f437fef294cadf2083f7ef7868354b8",
+    "traced_by": "the FlareSim intake tool's chief ray, aimed at the stop centre and traced through the revision 1 Project; the tool is not in this repository"
+   }
   }
  },
  "materials": {
@@ -720,7 +746,7 @@
   "solids_findings": [],
   "evidence_notes": [
    "The corpus states the design focal length as 130.95 mm; the engine gives 130.956732 mm.",
-   "The modelled field of 18.761 deg gives a paraxial image diameter estimate of 45.85 mm at 130.957 mm EFL."
+   "The modelled field of 18.761 deg gives a traced image diameter estimate of 45.85 mm at 130.957 mm EFL (the revision 1 chief-ray trace at the air d line, 587.5618 nm, not repeated at the vacuum d line this revision configures)."
   ]
  },
  "performance": [
@@ -731,7 +757,18 @@
    "value_percent": 2.5577,
    "definition": "signed radial distortion at the stated field angle: the traced chief ray's image height against the paraxial reference, positive outward",
    "reference_projection": "RECTILINEAR",
-   "condition": "nominal configuration, object at infinity, at the image plane the Project places"
+   "condition": "nominal configuration, object at infinity, at the image plane the Project places",
+   "trace_conditions": {
+    "provenance": "HISTORICAL",
+    "project_revision": 1,
+    "project_sha256": "5d52b66fe38ee8b587d1d3e8b051ec776f437fef294cadf2083f7ef7868354b8",
+    "wavelength_nm": 587.5618,
+    "wavelength_medium": "air",
+    "paraxial_reference_efl_mm": 130.95671288585947,
+    "traced_by": "the FlareSim intake tool's chief ray, aimed at the stop centre and traced through the revision 1 Project; the tool is not in this repository",
+    "retraced_at_project_wavelengths": false,
+    "note": "The distortion sample keeps its revision 1 value; it was not re-traced at the vacuum d line this revision configures."
+   }
   },
   {
    "metric": "distortion",
@@ -740,9 +777,20 @@
    "value_percent": 5.9641,
    "definition": "signed radial distortion at the stated field angle: the traced chief ray's image height against the paraxial reference, positive outward",
    "reference_projection": "RECTILINEAR",
-   "condition": "nominal configuration, object at infinity, at the image plane the Project places"
+   "condition": "nominal configuration, object at infinity, at the image plane the Project places",
+   "trace_conditions": {
+    "provenance": "HISTORICAL",
+    "project_revision": 1,
+    "project_sha256": "5d52b66fe38ee8b587d1d3e8b051ec776f437fef294cadf2083f7ef7868354b8",
+    "wavelength_nm": 587.5618,
+    "wavelength_medium": "air",
+    "paraxial_reference_efl_mm": 130.95671288585947,
+    "traced_by": "the FlareSim intake tool's chief ray, aimed at the stop centre and traced through the revision 1 Project; the tool is not in this repository",
+    "retraced_at_project_wavelengths": false,
+    "note": "The distortion sample keeps its revision 1 value; it was not re-traced at the vacuum d line this revision configures."
+   }
   }
  ],
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False)",
- "record_hash": "648c6fad9d480d19027b1ae65ae3749c7df240a7ea1962cf2593ec34cbf3ee83"
+ "record_hash": "b6820a98ebfca063eaff78faf72b207ec0d5ed1b23c9f8c899fef16d12f146b9"
 }

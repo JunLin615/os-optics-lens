@@ -198,13 +198,30 @@ Record revision 2 changes the wavelength data and leaves the geometry as it was:
   FlareSim records, EFL changes by at most 1.9e-5 relative, BFL by at most 2.3e-3 mm and the
   entrance-pupil f-number by at most 2.5e-5 relative. The Canon paraxial image-circle estimate,
   `2·EFL·tan(half field)`, follows the new EFL.
-- **Chief-ray samples.** The distortion samples and the traced image-circle estimates come from the
-  intake tool's own chief-ray trace. Where an `os-optics` run of the revision 1 Project reproduces a
-  stored value (distortion within 0.1 percentage points, image circle within 0.005 mm), the value
-  moves by the change in the run's d-line chief ray. That change is at most 0.0023 percentage
-  points, and it changes 194 of the 416 distortion samples in their last digit. The run's beam chief
-  ray does not reproduce 165 distortion samples or 97 of the 125 traced image-circle estimates,
-  because it is vignetted or leaves the prescription. Those values keep their revision 1 numbers.
+- **Field evidence.** The field check, the distortion samples and the traced image-circle estimates
+  come from the intake tool's own chief-ray trace, which aims each field's chief ray at the stop
+  centre. The tool is not in this repository. That trace was made on the revision 1 Project at the
+  air F, d and C lines, and this revision does not repeat it. `os-optics` 0.14.0 has no stop-aimed
+  chief-ray trace, and the chief ray of an `os-optics` run follows each field source's beam axis,
+  which is a different ray. Its image height differs from the stored samples by more than 1
+  percentage point of distortion in some records. The records therefore label each value by where
+  it comes from:
+  - **Field check.** `field.verification.state` is `NOT_CHECKED` at the vacuum wavelengths this
+    revision configures. The revision 1 result (`MATCHED`, at the air lines) is kept under
+    `field.verification.historical` with its wavelengths, Project revision and Project hash.
+  - **Traced values.** Every distortion sample and every traced image-circle estimate keeps its
+    revision 1 value and carries `trace_conditions`: `provenance: HISTORICAL`, the air d line
+    587.5618 nm, the revision 1 Project hash and the revision 1 EFL used as the paraxial reference.
+    The evidence note that quotes the traced estimate states the same conditions. Where that note
+    had called the traced estimate paraxial, it now says traced.
+  - **Paraxial values.** The paraxial image-circle estimate, `2·EFL·tan(half field)`, is
+    recomputed from this revision's EFL at the vacuum d line and carries `calculation_conditions`
+    (`provenance: PARAXIAL`). It is not a ray trace.
+
+  The wavelength change itself is small. Where an `os-optics` run reproduces a stored distortion
+  sample within 0.1 percentage points, moving to the vacuum d line changes the run's value by at most about
+  0.0023 percentage points. This is an estimate of the effect, not a re-trace, and no stored
+  value uses it.
 - **Image plane.** The plane stays where revision 1 placed it, at the paraxial focus of the
   wavelength it then configured. It now lies at most 2.3e-3 mm from the paraxial focus at the vacuum
   d line, well inside the depth of focus. Total track is unchanged.

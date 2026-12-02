@@ -271,6 +271,28 @@ Two checks sit beside the value and are **not** values:
 
 A missing value is left out. An unknown field leaves the field constraint unconfirmed.
 
+### Evidence carried over from an earlier revision
+
+A revision that changes a Project's wavelengths or geometry may keep evidence it did not recompute.
+Such evidence must state the conditions it was obtained under, and it must not be presented as a
+check of the current revision:
+
+- `field.verification.state` describes the current revision only. When a check was not repeated,
+  the state is `NOT_CHECKED`. The earlier result goes under `field.verification.historical`, with
+  its own `state`, `wavelength_nm`, `wavelength_medium`, `project_revision` and `project_sha256`.
+- A value kept from an earlier trace carries `trace_conditions` on the value itself:
+  - `provenance: HISTORICAL`;
+  - `project_revision` and `project_sha256` of the Project that was traced;
+  - `wavelength_nm` and `wavelength_medium`;
+  - any reference quantity it used, such as `paraxial_reference_efl_mm`;
+  - `traced_by`;
+  - `retraced_at_project_wavelengths: false`.
+- A value calculated from the current revision without a ray trace carries `calculation_conditions`
+  with `provenance: PARAXIAL`, the wavelength and the formula.
+
+These members are review evidence. They sit inside `verification`, which is a check member, or on
+`DERIVED` values that the retrieval projection does not admit, so they add no search facts.
+
 ## Provenance checks
 
 These legacy members hold source comparisons for contribution review. A constraint naming one
