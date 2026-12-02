@@ -2,7 +2,7 @@
   "schema": "opensci.lens.record",
   "record_schema_version": "1.0",
   "record_id": "patent-us9366845b2-ex13",
-  "record_revision": 1,
+  "record_revision": 2,
   "title": "7-element f/2.05 main-camera lens, 36.2° half field (US9366845B2 example 13)",
   "collection": {
     "collection_id": "phone-modules",
@@ -25,7 +25,7 @@
     },
     "evidence_extract": {
       "path": "records/phone-modules/patent-us9366845b2-ex13/evidence.json",
-      "sha256": "2794abf384cb40d724f6070658c3ba2e0be642503b2501b4e6b2ed1baa4eb424"
+      "sha256": "cebd6065dc7a5457e44a63cda09f84616518b67e7063003ee4d3ac62f3657d29"
     }
   },
   "design": {
@@ -62,7 +62,7 @@
   },
   "native_project": {
     "path": "records/phone-modules/patent-us9366845b2-ex13/project.json",
-    "sha256": "443727d5690a0544ccaebe2c4f985ad83aeb74bdabeca2181e427cab286b1fab",
+    "sha256": "31541a40283aa635fd6825fe80c0617ffdb20269d585bbf1ec0b3be70232e550",
     "engine_version": "0.14.0",
     "catalog_version": null,
     "instance_id": "LENS",
@@ -109,7 +109,7 @@
   },
   "conversion": {
     "source_format": "csv-surface-table/1",
-    "source_sha256": "af5601b773bec4ffc0ac96ce7566cf6344edd79fadab88dc6609c4c2e948eec2",
+    "source_sha256": "830e810df0c80c4a8eb86ec10ef5066f4ca76e0acadc97c5f05a22446265edf3",
     "source_sha256_method": "SHA-256 over the surface table imported into the engine, UTF-8; the Project's unit display name carries the same digest.",
     "intermediate_sha256": null,
     "image_plane_z_mm": 6.529,
@@ -182,6 +182,18 @@
       "basis": "SOURCE_STATED",
       "definition": "Image-space f-number as printed for the example",
       "system_aperture": true
+    },
+    "entrance_pupil_f_number": {
+      "value": 2.052555191997202,
+      "basis": "PROJECT_DERIVED",
+      "conditions": {
+        "method": "axial_paraxial_clear_apertures",
+        "convention": "efl_over_admitted_entrance_pupil_diameter",
+        "conjugate": "infinite_to_finite",
+        "field": "on_axis",
+        "wavelength_nm": 587.7200640456302
+      },
+      "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
     },
     "stop_opening_diameter_mm": {
       "value": 2.1342,
@@ -349,7 +361,7 @@
     },
     {
       "code": "CLEAR_APERTURES_DERIVED",
-      "description": "The publication states no clear apertures. Each semi-diameter is derived from the traced beam envelope at 0, 0.5 and 0.7 of the stated half-field with a 7 % mechanical allowance, and is capped where the aspheric polynomial stops being physically usable."
+      "description": "The publication states no clear apertures. Each semi-diameter is derived from the traced imaging-beam envelope over 0 to 1.0 of the stated half-field with a 2 % mechanical allowance and is capped where the aspheric polynomial stops being physically usable (slope beyond 72°). The stop and the aperture that limits the axial beam keep their solved values, so the f-number is unchanged. An element whose full envelope the Engine's body checks refuse is enlarged only as far as they accept. L6 is enlarged only part of the way. With os-optics 0.14.0 the full-field chief ray reaches the image through every surface in order."
     }
   ],
   "unsupported_constructs": [],
@@ -366,6 +378,6 @@
       "Stop opening solved to 2.134200 mm so the modelled f-number reproduces the printed value."
     ]
   },
-  "record_hash": "3729904c00b0f1c17b5e7f812c409fa697f16989533be6709858705a8382ab24",
+  "record_hash": "7d04e52419d271c6bcda5c0f94c4de879f311c7f49f232463b41ad657abe442e",
   "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline."
 }

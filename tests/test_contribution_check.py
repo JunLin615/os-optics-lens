@@ -1,12 +1,21 @@
 """Regression tests for the contribution gate's record selection and metric checks."""
 
+import argparse
 import copy
 import importlib.util
+import json
+import os
+import random
+import subprocess
+import sys
 import tempfile
+import textwrap
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest import mock
 
-from test_build_foundation import SynthCorpus
+from test_build_foundation import SynthCorpus, minimal_project
 
 from os_optics_lens import query
 from os_optics_lens.build import build_index
@@ -38,10 +47,36 @@ class ContributionCheck(unittest.TestCase):
         cls.seed = next(record for record in cls.records if record.record_id == "intake-sample")
 
     def test_change_selects_record_and_detection_changes_select_all(self):
-        self.assertEqual(check_intake.selected_records(self.records, {self.seed.project_path}), [self.seed])
-        self.assertEqual(check_intake.selected_records(self.records, {self.seed.file}), [self.seed])
-        self.assertEqual(check_intake.selected_records(self.records, {"CONTRIBUTING.md"}), [])
-        self.assertEqual(check_intake.selected_records(self.records, {"src/os_optics_lens/build.py"}), self.records)
+        select = check_intake.selected_records
+        self.assertEqual(select(self.records, {self.seed.project_path}), [self.seed])
+        self.assertEqual(select(self.records, {self.seed.file}), [self.seed])
+        self.assertEqual(select(self.records, {"CONTRIBUTING.md"}), [])
+        self.assertEqual(select(self.records, None), self.records)
+        for path in ("scripts/check_intake.py", ".github/workflows/intake.yml"):
+            self.assertEqual(select(self.records, {path}), self.records, path)
+
+    def test_package_changes_select_all_only_when_the_check_can_load_them(self):
+        select = check_intake.selected_records
+        executed = [f"src/os_optics_lens/{name}" for name in (
+            "__init__.py", "canonical.py", "corpus.py", "errors.py", "normalize.py", "paraxial_aperture.py",
+            "project_facts.py", "vocabulary.py", "vocabulary.json", "new-package-data.json",
+        )]
+        for path in executed:
+            self.assertEqual(select(self.records, {path}), self.records, path)
+            self.assertIsNotNone(check_intake.full_sweep_reason({path}), path)
+        retrieval_only = [f"src/os_optics_lens/{name}" for name in (
+            "query.py", "evaluate.py", "cli.py", "build.py", "store.py", "output.py", "semantics.py",
+            "__main__.py", "help/request.md", "help/new-topic.md", "_data/index.sqlite", "new_module.py",
+        )]
+        for path in retrieval_only:
+            self.assertIsNone(check_intake.full_sweep_reason({path}), path)
+            self.assertEqual(select(self.records, {path}), [], path)
+            self.assertEqual(select(self.records, {path, self.seed.project_path}), [self.seed], path)
+
+    def test_unknown_closure_keeps_the_full_sweep(self):
+        with mock.patch.object(check_intake, "intake_closure", return_value=None):
+            self.assertEqual(check_intake.selected_records(self.records, {"src/os_optics_lens/query.py"}),
+                             self.records)
 
     def test_tampered_numeric_value_and_air_wavelength_are_rejected(self):
         record = copy.deepcopy(self.seed)
@@ -261,6 +296,277 @@ class ParaxialApertureCheck(unittest.TestCase):
         self.corpus.rewrite("synth", "axial", record)
         findings = check_intake.run(self.root, None)["findings"]
         self.assertIn("PARAXIAL_F_NUMBER_UNCONFIRMED", {f["code"] for f in findings})
+
+
+CHECK_SCRIPT = Path(check_intake.__file__).resolve()
+REPOSITORY = CHECK_SCRIPT.parents[1]
+
+PYPROJECT = textwrap.dedent("""\
+    [build-system]
+    requires = ["hatchling>=1.27"]
+    build-backend = "hatchling.build"
+
+    [project]
+    name = "os-optics-lens"
+    version = "0.1.0"
+    description = "Local retrieval."
+    readme = "README.md"
+    requires-python = ">=3.10"
+    dependencies = []
+    classifiers = ["Programming Language :: Python :: 3"]
+
+    [project.scripts]
+    os-optics-lens = "os_optics_lens.cli:main"
+
+    [tool.hatch.build.targets.wheel.hooks.custom]
+    path = "hatch_build.py"
+    """)
+
+
+def edit(text: str, old: str, new: str) -> str:
+    assert old in text, old
+    return text.replace(old, new, 1)
+
+
+class PyprojectTrigger(unittest.TestCase):
+    METADATA_ONLY = {
+        "urls": PYPROJECT + '\n[project.urls]\nHomepage = "https://example.org"\n',
+        "classifiers": edit(PYPROJECT, 'classifiers = ["Programming Language :: Python :: 3"]',
+                            'classifiers = ["Programming Language :: Python :: 3", "Typing :: Typed"]'),
+        "version": edit(PYPROJECT, 'version = "0.1.0"', 'version = "0.2.0"'),
+        "description": edit(PYPROJECT, '"Local retrieval."', '"Offline retrieval."'),
+        "readme": edit(PYPROJECT, 'readme = "README.md"', 'readme = "docs/README.md"'),
+        "keywords, authors and maintainers": edit(
+            PYPROJECT, 'dependencies = []',
+            'dependencies = []\nkeywords = ["optics"]\nauthors = [{name = "A"}]\nmaintainers = [{name = "B"}]'),
+        "comment and layout": "# packaging\n" + PYPROJECT.replace(" = ", "="),
+    }
+    INTERPRETING = {
+        "dependencies": edit(PYPROJECT, "dependencies = []", 'dependencies = ["numpy"]'),
+        "requires-python": edit(PYPROJECT, '">=3.10"', '">=3.11"'),
+        "name": edit(PYPROJECT, 'name = "os-optics-lens"', 'name = "lens"'),
+        "scripts": edit(PYPROJECT, '"os_optics_lens.cli:main"', '"os_optics_lens.query:main"'),
+        "build system": edit(PYPROJECT, '"hatchling>=1.27"', '"hatchling>=1.28"'),
+        "build hook": edit(PYPROJECT, 'path = "hatch_build.py"', 'path = "build_hook.py"'),
+        "dynamic": edit(PYPROJECT, 'version = "0.1.0"', 'dynamic = ["version"]'),
+        "metadata with a dependency": edit(
+            PYPROJECT.replace('version = "0.1.0"', 'version = "0.2.0"'), "dependencies = []", 'dependencies = ["x"]'),
+    }
+
+    def test_metadata_only_diffs_do_not_require_the_sweep(self):
+        for label, text in self.METADATA_ONLY.items():
+            self.assertTrue(check_intake.pyproject_metadata_only(PYPROJECT, text), label)
+            self.assertTrue(check_intake.pyproject_metadata_only(text, PYPROJECT), label)
+
+    def test_other_diffs_parse_failures_and_missing_sides_keep_the_sweep(self):
+        for label, text in self.INTERPRETING.items():
+            self.assertFalse(check_intake.pyproject_metadata_only(PYPROJECT, text), label)
+        self.assertFalse(check_intake.pyproject_metadata_only(PYPROJECT, PYPROJECT + "[project\n"))
+        self.assertFalse(check_intake.pyproject_metadata_only(None, PYPROJECT))
+        self.assertFalse(check_intake.pyproject_metadata_only(PYPROJECT, None))
+        with mock.patch.dict(sys.modules, {"tomllib": None}):
+            self.assertFalse(check_intake.pyproject_metadata_only(PYPROJECT, self.METADATA_ONLY["urls"]))
+
+    def test_base_commit_decides_the_pyproject_trigger(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            root = Path(scratch)
+
+            def git(*args):
+                subprocess.run(["git", "-C", str(root), "-c", "user.name=Lens", "-c", "user.email=lens@example.org",
+                                *args], check=True, capture_output=True)
+
+            git("init", "-q")
+            (root / "pyproject.toml").write_text(PYPROJECT, encoding="utf-8")
+            git("add", "pyproject.toml")
+            git("commit", "-q", "-m", "base")
+            changed = {"pyproject.toml"}
+            (root / "pyproject.toml").write_text(self.METADATA_ONLY["urls"], encoding="utf-8")
+            self.assertEqual(check_intake.changed_paths(root, "HEAD"), changed)
+            self.assertIsNone(check_intake.full_sweep_reason(changed, root, "HEAD"))
+            self.assertIsNotNone(check_intake.full_sweep_reason(changed, root, None))
+            (root / "pyproject.toml").write_text(self.INTERPRETING["dependencies"], encoding="utf-8")
+            self.assertIn("pyproject.toml", check_intake.full_sweep_reason(changed, root, "HEAD"))
+            (root / "pyproject.toml").unlink()
+            self.assertIsNotNone(check_intake.full_sweep_reason(changed, root, "HEAD"))
+
+
+class ImportClosure(unittest.TestCase):
+    def test_closure_follows_imports_inside_functions_and_skips_unused_modules(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            root = Path(scratch)
+            files = {
+                "pkg/__init__.py": "",
+                "pkg/top.py": "def run():\n    from .lazy import helper\n    return helper()\n",
+                "pkg/lazy.py": "from . import leaf\nfrom pkg.leaf import VALUE as helper\n",
+                "pkg/leaf.py": "VALUE = 1\n",
+                "pkg/unused.py": "raise RuntimeError('never imported')\n",
+                "pkg/sub/__init__.py": "",
+                "check.py": "import sys, pathlib\nsys.path.insert(0, str(pathlib.Path(__file__).parent))\n"
+                            "from pkg.top import run\n",
+            }
+            for name, text in files.items():
+                (root / name).parent.mkdir(parents=True, exist_ok=True)
+                (root / name).write_text(text, encoding="utf-8")
+            closure = check_intake.import_closure(root / "check.py", "pkg", root)
+            self.assertEqual(closure, {"pkg/__init__.py", "pkg/top.py", "pkg/lazy.py", "pkg/leaf.py"})
+            (root / "pkg/leaf.py").write_text("raise SyntaxError\n(", encoding="utf-8")
+            self.assertIsNone(check_intake.import_closure(root / "check.py", "pkg", root))
+
+    @unittest.skipUnless(importlib.util.find_spec("os_optics"), "native contribution tests require os-optics")
+    def test_closure_contains_every_module_a_native_check_loads(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            root = Path(scratch)
+            SynthCorpus(root).add("axial", project=axial_project(), with_evidence=False)
+            probe = ("import json, sys\n"
+                     f"sys.path[:0] = [{str(REPOSITORY)!r}, {str(REPOSITORY / 'src')!r}]\n"
+                     "from scripts import check_intake\n"
+                     f"report = check_intake.run(check_intake.Path({scratch!r}), None)\n"
+                     "assert report['projects_checked'] == 1 and report['projects'][0]['configurations']\n"
+                     "print(json.dumps(sorted(m.__file__ for n, m in sys.modules.items()\n"
+                     "    if n.split('.')[0] == 'os_optics_lens' and getattr(m, '__file__', None))))\n")
+            output = subprocess.run([sys.executable, "-I", "-c", probe], check=True, capture_output=True, text=True)
+        loaded = {Path(name).resolve().relative_to(REPOSITORY).as_posix() for name in json.loads(output.stdout)}
+        self.assertIn("src/os_optics_lens/paraxial_aperture.py", loaded)
+        self.assertLessEqual(loaded, check_intake.intake_closure())
+        self.assertFalse({"src/os_optics_lens/query.py", "src/os_optics_lens/cli.py"} & check_intake.intake_closure())
+
+
+class Sharding(unittest.TestCase):
+    def test_shards_are_disjoint_complete_balanced_and_stable(self):
+        rng = random.Random(151)
+        for size in (0, 1, 2, 7, 25, 64):
+            records = [SimpleNamespace(record_id=f"record-{rng.randrange(10**6):06d}-{n}") for n in range(size)]
+            for count in (1, 2, 3, 8, 30):
+                shards = [check_intake.shard_records(records, index, count) for index in range(1, count + 1)]
+                ids = [record.record_id for shard in shards for record in shard]
+                self.assertEqual(len(ids), size)
+                self.assertEqual(set(ids), {record.record_id for record in records})
+                sizes = [len(shard) for shard in shards]
+                self.assertLessEqual(max(sizes) - min(sizes), 1, (size, count))
+                shuffled = rng.sample(records, len(records))
+                self.assertEqual([check_intake.shard_records(shuffled, index, count) for index in range(1, count + 1)],
+                                 shards)
+        ordered = [SimpleNamespace(record_id=name) for name in ("e", "a", "d", "b", "c")]
+        self.assertEqual([r.record_id for r in check_intake.shard_records(ordered, 2, 2)], ["b", "d"])
+
+    def test_shard_argument(self):
+        self.assertEqual(check_intake.parse_shard("3/8"), (3, 8))
+        self.assertEqual(check_intake.parse_shard("1/1"), (1, 1))
+        for text in ("0/8", "9/8", "8", "a/b", "1/0", "-1/2", ""):
+            with self.assertRaises(argparse.ArgumentTypeError, msg=text):
+                check_intake.parse_shard(text)
+
+    def test_merge_refuses_incomplete_or_inconsistent_shards(self):
+        def shard(index, count=2, records=("a",), selection=None, **extra):
+            projects = [{"record_id": record_id} for record_id in records]
+            return {"engine_version": check_intake.ENGINE_VERSION, "corpus_records": 2,
+                    "selection": selection or {"full_sweep": None, "records": 2},
+                    "shard": {"index": index, "count": count, "records": list(records)},
+                    "findings": [], "projects": projects, **extra}
+
+        merged = check_intake.merge_reports([shard(2, records=("b",)), shard(1)])
+        self.assertEqual([p["record_id"] for p in merged["projects"]], ["a", "b"])
+        self.assertNotIn("shard", merged)
+        bad = {
+            "missing shard": [shard(1)],
+            "repeated shard": [shard(1), shard(1, records=("b",))],
+            "count disagreement": [shard(1), shard(2, count=3, records=("b",))],
+            "selection disagreement": [shard(1), shard(2, records=("b",), selection={"full_sweep": "x", "records": 2})],
+            "record in two shards": [shard(1), shard(2)],
+            "record not reported": [shard(1), shard(2, records=())],
+            "unsharded report": [{**shard(1), "shard": None}],
+            "nothing": [],
+        }
+        for label, shards in bad.items():
+            with self.assertRaises(check_intake.MergeError, msg=label):
+                check_intake.merge_reports(shards)
+
+
+@unittest.skipUnless(importlib.util.find_spec("os_optics"), "native contribution tests require os-optics")
+class ShardedRun(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        scratch = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(scratch.cleanup)
+        cls.root = root = Path(scratch.name)
+        corpus = SynthCorpus(root)
+
+        def prepare(record):
+            record["collection"].update(source="Example Lab", attribution="Example Lab", redistribution="MIT")
+
+        def unknown_term(record):
+            prepare(record)
+            record["design"]["structure_tags"] = ["not-a-vocabulary-term"]
+
+        for name, radius in (("axial-a", "10"), ("axial-b", "9"), ("axial-c", "8"), ("axial-d", "7")):
+            corpus.add(name, project=axial_project(radius), with_evidence=False, mutate=prepare)
+        corpus.add("copy-1", project=minimal_project(), with_evidence=False, mutate=unknown_term)
+        corpus.add("copy-2", project=minimal_project(), with_evidence=False)
+        orphan = root / "records" / "synth" / "orphan"
+        orphan.mkdir()
+        (orphan / "project.json").write_text("{}", encoding="utf-8")
+        cls.serial = check_intake.run(root, None)
+        cls.shards = [check_intake.run(root, None, shard=(index, 3)) for index in (1, 2, 3)]
+
+    def test_serial_report_covers_the_fixture(self):
+        codes = {item["code"] for item in self.serial["findings"]}
+        self.assertLessEqual({"DUPLICATE_PROJECT", "UNKNOWN_TERM", "ORPHAN_PROJECT", "PROJECT_REFUSED"}, codes)
+        self.assertEqual(self.serial["projects_checked"], 6)
+        self.assertEqual(self.serial["selection"], {"full_sweep": "no comparison base", "records": 6})
+        self.assertTrue(any(c.get("paraxial_aperture", {}).get("samples")
+                            for p in self.serial["projects"] for c in p["configurations"]))
+
+    def test_corpus_level_findings_appear_in_exactly_one_shard(self):
+        corpus = load_corpus(self.root)
+        corpus_level = [f.to_dict() for f in [*corpus.findings, *check_intake.check_layout(self.root)]]
+        self.assertTrue(corpus_level)
+        for item in corpus_level:
+            owners = [shard["shard"]["index"] for shard in self.shards for other in shard["findings"] if other == item]
+            self.assertEqual(owners, [check_intake.CORPUS_SHARD], item)
+        duplicates = [item for item in self.serial["findings"] if item["code"] == "DUPLICATE_PROJECT"]
+        self.assertEqual(len(duplicates), 2)
+        for item in duplicates:
+            self.assertEqual(sum(other == item for shard in self.shards for other in shard["findings"]), 1)
+        self.assertEqual(sum(len(shard["findings"]) for shard in self.shards), len(self.serial["findings"]))
+        owned = [record_id for shard in self.shards for record_id in shard["shard"]["records"]]
+        self.assertEqual(sorted(owned), sorted(project["record_id"] for project in self.serial["projects"]))
+
+    def test_merged_shards_and_parallel_run_reproduce_the_serial_report(self):
+        expected = json.dumps(self.serial, indent=2)
+        self.assertEqual(json.dumps(check_intake.merge_reports(self.shards[::-1]), indent=2), expected)
+        self.assertEqual(json.dumps(check_intake.run(self.root, None, jobs=3), indent=2), expected)
+
+    def test_shard_without_selected_records_does_no_native_work(self):
+        with mock.patch.object(check_intake, "check_native", side_effect=AssertionError("engine called")):
+            reports = [check_intake.run(self.root, {"CONTRIBUTING.md"}, shard=(index, 2), jobs=4) for index in (1, 2)]
+        for report in reports:
+            self.assertEqual((report["projects_checked"], report["shard"]["records"]), (0, []))
+        self.assertEqual([any(item["code"] == "ORPHAN_PROJECT" for item in report["findings"]) for report in reports],
+                         [True, False])
+        self.assertEqual(check_intake.merge_reports(reports), check_intake.run(self.root, {"CONTRIBUTING.md"}))
+
+    def test_command_line_shards_merge_to_the_serial_report_bytes(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            out = Path(scratch)
+            env = {**os.environ, "PYTHONPATH": str(REPOSITORY / "src")}
+
+            def check(*args):
+                return subprocess.run([sys.executable, str(CHECK_SCRIPT), "--corpus", str(self.root), *args],
+                                      capture_output=True, text=True, env=env)
+
+            serial = check("--output", str(out / "serial.json"))
+            shards = [check("--shard", f"{index}/2", "--jobs", "2", "--output", str(out / f"shard-{index}.json"))
+                      for index in (1, 2)]
+            merged = check("--merge", str(out / "shard-2.json"), str(out / "shard-1.json"),
+                           "--output", str(out / "merged.json"))
+            incomplete = check("--merge", str(out / "shard-1.json"))
+            self.assertEqual(serial.returncode, 1, serial.stderr)
+            self.assertEqual([run.returncode for run in shards], [1, 1])
+            self.assertEqual(merged.returncode, 1, merged.stderr)
+            self.assertEqual((out / "merged.json").read_bytes(), (out / "serial.json").read_bytes())
+            self.assertEqual(merged.stdout, serial.stdout)
+            self.assertEqual(incomplete.returncode, 2)
+            self.assertIn("expected shards 1..2", incomplete.stderr)
 
 
 if __name__ == "__main__":

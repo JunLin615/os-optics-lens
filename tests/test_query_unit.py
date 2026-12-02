@@ -95,17 +95,20 @@ class Facets(unittest.TestCase):
             if mapping:
                 tags |= set(mapping.applications)
             mobile += "mobile_imaging" in tags
-        response = query.facets(INDEX, facets=["design_type", "application"], limit_per_facet=50)
+        response = query.facets(INDEX, facets=["design_type", "application"])
         check_bounds(self, response)
         result = response["result"]
         self.assertEqual(result["records"], len(records))
-        design_types = dict(map(tuple, result["facets"]["design_type"]["values"]))
-        applications = dict(map(tuple, result["facets"]["application"]["values"]))
-        self.assertEqual(design_types["camera_lens"], camera)
-        self.assertEqual(applications["mobile_imaging"], mobile)
-        self.assertGreaterEqual(mobile, 6)
         counts = [count for _, count in result["facets"]["design_type"]["values"]]
         self.assertEqual(counts, sorted(counts, reverse=True))
+        # Read each value's count in a scope that selects it, so the check does not depend on the
+        # value falling inside a facet window (#148).
+        for facet, value, expected in (("design_type", "camera_lens", camera), ("application", "mobile_imaging", mobile)):
+            with self.subTest(facet=facet, value=value):
+                scoped = query.facets(INDEX, {"facets": {facet: [value]}}, [facet])["result"]
+                self.assertEqual(scoped["records"], expected)
+                self.assertIn([value, expected], scoped["facets"][facet]["values"])
+        self.assertGreaterEqual(mobile, 6)
 
     def test_alias_filter_scope_and_more(self) -> None:
         by_alias = query.facets(INDEX, filters={"facets": {"application": ["Smartphone"]}}, facets=["design_type"])
@@ -141,16 +144,31 @@ class Fields(unittest.TestCase):
         check_bounds(self, response)
         result = response["result"]
         efl = result["fields"]["first_order.effective_focal_length_mm"]
-        expected = sum(1 for r in committed_records()
-                       if isinstance(r.get("first_order", {}).get("effective_focal_length_mm"), dict))
-        self.assertEqual(efl["records"], expected)
+        # Count from the configuration views the index projects, not from top-level sections only:
+        # a schema-1.1 record may state the fact only inside `configurations[]` (#148).
+        values: dict[str, list[float]] = {}
+        for config in INDEX.iter_configurations(with_view=True):
+            fact = config["view"].get("first_order", {}).get("effective_focal_length_mm")
+            if isinstance(fact, dict) and isinstance(fact.get("value"), (int, float)):
+                values.setdefault(config["record_id"], []).append(fact["value"])
+        self.assertEqual(efl["records"], len(values))
+        self.assertEqual((efl["min"], efl["max"]),
+                         (min(min(v) for v in values.values()), max(max(v) for v in values.values())))
+        # Independent of the projection: every record whose configuration entries state a
+        # Project-based EFL while the top level has none is counted.
+        project_bases = {"ENGINE_COMPUTED", "PROJECT_DERIVED", "PROJECT_DECLARED"}
+        configuration_only = {
+            r["record_id"] for r in committed_records()
+            if "effective_focal_length_mm" not in r.get("first_order", {})
+            and any(isinstance(e, dict) and (e.get("first_order", {}).get("effective_focal_length_mm") or {})
+                    .get("basis") in project_bases for e in r.get("configurations") or [])}
+        self.assertLessEqual(configuration_only, set(values))
         self.assertEqual((efl["unit"], efl["value_type"], efl["stop_dependent"]), ("mm", "number", False))
-        self.assertLessEqual(efl["min"], efl["max"])
         self.assertTrue(result["fields"]["performance.mtf_field_minimum"]["stop_dependent"])
         self.assertEqual(list(result["fields"]), sorted(result["fields"]))
         limited = query.fields(INDEX, limit=5)["result"]
         self.assertEqual(limited["returned"], 5)
-        self.assertEqual(limited["more"], len(result["fields"]) - 5)
+        self.assertEqual(limited["more"], result["returned"] + result["more"] - 5)
         scoped = query.fields(INDEX, filters={"record_ids": [P2B]}, prefix="performance.")["result"]
         self.assertTrue(all(k.startswith("performance.") for k in scoped["fields"]))
         self.assertEqual(scoped["records"], 1)
