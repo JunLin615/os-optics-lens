@@ -157,6 +157,78 @@ class ConfigurationSearch(unittest.TestCase):
         self.assertEqual(project["native_configuration_ids"], ["Wide", "Tele"])
 
 
+def focus_configurations(record: dict) -> None:
+    """Infinity focus and a 1 m focus. Only the entries state `conjugate`, and the last one differs."""
+    two_configurations(record)
+    infinity, focus = record["configurations"]
+    infinity["configuration_id"] = "Infinity"
+    focus.update(configuration_id="Focus1m", label="focused at 1 m", conjugate="FINITE_TO_FINITE")
+
+
+class PerConfigurationConjugate(unittest.TestCase):
+    """An entry's `conjugate` replaces `design.conjugate` (docs/RECORD_FORMAT.md, schema 1.1)."""
+
+    CONJUGATE = "design.conjugate"
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls._tmp = tempfile.TemporaryDirectory()
+        root = Path(cls._tmp.name) / "corpus"
+        corpus = helpers.SynthCorpus(root)
+        project = helpers.minimal_project([{"configuration_id": "Infinity"}, {"configuration_id": "Focus1m"}])
+        cls.record = corpus.add("focus", project=project, mutate=focus_configurations)
+        assert "conjugate" not in cls.record["design"]
+        index_path = Path(cls._tmp.name) / "index.sqlite"
+        build_index(root, index_path)
+        cls.index = open_index(index_path)
+        spec = importlib.util.spec_from_file_location("_yutong_reference_conjugate",
+                                                      ROOT / "tests/test_yutong_acceptance.py")
+        cls.reference = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.reference)
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        cls.index.close()
+        cls._tmp.cleanup()
+
+    def outcomes(self, value: str) -> dict:
+        """Production outcome per configuration for `design.conjugate eq value`."""
+        request = {"mode": "specification", "filters": {"record_ids": ["focus"]}, "include": ALL,
+                   "constraints": [{"id": "conjugate", "fact": self.CONJUGATE, "op": "eq", "value": value}]}
+        [candidate] = query.search(self.index, request)["result"]["candidates"]
+        produced = {candidate["configuration_id"]: candidate["outcome"]}
+        produced.update((o["configuration_id"], o["outcome"]) for o in candidate.get("other_configurations", []))
+        return produced
+
+    def test_views_carry_each_entry_conjugate(self) -> None:
+        views = {c["configuration_id"]: c["view"] for c in self.index.iter_configurations()}
+        self.assertEqual({cid: view["design"].get("conjugate") for cid, view in views.items()},
+                         {"Infinity": "INFINITE_TO_FINITE", "Focus1m": "FINITE_TO_FINITE"})
+        for cid, expected in (("Infinity", "INFINITE_TO_FINITE"), ("Focus1m", "FINITE_TO_FINITE")):
+            inspected = query.inspect(self.index, "focus", configuration=cid, fields=[self.CONJUGATE])["result"]
+            self.assertEqual(inspected["design"]["conjugate"], expected)
+            self.assertEqual(inspected["fields"][self.CONJUGATE]["value"], expected)
+        rows = query.compare(self.index, ["focus@Infinity", "focus@Focus1m"], fields=[self.CONJUGATE])["result"]["rows"]
+        self.assertEqual([v["value"] for v in rows[0]["values"]], ["INFINITE_TO_FINITE", "FINITE_TO_FINITE"])
+        response = query.search(self.index, {"mode": "starting_point", "filters": {
+            "record_ids": ["focus"], "facets": {"conjugate": ["finite_to_finite"]}},
+            "targets": [{"fact": EFL, "target": 50, "tolerance": 60}]})
+        self.assertEqual([c["configuration_id"] for c in response["result"]["candidates"]], ["Focus1m"])
+
+    def test_search_and_reference_agree_per_configuration(self) -> None:
+        views = {c["configuration_id"]: c["view"] for c in self.index.iter_configurations()}
+        for value, expected in (("INFINITE_TO_FINITE", {"Infinity": "MATCH", "Focus1m": "DOES_NOT_MATCH"}),
+                                ("FINITE_TO_FINITE", {"Infinity": "DOES_NOT_MATCH", "Focus1m": "MATCH"})):
+            with self.subTest(value=value):
+                self.assertEqual(self.outcomes(value), expected)
+                constraint = {"id": "conjugate", "scope": ["design"],
+                              "predicates": [{"path": "conjugate", "op": "eq", "value": value}]}
+                self.assertEqual({cid: self.reference.evaluate(view, constraint) for cid, view in views.items()},
+                                 expected)
+                # A reader of record.json that ignores the configuration views has no conjugate.
+                self.assertEqual(self.reference.evaluate(self.record, constraint), "UNCONFIRMED")
+
+
 class ConfigurationBuildErrors(unittest.TestCase):
     def test_unmapped_and_unknown_fail_the_build(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
