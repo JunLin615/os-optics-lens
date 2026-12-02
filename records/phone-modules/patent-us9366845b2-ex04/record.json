@@ -2,7 +2,7 @@
   "schema": "opensci.lens.record",
   "record_schema_version": "1.0",
   "record_id": "patent-us9366845b2-ex04",
-  "record_revision": 1,
+  "record_revision": 2,
   "title": "7-element f/2.00 main-camera lens, 37.6° half field (US9366845B2 example 4)",
   "collection": {
     "collection_id": "phone-modules",
@@ -25,7 +25,7 @@
     },
     "evidence_extract": {
       "path": "records/phone-modules/patent-us9366845b2-ex04/evidence.json",
-      "sha256": "04a8ca8e76cba6558ee232af115c56864f33863b2e9181c3f570584353e90cef"
+      "sha256": "96281d26bf26b7135abc4dd49eaee33616945fe1a8ffef48cabf688bb674dd6a"
     }
   },
   "design": {
@@ -62,7 +62,7 @@
   },
   "native_project": {
     "path": "records/phone-modules/patent-us9366845b2-ex04/project.json",
-    "sha256": "7dfb3e489d8a86089d7ff2d562cd9b4577e0498b111a14eac0af8faf01c9bbac",
+    "sha256": "79ccde9add300c15ca94ca4d1b1825b18ba408f9251eedf8354b7899120ed2e0",
     "engine_version": "0.14.0",
     "catalog_version": null,
     "instance_id": "LENS",
@@ -109,7 +109,7 @@
   },
   "conversion": {
     "source_format": "csv-surface-table/1",
-    "source_sha256": "3087f7f5c9f767480bfef76eb17f328f3c32f6f8f1466fec8c753303c323cab6",
+    "source_sha256": "a671a4b57b19769ca76a735849945cb97b54cfc27a8060f2ab3a7263270c9be4",
     "source_sha256_method": "SHA-256 over the surface table imported into the engine, UTF-8; the Project's unit display name carries the same digest.",
     "intermediate_sha256": null,
     "image_plane_z_mm": 4.495,
@@ -182,6 +182,18 @@
       "basis": "SOURCE_STATED",
       "definition": "Image-space f-number as printed for the example",
       "system_aperture": true
+    },
+    "entrance_pupil_f_number": {
+      "value": 2.0024093771873015,
+      "basis": "PROJECT_DERIVED",
+      "conditions": {
+        "method": "axial_paraxial_clear_apertures",
+        "convention": "efl_over_admitted_entrance_pupil_diameter",
+        "conjugate": "infinite_to_finite",
+        "field": "on_axis",
+        "wavelength_nm": 587.7200640456302
+      },
+      "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
     },
     "stop_opening_diameter_mm": {
       "value": 1.8306,
@@ -349,7 +361,7 @@
     },
     {
       "code": "CLEAR_APERTURES_DERIVED",
-      "description": "The publication states no clear apertures. Each semi-diameter is derived from the traced beam envelope at 0, 0.5 and 0.7 of the stated half-field with a 7 % mechanical allowance, and is capped where the aspheric polynomial stops being physically usable."
+      "description": "The publication states no clear apertures. Each semi-diameter is derived from the traced imaging-beam envelope over 0 to 1.0 of the stated half-field with a 2 % mechanical allowance and is capped where the aspheric polynomial stops being physically usable (slope beyond 72°). The stop and the aperture that limits the axial beam keep their solved values, so the f-number is unchanged. An element whose full envelope the Engine's body checks refuse is enlarged only as far as they accept. L3 and L6 are enlarged only part of the way. With os-optics 0.14.0 the chief ray reaches the image through every surface in order up to 0.95 of the stated half-field."
     },
     {
       "code": "STOP_STANDOFF_ADJUSTED",
@@ -364,18 +376,12 @@
     "paraxial": "MATCHED",
     "paraxial_scope": "effective focal length only; the publication prints no back focal length",
     "engine_version": "0.14.0",
-    "solids_findings": [
-      {
-        "code": "EDGE_THICKNESS_IMPLAUSIBLE",
-        "severity": "INFO",
-        "message": "element LENS member L7: the M-1.5350-55.70 between S1 and S2 is 0.9082 mm thick at its edge, 36% of its clear diameter 2.5122 mm, above the review ratio 35%"
-      }
-    ],
+    "solids_findings": [],
     "evidence_notes": [
       "Engine paraxial EFL 3.665611 mm against the source's printed 3.66 mm.",
       "Stop opening solved to 1.830600 mm so the modelled f-number reproduces the printed value."
     ]
   },
-  "record_hash": "968182818e2e3857a1d0433d137e801315fe6cb68b0e7fafe7d8fd9a826746aa",
+  "record_hash": "305254f3035b9f2df8994e809ae3b02ef58187d03d74a21f77d4f704ba54a68c",
   "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline."
 }

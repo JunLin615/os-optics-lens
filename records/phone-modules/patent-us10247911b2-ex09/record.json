@@ -2,7 +2,7 @@
   "schema": "opensci.lens.record",
   "record_schema_version": "1.0",
   "record_id": "patent-us10247911b2-ex09",
-  "record_revision": 1,
+  "record_revision": 2,
   "title": "5-element f/2.20 ultrawide lens, 67.0° half field (US10247911B2 example 9)",
   "collection": {
     "collection_id": "phone-modules",
@@ -25,7 +25,7 @@
     },
     "evidence_extract": {
       "path": "records/phone-modules/patent-us10247911b2-ex09/evidence.json",
-      "sha256": "519b991adf2395b509870bdfc32e5bf36f94343ccd7d1b68b7ba09f8366a7a81"
+      "sha256": "c2df1730686e908ad677206181173c7a21f455aea488ca659f9a4500283e799f"
     }
   },
   "design": {
@@ -62,7 +62,7 @@
   },
   "native_project": {
     "path": "records/phone-modules/patent-us10247911b2-ex09/project.json",
-    "sha256": "04ca91665ca3b4b2f3f37e4f2574e4d5ee3128a71eae0f925184e5751ddfdcc3",
+    "sha256": "f06e91f0ca0cb81ffaa80adcad827e718a33578f175d6d703f37e3c1ca17bf90",
     "engine_version": "0.14.0",
     "catalog_version": null,
     "instance_id": "LENS",
@@ -109,7 +109,7 @@
   },
   "conversion": {
     "source_format": "csv-surface-table/1",
-    "source_sha256": "d2fc1b8bebec9c8816fd89dace0437517d70d6ffd92b4cc8e7c90e084248e3c4",
+    "source_sha256": "febde08a6b789c7118e8fbeaf9befa4143dd025e51341457c5173381cffc8f5f",
     "source_sha256_method": "SHA-256 over the surface table imported into the engine, UTF-8; the Project's unit display name carries the same digest.",
     "intermediate_sha256": null,
     "image_plane_z_mm": 7.629,
@@ -182,6 +182,18 @@
       "basis": "SOURCE_STATED",
       "definition": "Image-space f-number as printed for the example",
       "system_aperture": true
+    },
+    "entrance_pupil_f_number": {
+      "value": 2.4516654375807887,
+      "basis": "PROJECT_DERIVED",
+      "conditions": {
+        "method": "axial_paraxial_clear_apertures",
+        "convention": "efl_over_admitted_entrance_pupil_diameter",
+        "conjugate": "infinite_to_finite",
+        "field": "on_axis",
+        "wavelength_nm": 587.7200640456302
+      },
+      "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
     },
     "stop_opening_diameter_mm": {
       "value": 1.3324,
@@ -349,7 +361,7 @@
     },
     {
       "code": "CLEAR_APERTURES_DERIVED",
-      "description": "The publication states no clear apertures. Each semi-diameter is derived from the traced beam envelope at 0, 0.5 and 0.7 of the stated half-field with a 7 % mechanical allowance, and is capped where the aspheric polynomial stops being physically usable."
+      "description": "The publication states no clear apertures. Each semi-diameter is derived from the traced imaging-beam envelope over 0 to 1.0 of the stated half-field with a 2 % mechanical allowance and is capped where the aspheric polynomial stops being physically usable (slope beyond 72°). The stop and the aperture that limits the axial beam keep their solved values, so the f-number is unchanged. An element whose full envelope the Engine's body checks refuse is enlarged only as far as they accept. L1 and L5 are enlarged only part of the way. With os-optics 0.14.0 the chief ray reaches the image through every surface in order up to 0.85 of the stated half-field."
     }
   ],
   "unsupported_constructs": [],
@@ -364,22 +376,12 @@
       {
         "code": "EDGE_THICKNESS_IMPLAUSIBLE",
         "severity": "INFO",
-        "message": "element LENS member L1: the M-1.5440-56.00 between S1 and S2 is 1.0055 mm thick at its edge, 47% of its clear diameter 2.1348 mm, above the review ratio 35%"
+        "message": "element LENS member L1: the M-1.5440-56.00 between S1 and S2 is 1.068 mm thick at its edge, 49% of its clear diameter 2.1802 mm, above the review ratio 35%"
       },
       {
         "code": "EDGE_THICKNESS_IMPLAUSIBLE",
         "severity": "INFO",
-        "message": "element LENS member L2: the M-1.5440-56.00 between S1 and S2 is 0.9677 mm thick at its edge, 80% of its clear diameter 1.205 mm, above the review ratio 35%"
-      },
-      {
-        "code": "EDGE_THICKNESS_IMPLAUSIBLE",
-        "severity": "INFO",
-        "message": "element LENS member L4: the M-1.5440-56.00 between S1 and S2 is 1.2671 mm thick at its edge, 49% of its clear diameter 2.5642 mm, above the review ratio 35%"
-      },
-      {
-        "code": "EDGE_THICKNESS_IMPLAUSIBLE",
-        "severity": "INFO",
-        "message": "element LENS member L5: the M-1.6390-23.50 between S1 and S2 is 1.1329 mm thick at its edge, 39% of its clear diameter 2.8796 mm, above the review ratio 35%"
+        "message": "element LENS member L2: the M-1.5440-56.00 between S1 and S2 is 0.9879 mm thick at its edge, 82% of its clear diameter 1.205 mm, above the review ratio 35%"
       }
     ],
     "evidence_notes": [
@@ -387,6 +389,6 @@
       "Stop opening solved to 1.332400 mm so the modelled f-number reproduces the printed value."
     ]
   },
-  "record_hash": "2e5b3497ede3004fbf3ee45da60b4cddcba4388aa882af35327145488679312a",
+  "record_hash": "6981366fe3ecb7cc30dd817362896c9d05119773961910aef83f3809f9831160",
   "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline."
 }
