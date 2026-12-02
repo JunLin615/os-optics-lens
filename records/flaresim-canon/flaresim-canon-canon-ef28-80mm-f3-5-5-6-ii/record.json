@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "flaresim-canon-canon-ef28-80mm-f3-5-5-6-ii",
- "record_revision": 1,
+ "record_revision": 2,
  "title": "Canon EF28-80mm f3.5-5.6 II (Canon_29-77mm_F3.46-5.88_(Canon_EF28-80mm_f3.5-5.6_II).lens)",
  "collection": {
   "collection_id": "flaresim-canon",
@@ -59,7 +59,7 @@
  },
  "native_project": {
   "path": "records/flaresim-canon/flaresim-canon-canon-ef28-80mm-f3-5-5-6-ii/project.json",
-  "sha256": "0c3d739261a53462c764eace6b080ec550eaca11542870818daba4b4a934270f",
+  "sha256": "8599c38ee672890caf9de5e609811a68d10363668cbad0008b4df886879695e5",
   "engine_version": "0.14.0",
   "catalog_version": "2026-11-25.1",
   "instance_id": "LENS",
@@ -69,24 +69,29 @@
  },
  "spectrum": {
   "sampling_wavelengths_nm": [
+   486.266176,
+   587.721865,
+   656.450687
+  ],
+  "sampling_wavelengths_air_nm": [
    486.1327,
    587.5618,
    656.2725
   ],
-  "sampling_wavelengths_basis": "DERIVED: the corpus states no wavelength; the glasses' nd and vd define the helium d line and the hydrogen F and C lines, which are the sampling set",
+  "sampling_wavelengths_basis": "DERIVED: the corpus states no wavelength; the glasses' nd and vd define the helium d line and the hydrogen F and C lines, which are the sampling set; the Project carries their vacuum wavelengths, converted from the air lines (sampling_wavelengths_air_nm) by the engine's air model at the Project's 20 C and 101325 Pa",
   "incident_weights": [
    1,
    2,
    1
   ],
-  "primary_wavelength_nm": 587.5618,
+  "primary_wavelength_nm": 587.721865,
   "band_facets": [
    "visible"
   ],
-  "wavelength_precision": "Air nanometres at the standard reference environment, full precision.",
+  "wavelength_precision": "Vacuum nanometres, full precision, as the engine evaluates them.",
   "sampling_span_nm": {
-   "min_nm": 486.1327,
-   "max_nm": 656.2725,
+   "min_nm": 486.266176,
+   "max_nm": 656.450687,
    "basis": "SPAN_OF_STATED_SAMPLING_WAVELENGTHS",
    "eligible_for": "DISCOVERY_ONLY"
   },
@@ -99,30 +104,39 @@
  },
  "image_format": {
   "image_circle_diameter_mm": {
-   "value": 43.2497,
+   "value": 43.2499,
    "basis": "DERIVED",
    "eligible_for": "DISCOVERY_ONLY",
-   "definition": "Twice the paraxial image height at the outer modelled field. Geometric coverage remains unconfirmed."
+   "definition": "Twice the paraxial image height at the outer modelled field. Geometric coverage remains unconfirmed.",
+   "calculation_conditions": {
+    "provenance": "PARAXIAL",
+    "project_revision": 2,
+    "wavelength_nm": 587.721865,
+    "wavelength_medium": "vacuum",
+    "efl_mm": 28.968832360124665,
+    "formula": "2 * effective_focal_length_mm * tan(half_field_deg)",
+    "note": "Computed from this revision's engine EFL at the vacuum d line; not a ray trace."
+   }
   },
   "basis": "The corpus states no image format. The field is the angle the series format's 43.2666 mm diagonal subtends at the stated focal length, so the image circle is that diagonal seen through the lens.",
   "format_basis": "NOT_STATED by the source. The series format is a scope decision from the product name; no format facet is claimed."
  },
  "first_order": {
   "effective_focal_length_mm": {
-   "value": 28.96868230320367,
+   "value": 28.968832360124665,
    "basis": "ENGINE_COMPUTED",
-   "definition": "Paraxial EFL at 587.5618 nm",
-   "conditions": "Primary wavelength 587.5618 nm (air), object at infinity."
+   "definition": "Paraxial EFL at 587.721865 nm",
+   "conditions": "Primary wavelength 587.721865 nm (vacuum), object at infinity."
   },
   "back_focal_length_mm": {
-   "value": 37.72418530629059,
+   "value": 37.72436834705055,
    "basis": "ENGINE_COMPUTED",
    "definition": "Paraxial distance from the final surface vertex to the rear focal point",
    "conditions": {
     "distance_kind": "paraxial_focal_distance",
     "from": "final_optical_surface_vertex",
     "to": "paraxial_rear_focal_point",
-    "wavelength_nm": 587.5618
+    "wavelength_nm": 587.721865
    }
   },
   "total_track_mm": {
@@ -140,9 +154,9 @@
    "engine_version": "0.14.0",
    "basis": "ENGINE_COMPUTED",
    "method": "Thick-lens ABCD at the primary wavelength through the committed Project",
-   "effective_focal_length_mm": 28.96868230320367,
-   "back_focal_length_mm": 37.72418530629059,
-   "wavelength_nm": 587.5618,
+   "effective_focal_length_mm": 28.968832360124665,
+   "back_focal_length_mm": 37.72436834705055,
+   "wavelength_nm": 587.721865,
    "comparison": {
     "rule": "per quantity: |engine - source| <= atol + rtol * scale",
     "atol_mm": 1e-05,
@@ -150,8 +164,8 @@
     "tolerance_basis": "the corpus states the focal length to two decimals, and each glass is modelled from the printed nd and vd rather than substituted, so the allowance is the larger of half a unit in the stated focal length and 5.00e-03",
     "effective_focal_length": {
      "source_mm": 28.98,
-     "engine_mm": 28.96868230320367,
-     "absolute_difference_mm": 0.011317696796329102,
+     "engine_mm": 28.968832360124665,
+     "absolute_difference_mm": 0.011167639875335311,
      "scale_mm": 28.98,
      "scale_basis": "|EFL|",
      "tolerance_mm": 0.14491,
@@ -179,14 +193,14 @@
    "system_aperture": false
   },
   "entrance_pupil_f_number": {
-   "value": 3.499997790841364,
+   "value": 3.5000063719700885,
    "basis": "PROJECT_DERIVED",
    "conditions": {
     "method": "axial_paraxial_clear_apertures",
     "convention": "efl_over_admitted_entrance_pupil_diameter",
     "conjugate": "infinite_to_finite",
     "field": "on_axis",
-    "wavelength_nm": 587.5618
+    "wavelength_nm": 587.721865
    },
    "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
   }
@@ -205,15 +219,30 @@
   "basis_note": "DERIVED: the angle subtended by the series format's 43.2666 mm diagonal at the stated focal length",
   "projection": "RECTILINEAR",
   "verification": {
-   "state": "MATCHED",
-   "basis": "MATCHED when the chief ray of every declared field reaches the image plane; the difference from the paraxial height is the modelled distortion",
-   "wavelength_aggregation": "every sampling wavelength traced separately",
+   "state": "NOT_CHECKED",
+   "basis": "NOT_CHECKED at the vacuum sampling wavelengths this revision configures: the stop-centred chief-ray trace recorded under `historical` was made on the revision 1 Project at the air F, d and C lines and has not been repeated. os-optics 0.14.0 offers no stop-aimed chief-ray trace, and the chief ray of an os-optics run follows each field source's beam axis, a different ray, so a run does not repeat this check.",
    "wavelength_nm": [
-    486.1327,
-    587.5618,
-    656.2725
+    486.266176,
+    587.721865,
+    656.450687
    ],
-   "paraxial_reference": "image height = EFL * tan(theta) for a rectilinear projection"
+   "wavelength_medium": "vacuum",
+   "project_revision": 2,
+   "historical": {
+    "state": "MATCHED",
+    "basis": "MATCHED when the chief ray of every declared field reaches the image plane; the difference from the paraxial height is the modelled distortion",
+    "wavelength_aggregation": "every sampling wavelength traced separately",
+    "wavelength_nm": [
+     486.1327,
+     587.5618,
+     656.2725
+    ],
+    "paraxial_reference": "image height = EFL * tan(theta) for a rectilinear projection",
+    "wavelength_medium": "air",
+    "project_revision": 1,
+    "project_sha256": "0c3d739261a53462c764eace6b080ec550eaca11542870818daba4b4a934270f",
+    "traced_by": "the FlareSim intake tool's chief ray, aimed at the stop centre and traced through the revision 1 Project; the tool is not in this repository"
+   }
   }
  },
  "materials": {
@@ -238,8 +267,8 @@
      ]
     },
     "valid_band_nm": {
-     "min_nm": 486.1327,
-     "max_nm": 656.2725
+     "min_nm": 486.266,
+     "max_nm": 656.451
     },
     "basis": "SOURCE_STATED: the printed nd and vd, fitted as a three-term Sellmeier through a two-term Cauchy"
    },
@@ -262,8 +291,8 @@
      ]
     },
     "valid_band_nm": {
-     "min_nm": 486.1327,
-     "max_nm": 656.2725
+     "min_nm": 486.266,
+     "max_nm": 656.451
     },
     "basis": "SOURCE_STATED: the printed nd and vd, fitted as a three-term Sellmeier through a two-term Cauchy"
    },
@@ -286,8 +315,8 @@
      ]
     },
     "valid_band_nm": {
-     "min_nm": 486.1327,
-     "max_nm": 656.2725
+     "min_nm": 486.266,
+     "max_nm": 656.451
     },
     "basis": "SOURCE_STATED: the printed nd and vd, fitted as a three-term Sellmeier through a two-term Cauchy"
    },
@@ -310,8 +339,8 @@
      ]
     },
     "valid_band_nm": {
-     "min_nm": 486.1327,
-     "max_nm": 656.2725
+     "min_nm": 486.266,
+     "max_nm": 656.451
     },
     "basis": "SOURCE_STATED: the printed nd and vd, fitted as a three-term Sellmeier through a two-term Cauchy"
    },
@@ -334,8 +363,8 @@
      ]
     },
     "valid_band_nm": {
-     "min_nm": 486.1327,
-     "max_nm": 656.2725
+     "min_nm": 486.266,
+     "max_nm": 656.451
     },
     "basis": "SOURCE_STATED: the printed nd and vd, fitted as a three-term Sellmeier through a two-term Cauchy"
    },
@@ -358,8 +387,8 @@
      ]
     },
     "valid_band_nm": {
-     "min_nm": 486.1327,
-     "max_nm": 656.2725
+     "min_nm": 486.266,
+     "max_nm": 656.451
     },
     "basis": "SOURCE_STATED: the printed nd and vd, fitted as a three-term Sellmeier through a two-term Cauchy"
    },
@@ -382,8 +411,8 @@
      ]
     },
     "valid_band_nm": {
-     "min_nm": 486.1327,
-     "max_nm": 656.2725
+     "min_nm": 486.266,
+     "max_nm": 656.451
     },
     "basis": "SOURCE_STATED: the printed nd and vd, fitted as a three-term Sellmeier through a two-term Cauchy"
    },
@@ -406,8 +435,8 @@
      ]
     },
     "valid_band_nm": {
-     "min_nm": 486.1327,
-     "max_nm": 656.2725
+     "min_nm": 486.266,
+     "max_nm": 656.451
     },
     "basis": "SOURCE_STATED: the printed nd and vd, fitted as a three-term Sellmeier through a two-term Cauchy"
    }
@@ -534,7 +563,7 @@
   "engine_version": "0.14.0",
   "solids_findings": [],
   "evidence_notes": [
-   "The corpus states the design focal length as 28.98 mm; the engine gives 28.968682 mm.",
+   "The corpus states the design focal length as 28.98 mm; the engine gives 28.968832 mm.",
    "The modelled field of 73.482 deg gives a paraxial image diameter estimate of 43.25 mm at 28.969 mm EFL."
   ]
  },
@@ -546,7 +575,18 @@
    "value_percent": -3.1748,
    "definition": "signed radial distortion at the stated field angle: the traced chief ray's image height against the paraxial reference, positive outward",
    "reference_projection": "RECTILINEAR",
-   "condition": "nominal configuration, object at infinity, at the image plane the Project places"
+   "condition": "nominal configuration, object at infinity, at the image plane the Project places",
+   "trace_conditions": {
+    "provenance": "HISTORICAL",
+    "project_revision": 1,
+    "project_sha256": "0c3d739261a53462c764eace6b080ec550eaca11542870818daba4b4a934270f",
+    "wavelength_nm": 587.5618,
+    "wavelength_medium": "air",
+    "paraxial_reference_efl_mm": 28.96868230320367,
+    "traced_by": "the FlareSim intake tool's chief ray, aimed at the stop centre and traced through the revision 1 Project; the tool is not in this repository",
+    "retraced_at_project_wavelengths": false,
+    "note": "The distortion sample keeps its revision 1 value; it was not re-traced at the vacuum d line this revision configures."
+   }
   },
   {
    "metric": "distortion",
@@ -555,9 +595,20 @@
    "value_percent": -5.3882,
    "definition": "signed radial distortion at the stated field angle: the traced chief ray's image height against the paraxial reference, positive outward",
    "reference_projection": "RECTILINEAR",
-   "condition": "nominal configuration, object at infinity, at the image plane the Project places"
+   "condition": "nominal configuration, object at infinity, at the image plane the Project places",
+   "trace_conditions": {
+    "provenance": "HISTORICAL",
+    "project_revision": 1,
+    "project_sha256": "0c3d739261a53462c764eace6b080ec550eaca11542870818daba4b4a934270f",
+    "wavelength_nm": 587.5618,
+    "wavelength_medium": "air",
+    "paraxial_reference_efl_mm": 28.96868230320367,
+    "traced_by": "the FlareSim intake tool's chief ray, aimed at the stop centre and traced through the revision 1 Project; the tool is not in this repository",
+    "retraced_at_project_wavelengths": false,
+    "note": "The distortion sample keeps its revision 1 value; it was not re-traced at the vacuum d line this revision configures."
+   }
   }
  ],
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False)",
- "record_hash": "d524a8ded77d28fd08fbcf11b65a7ba11e424269e8f249dd6626ae87de55305e"
+ "record_hash": "0437fb89e5d7710675ad0e91cb87bbbccf4cf9ff43d04a51f8c3cb4b832f2a0c"
 }

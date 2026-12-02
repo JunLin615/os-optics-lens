@@ -118,7 +118,9 @@ class FlareSimTamronBatchTest(unittest.TestCase):
                 self.assertIsInstance(fact, dict)
                 self.assertEqual(fact["basis"], "PROJECT_DERIVED")
                 self.assertGreater(fact["value"], 0)
-                self.assertEqual(fact["conditions"]["wavelength_nm"], 587.5618)
+                # the vacuum d line: the engine reads every Project wavelength as vacuum (#154)
+                self.assertEqual(fact["conditions"]["wavelength_nm"], 587.721865)
+                self.assertEqual(fact["conditions"]["wavelength_nm"], body["spectrum"]["primary_wavelength_nm"])
                 self.assertEqual(body["aperture"]["f_number"]["basis"], "SOURCE_STATED")
 
     def test_recorded_efl_and_image_circle_estimate_are_consistent(self):

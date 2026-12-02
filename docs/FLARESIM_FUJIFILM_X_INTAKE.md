@@ -83,8 +83,10 @@ Per file:
 6. **Model the field from the series format.** The half field is `atan(14.4222 / f)` for the
    28.8444 mm diagonal at the file's own focal length. Fields are sampled at 0, 0.7 and 1.0 of that
    angle, and each field's chief ray is aimed to cross the stop centre.
-7. **Sample C, d and F in air** (486.1327, 587.5618, 656.2725 nm); d is primary. The corpus states
-   no wavelength, so this set is derived from the glasses' own `nd`/`vd` definition.
+7. **Sample C, d and F.** The corpus states no wavelength, so the set is derived from the glasses'
+   own `nd`/`vd` definition: the air lines 486.1327, 587.5618 and 656.2725 nm, configured as their
+   vacuum wavelengths 486.266176, 587.721865 and 656.450687 nm; d is primary
+   ([Wavelength convention](#wavelength-convention)).
 8. **Import and check.** The surface table is imported as `csv-surface-table/1`, the Project is
    checked, the optical solids are inspected, and the paraxial focal length is computed from the
    committed Project.
@@ -169,13 +171,79 @@ between 25.6 mm and 30.7 mm, against the format's 28.8444 mm diagonal.
   field section carry basis `DERIVED` because this preparation computed them, so they stay in
   `record.json` but out of the indexed facts. The Nikon batch's field section behaves the same way.
 
+## Wavelength convention
+
+`os-optics` reads `source_model.wavelength_nm` as a vacuum wavelength. Revision 1 of the 24 records
+configured the air F, d and C values 486.1327, 587.5618 and 656.2725 nm there. Each fitted glass
+states its law on air wavelengths with the air band 486.133–656.273 nm, which the engine lowers to
+the vacuum band 486.267–656.451 nm. The 486.1327 nm source, 485.999 nm in air, was therefore stopped
+at the first glass (`MATERIAL_DATA_OUTSIDE_RANGE`): imaging had no F result and the F paraxial
+analysis was refused ([#154](https://github.com/JunLin615/os-optics-lens/issues/154)).
+
+Record revision 2 changes the wavelength data and leaves the geometry as it was:
+
+- **Sources.** The air lines are converted once to vacuum with the engine's air model
+  (`air_to_vacuum_nm`, Edlén 1953 at the Project's 20 °C and 101325 Pa) and rounded to 1e-6 nm:
+  486.266176, 587.721865 and 656.450687 nm. `spectrum.sampling_wavelengths_air_nm` keeps the air
+  values for review.
+- **Glass bands.** Each glass is fitted to its `nd` and `vd`, which are defined at the air F, d and
+  C lines, so its air band is the air F and C lines rounded outward to the engine's 0.001 nm band
+  quantum: 486.132–656.273 nm. Revision 1 rounded 486.1327 up to 486.133, which left the F line
+  itself outside. The 0.0007 nm extension below F changes no fitted index by more than 4e-7. The
+  engine lowers the band to 486.266–656.451 nm (vacuum), which is also the band of every
+  surface-sequence model. The record's `materials.model_glasses[].valid_band_nm` states that vacuum
+  band.
+- **Facts.** EFL, BFL, `aperture.entrance_pupil_f_number` and the spectrum facts are recomputed at
+  the vacuum wavelengths with the intake checker's own functions. So are the evidence notes that
+  quote the engine focal length or a paraxial image-circle estimate. Across the 208 FlareSim
+  records, EFL changes by at most 1.9e-5 relative, BFL by at most 2.3e-3 mm and the entrance-pupil
+  f-number by at most 2.5e-5 relative. The paraxial image-circle estimate, `2·EFL·tan(half field)`,
+  follows the new EFL. The notes that quote a traced estimate keep their revision 1 values (see
+  Field evidence).
+- **Field evidence.** The field check, the distortion samples and the traced image-circle estimates
+  come from the intake tool's own chief-ray trace, which aims each field's chief ray at the stop
+  centre. The tool is not in this repository. That trace was made on the revision 1 Project at the
+  air F, d and C lines, and this revision does not repeat it. `os-optics` 0.14.0 has no stop-aimed
+  chief-ray trace, and the chief ray of an `os-optics` run follows each field source's beam axis,
+  which is a different ray. Its image height differs from the stored samples by more than 1
+  percentage point of distortion in some records. The records therefore label each value by where
+  it comes from:
+  - **Field check.** `field.verification.state` is `NOT_CHECKED` at the vacuum wavelengths this
+    revision configures. The revision 1 result (`MATCHED`, at the air lines) is kept under
+    `field.verification.historical` with its wavelengths, Project revision and Project hash.
+  - **Traced values.** Every distortion sample and every traced image-circle estimate keeps its
+    revision 1 value and carries `trace_conditions`: `provenance: HISTORICAL`, the air d line
+    587.5618 nm, the revision 1 Project hash and the revision 1 EFL used as the paraxial reference.
+    The evidence note that quotes the traced estimate states the same conditions. Where that note
+    had called the traced estimate paraxial, it now says traced.
+  - **Paraxial values.** The paraxial image-circle estimate, `2·EFL·tan(half field)`, is
+    recomputed from this revision's EFL at the vacuum d line and carries `calculation_conditions`
+    (`provenance: PARAXIAL`). It is not a ray trace.
+
+  The wavelength change itself is small. Where an `os-optics` run reproduces a stored distortion
+  sample within 0.1 percentage points, moving to the vacuum d line changes the run's value by at most about
+  0.0023 percentage points. This is an estimate of the effect, not a re-trace, and no stored
+  value uses it.
+- **Image plane.** The plane stays where revision 1 placed it, at the paraxial focus of the
+  wavelength it then configured. It now lies at most 2.3e-3 mm from the paraxial focus at the vacuum
+  d line, well inside the depth of focus. Total track is unchanged.
+
+After the conversion, `project check` accepts all 208 Projects. None of their runs reports
+`MATERIAL_DATA_OUTSIDE_RANGE`, and `results imaging` on sampled records gives `KNOWN` quantities at
+F, d and C. F light now reaches the image plane, so the beam checks that already applied to d and C
+also apply to F. In two records, an outer-field beam now meets an element edge
+(`BEAM_PARTIALLY_INTERCEPTED`, `RAY_LEFT_ELEMENT_THROUGH_EDGE`). These are the vacuum C beam at the
+full field of `flaresim-canon-canon-fd50mm-f1-8-sc` and the F beam at the 0.7 field of
+`flaresim-sony-sony-fe-90mm-f2-8-macro-g-oss`. In revision 1, 55 other FlareSim records already
+reported these findings for d or C light.
+
 ## Reproducing a record
 
 ```
 os-optics project check    records/flaresim-fujifilm-x/flaresim-fujifilm-x-fujifilm-fujinon-xf23mm-f2-r-wr/project.json
 os-optics project solids   records/flaresim-fujifilm-x/flaresim-fujifilm-x-fujifilm-fujinon-xf23mm-f2-r-wr/project.json
 os-optics project paraxial records/flaresim-fujifilm-x/flaresim-fujifilm-x-fujifilm-fujinon-xf23mm-f2-r-wr/project.json \
-    --components LENS --wavelength-nm 587.5618
+    --components LENS --wavelength-nm 587.721865
 ```
 
 `tests/test_flaresim_fujifilm_x_batch.py` checks the manifest/record reconciliation, the record
@@ -205,7 +273,9 @@ traced envelope. The alternative, the 7.76 mm ceiling, produced a Project that c
 axial beam at f/1.4.
 - **Primary wavelength.** The tool computed first order at 587.7200644 nm (the vacuum equivalent of
   the d line) while the record stated 587.5618 nm (the air value), so the two disagreed in the last
-  digits. The tool now asks the Engine for the wavelength the record states.
+  digits. The tool now asks the Engine for the wavelength the record states. Revision 2 states the
+  vacuum d line, 587.721865 nm, converted with the engine's own air model
+  ([Wavelength convention](#wavelength-convention)).
 - **Entrance-pupil f-number.** The record now carries `aperture.entrance_pupil_f_number`, computed
   from the committed Project with the repository's own `paraxial_aperture.calculate`, so
   `scripts/check_intake.py` can verify it against the admitted axial cone. For the lenses in this
