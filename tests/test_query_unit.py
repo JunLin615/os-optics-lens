@@ -141,11 +141,26 @@ class Fields(unittest.TestCase):
         check_bounds(self, response)
         result = response["result"]
         efl = result["fields"]["first_order.effective_focal_length_mm"]
-        expected = sum(1 for r in committed_records()
-                       if isinstance(r.get("first_order", {}).get("effective_focal_length_mm"), dict))
-        self.assertEqual(efl["records"], expected)
+        # Count from the configuration views the index projects, not from top-level sections only:
+        # a schema-1.1 record may state the fact only inside `configurations[]` (#148).
+        values: dict[str, list[float]] = {}
+        for config in INDEX.iter_configurations(with_view=True):
+            fact = config["view"].get("first_order", {}).get("effective_focal_length_mm")
+            if isinstance(fact, dict) and isinstance(fact.get("value"), (int, float)):
+                values.setdefault(config["record_id"], []).append(fact["value"])
+        self.assertEqual(efl["records"], len(values))
+        self.assertEqual((efl["min"], efl["max"]),
+                         (min(min(v) for v in values.values()), max(max(v) for v in values.values())))
+        # Independent of the projection: every record whose configuration entries state a
+        # Project-based EFL while the top level has none is counted.
+        project_bases = {"ENGINE_COMPUTED", "PROJECT_DERIVED", "PROJECT_DECLARED"}
+        configuration_only = {
+            r["record_id"] for r in committed_records()
+            if "effective_focal_length_mm" not in r.get("first_order", {})
+            and any(isinstance(e, dict) and (e.get("first_order", {}).get("effective_focal_length_mm") or {})
+                    .get("basis") in project_bases for e in r.get("configurations") or [])}
+        self.assertLessEqual(configuration_only, set(values))
         self.assertEqual((efl["unit"], efl["value_type"], efl["stop_dependent"]), ("mm", "number", False))
-        self.assertLessEqual(efl["min"], efl["max"])
         self.assertTrue(result["fields"]["performance.mtf_field_minimum"]["stop_dependent"])
         self.assertEqual(list(result["fields"]), sorted(result["fields"]))
         limited = query.fields(INDEX, limit=5)["result"]
