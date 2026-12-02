@@ -54,11 +54,14 @@ def wire(response: dict) -> bytes:
 class Discovery(unittest.TestCase):
     def test_collection_and_lens_type_counts(self) -> None:
         records = lenslibrary_records()
-        result = query.facets(INDEX, {"facets": {"collection": ["lenslibrary"]}},
-                              ["source_lens_type", "collection"])["result"]
-        self.assertEqual(result["records"], len(records))
-        counts = dict(map(tuple, result["facets"]["source_lens_type"]["values"]))
         expected = Counter(r["design"]["lens_type"] for r in records if r["design"].get("lens_type") is not None)
+        # An explicit limit covering every expected value, so the comparison is not cut by the
+        # default 20-value window as the collection grows (#148).
+        result = query.facets(INDEX, {"facets": {"collection": ["lenslibrary"]}}, ["source_lens_type", "collection"],
+                              limit_per_facet=max(1, len(expected)))["result"]
+        self.assertEqual(result["records"], len(records))
+        self.assertEqual(result["facets"]["source_lens_type"]["more"], 0)
+        counts = dict(map(tuple, result["facets"]["source_lens_type"]["values"]))
         self.assertEqual(counts, dict(expected))
 
     def test_fields_cover_every_record(self) -> None:
