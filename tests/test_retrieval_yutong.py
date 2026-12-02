@@ -272,10 +272,27 @@ class Counterexamples(unittest.TestCase):
         build_index(self.corpus.root, out, allow_unresolved_evidence=allow_unresolved_evidence)
         with open_index(out) as index:
             response = query.search(index, single_constraint_request(constraint))
+            record_pk = index.get_record(P2B)["record_pk"]
+            self.last_views = [config["view"] for config in index.configurations(record_pk)]
         candidates = response["result"]["candidates"]
         self.assertEqual(len(candidates), 1)
         self.assertEqual(candidates[0]["record_id"], P2B)
         return candidates[0]
+
+    def nonblocking_stop_reason(self, constraint: dict) -> str:
+        """The reason the rebuilt view supports for the non-blocking-stop counterexample.
+
+        The case makes the native stop non-blocking, which changes the Project digest. Analyses
+        bound to the original Project then no longer apply, so the view may lack the constrained
+        fact. Reason precedence (docs/RETRIEVAL.md, issue #150) reports a missing fact as
+        FACT_MISSING whatever the stop state, and STOP_NOT_ELIGIBLE only for a fact the view has.
+        """
+        [view] = self.last_views
+        validity = view["design"]["aperture_validity"]
+        self.assertEqual(validity["state"], "STOP_NOT_BLOCKING")
+        self.assertIs(validity["eligible_for_stop_dependent_evaluation"], False)
+        present = any(entry.get("metric") == constraint["metric"] for entry in view.get("performance") or [])
+        return EXPECTED_REASONS["a_nonblocking_stop_cannot_confirm_a_pupil_based_match"] if present else "FACT_MISSING"
 
     def test_counterexamples(self) -> None:
         self.assertEqual({case["id"] for case in CASE["counterexamples"]}, set(EXPECTED_REASONS))
@@ -297,6 +314,8 @@ class Counterexamples(unittest.TestCase):
                 entry = candidate["constraints"][constraint["id"]]
                 self.assertEqual(outcome_of(entry), expected)
                 reason = EXPECTED_REASONS[case["id"]]
+                if case["id"] == "a_nonblocking_stop_cannot_confirm_a_pupil_based_match":
+                    reason = self.nonblocking_stop_reason(constraint)
                 if reason is not None:
                     self.assertEqual(entry["reason"], reason)
                 if case["id"] == "comparable_back_focus_below_limit":
