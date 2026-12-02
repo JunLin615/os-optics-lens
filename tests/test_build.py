@@ -78,8 +78,9 @@ class Rebuild(unittest.TestCase):
         self.assertNotEqual(dump_index(self.out), old_dump)
         with open_index(self.out) as index:
             self.assertEqual(index.snapshot_id, second.snapshot_id)
-            fresh = query.search(index, request)
-            candidate = fresh["result"]["candidates"][0]
+            new_collection = {"collections": [NEW_COLLECTION]}
+            fresh = query.search(index, dict(request, filters=new_collection))
+            [candidate] = fresh["result"]["candidates"]
             self.assertEqual(candidate["record_id"], NEW_ID)
             self.assertEqual(candidate["shortfalls"][0]["deviation"], 0)
             self.assertEqual(fresh["snapshot"]["id"], second.snapshot_id)
@@ -87,8 +88,8 @@ class Rebuild(unittest.TestCase):
                 query.search(index, dict(request, cursor=cursor))
             self.assertEqual(caught.exception.code, "SNAPSHOT_MISMATCH")
             self.assertEqual(caught.exception.exit_code, 4)
-            facets = query.facets(index, None, ["collection"])["result"]["facets"]["collection"]["values"]
-            self.assertIn([NEW_COLLECTION, 1], facets)
+            facets = query.facets(index, new_collection, ["collection"])["result"]["facets"]["collection"]["values"]
+            self.assertEqual(facets, [[NEW_COLLECTION, 1]])
 
     def test_rebuild_of_unchanged_corpus_is_identical(self) -> None:
         first = build_index(self.root, self.out)
