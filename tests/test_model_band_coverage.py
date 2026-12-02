@@ -249,16 +249,23 @@ class EngineImaging(unittest.TestCase):
             self.assertEqual(states[wavelength][("KNOWN", None)], 0, wavelength)
         self.assert_in_scope(states, Decimal("587.721866"))
 
-    def test_flaresim_d_c_in_scope_and_f_pinned(self):
-        """d and C are in model scope; F is stopped by the open air/vacuum convention defect (module docstring)."""
+    def test_flaresim_fixture_in_scope_or_known_f_defect(self):
+        """In-band FlareSim lines are in model scope. While the fixture still carries the known air-valued F line
+        (module docstring), the engine stops exactly that line; once the fixture is corrected, every line is in scope."""
         project = self.load(FLARESIM_RECORD)
+        sources = set(dict(source_wavelengths(project)).values())
         status, scope, states = self.evaluate(project)
-        for wavelength in (Decimal("587.5618"), Decimal("656.2725")):
-            self.assert_in_scope(states, wavelength)
         self.assertEqual(self.observed(scope, OUT_OF_BAND), set())
-        self.assertEqual(self.observed(scope, "MATERIAL_DATA_OUTSIDE_RANGE"), {Decimal("486.1327")},
-                         "the FlareSim F line changed: update or remove this pin")
-        self.assertEqual(states[Decimal("486.1327")][("KNOWN", None)], 0)
+        if signatures(band_violations(project)) == {FLARESIM_KNOWN_VIOLATION}:
+            known_f = FLARESIM_KNOWN_VIOLATION[0]
+            self.assertEqual(self.observed(scope, "MATERIAL_DATA_OUTSIDE_RANGE"), {known_f})
+            self.assertEqual(states[known_f][("KNOWN", None)], 0)
+            sources.discard(known_f)
+        else:
+            self.assertEqual(band_violations(project), [], "the fixture violates its model band in a new way")
+            self.assertEqual(self.observed(scope, "MATERIAL_DATA_OUTSIDE_RANGE"), set())
+        for wavelength in sources:
+            self.assert_in_scope(states, wavelength)
 
 
 if __name__ == "__main__":
