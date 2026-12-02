@@ -114,6 +114,12 @@ EVIDENCE_STATUSES = frozenset({
 })
 
 _DISCOVERY_MARK = "DISCOVERY_ONLY"
+DISCOVERY_ONLY_FACTS = frozenset({"spectrum.sampling_span_nm"})
+"""Facts that are discovery-only by definition, whatever the record: `project_facts` marks every
+`spectrum.sampling_span_nm` it derives `eligible_for: DISCOVERY_ONLY`. A request naming one of
+these is UNCONFIRMED DISCOVERY_ONLY before the configuration is consulted (see `_locate`).
+Objects marked discovery-only only in some records (e.g. an image-circle estimate) are guarded
+when present, through the marker."""
 _COVERAGE_KEY = ("spectrum", "continuous_coverage_nm")
 _CONFIRMED_COVERAGE_STATES = frozenset({"CONFIRMED"})
 _VALUE_MEMBER = re.compile(r"^value(_[a-z_]+)?$")
@@ -170,7 +176,9 @@ class EvalContext:
     `"aperture.stop_opening_diameter_mm"`). With `aperture_default_stop_dependent`, every
     `aperture.<member>` not listed in `stop_independent` is stop-dependent (amendment 10.1);
     `stop_dependent_sections` extends that default to further sections (vocabulary.json
-    `stop_dependent.sections`).
+    `stop_dependent.sections`). `discovery_only` holds dotted fact keys that are discovery-only by
+    definition (`DISCOVERY_ONLY_FACTS`); a request naming one, or a path through one, is
+    DISCOVERY_ONLY whether or not the configuration has the fact.
     `resolve_source(source)` implements amendment 10.4 and returns a mapping whose `status` is one of
     `RESOLVED`, `MISSING` (no source object), `FILE_MISSING`, `HASH_MISMATCH`, `SECTION_MISSING`,
     `MALFORMED` or `PATH_ESCAPES`.
@@ -181,6 +189,7 @@ class EvalContext:
     aperture_default_stop_dependent: bool = True
     resolve_source: Callable[[object], Mapping[str, Any]] = field(default=_unresolving_resolver)
     stop_dependent_sections: frozenset[str] = frozenset()
+    discovery_only: frozenset[str] = DISCOVERY_ONLY_FACTS
 
     def is_stop_dependent(self, key: str) -> bool:
         """Whether the dotted fact key (exactly `section.member` or `performance.<metric>`) names a
@@ -1031,16 +1040,31 @@ def _ambiguity_details(candidates: Sequence[tuple[str, Any]]) -> dict[str, Any]:
     }
 
 
+def _discovery_details(path: str) -> dict[str, Any]:
+    details: dict[str, Any] = {
+        "json_path": path, "eligible_for": _DISCOVERY_MARK,
+        "note": "discovery-only values never satisfy a hard constraint",
+    }
+    if path.endswith("sampling_span_nm"):
+        details["hint"] = ("use spectrum.continuous_coverage_nm with covers_interval for "
+                           "coverage, or spectrum.sampling_wavelengths_nm for samples")
+    return details
+
+
 def _discovery_hit(path: str, obj: object) -> dict[str, Any] | None:
+    """A present object marked `eligible_for: DISCOVERY_ONLY` (a record-state guard)."""
     if isinstance(obj, dict) and obj.get("eligible_for") == _DISCOVERY_MARK:
-        details: dict[str, Any] = {
-            "json_path": path, "eligible_for": _DISCOVERY_MARK,
-            "note": "discovery-only values never satisfy a hard constraint",
-        }
-        if path.endswith("sampling_span_nm"):
-            details["hint"] = ("use spectrum.continuous_coverage_nm with covers_interval for "
-                               "coverage, or spectrum.sampling_wavelengths_nm for samples")
-        return details
+        return _discovery_details(path)
+    return None
+
+
+def _declared_discovery_hit(segments: Sequence[str], ctx: EvalContext) -> dict[str, Any] | None:
+    """The first prefix of a requested path that is discovery-only by definition
+    (`ctx.discovery_only`). A request guard: it depends on the path alone, never on the view."""
+    for end in range(1, len(segments) + 1):
+        key = ".".join(segments[:end])
+        if key in ctx.discovery_only:
+            return _discovery_details(key)
     return None
 
 
@@ -1070,7 +1094,15 @@ def _ranking_fact(fact: object, path: str) -> object:
 
 def _locate(view: Mapping[str, Any], c: Mapping[str, Any], ctx: EvalContext, *,
             sampling_and_evidence: bool, ranking_path: str | None = None) -> _Located:
-    """Apply stop eligibility, scope, comparability, discovery-only, sampling and evidence.
+    """Apply the request guards, fact presence, stop eligibility, comparability, discovery-only
+    markers, sampling and evidence, in that order (docs/RETRIEVAL.md, "Reason precedence").
+
+    1. Request guards depend on the request alone, so no configuration could ever answer it:
+       COMPARISON_ONLY for a provenance check or source path, DISCOVERY_ONLY for a fact that is
+       discovery-only by definition (`ctx.discovery_only`).
+    2. Presence: a configuration without the fact is FACT_MISSING, whatever its stop state.
+    3. Record-state guards on the present fact: STOP_NOT_ELIGIBLE first, then CONDITIONS_DIFFER,
+       AMBIGUOUS_FACTS, a DISCOVERY_ONLY marker, SAMPLING_DIFFERS and EVIDENCE_*.
 
     Ranking uses a requested grid to narrow entries before checking for ambiguity. The caller
     applies the stop satisfaction policy and validates the selected value.
@@ -1097,6 +1129,35 @@ def _locate(view: Mapping[str, Any], c: Mapping[str, Any], ctx: EvalContext, *,
     if not_fact is not None:
         located.reason, located.details = COMPARISON_ONLY, not_fact
         return located
+    # A discovery-only fact named by the scope, or reached by every predicate, is a request guard.
+    discovery = _declared_discovery_hit(key_segments, ctx)
+    if discovery is None and predicates:
+        hits = [_declared_discovery_hit(key_segments + _split(p.get("path", "")), ctx) for p in predicates]
+        if all(hits):
+            discovery = hits[0]
+    if discovery is not None:
+        located.reason, located.details = DISCOVERY_ONLY, discovery
+        return located
+
+    base = ".".join(scope)
+    entries: list[tuple[int, dict[str, Any]]] = []
+    obj: object = None
+    if metric is not None:
+        entries = _metric_entries(view, scope, metric)
+        if not entries:
+            located.reason = FACT_MISSING
+            located.details = {"fact": ".".join(key_segments),
+                               "available_alternatives": _alternatives(view, scope, metric, ctx)}
+            return located
+    else:
+        obj = _at(view, scope)
+        if obj is None:
+            located.reason = FACT_MISSING
+            located.details = {"fact": base,
+                               "available_alternatives": _alternatives(view, scope, None, ctx)}
+            return located
+    # The stop gate applies only to a fact the configuration has: a missing fact is FACT_MISSING
+    # whatever the stop state, because no stop repair would make it answerable.
     if required and not stop["eligible"]:
         located.reason = STOP_NOT_ELIGIBLE
         located.details = {
@@ -1105,14 +1166,7 @@ def _locate(view: Mapping[str, Any], c: Mapping[str, Any], ctx: EvalContext, *,
         }
         return located
 
-    base = ".".join(scope)
     if metric is not None:
-        entries = _metric_entries(view, scope, metric)
-        if not entries:
-            located.reason = FACT_MISSING
-            located.details = {"fact": ".".join(key_segments),
-                               "available_alternatives": _alternatives(view, scope, metric, ctx)}
-            return located
         select = c.get("select")
         if select:
             narrowed = _metric_entries(view, scope, metric, select)
@@ -1133,12 +1187,6 @@ def _locate(view: Mapping[str, Any], c: Mapping[str, Any], ctx: EvalContext, *,
             entries = narrowed
         candidates = [(f"{base}[{i}]", entry) for i, entry in entries]
     else:
-        obj = _at(view, scope)
-        if obj is None:
-            located.reason = FACT_MISSING
-            located.details = {"fact": base,
-                               "available_alternatives": _alternatives(view, scope, None, ctx)}
-            return located
         candidates = [(base, obj)]
 
     conditions = c.get("conditions") or {}
@@ -1238,6 +1286,11 @@ def _path_guards(view: Mapping[str, Any], located: _Located, segments: Sequence[
                  ctx: EvalContext, *, op: str | None = None) -> tuple[str | None, dict[str, Any] | None, bool]:
     """Amendment 10.2 guards for one predicate path: returns (reason, details, stop_gated).
 
+    Same precedence as `_locate`: request guards on the path (COMPARISON_ONLY, a discovery-only
+    fact by definition), then presence (an absent or null value skips the stop gate and is left to
+    the predicate as VALUE_MISSING), then the record-state guards (STOP_NOT_ELIGIBLE, discovery-only
+    markers, contained checks, unconfirmed coverage).
+
     Besides the path itself, the value the path ends at is checked as a whole: a predicate that
     compares an object or list containing stop-dependent facts, comparison-only checks,
     discovery-only objects or unconfirmed coverage is guarded exactly like a predicate on that
@@ -1248,6 +1301,9 @@ def _path_guards(view: Mapping[str, Any], located: _Located, segments: Sequence[
         not_fact = not_fact or _source_path_hit(segments, located.json_path)
     if not_fact is not None:
         return COMPARISON_ONLY, not_fact, False
+    declared = _declared_discovery_hit(full, ctx)
+    if declared is not None:
+        return DISCOVERY_ONLY, declared, False
     target: object = located.fact
     for segment in segments:
         target = target.get(segment) if isinstance(target, dict) else None
@@ -1256,7 +1312,7 @@ def _path_guards(view: Mapping[str, Any], located: _Located, segments: Sequence[
         key = _prefix_stop_dependent(full, ctx, view) or _contained_stop_dependent(full, target, ctx, view)
         if key is not None:
             gated = True
-            if not located.stop["eligible"]:
+            if not located.stop["eligible"] and target is not None:
                 return STOP_NOT_ELIGIBLE, {"state": located.stop["state"], "fact": key}, gated
     node: object = located.fact
     walked = located.json_path
@@ -1773,20 +1829,29 @@ def preference_value(view: Mapping[str, Any], preference: Mapping[str, Any], ctx
     metric = preference["metric"]
     info: dict[str, Any] = {"fact": ".".join(scope + [metric]),
                             "json_path": ".".join(scope + [metric])}
-    not_fact = _not_fact_hit(scope + [metric])
+    # Same precedence as `_locate`: request guards, presence, then record-state guards.
+    walked = scope + [metric]
+    not_fact = _not_fact_hit(walked)
     if not_fact is not None:
         info["details"] = not_fact
         return None, COMPARISON_ONLY, info
-    stop = stop_status(view)
-    if _prefix_stop_dependent(scope + [metric], ctx, view) is not None and not stop["eligible"]:
-        info["details"] = {"state": stop["state"]}
-        return None, STOP_NOT_ELIGIBLE, info
+    declared = _declared_discovery_hit(walked, ctx)
+    if declared is not None:
+        info["details"] = declared
+        return None, DISCOVERY_ONLY, info
     obj = _at(view, scope)
     if not isinstance(obj, dict):
         return None, FACT_MISSING, info
+    stop = stop_status(view)
+    stop_key = _prefix_stop_dependent(walked, ctx, view)
+    if stop_key is not None and not stop["eligible"]:
+        # Like a constraint: a stop-dependent scope object is gated once present (`_locate`); a
+        # stop-dependent metric member only when its value is present (`_path_guards`).
+        if len(stop_key.split(".")) <= len(scope) or obj.get(metric) is not None:
+            info["details"] = {"state": stop["state"], "fact": stop_key}
+            return None, STOP_NOT_ELIGIBLE, info
     # Amendment 10.9: the ranking value passes the same discovery-only and coverage guards as
     # the shorthand form (steps 1-6 and 10.2).
-    walked = scope + [metric]
     node: object = view
     for depth, segment in enumerate(walked, start=1):
         node = node.get(segment) if isinstance(node, dict) else None

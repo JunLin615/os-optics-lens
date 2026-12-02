@@ -119,18 +119,32 @@ The publications state no clear apertures. Each surface's semi-diameter is deriv
 
 1. the stop opening is solved so the modelled f-number reproduces the printed value (the engine and
    an independent paraxial trace agree to better than 0.5 %);
-2. a real meridional ray trace covers fields at 0, 0.5 and 0.7 of the printed half-field and eleven
-   pupil positions;
-3. each semi-diameter is the envelope of that beam plus a 7 % mechanical allowance;
-4. a surface is capped where its aspheric polynomial stops being physically usable (sag beyond 60 %
-   of the radius, slope beyond 72°), because a clear aperture cannot sit where the profile folds.
+2. a real ray trace covers 21 fields from 0 to 1.0 of the printed half-field, with 20 pupil radii
+   and 24 azimuths through the stop opening; a ray belongs to the imaging beam when it lands within
+   0.05 mm of that field's chief ray;
+3. each semi-diameter is the envelope of that beam plus a 2 % mechanical allowance, and never
+   smaller than the earlier value;
+4. a surface is capped where its aspheric polynomial stops being physically usable (slope beyond
+   72°), because a clear aperture cannot sit where the profile folds;
+5. the stop and the aperture that limits the axial beam keep their values, so the modelled
+   f-number does not change;
+6. an element moves toward its envelope only as far as the engine's prescription importer and its
+   whole-Project body check accept it, without a new or thicker implausible edge. Where only the
+   first surface is enlarged, the second may be held flat beyond its own clear aperture.
 
-The result is a lens that passes the engine's body checks. No record has an error-severity finding;
-eight carry informational edge-thickness notes and one (`patent-us10247911b2-ex03`) a warning-level
-thick edge on its first element, both listed in the record's `validation.solids_findings`. It is a
-**mechanical estimate**, flagged `CLEAR_APERTURES_DERIVED`; a drawing from the manufacturer would
-supersede it and would remove those notes. It also means the outermost field is partly vignetted at the front
-element of some records — which is what a real module does, but the exact vignetting is not asserted.
+The full-field chief ray of `patent-us10247911b2-ex08`, `patent-us9366845b2-ex06` and
+`patent-us9366845b2-ex13` reaches the image through every surface in order. On the other records
+the body checks stop an element short of its envelope, or `os-optics` 0.14.0 traces a surface's
+profile past its edge. Each record's `CLEAR_APERTURES_DERIVED` note names the elements and the
+largest traced field. `patent-us10247911b2-ex03` keeps the earlier derivation (fields 0, 0.5 and 0.7,
+7 % allowance): every enlargement tried either fails the body check or stops the chief ray at
+0.7 of the half-field, which the earlier apertures pass.
+
+No record has an error-severity finding. Four carry informational edge-thickness notes (`ex01`,
+`ex03`, `ex08` and `ex09` of US10247911B2), and `patent-us10247911b2-ex03` also has a warning-level
+thick edge on its first element; all are listed in the record's `validation.solids_findings`. The apertures are a **mechanical estimate**, flagged
+`CLEAR_APERTURES_DERIVED`; a drawing from the manufacturer would supersede them. The outermost field
+is partly vignetted, as in a real module, but the exact vignetting is not asserted.
 
 ## Field and image circle
 

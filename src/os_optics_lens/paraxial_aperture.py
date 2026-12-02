@@ -206,10 +206,12 @@ def calculate(project: Any, payload: dict, conjugate: str, wavelengths: list[flo
             raise Unconfirmed("The native image observation must follow the optical train.")
         sources = axial_sources(payload, origin, direction, planes[0].z)
         materials = {m.material_id: m for m in lowered.request.project.materials}
-        needed = {"air"} | {p.after for p in planes if p.after is not None}
-        if needed - materials.keys() - {"vacuum"}:
+        # Media in path order, so the first out-of-band medium named in a reason does not depend on set order.
+        needed = [key for key in dict.fromkeys(["air", *(p.after for p in planes if p.after is not None)])
+                  if key != "vacuum"]
+        if set(needed) - materials.keys():
             raise Unconfirmed("The optical path contains an unresolved material.")
-        evaluators = {key: build_evaluator(materials[key], DEFAULT_NUMERICAL_CONFIG) for key in needed - {"vacuum"}}
+        evaluators = {key: build_evaluator(materials[key], DEFAULT_NUMERICAL_CONFIG) for key in needed}
     except (Unconfirmed, LocalRunError) as exc:
         return {"state": "UNCONFIRMED", "reason": str(exc)}
 

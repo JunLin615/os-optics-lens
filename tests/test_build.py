@@ -59,6 +59,11 @@ class Rebuild(unittest.TestCase):
         (target_dir / "record.json").write_text(json.dumps(record, indent=2, ensure_ascii=False) + "\n",
                                                 encoding="utf-8")
 
+    def collections_on_disk(self) -> set[str]:
+        """Distinct `collection.collection_id` values of the scratch corpus's records."""
+        return {json.loads(lf(path.read_bytes()).decode("utf-8"))["collection"]["collection_id"]
+                for path in (self.root / "records").glob("*/*/record.json")}
+
     def test_add_record_then_rebuild(self) -> None:
         first = build_index(self.root, self.out)
         with open_index(self.out) as index:
@@ -87,8 +92,18 @@ class Rebuild(unittest.TestCase):
                 query.search(index, dict(request, cursor=cursor))
             self.assertEqual(caught.exception.code, "SNAPSHOT_MISMATCH")
             self.assertEqual(caught.exception.exit_code, 4)
-            facets = query.facets(index, None, ["collection"])["result"]["facets"]["collection"]["values"]
-            self.assertIn([NEW_COLLECTION, 1], facets)
+            # The new collection holds one record, so it sorts last in the count-ordered facet and
+            # can fall outside the default 20-value window (#148). Assert it through a filter that
+            # selects it, under the default limit, and check that the unfiltered window accounts
+            # for every collection on disk via `more` instead of assuming they all fit.
+            collections = self.collections_on_disk()
+            self.assertIn(NEW_COLLECTION, collections)
+            scoped = query.facets(index, {"collections": [NEW_COLLECTION]}, ["collection"])["result"]
+            self.assertEqual((scoped["records"], scoped["facets"]["collection"]["values"]),
+                             (1, [[NEW_COLLECTION, 1]]))
+            whole = query.facets(index, None, ["collection"])["result"]["facets"]["collection"]
+            self.assertLessEqual(len(whole["values"]), query.DEFAULT_FACET_LIMIT)
+            self.assertEqual(len(whole["values"]) + whole["more"], len(collections))
 
     def test_rebuild_of_unchanged_corpus_is_identical(self) -> None:
         first = build_index(self.root, self.out)
