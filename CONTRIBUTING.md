@@ -31,6 +31,10 @@ For each new or revised Project with a nominal f-number, use the intake report's
 
 The initial calculation covers forward, coaxial sequential imaging with centered circular clear apertures. It uses the admitted entrance pupil for an infinite object and the admitted marginal-ray angle at the native object conjugate for a finite object. Use the configured Gaussian waist as the finite object plane. See the [record format](docs/RECORD_FORMAT.md#axial-paraxial-aperture) for the field names and conditions.
 
+### Size the evaluation source
+
+`os-optics` launches pupil rays on rings out to about 1.18 times the Gaussian waist radius at the source plane. It launches none from a Gaussian whose far-field half angle exceeds 0.3 rad (`GAUSSIAN_HIGH_NA`). For an infinite object, give the collimated source a waist radius below the admitted entrance-pupil radius at its wavelength; 0.8 times that radius keeps every ring inside the pupil. For a finite object, keep the waist at the object plane, size it so its far-field half angle is 0.8 times the admitted object-side cone, and start the source a short distance downstream of the waist. If that angle would exceed 0.3 rad, the Gaussian source cannot represent the object cone; say so in the PR. Check that `os-optics results rays <run> --monitor image_plane` reports arriving pupil rays.
+
 ## Open a pull request
 
 A single record or correction can come directly in a focused pull request. Describe the intended change. For a new collection, bulk import, or change to the record format or retrieval interface, first check the issue tracker and use the relevant issue to coordinate the scope.
