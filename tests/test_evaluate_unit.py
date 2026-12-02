@@ -364,6 +364,181 @@ class SpectralCoverage(unittest.TestCase):
         self.assertEqual(result["outcome"], "MATCH")
 
 
+def synthetic_view(*, blocking: bool, with_facts: bool, with_span: bool = False) -> dict:
+    """A minimal configuration view for the reason-precedence rules (docs/RETRIEVAL.md, "Reason
+    precedence"). `with_facts` adds stop-dependent facts (a working f-number and a relative
+    illumination entry); the stop opening and the EFL are always present."""
+    state = "STOP_BLOCKING" if blocking else "STOP_NOT_BLOCKING"
+    view = {
+        "configuration": {"configuration_id": None, "label": "synthetic", "native": False},
+        "design": {"aperture_validity": {
+            "state": state, "stop_blocks_light": blocking,
+            "eligible_for_stop_dependent_evaluation": blocking,
+            "satisfies_stop_dependent_constraints": blocking,
+            "satisfaction_basis": "synthetic"}},
+        "aperture": {"stop_opening_diameter_mm": {"value": 10.0}},
+        "first_order": {"effective_focal_length_mm": {"value": 50.0}},
+        "spectrum": {"sampling_wavelengths_nm": [486.1, 587.6, 656.3]},
+        "performance": [{"metric": "distortion_range", "min_percent": -1.0, "max_percent": 1.0}],
+    }
+    if with_facts:
+        view["aperture"]["working_f_number"] = {"value": 2.8, "conditions": {"field": "on_axis"}}
+        view["performance"].append({"metric": "relative_illumination", "value": 0.6})
+    if with_span:
+        view["spectrum"]["sampling_span_nm"] = {"min_nm": 486.1, "max_nm": 656.3, "eligible_for": "DISCOVERY_ONLY"}
+    return view
+
+
+def reasons_by_form(view: dict, ctx: ev.EvalContext = CTX) -> dict:
+    """(outcome or value, reason) of every request form on one stop-dependent fact."""
+    def constraint(c):
+        result = ev.evaluate_constraint(view, dict(c, id="k"), ctx)
+        return result["outcome"], result.get("reason"), result.get("details") or {}
+
+    def ranking(fn, spec):
+        value, reason, info = fn(view, spec, ctx)
+        return value, reason, info.get("details") or {}
+
+    return {
+        "shorthand": constraint({"fact": "aperture.working_f_number", "op": "lte", "value": 4}),
+        "fixture_scope": constraint({"scope": ["aperture", "working_f_number"],
+                                     "predicates": [{"path": "value", "op": "lte", "value": 4}]}),
+        "fixture_path": constraint({"scope": ["aperture"],
+                                    "predicates": [{"path": "working_f_number.value", "op": "lte", "value": 4}]}),
+        "metric": constraint({"fact": "performance.relative_illumination", "op": "gte", "value": 0.5}),
+        "target": ranking(ev.target_value, {"fact": "aperture.working_f_number", "target": 4}),
+        "preference": ranking(ev.preference_value, {"fact": "aperture.working_f_number", "direction": "ascending"}),
+        "fixture_preference": ranking(ev.preference_value, {"scope": ["aperture", "working_f_number"],
+                                                            "metric": "value", "direction": "ascending"}),
+        "fixture_preference_member": ranking(ev.preference_value, {"scope": ["aperture"],
+                                                                   "metric": "working_f_number",
+                                                                   "direction": "ascending"}),
+    }
+
+
+class ReasonPrecedence(unittest.TestCase):
+    """Issue #150: request guards, then fact presence, then record-state guards, on every form."""
+
+    SPAN_FORMS = (
+        {"fact": "spectrum.sampling_span_nm", "op": "covers_interval", "value": [490, 650]},
+        {"fact": "spectrum.sampling_span_nm", "path": "min_nm", "op": "lte", "value": 490},
+        {"scope": ["spectrum", "sampling_span_nm"], "predicates": [{"path": "", "op": "covers_interval",
+                                                                    "value": [490, 650]}]},
+        {"scope": ["spectrum"], "predicates": [{"path": "sampling_span_nm.min_nm", "op": "lte", "value": 490},
+                                               {"path": "sampling_span_nm.max_nm", "op": "gte", "value": 650}]},
+    )
+
+    def test_step1_request_guards_precede_presence_and_stop(self):
+        # A discovery-only fact by definition is DISCOVERY_ONLY whether or not the view has it and
+        # whatever the stop state: no record could ever answer such a request.
+        for blocking in (True, False):
+            for with_span in (True, False):
+                view = synthetic_view(blocking=blocking, with_facts=False, with_span=with_span)
+                for form in self.SPAN_FORMS:
+                    with self.subTest(blocking=blocking, with_span=with_span, form=form):
+                        result = ev.evaluate_constraint(view, dict(form, id="s"), CTX)
+                        self.assertEqual((result["outcome"], result["reason"]), ("UNCONFIRMED", "DISCOVERY_ONLY"))
+                        self.assertEqual(result["details"]["eligible_for"], "DISCOVERY_ONLY")
+                with self.subTest(blocking=blocking, with_span=with_span, form="ranking"):
+                    for fn, spec in (
+                            (ev.target_value, {"fact": "spectrum.sampling_span_nm.max_nm", "target": 650}),
+                            (ev.preference_value, {"fact": "spectrum.sampling_span_nm.max_nm",
+                                                   "direction": "descending"}),
+                            (ev.preference_value, {"scope": ["spectrum", "sampling_span_nm"], "metric": "max_nm",
+                                                   "direction": "descending"})):
+                        value, reason, info = fn(view, spec, CTX)
+                        self.assertEqual((value, reason), (None, "DISCOVERY_ONLY"), spec)
+                        self.assertEqual(info["details"]["json_path"], "spectrum.sampling_span_nm")
+                # Comparison-only checks are request guards too.
+                result = ev.evaluate_constraint(view, {"id": "p", "fact": "aperture.property_list_comparison",
+                                                       "op": "lte", "value": 3}, CTX)
+                self.assertEqual(result["reason"], "COMPARISON_ONLY")
+        # The guard comes from the declared list, not from the view: without it an absent span is
+        # simply missing.
+        bare = ev.EvalContext(stop_dependent=CTX.stop_dependent, stop_independent=CTX.stop_independent,
+                              resolve_source=resolve_source, discovery_only=frozenset())
+        view = synthetic_view(blocking=True, with_facts=False)
+        self.assertEqual(ev.evaluate_constraint(view, dict(self.SPAN_FORMS[0], id="s"), bare)["reason"],
+                         "FACT_MISSING")
+        self.assertEqual(ev.DISCOVERY_ONLY_FACTS, frozenset({"spectrum.sampling_span_nm"}))
+        self.assertEqual(CTX.discovery_only, ev.DISCOVERY_ONLY_FACTS)
+
+    def test_mixed_predicates_keep_per_predicate_guards(self):
+        # Only a request whose every predicate is guarded is guarded as a whole; otherwise each
+        # predicate keeps its own outcome, so a refuting predicate still refutes.
+        view = synthetic_view(blocking=True, with_facts=False, with_span=True)
+        mixed = {"id": "m", "scope": ["spectrum"], "predicates": [
+            {"path": "sampling_span_nm.min_nm", "op": "lte", "value": 490},
+            {"path": "sampling_wavelengths_nm", "op": "includes_all", "value": [1064]}]}
+        result = ev.evaluate_constraint(view, mixed, CTX)
+        self.assertEqual(result["outcome"], "DOES_NOT_MATCH")
+        mixed["predicates"][1]["value"] = [587.6]
+        result = ev.evaluate_constraint(view, mixed, CTX)
+        self.assertEqual((result["outcome"], result["reason"]), ("UNCONFIRMED", "DISCOVERY_ONLY"))
+        self.assertEqual(result["details"]["predicate"], 0)
+
+    def test_step2_missing_fact_is_missing_whatever_the_stop(self):
+        expected = {
+            "shorthand": ("UNCONFIRMED", "FACT_MISSING"),
+            "fixture_scope": ("UNCONFIRMED", "FACT_MISSING"),
+            "fixture_path": ("UNCONFIRMED", "VALUE_MISSING"),
+            "metric": ("UNCONFIRMED", "FACT_MISSING"),
+            "target": (None, "FACT_MISSING"),
+            "preference": (None, "FACT_MISSING"),
+            "fixture_preference": (None, "FACT_MISSING"),
+            "fixture_preference_member": (None, "VALUE_MISSING"),
+        }
+        for blocking in (True, False):
+            got = reasons_by_form(synthetic_view(blocking=blocking, with_facts=False))
+            for form, want in expected.items():
+                with self.subTest(blocking=blocking, form=form):
+                    self.assertEqual(got[form][:2], want)
+            result = ev.evaluate_constraint(synthetic_view(blocking=blocking, with_facts=False), {
+                "id": "r", "fact": "first_order.back_focal_length_mm", "op": "gt", "value": 0,
+                "requires_blocking_stop": True}, CTX)
+            self.assertEqual((result["outcome"], result["reason"]), ("UNCONFIRMED", "FACT_MISSING"))
+        shorthand = reasons_by_form(synthetic_view(blocking=False, with_facts=False))["shorthand"]
+        self.assertEqual(shorthand[2]["fact"], "aperture.working_f_number")
+        self.assertIn("aperture.stop_opening_diameter_mm",
+                      [alt["fact"] for alt in shorthand[2]["available_alternatives"]])
+
+    def test_step3_present_fact_with_ineligible_stop(self):
+        got = reasons_by_form(synthetic_view(blocking=False, with_facts=True))
+        for form, (outcome, reason, details) in got.items():
+            with self.subTest(form=form):
+                self.assertEqual(reason, "STOP_NOT_ELIGIBLE")
+                self.assertIn(outcome, ("UNCONFIRMED", None))
+                self.assertEqual(details["state"], "STOP_NOT_BLOCKING")
+        view = synthetic_view(blocking=False, with_facts=True)
+        for constraint in (
+                # requires_blocking_stop on a present, otherwise stop-independent fact.
+                {"fact": "first_order.effective_focal_length_mm", "op": "gt", "value": 0,
+                 "requires_blocking_stop": True},
+                # The stop gate is a record-state guard and comes before CONDITIONS_DIFFER.
+                {"fact": "aperture.working_f_number", "op": "lte", "value": 4,
+                 "conditions": {"field": "off_axis"}}):
+            with self.subTest(constraint=constraint):
+                result = ev.evaluate_constraint(view, dict(constraint, id="k"), CTX)
+                self.assertEqual((result["outcome"], result["reason"]), ("UNCONFIRMED", "STOP_NOT_ELIGIBLE"))
+                self.assertEqual(result["details"]["state"], "STOP_NOT_BLOCKING")
+        # With a blocking stop the same present facts are answered: the stop was the only gate.
+        got = reasons_by_form(synthetic_view(blocking=True, with_facts=True))
+        for form in ("shorthand", "fixture_scope", "fixture_path", "metric"):
+            self.assertEqual(got[form][:2], ("MATCH", None), form)
+        for form in ("target", "preference", "fixture_preference"):
+            self.assertEqual(got[form][:2], (2.8, None), form)
+        self.assertEqual(got["fixture_preference_member"][:2], (None, "VALUE_TYPE"))
+
+    def test_record_marked_discovery_only_needs_the_marked_value(self):
+        # An object marked discovery-only in some records only (an image-circle estimate) is a
+        # record-state guard: DISCOVERY_ONLY when present, FACT_MISSING when absent.
+        view = synthetic_view(blocking=True, with_facts=False)
+        constraint = {"id": "ic", "fact": "image_format.image_circle_diameter_mm", "op": "gte", "value": 40}
+        self.assertEqual(ev.evaluate_constraint(view, constraint, CTX)["reason"], "FACT_MISSING")
+        view["image_format"] = {"image_circle_diameter_mm": {"value": 43.2, "eligible_for": "DISCOVERY_ONLY"}}
+        self.assertEqual(ev.evaluate_constraint(view, constraint, CTX)["reason"], "DISCOVERY_ONLY")
+
+
 class Shorthand(unittest.TestCase):
     def test_scalar_member(self):
         fit = run(P2B, {"id": "ic", "fact": "image_format.image_circle_diameter_mm", "op": "gte", "value": 43.27})

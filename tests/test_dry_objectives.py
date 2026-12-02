@@ -131,7 +131,10 @@ class FamilyAndManifest(unittest.TestCase):
             rec = load(d / "record.json")
             fams.setdefault(rec["design"]["design_family_id"], []).append(rec["record_id"])
         self.assertIn("us11067782b2", fams)
-        self.assertEqual(len(fams["us11067782b2"]), 8)
+        # The family holds every accepted example of that patent, however many the ledger lists.
+        examples = [rid for rid in load(BATCH)["accepted_record_ids"] if rid.startswith("patent-us11067782b2-")]
+        self.assertGreater(len(examples), 1)
+        self.assertEqual(sorted(fams["us11067782b2"]), sorted(examples))
         for ids in fams.values():
             self.assertEqual(len(ids), len(set(ids)))
 

@@ -33,17 +33,23 @@ verify.
 | `FACT_MISSING` | the configuration has no such fact (`details.available_alternatives` lists related facts; they are never substituted) | choose a fact the record has (`fields`), or treat as open |
 | `CONDITIONS_DIFFER` | no entry has the requested conditions (`details` shows `expected` vs `actual`, or `present: false` for a member the fact does not state) | relax or change `conditions`, or inspect the record |
 | `AMBIGUOUS_FACTS` | more than one entry matches the conditions | pin more conditions or use `select` |
-| `DISCOVERY_ONLY` | the fact is a discovery label (e.g. `spectrum.sampling_span_nm`) | constrain a confirmed fact instead |
+| `DISCOVERY_ONLY` | the fact is a discovery label (`spectrum.sampling_span_nm`, whether or not the record has it, or a present object marked `eligible_for: DISCOVERY_ONLY`) | constrain a confirmed fact instead |
 | `COMPARISON_ONLY` | the request explicitly names a historical source comparison such as `property_list_comparison` or `engine_check` | constrain a Project fact |
 | `COVERAGE_UNCONFIRMED` | continuous spectral coverage is not established | treat coverage as open |
 | `SAMPLING_DIFFERS` | the sampled field fractions differ from `required_sampled_field_fractions` (or the fact states none) | inspect the samples |
 | `SAMPLING_UNSPECIFIED` | eligible values for an unpinned target or preference have different grids | pin `required_sampled_field_fractions` or narrow the search |
-| `STOP_NOT_ELIGIBLE` | stop-dependent fact, but the Project's stop does not block light | evaluate the Project with a real stop |
+| `STOP_NOT_ELIGIBLE` | the record has the stop-dependent fact, but the Project's stop does not block light (`details.state`) | evaluate the Project with a real stop |
 | `EVIDENCE_MISSING` | evidence is required but the fact has no source | treat as unverified |
 | `EVIDENCE_UNRESOLVED` | the source does not resolve in the index (file, hash or section) | treat as unverified |
 | `VALUE_MISSING` | the value at the predicate path is null or absent | check `path` |
 | `VALUE_TYPE` | the value has the wrong type for the operator | check `path` and `op` |
 | `PREFERENCE_NOT_COMPARABLE` | the preference value exists under other conditions (e.g. cost weights) | rank by another fact |
+
+Precedence, for every constraint, target and preference form: (1) request guards that depend on
+the requested fact alone (`COMPARISON_ONLY`, then `DISCOVERY_ONLY` for a discovery-only fact);
+(2) presence (`FACT_MISSING`; an absent value at a predicate path is `VALUE_MISSING`); (3) guards
+on the present value, `STOP_NOT_ELIGIBLE` first. A record without the fact is `FACT_MISSING`
+whatever its stop state.
 
 ## Stop gates
 
@@ -53,7 +59,8 @@ plus `performance.mtf`, `performance.mtf_field_minimum` and `performance.relativ
 whole `performance` list) reaches every stop-dependent fact inside it. For a stop-dependent
 constraint (or one with `requires_blocking_stop: true`):
 
-A configuration without a blocking stop returns `UNCONFIRMED` with reason `STOP_NOT_ELIGIBLE`.
+A configuration that has the fact but no blocking stop returns `UNCONFIRMED` with reason
+`STOP_NOT_ELIGIBLE`; one without the fact returns `FACT_MISSING`.
 For an eligible stop, the requested fact still needs comparable conditions and any requested
 evidence. Targets and preferences use the same stop eligibility check. The `stop_state` facet
 shows the state per record.
@@ -66,7 +73,7 @@ apertures. They can match through a limiting lens rim. An explicit
 
 * `spectrum.sampling_span_nm` is the span of the sampled design wavelengths: discovery only.
   The `band` facet and the `filters.spectral_span` filter use it. It never satisfies a hard
-  constraint (UNCONFIRMED `DISCOVERY_ONLY`).
+  constraint or ranks (UNCONFIRMED `DISCOVERY_ONLY`, also on a record without it).
 * `spectrum.continuous_coverage_nm` is established coverage. `covers_interval [a, b]` matches
   only when its state is CONFIRMED and it contains [a, b] (a source-stated coverage never confirms it); otherwise
   UNCONFIRMED `COVERAGE_UNCONFIRMED` (details show the sampling span).

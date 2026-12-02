@@ -69,11 +69,34 @@ class StopGates(unittest.TestCase):
         self.assertEqual((entry["outcome"], entry["reason"]), ("UNCONFIRMED", "FACT_MISSING"))
 
     def test_nonblocking_stop(self) -> None:
-        for fact, op, value in (("aperture.image_space_f_number", "lte", 3),
-                                ("aperture.entrance_pupil_diameter_mm", "gte", 0.4)):
-            with self.subTest(fact=fact):
-                entry, _ = evaluate("lenslibrary-7821720c", {"fact": fact, "op": op, "value": value})
+        # A stop-dependent fact the indexed view carries, on a Project without a blocking stop:
+        # the value exists but cannot be used, so STOP_NOT_ELIGIBLE with the stop state.
+        record_id = "optiland-48-inch-telescope-objective"
+        aperture = query.inspect(INDEX, record_id, sections=["aperture"])["result"]["sections"]["aperture"]
+        self.assertIn("entrance_pupil_diameter_mm", aperture)
+        for constraint in ({"fact": "aperture.entrance_pupil_diameter_mm", "op": "gte", "value": 100},
+                           {"scope": ["aperture"], "predicates": [
+                               {"path": "entrance_pupil_diameter_mm.value", "op": "gte", "value": 100}]}):
+            with self.subTest(constraint=constraint):
+                entry, _ = evaluate(record_id, constraint)
                 self.assertEqual((entry["outcome"], entry["reason"]), ("UNCONFIRMED", "STOP_NOT_ELIGIBLE"))
+                self.assertEqual(entry["details"]["state"], "NO_STOP")
+
+    def test_missing_stop_dependent_fact_is_fact_missing_whatever_the_stop(self) -> None:
+        # Issue #150: 7821720c's stop does not block light, and its Project fact view carries only
+        # the stop opening, so the source-stated f-numbers and pupil are absent from the view. A
+        # missing fact is FACT_MISSING (the record cannot answer), never STOP_NOT_ELIGIBLE.
+        record_id = "lenslibrary-7821720c"
+        aperture = query.inspect(INDEX, record_id, sections=["aperture"])["result"]["sections"]["aperture"]
+        for fact, op, value in (("aperture.image_space_f_number", "lte", 3),
+                                ("aperture.entrance_pupil_diameter_mm", "gte", 0.4),
+                                ("aperture.working_f_number", "lte", 3)):
+            with self.subTest(fact=fact):
+                self.assertNotIn(fact.split(".")[1], aperture)
+                entry, _ = evaluate(record_id, {"fact": fact, "op": op, "value": value})
+                self.assertEqual((entry["outcome"], entry["reason"]), ("UNCONFIRMED", "FACT_MISSING"))
+                names = [alt["fact"] for alt in entry["details"]["available_alternatives"]]
+                self.assertIn("aperture.stop_opening_diameter_mm", names)
 
 
 class PathGuards(unittest.TestCase):
@@ -87,10 +110,16 @@ class PathGuards(unittest.TestCase):
                 self.assertEqual((entry["outcome"], entry["reason"]), ("UNCONFIRMED", "DISCOVERY_ONLY"))
 
     def test_stop_prefix_guard(self) -> None:
+        # The predicate path reaches a stop-dependent fact the view carries: gated.
+        guard = {"scope": ["aperture"], "predicates": [
+            {"path": "entrance_pupil_diameter_mm.value", "op": "gte", "value": 100}]}
+        entry, _ = evaluate("optiland-48-inch-telescope-objective", guard)
+        self.assertEqual((entry["outcome"], entry["reason"]), ("UNCONFIRMED", "STOP_NOT_ELIGIBLE"))
+        # The path names a value the view lacks: presence comes before the stop gate, so the
+        # predicate reports the absent value (issue #150).
         guard = {"scope": ["aperture"], "predicates": [{"path": "working_f_number.value", "op": "lte", "value": 3}]}
         entry, _ = evaluate("lenslibrary-7821720c", guard)
-        self.assertEqual(entry["outcome"], "UNCONFIRMED")
-        self.assertEqual(entry["reason"], "STOP_NOT_ELIGIBLE")
+        self.assertEqual((entry["outcome"], entry["reason"]), ("UNCONFIRMED", "VALUE_MISSING"))
 
     def test_discovery_span_cannot_satisfy_hard_coverage(self) -> None:
         forms = (
@@ -127,6 +156,28 @@ class PathGuards(unittest.TestCase):
                     self.assertEqual(candidate["rank"]["key"][4], [1, None])
                     [unknown] = [u for u in candidate["unknowns"] if "preference" in u]
                     self.assertEqual(unknown["reason"], "DISCOVERY_ONLY")
+
+    def test_discovery_only_fact_is_a_request_guard(self) -> None:
+        # Issue #150: spectrum.sampling_span_nm is discovery-only by definition (evaluate.
+        # DISCOVERY_ONLY_FACTS), so a request on it is DISCOVERY_ONLY whether or not the view
+        # carries it. Every indexed span carries the marker, keeping the declaration and the data
+        # in step.
+        present: list[str] = []
+        absent: list[str] = []
+        for config in INDEX.iter_configurations():
+            span = (config["view"].get("spectrum") or {}).get("sampling_span_nm")
+            if span is None:
+                absent.append(config["record_id"])
+            else:
+                self.assertEqual(span.get("eligible_for"), "DISCOVERY_ONLY", config["record_id"])
+                present.append(config["record_id"])
+        self.assertTrue(present)
+        self.assertTrue(absent)
+        constraint = {"fact": "spectrum.sampling_span_nm", "op": "covers_interval", "value": [490, 650]}
+        for record_id in (present[0], absent[0]):
+            with self.subTest(record=record_id):
+                entry, _ = evaluate(record_id, constraint)
+                self.assertEqual((entry["outcome"], entry["reason"]), ("UNCONFIRMED", "DISCOVERY_ONLY"))
 
     def test_property_list_comparison_is_never_a_value(self) -> None:
         # Comparison-only checks (RECORD_FORMAT.md, LENSLIBRARY_IMPORT.md) never satisfy or refute a
