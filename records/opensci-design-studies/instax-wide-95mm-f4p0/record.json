@@ -1,0 +1,165 @@
+{
+  "schema": "opensci.lens.record",
+  "record_schema_version": "1.1",
+  "record_id": "instax-wide-95mm-f4p0",
+  "record_revision": 1,
+  "title": "95 mm f/4 floating-focus prime for Instax Wide",
+  "collection": {
+    "collection_id": "opensci-design-studies",
+    "source": "OpenSci reader-request optical design studies, batch 3",
+    "source_input": "comment_requests_batch3/03_instax_wide_95mm_f45/prescription.csv",
+    "source_input_sha256": "dbd51660ec7225e13e0c6208eeb197c97886c4be5d45e9890461ec0df9d113f8",
+    "attribution": "95 mm f/4 floating-focus prime for Instax Wide. Numerical design study by OpenSci.",
+    "contributor": "JunLin615",
+    "redistribution": "Native design study contributed under the repository MIT License.",
+    "license": {
+      "spdx": "MIT",
+      "notice_path": "LICENSE",
+      "copyright": "Copyright (c) 2026 JunLin615"
+    },
+    "original_publication": {
+      "id": "US4176915A",
+      "reference": "Wide-angle starting architecture, example 3; reoptimized study.",
+      "url": "https://patents.google.com/patent/US4176915A/en"
+    }
+  },
+  "design": {
+    "design_scope": "COMPLETE_SYSTEM",
+    "lens_type": "camera_lens",
+    "design_family_id": "instax-wide-95mm",
+    "function_tags": [
+      "imaging"
+    ],
+    "application_tags": [
+      "photography"
+    ],
+    "structure_tags": [
+      "fixed_focal_length",
+      "refractive",
+      "cemented_group",
+      "aspheric"
+    ],
+    "configuration_count": 2,
+    "powered_element_count": 7,
+    "powered_group_count": 4
+  },
+  "native_project": {
+    "path": "records/opensci-design-studies/instax-wide-95mm-f4p0/project.json",
+    "sha256": "fa1514c3383c7b104d4affe9707821857e9fd21cd635373bcc7eafa56b3099d0",
+    "engine_version": "0.14.0",
+    "opening_outcome": "ACCEPTED"
+  },
+  "spectrum": {
+    "primary_wavelength_nm": 587.7218645194317,
+    "sampling_wavelengths_nm": [
+      486.2661760731029,
+      587.7218645194317,
+      656.4506869507641
+    ],
+    "sampling_wavelengths_air_nm": [
+      486.1327,
+      587.5618,
+      656.2725
+    ],
+    "sampling_wavelengths_basis": "Native three-line source, vacuum wavelengths.",
+    "band_facets": [
+      "visible"
+    ]
+  },
+  "image_format": {
+    "basis": "Circular film-plane evaluation receiver of radius 58.45 mm."
+  },
+  "configurations": [
+    {
+      "configuration_id": "Infinity",
+      "label": "Infinity focus",
+      "conjugate": "INFINITE_TO_FINITE",
+      "aperture": {
+        "entrance_pupil_f_number": {
+          "value": 3.9524392918613978,
+          "basis": "PROJECT_DERIVED",
+          "conditions": {
+            "method": "axial_paraxial_clear_apertures",
+            "convention": "efl_over_admitted_entrance_pupil_diameter",
+            "conjugate": "infinite_to_finite",
+            "field": "on_axis",
+            "wavelength_nm": 587.7218645194317
+          },
+          "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter.",
+          "system_aperture": true
+        },
+        "nominal_f_number": {
+          "value": 4.0,
+          "basis": "SOURCE_STATED",
+          "system_aperture": true,
+          "definition": "Tested physical iris setting at infinity in the contributed study."
+        }
+      },
+      "first_order": {
+        "effective_focal_length_mm": {
+          "value": 94.99999999999993,
+          "basis": "ENGINE_COMPUTED",
+          "conditions": {
+            "wavelength_nm": 587.7218645194317
+          },
+          "definition": "Native paraxial effective focal length at the d line."
+        },
+        "final_powered_vertex_to_sensor_mm": {
+          "value": 61.99662212611949,
+          "basis": "PROJECT_DERIVED",
+          "definition": "Geometric separation from the final powered vertex to the fixed film plane in air.",
+          "conditions": {
+            "distance_kind": "geometric_axial_distance",
+            "from": "last_powered_surface_vertex",
+            "to": "fixed_image_plane",
+            "includes_cover_glass": false
+          }
+        }
+      }
+    },
+    {
+      "configuration_id": "Focus900mm",
+      "label": "900 mm object plane to film plane",
+      "conjugate": "FINITE_TO_FINITE",
+      "aperture": {
+        "paraxial_working_f_number": {
+          "value": 4.532374376343245,
+          "basis": "PROJECT_DERIVED",
+          "conditions": {
+            "method": "axial_paraxial_clear_apertures",
+            "convention": "paraxial_image_space_marginal_ray",
+            "conjugate": "finite_to_finite",
+            "field": "on_axis",
+            "wavelength_nm": 587.7218645194317,
+            "object_distance_mm": 711.8315723339001
+          },
+          "definition": "Reciprocal of twice the admitted axial marginal ray's reduced image angle.",
+          "system_aperture": true
+        }
+      },
+      "first_order": {
+        "effective_focal_length_mm": {
+          "value": 94.59884200581982,
+          "basis": "ENGINE_COMPUTED",
+          "conditions": {
+            "wavelength_nm": 587.7218645194317
+          },
+          "definition": "Native paraxial effective focal length at the d line."
+        },
+        "final_powered_vertex_to_sensor_mm": {
+          "value": 82.18396637594576,
+          "basis": "PROJECT_DERIVED",
+          "definition": "Geometric separation from the final powered vertex to the fixed film plane in air.",
+          "conditions": {
+            "distance_kind": "geometric_axial_distance",
+            "from": "last_powered_surface_vertex",
+            "to": "fixed_image_plane",
+            "includes_cover_glass": false
+          }
+        }
+      }
+    }
+  ],
+  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline.",
+  "record_hash": "0a4bc1a850d1054b8a97e78331dbdb8820c0de30250e20544bc51c51dd889021"
+}
