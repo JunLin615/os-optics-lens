@@ -26,12 +26,12 @@ The runtime uses only the Python standard library (Python 3.10 or newer). The wh
 retriever, a prebuilt SQLite index and the corpus it was built from (records, native Projects,
 evidence extracts, license notices and acceptance fixtures).
 
-The package is not on PyPI yet; the first PyPI release is a separate release step. Until then,
-build the wheel from a checkout (below). After that release, `pip install os-optics-lens` installs
-the same wheel.
+Install the released wheel from PyPI, or build one from a checkout (below). The wheel is large
+because it carries the index and the corpus: at 2,796 records, about 30 MB to download and about
+215 MB in about 5,700 files once installed.
 
 ```
-pip install dist/os_optics_lens-0.1.0-py3-none-any.whl
+pip install os-optics-lens
 os-optics-lens info                   # snapshot id, record count, index source "bundled"
 python -m os_optics_lens info         # same CLI without the console script
 ```
@@ -40,7 +40,7 @@ From a checkout, build a wheel and install it, or run the sources against a loca
 
 ```
 uv build --wheel                                  # dist/os_optics_lens-<version>-py3-none-any.whl
-pip install dist/os_optics_lens-0.1.0-py3-none-any.whl
+pip install dist/os_optics_lens-*-py3-none-any.whl
 
 # without installing: build an index, then point the CLI at it
 PYTHONPATH=src python -m os_optics_lens index build --corpus . --out build/os-optics-lens-index.sqlite
@@ -108,7 +108,7 @@ os-optics-lens search --mode starting_point --filter design_type=camera_lens \
 
 ```
 os-optics-lens compare lenslibrary-528155 yutong-2025-mirrorless-18-p2b \
-  --fields first_order.effective_focal_length_mm,aperture.f_number,aperture.entrance_pupil_f_number
+  --fields first_order.effective_focal_length_mm,aperture.entrance_pupil_f_number,aperture.paraxial_working_f_number
 ```
 
 A missing value is `null` with its position in `missing`. Rows whose units, conditions,
@@ -257,8 +257,8 @@ The shorthand `{id?, fact, op, value, path?, conditions?, select?, tolerance?,
 requires_blocking_stop?, required_sampled_field_fractions?, requires_evidence_source?}` is
 expanded against each configuration view:
 
-- **Object facts** (`first_order.effective_focal_length_mm`, `aperture.f_number`) compare their
-  `value` member.
+- **Object facts** (`first_order.effective_focal_length_mm`,
+  `aperture.entrance_pupil_f_number`) compare their `value` member.
 - **Scalar facts** (`image_format.image_circle_diameter_mm`, `design.conjugate`,
   `design.powered_element_count`) compare the scalar itself.
 - **`performance.<metric>`** selects the entries with that metric and compares `value`, or the
@@ -343,7 +343,7 @@ conventions, not markers.
     "targets": [{"fact": "first_order.effective_focal_length_mm", "target": 4, "relative_tolerance": 0.25}],
     "limit": 5},
    {"mode": "specification", "filters": {"facets": {"design_type": ["camera_lens"]}},
-    "constraints": [{"fact": "aperture.f_number", "op": "lte", "value": 2.8}], "limit": 5}
+    "constraints": [{"fact": "aperture.entrance_pupil_f_number", "op": "lte", "value": 2.8}], "limit": 5}
  ]}
 ```
 
