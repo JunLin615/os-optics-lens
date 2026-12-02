@@ -40,7 +40,7 @@ From a checkout, build a wheel and install it, or run the sources against a loca
 
 ```
 uv build --wheel                                  # dist/os_optics_lens-<version>-py3-none-any.whl
-pip install dist/os_optics_lens-0.1.0-py3-none-any.whl
+pip install dist/os_optics_lens-*-py3-none-any.whl
 
 # without installing: build an index, then point the CLI at it
 PYTHONPATH=src python -m os_optics_lens index build --corpus . --out build/os-optics-lens-index.sqlite
