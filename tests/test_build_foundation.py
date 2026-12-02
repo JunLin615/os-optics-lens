@@ -646,6 +646,8 @@ class SyntheticFindingTests(unittest.TestCase):
             tele = copy.deepcopy(wide)
             tele.update(configuration_id="Tele", label="tele end")
             tele["first_order"]["effective_focal_length_mm"]["value"] = 100.0
+            tele["spectrum"] = {"basis": "PROJECT_DECLARED", "sampling_wavelengths_nm": [850.0],
+                                "band_facets": ["near_infrared"]}
             record["configurations"] = [wide, tele]
 
         record = self.corpus.add("zoom", project=project, mutate=two_configurations)
@@ -671,6 +673,11 @@ class SyntheticFindingTests(unittest.TestCase):
             configs = index.configurations(rec["record_pk"])
             self.assertEqual([c["configuration_id"] for c in configs], ["Wide", "Tele"])
             self.assertEqual(index.configuration(rec["record_pk"], "Tele")["label"], "tele end")
+            self.assertEqual(index.facet_values("band"), ["near_infrared", "visible"])
+            self.assertEqual(
+                {(row["config_pk"], row["value"]) for row in index.facet_rows(facet="band")},
+                {(configs[0]["config_pk"], "visible"), (configs[1]["config_pk"], "near_infrared")},
+            )
             with self.assertRaises(LensError) as ctx:
                 index.configuration(rec["record_pk"], "Mid")
             self.assertEqual(ctx.exception.code, "CONFIGURATION_NOT_FOUND")
@@ -888,15 +895,16 @@ class StoreTests(unittest.TestCase):
         cls._tmp.cleanup()
 
     def test_build_result_and_meta(self):
-        on_disk = len(list((ROOT / "records").glob("*/*/record.json")))
-        self.assertEqual((self.result.records, self.result.configurations), (on_disk, on_disk))
+        records = [json.loads(path.read_bytes()) for path in (ROOT / "records").glob("*/*/record.json")]
+        counts = (len(records), sum(len(record.get("configurations", [record])) for record in records))
+        self.assertEqual((self.result.records, self.result.configurations), counts)
         self.assertEqual(self.result.warnings, len(self.index.findings()))
         meta = self.index.meta()
         self.assertEqual(meta["snapshot_id"], self.result.snapshot_id)
         self.assertEqual(meta["index_schema_version"], "2")
         self.assertEqual(meta["builder"], "os-optics-lens 0.1.0")
         self.assertEqual(int(meta["fact_count"]), self.result.facts)
-        self.assertEqual((self.index.record_count, self.index.configuration_count), (on_disk, on_disk))
+        self.assertEqual((self.index.record_count, self.index.configuration_count), counts)
         self.assertEqual(self.index.path, self.path.resolve())
         self.assertEqual(self.index.source, "argument")
 
@@ -922,8 +930,8 @@ class StoreTests(unittest.TestCase):
         configs = list(self.index.iter_configurations(with_view=False))
         self.assertEqual(len(configs), self.index.configuration_count)
         self.assertNotIn("view", configs[0])
-        efl = self.index.facts(fact_key="first_order.effective_focal_length_mm")
-        self.assertEqual(len(efl), self.index.configuration_count)
+        [efl] = self.index.facts(record_pk=record["record_pk"], fact_key="first_order.effective_focal_length_mm")
+        self.assertEqual(efl["config_pk"], config["config_pk"])
         p2b_facts = self.index.facts(record_pk=record["record_pk"], key_prefix="performance.")
         self.assertEqual({f["fact_key"] for f in p2b_facts},
                          {"performance.mtf", "performance.mtf_field_minimum", "performance.cra",
@@ -936,7 +944,7 @@ class StoreTests(unittest.TestCase):
         self.assertTrue(all(r["config_pk"] is None for r in rows))
         band = self.index.facet_rows(facet="band")
         self.assertTrue(all(r["config_pk"] is not None for r in band))
-        self.assertEqual(self.index.facet_values("band"), ["visible"])
+        self.assertEqual({row["value"] for row in band if row["config_pk"] == config["config_pk"]}, {"visible"})
         self.assertIn("lenslibrary", self.index.facet_values("collection"))
 
     def test_evidence_resolution(self):

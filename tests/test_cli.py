@@ -451,8 +451,9 @@ class ProjectTest(EnvelopeTest):
         work = TMP / "cwd-project"
         work.mkdir(exist_ok=True)
         doc = self.assert_ok(run_cli("project", P2B, "--out", "rel/p2b.json", cwd=work))
-        self.assertEqual(Path(doc["result"]["path"]), (work / "rel" / "p2b.json").absolute())
-        self.assertEqual((work / "rel" / "p2b.json").read_bytes(), project_lf_bytes())
+        target = work.resolve() / "rel" / "p2b.json"
+        self.assertEqual(Path(doc["result"]["path"]), target)
+        self.assertEqual(target.read_bytes(), project_lf_bytes())
 
     def test_stdout_writes_raw_bytes_only(self) -> None:
         for encoding in (None, "cp936"):
@@ -460,31 +461,22 @@ class ProjectTest(EnvelopeTest):
                 env = {"PYTHONIOENCODING": encoding} if encoding else {}
                 result = run_cli("project", P2B, "--stdout", **env)
                 self.assertEqual(result.code, 0)
+                self.assertEqual(result.stderr, b"")
                 self.assertEqual(result.stdout, project_lf_bytes())
                 self.assertEqual(hashlib.sha256(result.stdout).hexdigest(), native_sha256())
         error = self.assert_error(run_cli("project", "no-such-record", "--stdout"), "RECORD_NOT_FOUND")
         self.assertTrue(error["message"])
 
-    def test_stdout_reader_closing_early_is_silent(self) -> None:
-        # `project --stdout | head -c 10`: the Project (tens of KB) outgrows the pipe buffer, the
-        # reader closes, the write fails (BrokenPipeError; OSError EINVAL on Windows). The process
-        # exits 1 with nothing on stderr: no traceback, no INTERNAL envelope.
-        self.assertGreater(len(project_lf_bytes()), 70000)
+    def test_stdout_without_reader_is_silent(self) -> None:
+        # Close the read end before launch so the write fails regardless of pipe capacity.
+        reader, writer = os.pipe()
+        os.close(reader)
         argv = [sys.executable, "-m", "os_optics_lens", "--index", str(INDEX), "project", P2B, "--stdout"]
-        proc = subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.PIPE, stdin=subprocess.DEVNULL,
-                                env=base_env(), cwd=str(TMP))
-        try:
-            head = proc.stdout.read(10)
-            proc.stdout.close()
-            stderr = proc.stderr.read()
-            code = proc.wait(timeout=120)
-        finally:
-            if proc.poll() is None:
-                proc.kill()
-            proc.stderr.close()
-        self.assertEqual(head, project_lf_bytes()[:10])
-        self.assertEqual(stderr, b"")
-        self.assertEqual(code, 1)
+        with os.fdopen(writer, "wb") as stdout:
+            result = subprocess.run(argv, stdout=stdout, stderr=subprocess.PIPE, stdin=subprocess.DEVNULL,
+                                    env=base_env(), cwd=TMP, timeout=120)
+        self.assertEqual(result.stderr, b"")
+        self.assertEqual(result.returncode, 1)
 
 
     def test_budget_is_validated_before_any_write(self) -> None:

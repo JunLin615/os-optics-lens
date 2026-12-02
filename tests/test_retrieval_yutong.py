@@ -346,19 +346,23 @@ class Counterexamples(unittest.TestCase):
 
 
 class Parity(unittest.TestCase):
-    """Compare production and the independent evaluator on each indexed Project fact view."""
+    """Compare production and the independent evaluator on the selected Project configuration."""
 
     def test_every_record_and_constraint(self) -> None:
-        records = {config["record_id"]: config["view"] for config in INDEX.iter_configurations()}
+        records = {}
+        for config in INDEX.iter_configurations():
+            records.setdefault(config["record_id"], {})[config["configuration_id"]] = config["view"]
         self.assertGreaterEqual(len(records), 41)
         exceptions = 0
-        for record_id, record in records.items():
+        for record_id, configurations in records.items():
             request = {"mode": "specification", "filters": {"record_ids": [record_id]},
                        "constraints": CASE["constraints"], "include": ALL_OUTCOMES, "detail": "compact",
                        "max_output_bytes": 262144}
             candidates = query.search(INDEX, request)["result"]["candidates"]
             self.assertEqual(len(candidates), 1, record_id)
-            produced = candidates[0]["constraints"]
+            [candidate] = candidates
+            record = configurations[candidate["configuration_id"]]
+            produced = candidate["constraints"]
             validity = record["design"].get("aperture_validity") or {}
             for constraint in CASE["constraints"]:
                 with self.subTest(record=record_id, constraint=constraint["id"]):

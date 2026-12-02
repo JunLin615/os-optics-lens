@@ -141,8 +141,11 @@ class Fields(unittest.TestCase):
         check_bounds(self, response)
         result = response["result"]
         efl = result["fields"]["first_order.effective_focal_length_mm"]
-        expected = sum(1 for r in committed_records()
-                       if isinstance(r.get("first_order", {}).get("effective_focal_length_mm"), dict))
+        expected = sum(
+            any(isinstance(config.get("first_order", {}).get("effective_focal_length_mm"), dict)
+                for config in record.get("configurations", [record]))
+            for record in committed_records()
+        )
         self.assertEqual(efl["records"], expected)
         self.assertEqual((efl["unit"], efl["value_type"], efl["stop_dependent"]), ("mm", "number", False))
         self.assertLessEqual(efl["min"], efl["max"])

@@ -23,9 +23,19 @@ permissions:
 
 jobs:
   test:
-    name: Retrieval, index and CLI
+    name: ${{ matrix.name }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Retrieval, index and CLI
+            modules: >-
+              test_query_unit test_evaluate_unit test_build_foundation test_build test_cli
+              test_sampled_grid_ranking
+          - name: Yutong retrieval acceptance
+            modules: test_retrieval_yutong
     steps:
       - uses: actions/checkout@v4
         with:
@@ -36,4 +46,4 @@ jobs:
       - name: Run the source regression suites
         env:
           PYTHONPATH: src:tests
-        run: python -m unittest -v test_query_unit test_evaluate_unit test_build_foundation test_build test_cli
+        run: python -m unittest -v ${{ matrix.modules }}

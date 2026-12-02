@@ -41,10 +41,12 @@ The **Lens intake** check reports the result for routine data submissions and at
 
 Run these commands from the repository root with Python 3.13, the version used in CI.
 
-**Retrieval, index and CLI** exercises field discovery, query evaluation, index creation and rebuild, and the source CLI against the committed corpus. Run it for changes to the retrieval code, tests, corpus, acceptance fixtures or the query example in `docs/RETRIEVAL.md`:
+**Retrieval, index and CLI** exercises field discovery, query evaluation, sampled-grid ranking, index creation and rebuild, and the source CLI. **Yutong retrieval acceptance** exercises the mirrorless fixture and its counterexamples, and checks retrieval outcomes against an independent evaluator. CI runs both suites in parallel for changes to the retrieval code, tests, corpus, acceptance fixtures or the query example in `docs/RETRIEVAL.md`.
 
 ```bash
-PYTHONPATH=src:tests python -m unittest -v test_query_unit test_evaluate_unit test_build_foundation test_build test_cli
+PYTHONPATH=src:tests python -m unittest -v test_query_unit test_evaluate_unit test_build_foundation \
+    test_build test_cli test_sampled_grid_ranking
+PYTHONPATH=src:tests python -m unittest -v test_retrieval_yutong
 ```
 
 **Installed wheel retrieval** builds the package when the build configuration, packaged code, data, licenses, README or wheel verifier changes. Use a fresh directory outside the checkout:
@@ -56,6 +58,8 @@ python scripts/verify_wheel.py "$scratch"/dist/*.whl --scratch "$scratch" --pret
 ```
 
 The verifier installs the wheel into a clean environment offline, runs the bundled search fixture, exports its native Project and compares its SHA-256 with the record. It also rebuilds the index from the installed corpus and checks the snapshot ID. The workflow attaches the JSON results as `lens-wheel-report`.
+
+On Windows with long paths disabled, use a short, writable `--scratch` path such as `C:\lens`. The verifier creates a virtual environment under this directory. A deep scratch path can push the installed corpus paths past the Windows length limit and cause the index rebuild to fail after installation.
 
 ## Prepare a collection or batch
 
