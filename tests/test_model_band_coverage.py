@@ -13,6 +13,10 @@ The FlareSim collections used to configure the air F/d/C values (486.1327, 587.5
 the engine reads as a vacuum wavelength, so the F source lay 0.13 nm below the vacuum band of every fitted
 material and the engine stopped F light (issue #154). They now carry the vacuum lines, and the scan requires
 every Project in the corpus to be free of violations.
+
+Collection checks are keyed by committed batch manifests, not by live collection sizes: a valid new record or
+collection passes, while any out-of-band source anywhere fails. The converted FlareSim records are the ones the
+original FlareSim batch manifests accepted, keyed by collection and record ID.
 """
 
 import collections
@@ -31,14 +35,42 @@ RECORDS = REPO / "records"
 # (os_optics.local.validity, design_point_wavelength_rel).
 DEFAULT_POINT_REL = Decimal("0.005")
 
-FLARESIM_COLLECTIONS = frozenset({
-    "flaresim-canon", "flaresim-fujifilm-gfx", "flaresim-fujifilm-x", "flaresim-mft",
-    "flaresim-sigma", "flaresim-sony", "flaresim-tamron",
-})
+# The committed manifests of the FlareSim batches converted to the vacuum lines in issue #154.
+FLARESIM_BATCH_MANIFESTS = (
+    "flaresim-canon/batch-canon-1.json",
+    "flaresim-fujifilm-gfx/batch-fujifilm-gfx-1.json",
+    "flaresim-fujifilm-x/batch-fujifilm-x-1.json",
+    "flaresim-mft/batch-flaresim-mft-1.json",
+    "flaresim-sigma/batch-sigma-1.json",
+    "flaresim-sony/batch-sony-1.json",
+    "flaresim-tamron/batch-tamron-1.json",
+)
+# Records the conversion covered, per collection, as those manifests accept them.
+FLARESIM_CONVERTED_COUNTS = {
+    "flaresim-canon": 83, "flaresim-fujifilm-gfx": 14, "flaresim-fujifilm-x": 24, "flaresim-mft": 36,
+    "flaresim-sigma": 22, "flaresim-sony": 16, "flaresim-tamron": 13,
+}
+# The batch whose model bands #144 corrected.
+ZEISS_BATCH_MANIFEST = "zeiss/batch-zeiss-1.json"
 # The air F, d and C lines converted to vacuum by the engine's air model at 20 C and 101325 Pa (issue #154).
 FLARESIM_VACUUM_LINES = [Decimal("486.266176"), Decimal("587.721865"), Decimal("656.450687")]
 # The air F line the FlareSim Projects carried before #154, read by the engine as a vacuum wavelength.
 FLARESIM_AIR_F = Decimal("486.1327")
+
+
+
+def manifest_keys(*manifests):
+    """`collection/record_id` for every record a committed batch manifest accepted."""
+    keys = set()
+    for manifest in manifests:
+        path = RECORDS / manifest
+        collection = path.parent.name
+        keys.update(f"{collection}/{record_id}"
+                    for record_id in json.loads(path.read_text(encoding="utf-8"))["accepted_record_ids"])
+    return frozenset(keys)
+
+
+FLARESIM_CONVERTED = manifest_keys(*FLARESIM_BATCH_MANIFESTS)
 
 ZEISS_RECORD = "zeiss/zeiss-100mm-f2-8-sonnar"
 FLARESIM_RECORD = "flaresim-canon/flaresim-canon-canon-100mm-f2-if"
@@ -92,37 +124,41 @@ class StaticScan(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.violations = {}
-        cls.projects = collections.Counter()
+        cls.keys = set()
         for path in sorted(RECORDS.glob("*/*/project.json")):
             project = json.loads(path.read_text(encoding="utf-8"))
             key = path.parent.relative_to(RECORDS).as_posix()
-            cls.projects[key.split("/")[0]] += 1
+            cls.keys.add(key)
             found = band_violations(project)
             if found:
                 cls.violations[key] = found
 
     def test_scan_reads_the_corpus(self):
-        self.assertGreater(sum(self.projects.values()), 2000)
-        self.assertIn("zeiss", self.projects)
-        self.assertEqual(FLARESIM_COLLECTIONS - set(self.projects), set())
+        self.assertLessEqual(manifest_keys(ZEISS_BATCH_MANIFEST), self.keys, "a ZEISS batch record was not scanned")
+        self.assertLessEqual(FLARESIM_CONVERTED, self.keys, "a converted FlareSim record was not scanned")
 
     def test_sources_inside_declared_model_bands(self):
+        """Every Project in the corpus, whatever its collection, keeps its sources inside its model bands."""
         outside = {key: found[:3] for key, found in self.violations.items()}
         self.assertEqual(outside, {}, "source wavelengths outside the Project's own optical-model bands")
 
     def test_zeiss_sources_inside_bands(self):
-        self.assertEqual(self.projects["zeiss"], 43)
-        self.assertEqual([key for key in self.violations if key.startswith("zeiss/")], [])
+        zeiss = {key for key in self.keys if key.startswith("zeiss/")}
+        self.assertTrue(zeiss)
+        self.assertEqual(sorted(zeiss & set(self.violations)), [])
+
+    def test_flaresim_converted_records_are_the_original_batches(self):
+        """The conversion covers exactly the records the original FlareSim manifests accepted (#154)."""
+        counts = collections.Counter(key.split("/")[0] for key in FLARESIM_CONVERTED)
+        self.assertEqual(dict(counts), FLARESIM_CONVERTED_COUNTS)
+        self.assertEqual(sum(counts.values()), 208)
 
     def test_flaresim_sources_are_the_vacuum_f_d_c_lines(self):
-        """Every FlareSim Project emits exactly the vacuum F, d and C lines (issue #154)."""
-        expected = sum(self.projects[name] for name in FLARESIM_COLLECTIONS)
-        self.assertEqual(expected, 208)
+        """Every converted FlareSim Project emits exactly the vacuum F, d and C lines (issue #154)."""
         found = {}
-        for path in sorted(RECORDS.glob("flaresim-*/*/project.json")):
-            project = json.loads(path.read_text(encoding="utf-8"))
-            found[path.parent.name] = sorted({wavelength for _, wavelength in source_wavelengths(project)})
-        self.assertEqual(len(found), expected)
+        for key in sorted(FLARESIM_CONVERTED):
+            project = json.loads((RECORDS / key / "project.json").read_text(encoding="utf-8"))
+            found[key] = sorted({wavelength for _, wavelength in source_wavelengths(project)})
         self.assertEqual({key: lines for key, lines in found.items() if lines != FLARESIM_VACUUM_LINES}, {})
 
     def test_scan_rules(self):
