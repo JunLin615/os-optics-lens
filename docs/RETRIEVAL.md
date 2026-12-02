@@ -184,7 +184,9 @@ Every command and subcommand has `--help` with examples. Output conventions:
   else `--max-output-bytes`, else 32768. Values echoed from the request are shortened and
   `BUILD_FAILED` findings beyond the budget are counted in `findings_omitted`;
   `details.truncated` is true when anything was cut.
-- A reader that closes stdout early (`| head`) ends the command silently with exit code 1.
+- A reader that closes stdout early (`| head`) ends the command silently with exit code 1 when
+  the write fails. If the pipe and the reader's buffer had already accepted the whole output, the
+  write completed and the exit code is 0.
 
 ## Request format
 

@@ -364,23 +364,67 @@ class Counterexamples(unittest.TestCase):
         self.assertEqual(candidate["outcome"], "DOES_NOT_MATCH")
 
 
+def indexed_views() -> dict[str, dict[str | None, dict]]:
+    """Each record's configuration views by configuration id, in ordinal order."""
+    records: dict[str, dict[str | None, dict]] = {}
+    for config in INDEX.iter_configurations():
+        views = records.setdefault(config["record_id"], {})
+        assert config["configuration_id"] not in views, (config["record_id"], config["configuration_id"])
+        views[config["configuration_id"]] = config["view"]
+    return records
+
+
+def combined(outcomes: list[str]) -> str:
+    """A configuration's outcome from its constraint outcomes."""
+    if "DOES_NOT_MATCH" in outcomes:
+        return "DOES_NOT_MATCH"
+    return "UNCONFIRMED" if "UNCONFIRMED" in outcomes else "MATCH"
+
+
+def documented_view(record: dict, entry: dict | None) -> dict:
+    """A configuration view read from record.json as docs/RECORD_FORMAT.md states it.
+
+    Each section in the entry replaces the top-level section of the same name, and the entry's
+    `conjugate` replaces `design.conjugate`. Written independently of the production loader.
+    """
+    view = copy.deepcopy({key: value for key, value in record.items() if key != "configurations"})
+    for key, value in (entry or {}).items():
+        if key == "conjugate":
+            view.setdefault("design", {})["conjugate"] = copy.deepcopy(value)
+        elif key not in ("configuration_id", "label"):
+            view[key] = copy.deepcopy(value)
+    return view
+
+
 class Parity(unittest.TestCase):
-    """Compare production and the independent evaluator on each indexed Project fact view."""
+    """Compare production and the independent evaluator on each indexed configuration view.
+
+    Search evaluates every constraint against one configuration view. It reports the record's best
+    configuration with per-constraint outcomes and every other configuration with its outcome and
+    counts. Each is compared with the reference evaluated on that configuration's own view.
+    """
 
     def test_every_record_and_constraint(self) -> None:
-        records = {config["record_id"]: config["view"] for config in INDEX.iter_configurations()}
+        records = indexed_views()
         self.assertGreaterEqual(len(records), 41)
+        self.assertTrue(any(len(views) > 1 for views in records.values()))
         exceptions = 0
-        for record_id, record in records.items():
+        for record_id, views in records.items():
             request = {"mode": "specification", "filters": {"record_ids": [record_id]},
                        "constraints": CASE["constraints"], "include": ALL_OUTCOMES, "detail": "compact",
                        "max_output_bytes": 262144}
             candidates = query.search(INDEX, request)["result"]["candidates"]
             self.assertEqual(len(candidates), 1, record_id)
-            produced = candidates[0]["constraints"]
+            candidate = candidates[0]
+            others = candidate.get("other_configurations", [])
+            reported = [candidate["configuration_id"], *(other["configuration_id"] for other in others)]
+            self.assertEqual(sorted(reported, key=str), sorted(views, key=str), record_id)
+            record = views[candidate["configuration_id"]]
+            produced = candidate["constraints"]
             validity = record["design"].get("aperture_validity") or {}
             for constraint in CASE["constraints"]:
-                with self.subTest(record=record_id, constraint=constraint["id"]):
+                with self.subTest(record=record_id, configuration=candidate["configuration_id"],
+                                  constraint=constraint["id"]):
                     expected = reference.evaluate(record, constraint)
                     entry = produced[constraint["id"]]
                     actual = outcome_of(entry)
@@ -395,8 +439,83 @@ class Parity(unittest.TestCase):
                     else:
                         self.assertEqual(reason, "STOP_NOT_ELIGIBLE")
                         self.assertFalse(constraint.get("requires_blocking_stop"))
+            for other in others:
+                with self.subTest(record=record_id, configuration=other["configuration_id"]):
+                    expected = [reference.evaluate(views[other["configuration_id"]], constraint)
+                                for constraint in CASE["constraints"]]
+                    # Search lists per-constraint outcomes for the best configuration only. The
+                    # documented exceptions above can only turn a reference outcome into UNCONFIRMED.
+                    counts = other["counts"]
+                    self.assertEqual(sum(counts.values()), len(expected))
+                    self.assertLessEqual(counts["MATCH"], expected.count("MATCH"))
+                    self.assertLessEqual(counts["DOES_NOT_MATCH"], expected.count("DOES_NOT_MATCH"))
+                    self.assertIn(other["outcome"], {combined(expected), "UNCONFIRMED"})
         # Informational: the count of documented exceptions on the current corpus.
         self.assertGreaterEqual(exceptions, 0)
+
+
+class ConfigurationConjugate(unittest.TestCase):
+    """Records that state `conjugate` only per configuration (docs/RECORD_FORMAT.md, schema 1.1)."""
+
+    CONSTRAINT = CONSTRAINTS["infinity_configuration"]
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.raw = {}
+        for path in sorted((ROOT / "records").glob("*/*/record.json")):
+            record = load_json(path)
+            if record.get("configurations"):
+                cls.raw[record["record_id"]] = record
+        cls.views = indexed_views()
+
+    def test_corpus_has_mixed_conjugate_configurations(self) -> None:
+        # The case that exposed the Parity defect: one record, infinite and finite configurations.
+        mixed = [record_id for record_id, record in self.raw.items()
+                 if len({entry.get("conjugate") for entry in record["configurations"]}) > 1]
+        self.assertTrue(mixed)
+
+    def test_raw_record_states_each_configuration_conjugate(self) -> None:
+        for record_id, record in self.raw.items():
+            entries = record["configurations"]
+            with self.subTest(record=record_id):
+                project = load_json(ROOT / record["native_project"]["path"])
+                native_ids = {item["configuration_id"] for item in project.get("configurations", [])}
+                self.assertLessEqual({entry["configuration_id"] for entry in entries}, native_ids)
+                if "configuration_count" in record["design"]:
+                    self.assertEqual(record["design"]["configuration_count"], len(entries))
+                if "conjugate" in record["design"]:
+                    # A top-level conjugate is valid only when every entry replaces it.
+                    self.assertTrue(all("conjugate" in entry for entry in entries))
+                indexed = self.views[record_id]
+                self.assertEqual(list(indexed), [entry["configuration_id"] for entry in entries])
+                for entry in entries:
+                    view = documented_view(record, entry)
+                    conjugate = view["design"].get("conjugate")
+                    self.assertEqual(indexed[entry["configuration_id"]]["design"].get("conjugate"), conjugate)
+                    # Paraxial aperture facts were derived from the Project under this conjugate.
+                    for name, fact in (view.get("aperture") or {}).items():
+                        conditions = fact.get("conditions") if isinstance(fact, dict) else None
+                        if isinstance(conditions, dict) and "conjugate" in conditions:
+                            self.assertIsInstance(conjugate, str, (entry["configuration_id"], name))
+                            self.assertEqual(conditions["conjugate"], conjugate.lower(), name)
+
+    def test_conjugate_constraint_in_every_configuration(self) -> None:
+        # design.conjugate is not stop dependent, so production and reference agree exactly.
+        request = {"mode": "specification", "constraints": [self.CONSTRAINT], "include": ALL_OUTCOMES,
+                   "detail": "compact", "limit": 50}
+        for record_id, record in self.raw.items():
+            with self.subTest(record=record_id):
+                [candidate] = query.search(INDEX, {**request, "filters": {"record_ids": [record_id]}})[
+                    "result"]["candidates"]
+                produced = {candidate["configuration_id"]: candidate["outcome"]}
+                produced.update((other["configuration_id"], other["outcome"])
+                                for other in candidate.get("other_configurations", []))
+                expected = {entry["configuration_id"]: reference.evaluate(documented_view(record, entry),
+                                                                         self.CONSTRAINT)
+                            for entry in record["configurations"]}
+                self.assertEqual(produced, expected)
+                self.assertEqual(expected, {cid: reference.evaluate(view, self.CONSTRAINT)
+                                            for cid, view in self.views[record_id].items()})
 
 
 if __name__ == "__main__":
