@@ -261,7 +261,7 @@ def parse_shard(text: str) -> tuple[int, int]:
 
 
 def shard_records(records: list[NormalizedRecord], index: int, count: int) -> list[NormalizedRecord]:
-    """Shard `index` of `count` (1-based): the selected records at positions index-1, index-1+count, ...
+    """Shard `index` of `count`: the selected records at 1-based positions index, index+count, index+2*count, ...
 
     Positions follow the record-ID order of the selection, so the shards are disjoint, cover the
     selection, differ in size by at most one and depend only on the selected set.
