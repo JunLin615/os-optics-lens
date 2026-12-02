@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "patent-us20250208379a1-ex13",
- "record_revision": 1,
+ "record_revision": 2,
  "title": "8.15 mm f/1.26 full-frame circular fisheye (US20250208379A1 Numerical Example 13)",
  "collection": {
   "collection_id": "sigma-ff",
@@ -43,7 +43,8 @@
   ],
   "structure_tags": [
    "fixed_focal_length",
-   "refractive"
+   "refractive",
+   "aspheric"
   ],
   "lens_role": "fisheye_prime",
   "conjugate": "INFINITE_TO_FINITE",
@@ -63,7 +64,7 @@
  },
  "native_project": {
   "path": "records/sigma-ff/patent-us20250208379a1-ex13/project.json",
-  "sha256": "45c1828729b8ed63c9a69125e2b6ad5dc835308e95ae32fece429c77085fe1c5",
+  "sha256": "66a5cef2a8a411c9b616451a193383f38252fdc462fa9091fa79708d6f9b82d4",
   "engine_version": "0.14.0",
   "catalog_version": null,
   "instance_id": "LENS",
@@ -113,7 +114,7 @@
  },
  "conversion": {
   "source_format": "csv-surface-table/1",
-  "source_sha256": "78d90e62c0b1402cc0e6e311e227e4b2723c71ec90bef472fa63322b8d249ab1",
+  "source_sha256": "bed7d3785f13bfc1a286caf4bb8d82dd9e6ef077583a13d4805e8c4113e8f83d",
   "source_sha256_method": "SHA-256 over the surface table imported into the engine, UTF-8; the Project's unit display name carries the same digest",
   "intermediate_sha256": null,
   "image_plane_z_mm": "110.0001",
@@ -194,6 +195,18 @@
    "basis": "DERIVED",
    "definition": "diameter of the modelled stop opening that reproduces the stated f-number",
    "system_aperture": false
+  },
+  "entrance_pupil_f_number": {
+   "value": 1.378802232127107,
+   "basis": "PROJECT_DERIVED",
+   "conditions": {
+    "method": "axial_paraxial_clear_apertures",
+    "convention": "efl_over_admitted_entrance_pupil_diameter",
+    "conjugate": "infinite_to_finite",
+    "field": "on_axis",
+    "wavelength_nm": 587.721865
+   },
+   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
   }
  },
  "field": {
@@ -954,9 +967,10 @@
    "engine paraxial EFL 8.154558 mm against the printed 8.15 mm",
    "engine paraxial BFL 0.999900 mm against the printed 1.0000 mm",
    "stop opening solved to 10.977500 mm radius so the modelled f-number reproduces the printed value",
-   "no field verification: this batch builds one on-axis configuration per record"
+   "no field verification: this batch builds one on-axis configuration per record",
+   "revision 2 adds the publication's aspheric surface data for surfaces 14, 15, 28 and 29 (K = 0, even terms up to A16), which revision 1 omitted; the surface table, glasses, clear apertures and element outlines are unchanged"
   ]
  },
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline.",
- "record_hash": "abc6bf4497756af9f540b0607ce9f3352ed121f712f4d831e74b3b5f5d84bbab"
+ "record_hash": "581c7c186fc3dc8889cff4c637da794258b33bb7f399ea6eb1df94e26a5632d7"
 }
