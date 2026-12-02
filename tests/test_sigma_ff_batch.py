@@ -6,6 +6,10 @@ consistent in both cases. Only the Project's own imaging shows the defect.
 
 The static tests compare the image plane with the record's engine-computed back focus. The
 engine test traces each Project and bounds its on-axis spot at the image plane.
+
+Every check runs on the records that batch sigma-ff-1 accepted, selected by its manifest. Later
+batches in the same collection carry their own manifests and are not bound by this batch's
+assumptions, such as its lens orientation or its image-plane tolerance.
 """
 
 import importlib.util
@@ -18,7 +22,8 @@ from os_optics_lens.canonical import record_hash, sha256_lf
 
 ROOT = Path(__file__).resolve().parents[1]
 COLLECTION = ROOT / "records/sigma-ff"
-MANIFESTS = sorted(COLLECTION.glob("batch-*.json"))
+MANIFEST = COLLECTION / "batch-sigma-ff-1.json"
+BATCH_ID = "sigma-ff-1"
 
 # The paraxial focus of every healthy record lies within 0.012 mm of its image plane. The defect
 # in #129 put one image plane 23.06 mm past the focus.
@@ -28,9 +33,15 @@ IMAGE_PLANE_TO_FOCUS_TOLERANCE_MM = 0.05
 ON_AXIS_RMS_SPOT_LIMIT_MM = 0.020
 
 
+def manifest():
+    return json.loads(MANIFEST.read_text(encoding="utf-8"))
+
+
 def records():
-    for path in sorted(COLLECTION.glob("*/record.json")):
-        yield path.parent, json.loads(path.read_text(encoding="utf-8"))
+    """(folder, record) for each record this batch accepted, in record ID order."""
+    for record_id in sorted(manifest()["accepted_record_ids"]):
+        folder = COLLECTION / record_id
+        yield folder, json.loads((folder / "record.json").read_text(encoding="utf-8"))
 
 
 def project_of(folder):
@@ -66,17 +77,22 @@ def image_plane_z(project):
 
 
 class SigmaFullFrameBatchTest(unittest.TestCase):
-    def test_manifest_accounts_for_every_record_once(self):
-        self.assertEqual(len(MANIFESTS), 1)
-        manifest = json.loads(MANIFESTS[0].read_text(encoding="utf-8"))
-        rows = manifest["outcomes"]
-        self.assertEqual(manifest["counts"]["inputs"], len(rows))
+    def test_manifest_accounts_for_each_accepted_record_once(self):
+        batch = manifest()
+        self.assertEqual(batch["batch_id"], BATCH_ID)
+        rows = batch["outcomes"]
+        self.assertEqual(batch["counts"]["inputs"], len(rows))
         counts = Counter(row["outcome"] for row in rows)
         for outcome in ("ACCEPTED", "DEFERRED", "CONVERSION_FAILED"):
-            self.assertEqual(manifest["counts"][outcome.lower()], counts[outcome])
+            self.assertEqual(batch["counts"][outcome.lower()], counts[outcome])
         accepted = [row["record_id"] for row in rows if row["outcome"] == "ACCEPTED"]
-        self.assertCountEqual(accepted, manifest["accepted_record_ids"])
-        self.assertEqual(sorted(accepted), sorted(folder.name for folder, _ in records()))
+        self.assertEqual(len(accepted), len(set(accepted)))
+        self.assertCountEqual(accepted, batch["accepted_record_ids"])
+        for record_id in accepted:
+            with self.subTest(record=record_id):
+                self.assertTrue((COLLECTION / record_id / "record.json").is_file())
+                record = json.loads((COLLECTION / record_id / "record.json").read_text(encoding="utf-8"))
+                self.assertEqual(record["record_id"], record_id)
 
     def test_record_and_project_hashes_recompute(self):
         for folder, record in records():
