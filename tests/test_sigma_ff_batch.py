@@ -86,6 +86,7 @@ class SigmaFullFrameBatchTest(unittest.TestCase):
         for outcome in ("ACCEPTED", "DEFERRED", "CONVERSION_FAILED"):
             self.assertEqual(batch["counts"][outcome.lower()], counts[outcome])
         accepted = [row["record_id"] for row in rows if row["outcome"] == "ACCEPTED"]
+        self.assertTrue(accepted, "batch sigma-ff-1 must accept records for its checks to run")
         self.assertEqual(len(accepted), len(set(accepted)))
         self.assertCountEqual(accepted, batch["accepted_record_ids"])
         for record_id in accepted:
