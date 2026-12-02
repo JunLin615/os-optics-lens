@@ -12,8 +12,10 @@ converted band limits (486.267-656.45 nm against sources at 486.266178 and 656.4
 The FlareSim collections carry a different, still open defect: their sources are the air F/d/C values
 (486.1327, 587.5618, 656.2725 nm) in a field the engine reads as a vacuum wavelength, so the F source lies
 0.13 nm below the vacuum band of every fitted material, and the engine refuses a model band wider than its
-materials' bands. Those Projects are pinned here by the exact signature of that defect: any other
-violation fails, and the pins must be removed when the wavelength convention is corrected.
+materials' bands. The temporary exception covers only the Projects of the original FlareSim batches (named by
+their committed batch manifests, not by the live collection) and only that exact signature: an excepted Project
+that is corrected passes, any other violation fails, and a new FlareSim record must be clean. Remove the
+exception when the wavelength convention is corrected.
 """
 
 import collections
@@ -32,13 +34,37 @@ RECORDS = REPO / "records"
 # (os_optics.local.validity, design_point_wavelength_rel).
 DEFAULT_POINT_REL = Decimal("0.005")
 
-FLARESIM_COLLECTIONS = frozenset({
-    "flaresim-canon", "flaresim-fujifilm-gfx", "flaresim-fujifilm-x", "flaresim-mft",
-    "flaresim-sigma", "flaresim-sony", "flaresim-tamron",
-})
+# The committed manifests of the batches that introduced the known FlareSim defect. Only their accepted
+# records are excepted; records added by later batches are not.
+FLARESIM_BATCH_MANIFESTS = (
+    "flaresim-canon/batch-canon-1.json",
+    "flaresim-fujifilm-gfx/batch-fujifilm-gfx-1.json",
+    "flaresim-fujifilm-x/batch-fujifilm-x-1.json",
+    "flaresim-mft/batch-flaresim-mft-1.json",
+    "flaresim-sigma/batch-sigma-1.json",
+    "flaresim-sony/batch-sony-1.json",
+    "flaresim-tamron/batch-tamron-1.json",
+)
+FLARESIM_COLLECTIONS = frozenset(manifest.split("/")[0] for manifest in FLARESIM_BATCH_MANIFESTS)
 # (source wavelength, band min, band max): the air F line read as a vacuum wavelength, against the
 # vacuum band of the fitted F/d/C materials.
 FLARESIM_KNOWN_VIOLATION = (Decimal("486.1327"), Decimal("486.267"), Decimal("656.451"))
+# The batch whose model bands this change corrected.
+ZEISS_BATCH_MANIFEST = "zeiss/batch-zeiss-1.json"
+
+
+def manifest_keys(*manifests):
+    """`collection/record_id` for every record a committed batch manifest accepted."""
+    keys = set()
+    for manifest in manifests:
+        path = RECORDS / manifest
+        collection = path.parent.name
+        keys.update(f"{collection}/{record_id}"
+                    for record_id in json.loads(path.read_text(encoding="utf-8"))["accepted_record_ids"])
+    return frozenset(keys)
+
+
+FLARESIM_KNOWN_VIOLATORS = manifest_keys(*FLARESIM_BATCH_MANIFESTS)
 
 ZEISS_RECORD = "zeiss/zeiss-100mm-f2-8-sonnar"
 FLARESIM_RECORD = "flaresim-canon/flaresim-canon-canon-100mm-f2-if"
@@ -88,41 +114,46 @@ def band_violations(project):
     return violations
 
 
+def signatures(found):
+    return {(wavelength, low, high) for _, _, wavelength, low, high in found}
+
+
 class StaticScan(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.violations = {}
-        cls.projects = collections.Counter()
+        cls.keys = set()
         for path in sorted(RECORDS.glob("*/*/project.json")):
             project = json.loads(path.read_text(encoding="utf-8"))
             key = path.parent.relative_to(RECORDS).as_posix()
-            cls.projects[key.split("/")[0]] += 1
+            cls.keys.add(key)
             found = band_violations(project)
             if found:
                 cls.violations[key] = found
 
     def test_scan_reads_the_corpus(self):
-        self.assertGreater(sum(self.projects.values()), 2000)
-        self.assertIn("zeiss", self.projects)
-        self.assertEqual(FLARESIM_COLLECTIONS - set(self.projects), set())
+        self.assertLessEqual(manifest_keys(ZEISS_BATCH_MANIFEST), self.keys, "a ZEISS batch record was not scanned")
+        self.assertEqual(FLARESIM_COLLECTIONS - {key.split("/")[0] for key in self.keys}, set())
+
+    def test_exception_is_scoped_to_the_flaresim_batches(self):
+        self.assertTrue(FLARESIM_KNOWN_VIOLATORS)
+        self.assertEqual({key.split("/")[0] for key in FLARESIM_KNOWN_VIOLATORS}, set(FLARESIM_COLLECTIONS))
 
     def test_sources_inside_declared_model_bands(self):
-        outside = {key: found[:3] for key, found in self.violations.items()
-                   if key.split("/")[0] not in FLARESIM_COLLECTIONS}
+        """Every Project outside the frozen FlareSim exception, including new FlareSim records, is clean."""
+        outside = {key: found[:3] for key, found in self.violations.items() if key not in FLARESIM_KNOWN_VIOLATORS}
         self.assertEqual(outside, {}, "source wavelengths outside the Project's own optical-model bands")
 
     def test_zeiss_sources_inside_bands(self):
-        self.assertEqual(self.projects["zeiss"], 43)
-        self.assertEqual([key for key in self.violations if key.startswith("zeiss/")], [])
+        zeiss = {key for key in self.keys if key.startswith("zeiss/")}
+        self.assertTrue(zeiss)
+        self.assertEqual(sorted(zeiss & set(self.violations)), [])
 
     def test_flaresim_violations_are_only_the_air_valued_f_line(self):
-        """Pins the open FlareSim wavelength-convention defect exactly (module docstring)."""
-        expected = sum(self.projects[name] for name in FLARESIM_COLLECTIONS)
-        pinned = {key: found for key, found in self.violations.items() if key.split("/")[0] in FLARESIM_COLLECTIONS}
-        self.assertEqual(len(pinned), expected, "a FlareSim Project changed: update or remove this pin")
-        for key, found in pinned.items():
-            signatures = {(wavelength, low, high) for _, _, wavelength, low, high in found}
-            self.assertEqual(signatures, {FLARESIM_KNOWN_VIOLATION}, key)
+        """An excepted Project may violate only with the known signature (module docstring); a corrected one passes."""
+        mismatched = {key: sorted(signatures(found)) for key, found in self.violations.items()
+                      if key in FLARESIM_KNOWN_VIOLATORS and signatures(found) != {FLARESIM_KNOWN_VIOLATION}}
+        self.assertEqual(mismatched, {}, "a FlareSim Project violates its model band in a new way")
 
     def test_scan_rules(self):
         band = {"min_nm": "486.266", "max_nm": "656.451", "status": "SPECIFIED"}
