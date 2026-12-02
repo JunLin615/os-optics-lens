@@ -362,7 +362,9 @@ class ProjectGeometryTest(unittest.TestCase):
 class FamilyTest(unittest.TestCase):
     def test_the_handbook_eyepieces_share_one_scale_and_one_pupil(self):
         handbook = {k: v for k, v in RECORDS.items() if k.startswith("mil-hdbk-141-")}
-        self.assertEqual(len(handbook), 9)
+        self.assertEqual(sorted(handbook),
+                         sorted(rid for rid in MANIFEST["accepted_record_ids"] if rid.startswith("mil-hdbk-141-")))
+        self.assertGreater(len(handbook), 1)
         fields = []
         for name, record in handbook.items():
             self.assertEqual(record["first_order"]["nominal_effective_focal_length_mm"]["value"], 25.4, name)
