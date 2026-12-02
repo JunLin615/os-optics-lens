@@ -50,6 +50,24 @@ def _reference_module():
     return module
 
 
+# The `spectrum.band_facets` terms listed in docs/RECORD_FORMAT.md.
+DOCUMENTED_BANDS = {"visible", "near_infrared", "ultraviolet", "extreme_ultraviolet", "mid_wave_infrared",
+                    "long_wave_infrared"}
+
+
+def _committed_records() -> list[dict[str, Any]]:
+    return [json.loads(path.read_bytes().replace(b"\r\n", b"\n").decode("utf-8"))
+            for path in sorted((ROOT / "records").glob("*/*/record.json"))]
+
+
+def _configuration_count(record: dict[str, Any]) -> int:
+    """Indexed configurations of a committed record (RECORD_FORMAT.md, schema 1.1): one per
+    `configurations` entry, else exactly one (the single native configuration or the Project as
+    written)."""
+    entries = record.get("configurations")
+    return len(entries) if isinstance(entries, list) and entries else 1
+
+
 # Synthetic corpora ------------------------------------------------------------------------------
 
 
@@ -888,15 +906,25 @@ class StoreTests(unittest.TestCase):
         cls._tmp.cleanup()
 
     def test_build_result_and_meta(self):
-        on_disk = len(list((ROOT / "records").glob("*/*/record.json")))
-        self.assertEqual((self.result.records, self.result.configurations), (on_disk, on_disk))
+        # Both counts are derived from the committed records (RECORD_FORMAT.md, schema 1.1): a record
+        # with a non-empty `configurations` list is one configuration per entry, any other record
+        # is exactly one. Records and configurations are not assumed equal (#148).
+        committed = _committed_records()
+        records = len(committed)
+        configurations = sum(_configuration_count(record) for record in committed)
+        self.assertGreaterEqual(configurations, records)
+        self.assertEqual((self.result.records, self.result.configurations), (records, configurations))
         self.assertEqual(self.result.warnings, len(self.index.findings()))
         meta = self.index.meta()
         self.assertEqual(meta["snapshot_id"], self.result.snapshot_id)
         self.assertEqual(meta["index_schema_version"], "2")
         self.assertEqual(meta["builder"], "os-optics-lens 0.1.0")
         self.assertEqual(int(meta["fact_count"]), self.result.facts)
-        self.assertEqual((self.index.record_count, self.index.configuration_count), (on_disk, on_disk))
+        self.assertEqual((self.index.record_count, self.index.configuration_count), (records, configurations))
+        per_record: dict[str, int] = {}
+        for config in self.index.iter_configurations(with_view=False):
+            per_record[config["record_id"]] = per_record.get(config["record_id"], 0) + 1
+        self.assertEqual(per_record, {r["record_id"]: _configuration_count(r) for r in committed})
         self.assertEqual(self.index.path, self.path.resolve())
         self.assertEqual(self.index.source, "argument")
 
@@ -922,8 +950,13 @@ class StoreTests(unittest.TestCase):
         configs = list(self.index.iter_configurations(with_view=False))
         self.assertEqual(len(configs), self.index.configuration_count)
         self.assertNotIn("view", configs[0])
+        # One EFL fact row per configuration view that carries the fact; a configuration without
+        # an EFL is allowed (RECORD_FORMAT.md does not require it), so no count is assumed.
+        views = [c["view"] for c in self.index.iter_configurations(with_view=True)]
         efl = self.index.facts(fact_key="first_order.effective_focal_length_mm")
-        self.assertEqual(len(efl), self.index.configuration_count)
+        self.assertEqual(len(efl), len({row["config_pk"] for row in efl}))
+        self.assertEqual(len(efl), sum(1 for view in views if isinstance(
+            view.get("first_order", {}).get("effective_focal_length_mm"), dict)))
         p2b_facts = self.index.facts(record_pk=record["record_pk"], key_prefix="performance.")
         self.assertEqual({f["fact_key"] for f in p2b_facts},
                          {"performance.mtf", "performance.mtf_field_minimum", "performance.cra",
@@ -936,7 +969,18 @@ class StoreTests(unittest.TestCase):
         self.assertTrue(all(r["config_pk"] is None for r in rows))
         band = self.index.facet_rows(facet="band")
         self.assertTrue(all(r["config_pk"] is not None for r in band))
-        self.assertEqual(self.index.facet_values("band"), ["visible"])
+        # The corpus may hold any documented band (#148): `visible` is present, every value is a
+        # documented band term, and the facet is exactly what the configuration views carry.
+        record_format = (ROOT / "docs" / "RECORD_FORMAT.md").read_text(encoding="utf-8")
+        self.assertTrue(all(f"`{term}`" in record_format for term in DOCUMENTED_BANDS))
+        vocab = load_vocabulary()
+        bands = self.index.facet_values("band")
+        self.assertIn("visible", bands)
+        self.assertLessEqual(set(bands), DOCUMENTED_BANDS)
+        self.assertLessEqual(set(bands), set(vocab.canonical_terms("band")))
+        carried = {vocab.canonical_record_term("band", tag)[0]
+                   for view in views for tag in view.get("spectrum", {}).get("band_facets", [])}
+        self.assertEqual(bands, sorted(carried))
         self.assertIn("lenslibrary", self.index.facet_values("collection"))
 
     def test_evidence_resolution(self):
