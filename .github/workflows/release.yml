@@ -102,6 +102,8 @@ jobs:
           python -m twine check --strict dist/*.whl dist/*.tar.gz
 
       - name: Verify the wheel in a clean, offline environment
+        # bash runs with -o pipefail, so a failing verifier fails this step even though tee succeeds.
+        shell: bash
         run: |
           python scripts/verify_wheel.py dist/os_optics_lens-*.whl --scratch "$RUNNER_TEMP/lens-verify" \
             | tee "$RUNNER_TEMP/verify-wheel.json"
