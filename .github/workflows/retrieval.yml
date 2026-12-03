@@ -1,0 +1,51 @@
+name: Lens retrieval
+
+on:
+  pull_request:
+    branches: [main]
+    paths: &inputs
+      - '.github/workflows/retrieval.yml'
+      - 'src/os_optics_lens/**'
+      - 'tests/**'
+      - 'records/**'
+      - 'licenses/**'
+      - 'LICENSE'
+      - 'acceptance/**'
+      - 'docs/RECORD_FORMAT.md'
+      - 'docs/RETRIEVAL.md'
+      - 'scripts/verify_wheel.py'
+      - 'pyproject.toml'
+  push:
+    branches: [main]
+    paths: *inputs
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Retrieval, index and CLI
+            modules: >-
+              test_query_unit test_evaluate_unit test_build_foundation test_build test_cli
+              test_sampled_grid_ranking
+          - name: Yutong retrieval acceptance
+            modules: test_retrieval_yutong
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Run the source regression suites
+        env:
+          PYTHONPATH: src:tests
+        run: python -m unittest -v ${{ matrix.modules }}

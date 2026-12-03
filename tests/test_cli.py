@@ -504,6 +504,7 @@ class ProjectTest(EnvelopeTest):
                 env = {"PYTHONIOENCODING": encoding} if encoding else {}
                 result = run_cli("project", P2B, "--stdout", **env)
                 self.assertEqual(result.code, 0)
+                self.assertEqual(result.stderr, b"")
                 self.assertEqual(result.stdout, project_lf_bytes())
                 self.assertEqual(hashlib.sha256(result.stdout).hexdigest(), native_sha256())
         error = self.assert_error(run_cli("project", "no-such-record", "--stdout"), "RECORD_NOT_FOUND")
@@ -559,6 +560,18 @@ class ProjectTest(EnvelopeTest):
         self.assertEqual(head, data[:CLOSED_READER_BYTES])
         self.assertEqual(stderr, b"")
         self.assertEqual(code, 1)
+
+    def test_stdout_without_reader_is_silent(self) -> None:
+        # No reader at all: the read end is closed before launch, so the first write fails
+        # whatever the pipe capacity. The mid-stream case is test_stdout_reader_closing_early_is_silent.
+        reader, writer = os.pipe()
+        os.close(reader)
+        argv = [sys.executable, "-m", "os_optics_lens", "--index", str(INDEX), "project", P2B, "--stdout"]
+        with os.fdopen(writer, "wb") as stdout:
+            result = subprocess.run(argv, stdout=stdout, stderr=subprocess.PIPE, stdin=subprocess.DEVNULL,
+                                    env=base_env(), cwd=TMP, timeout=120)
+        self.assertEqual(result.stderr, b"")
+        self.assertEqual(result.returncode, 1)
 
 
     def test_budget_is_validated_before_any_write(self) -> None:

@@ -1,0 +1,50 @@
+name: Lens wheel
+
+on:
+  pull_request:
+    branches: [main]
+    paths: &inputs
+      - '.github/workflows/wheel.yml'
+      - 'pyproject.toml'
+      - 'hatch_build.py'
+      - '.gitignore'
+      - 'src/os_optics_lens/**'
+      - 'records/**'
+      - 'licenses/**'
+      - 'LICENSE'
+      - 'README.md'
+      - 'acceptance/**'
+      - 'scripts/verify_wheel.py'
+  push:
+    branches: [main]
+    paths: *inputs
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  wheel:
+    name: Installed wheel retrieval
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Build the wheel from the checkout
+        run: python -m pip wheel --no-deps . --wheel-dir "$RUNNER_TEMP/dist"
+      - name: Verify offline installation, retrieval and Project export
+        shell: bash
+        run: |
+          python scripts/verify_wheel.py "$RUNNER_TEMP"/dist/*.whl --scratch "$RUNNER_TEMP" --pretty | tee "$RUNNER_TEMP/lens-wheel-report.json"
+      - name: Upload the verification report
+        if: success() || failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lens-wheel-report
+          path: ${{ runner.temp }}/lens-wheel-report.json
+          if-no-files-found: ignore

@@ -664,6 +664,8 @@ class SyntheticFindingTests(unittest.TestCase):
             tele = copy.deepcopy(wide)
             tele.update(configuration_id="Tele", label="tele end")
             tele["first_order"]["effective_focal_length_mm"]["value"] = 100.0
+            tele["spectrum"] = {"basis": "PROJECT_DECLARED", "sampling_wavelengths_nm": [850.0],
+                                "band_facets": ["near_infrared"]}
             record["configurations"] = [wide, tele]
 
         record = self.corpus.add("zoom", project=project, mutate=two_configurations)
@@ -689,6 +691,11 @@ class SyntheticFindingTests(unittest.TestCase):
             configs = index.configurations(rec["record_pk"])
             self.assertEqual([c["configuration_id"] for c in configs], ["Wide", "Tele"])
             self.assertEqual(index.configuration(rec["record_pk"], "Tele")["label"], "tele end")
+            self.assertEqual(index.facet_values("band"), ["near_infrared", "visible"])
+            self.assertEqual(
+                {(row["config_pk"], row["value"]) for row in index.facet_rows(facet="band")},
+                {(configs[0]["config_pk"], "visible"), (configs[1]["config_pk"], "near_infrared")},
+            )
             with self.assertRaises(LensError) as ctx:
                 index.configuration(rec["record_pk"], "Mid")
             self.assertEqual(ctx.exception.code, "CONFIGURATION_NOT_FOUND")
@@ -957,6 +964,8 @@ class StoreTests(unittest.TestCase):
         self.assertEqual(len(efl), len({row["config_pk"] for row in efl}))
         self.assertEqual(len(efl), sum(1 for view in views if isinstance(
             view.get("first_order", {}).get("effective_focal_length_mm"), dict)))
+        [p2b_efl] = self.index.facts(record_pk=record["record_pk"], fact_key="first_order.effective_focal_length_mm")
+        self.assertEqual(p2b_efl["config_pk"], config["config_pk"])
         p2b_facts = self.index.facts(record_pk=record["record_pk"], key_prefix="performance.")
         self.assertEqual({f["fact_key"] for f in p2b_facts},
                          {"performance.mtf", "performance.mtf_field_minimum", "performance.cra",
@@ -981,6 +990,7 @@ class StoreTests(unittest.TestCase):
         carried = {vocab.canonical_record_term("band", tag)[0]
                    for view in views for tag in view.get("spectrum", {}).get("band_facets", [])}
         self.assertEqual(bands, sorted(carried))
+        self.assertEqual({row["value"] for row in band if row["config_pk"] == config["config_pk"]}, {"visible"})
         self.assertIn("lenslibrary", self.index.facet_values("collection"))
 
     def test_evidence_resolution(self):

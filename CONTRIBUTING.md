@@ -64,6 +64,30 @@ A single record or correction can come directly in a focused pull request. Descr
 
 The **Lens intake** check reports the result for routine data submissions and attaches the merged `lens-intake-report` JSON artifact. Each shard also attaches its own `lens-intake-shard-K` report. Maintainers review changes to the retrieval code, record contract or validation rules. A draft data PR can show a representative Project when a format or validation change is under discussion.
 
+## Check retrieval and packaging
+
+Run these commands from the repository root with Python 3.13, the version used in CI.
+
+**Retrieval, index and CLI** exercises field discovery, query evaluation, sampled-grid ranking, index creation and rebuild, and the source CLI. **Yutong retrieval acceptance** exercises the mirrorless fixture and its counterexamples, and checks retrieval outcomes against an independent evaluator. CI runs both suites in parallel for changes to the retrieval code, tests, corpus, acceptance fixtures, the wheel verifier, the band terms in `docs/RECORD_FORMAT.md` or the query example in `docs/RETRIEVAL.md`.
+
+```bash
+PYTHONPATH=src:tests python -m unittest -v test_query_unit test_evaluate_unit test_build_foundation \
+    test_build test_cli test_sampled_grid_ranking
+PYTHONPATH=src:tests python -m unittest -v test_retrieval_yutong
+```
+
+**Installed wheel retrieval** builds the package when the build configuration, packaged code, data, licenses, README or wheel verifier changes. Use a fresh directory outside the checkout:
+
+```bash
+scratch=$(mktemp -d)
+python -m pip wheel --no-deps . --wheel-dir "$scratch/dist"
+python scripts/verify_wheel.py "$scratch"/dist/*.whl --scratch "$scratch" --pretty
+```
+
+The verifier installs the wheel into a clean environment offline, runs the bundled search fixture, exports its native Project and compares its SHA-256 with the record. It also rebuilds the index from the installed corpus and checks the snapshot ID. The workflow attaches the JSON results as `lens-wheel-report`.
+
+On Windows with long paths disabled, use a short, writable `--scratch` path such as `C:\lens`. The verifier creates a virtual environment under this directory. A deep scratch path can push the installed corpus paths past the Windows length limit and cause the index rebuild to fail after installation.
+
 ## Prepare a collection or batch
 
 - Propose a collection identity, identify its maintainers and pin the source revision or edition where possible. Describe how source record IDs map to contributed records and how future updates can be tracked.
