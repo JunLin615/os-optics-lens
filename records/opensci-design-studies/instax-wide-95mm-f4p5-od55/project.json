@@ -1,0 +1,916 @@
+{
+  "schema": "opensci.project",
+  "project_schema_version": "2.0",
+  "design_intent": "OPTICAL_SYSTEM",
+  "components": [
+    {
+      "instance_id": "FrontRing",
+      "optical_role": "aperture",
+      "optical_model_id": "FrontRing",
+      "nominal_pose": {
+        "position_mm": [
+          -171.79802727581995,
+          0,
+          0
+        ],
+        "quaternion_wxyz": [
+          0.5,
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      "custom_part": {
+        "custom_part_key": "FrontRing",
+        "description": "53 mm clear bore, 2 mm before the first vertex"
+      },
+      "selected_parameters": [],
+      "retained_dofs": []
+    },
+    {
+      "instance_id": "L01",
+      "optical_role": "lens",
+      "optical_model_id": "L01",
+      "nominal_pose": {
+        "position_mm": [
+          -169.79802727581995,
+          0,
+          0
+        ],
+        "quaternion_wxyz": [
+          0.5,
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      "custom_part": {
+        "custom_part_key": "L01",
+        "description": "Imaging assembly member L01"
+      },
+      "selected_parameters": [],
+      "retained_dofs": []
+    },
+    {
+      "instance_id": "L02",
+      "optical_role": "lens",
+      "optical_model_id": "L02",
+      "nominal_pose": {
+        "position_mm": [
+          -141.63458151426215,
+          0,
+          0
+        ],
+        "quaternion_wxyz": [
+          0.5,
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      "custom_part": {
+        "custom_part_key": "L02",
+        "description": "Imaging assembly member L02"
+      },
+      "selected_parameters": [],
+      "retained_dofs": []
+    },
+    {
+      "instance_id": "Stop",
+      "optical_role": "aperture",
+      "optical_model_id": "Stop",
+      "nominal_pose": {
+        "position_mm": [
+          -110.29535190945447,
+          0,
+          0
+        ],
+        "quaternion_wxyz": [
+          0.5,
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      "custom_part": {
+        "custom_part_key": "Stop",
+        "description": "Imaging assembly member Stop"
+      },
+      "selected_parameters": [],
+      "retained_dofs": []
+    },
+    {
+      "instance_id": "L03",
+      "optical_role": "lens",
+      "optical_model_id": "L03",
+      "nominal_pose": {
+        "position_mm": [
+          -106.07740930706197,
+          0,
+          0
+        ],
+        "quaternion_wxyz": [
+          0.5,
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      "custom_part": {
+        "custom_part_key": "L03",
+        "description": "Imaging assembly member L03"
+      },
+      "selected_parameters": [],
+      "retained_dofs": []
+    },
+    {
+      "instance_id": "L04",
+      "optical_role": "lens",
+      "optical_model_id": "L04",
+      "nominal_pose": {
+        "position_mm": [
+          -66.95309534341358,
+          0,
+          0
+        ],
+        "quaternion_wxyz": [
+          0.5,
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      "custom_part": {
+        "custom_part_key": "L04",
+        "description": "Imaging assembly member L04"
+      },
+      "selected_parameters": [],
+      "retained_dofs": []
+    },
+    {
+      "instance_id": "AxialSource",
+      "optical_role": "source",
+      "custom_part": {
+        "custom_part_key": "AxialSource",
+        "description": "Axial evaluation beam. In finite-conjugate states its waist is at the object plane."
+      },
+      "nominal_pose": {
+        "position_mm": [
+          -219.79802727581995,
+          0,
+          0
+        ],
+        "quaternion_wxyz": [
+          0.5,
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      "selected_parameters": [],
+      "retained_dofs": [],
+      "source_model": {
+        "model_kind": "GAUSSIAN_BEAM",
+        "waist_radius_mm": 8.444985726488719,
+        "waist_position_mm": 0,
+        "m2": 1,
+        "polarization": {
+          "kind": "UNPOLARIZED"
+        },
+        "spectral_lines": [
+          {
+            "wavelength_nm": 486.2661760731029,
+            "power_w": 0.0003333333333333333
+          },
+          {
+            "wavelength_nm": 587.7218645194317,
+            "power_w": 0.0003333333333333333
+          },
+          {
+            "wavelength_nm": 656.4506869507641,
+            "power_w": 0.0003333333333333333
+          }
+        ]
+      }
+    }
+  ],
+  "optical_models": [
+    {
+      "model_id": "FrontRing",
+      "display_name": "Front retaining ring",
+      "model": {
+        "model_kind": "APERTURE_STOP",
+        "model_version": "1",
+        "opening_radius_mm": "26.5",
+        "edge_radius_mm": "27.5",
+        "plane_z_mm": "0",
+        "status": "SPECIFIED"
+      }
+    },
+    {
+      "model_id": "L01",
+      "display_name": "L01",
+      "model": {
+        "model_kind": "SURFACE_SEQUENCE",
+        "model_version": "2",
+        "fidelity": "SURFACE_PRESCRIPTION",
+        "surfaces": [
+          {
+            "surface_id": "S1",
+            "vertex_z_mm": "0",
+            "clear_radius_mm": "26.5",
+            "traced": "TRANSMITTED",
+            "status": "SPECIFIED",
+            "radius_mm": "427.9567944938818",
+            "aspheric_coefficients": [
+              "0.00000008804735671292349",
+              "-0.00000000016373388280575482"
+            ]
+          },
+          {
+            "surface_id": "S2",
+            "vertex_z_mm": "2.027984239099904",
+            "clear_radius_mm": "26.5",
+            "traced": "TRANSMITTED",
+            "status": "SPECIFIED",
+            "radius_mm": "44.93805124218443",
+            "aspheric_coefficients": [
+              "0.0000013684221487307639",
+              "0.00000000042934745023472096"
+            ]
+          }
+        ],
+        "media": [
+          "S-BAL14"
+        ],
+        "edge_radius_mm": "27.5",
+        "status": "SPECIFIED",
+        "valid_band_nm": {
+          "min_nm": "480.132",
+          "max_nm": "660.179",
+          "status": "DERIVED"
+        },
+        "approximations": [
+          "EDGE_AS_OPAQUE_RIM",
+          "GHOST_REFLECTIONS_NOT_TRACED",
+          "IDEAL_SURFACE_FIGURE",
+          "NOMINAL_PRESCRIPTION"
+        ]
+      }
+    },
+    {
+      "model_id": "L02",
+      "display_name": "L02",
+      "model": {
+        "model_kind": "SURFACE_SEQUENCE",
+        "model_version": "2",
+        "fidelity": "SURFACE_PRESCRIPTION",
+        "surfaces": [
+          {
+            "surface_id": "S1",
+            "vertex_z_mm": "0",
+            "clear_radius_mm": "21.7",
+            "traced": "TRANSMITTED",
+            "status": "SPECIFIED",
+            "radius_mm": "41.17465847116433",
+            "aspheric_coefficients": [
+              "0.0000010516627772047408",
+              "0.0000000004819291030671714"
+            ]
+          },
+          {
+            "surface_id": "S2",
+            "vertex_z_mm": "22.555624483560333",
+            "clear_radius_mm": "21.7",
+            "traced": "TRANSMITTED",
+            "status": "SPECIFIED",
+            "radius_mm": "-31.57083090154984",
+            "aspheric_coefficients": [
+              "0.00000634277032306862",
+              "0.000000004204671853432864"
+            ]
+          },
+          {
+            "surface_id": "S3",
+            "vertex_z_mm": "23.35559850915219",
+            "clear_radius_mm": "21.7",
+            "traced": "TRANSMITTED",
+            "status": "SPECIFIED",
+            "radius_mm": "72.22325288095932",
+            "aspheric_coefficients": [
+              "0.00000666818024640629",
+              "-0.000000005466028837945422"
+            ]
+          },
+          {
+            "surface_id": "S4",
+            "vertex_z_mm": "28.284334798760955",
+            "clear_radius_mm": "21.7",
+            "traced": "TRANSMITTED",
+            "status": "SPECIFIED",
+            "radius_mm": "269.22077079877266",
+            "aspheric_coefficients": [
+              "0.000003545135375895201",
+              "0.000000005269996033165125"
+            ]
+          }
+        ],
+        "media": [
+          "S-LAH65VS",
+          "S-NBH52V",
+          "S-BSL7"
+        ],
+        "edge_radius_mm": "22.0",
+        "status": "SPECIFIED",
+        "valid_band_nm": {
+          "min_nm": "480.132",
+          "max_nm": "660.179",
+          "status": "DERIVED"
+        },
+        "approximations": [
+          "EDGE_AS_OPAQUE_RIM",
+          "GHOST_REFLECTIONS_NOT_TRACED",
+          "IDEAL_SURFACE_FIGURE",
+          "NOMINAL_PRESCRIPTION"
+        ]
+      }
+    },
+    {
+      "model_id": "Stop",
+      "display_name": "Stop",
+      "model": {
+        "model_kind": "APERTURE_STOP",
+        "model_version": "1",
+        "opening_radius_mm": "10.806830043729276",
+        "edge_radius_mm": "22",
+        "plane_z_mm": "0",
+        "status": "SPECIFIED"
+      }
+    },
+    {
+      "model_id": "L03",
+      "display_name": "L03",
+      "model": {
+        "model_kind": "SURFACE_SEQUENCE",
+        "model_version": "2",
+        "fidelity": "SURFACE_PRESCRIPTION",
+        "surfaces": [
+          {
+            "surface_id": "S1",
+            "vertex_z_mm": "0",
+            "clear_radius_mm": "16.736666666666668",
+            "traced": "TRANSMITTED",
+            "status": "SPECIFIED",
+            "radius_mm": "-67.28215371456699",
+            "aspheric_coefficients": [
+              "0.0000004931702048752581",
+              "0.0000000012790039970540925"
+            ]
+          },
+          {
+            "surface_id": "S2",
+            "vertex_z_mm": "11.641758549226125",
+            "clear_radius_mm": "16.736666666666668",
+            "traced": "TRANSMITTED",
+            "status": "SPECIFIED",
+            "radius_mm": "-17.57864251447458",
+            "aspheric_coefficients": [
+              "0.00000215106390045277",
+              "-0.0000000011319592602886392"
+            ]
+          },
+          {
+            "surface_id": "S3",
+            "vertex_z_mm": "23.17937816917319",
+            "clear_radius_mm": "16.736666666666668",
+            "traced": "TRANSMITTED",
+            "status": "SPECIFIED",
+            "radius_mm": "-39.93621487527544",
+            "aspheric_coefficients": [
+              "0.0000006223689953676348",
+              "-0.0000000009578568713424144"
+            ]
+          }
+        ],
+        "media": [
+          "S-TIL26",
+          "S-TIM35"
+        ],
+        "edge_radius_mm": "17.03666666666667",
+        "status": "SPECIFIED",
+        "valid_band_nm": {
+          "min_nm": "480.132",
+          "max_nm": "660.179",
+          "status": "DERIVED"
+        },
+        "approximations": [
+          "EDGE_AS_OPAQUE_RIM",
+          "GHOST_REFLECTIONS_NOT_TRACED",
+          "IDEAL_SURFACE_FIGURE",
+          "NOMINAL_PRESCRIPTION"
+        ]
+      }
+    },
+    {
+      "model_id": "L04",
+      "display_name": "L04",
+      "model": {
+        "model_kind": "SURFACE_SEQUENCE",
+        "model_version": "2",
+        "fidelity": "SURFACE_PRESCRIPTION",
+        "surfaces": [
+          {
+            "surface_id": "S1",
+            "vertex_z_mm": "0",
+            "clear_radius_mm": "25.7",
+            "traced": "TRANSMITTED",
+            "status": "SPECIFIED",
+            "radius_mm": "-40.19811905991496",
+            "aspheric_coefficients": [
+              "0.000003523974353535316",
+              "-0.0000000005353839550796129"
+            ]
+          },
+          {
+            "surface_id": "S2",
+            "vertex_z_mm": "4.956473217294089",
+            "clear_radius_mm": "25.7",
+            "traced": "TRANSMITTED",
+            "status": "SPECIFIED",
+            "radius_mm": "-77.15682680906755",
+            "aspheric_coefficients": [
+              "0.000003561571071124325",
+              "-0.00000000022388837699339104"
+            ]
+          }
+        ],
+        "media": [
+          "S-TIL25"
+        ],
+        "edge_radius_mm": "26.0",
+        "status": "SPECIFIED",
+        "valid_band_nm": {
+          "min_nm": "480.132",
+          "max_nm": "660.179",
+          "status": "DERIVED"
+        },
+        "approximations": [
+          "EDGE_AS_OPAQUE_RIM",
+          "GHOST_REFLECTIONS_NOT_TRACED",
+          "IDEAL_SURFACE_FIGURE",
+          "NOMINAL_PRESCRIPTION"
+        ]
+      }
+    }
+  ],
+  "model_materials": [
+    {
+      "material_id": "S-BAL14",
+      "display_name": "S-BAL14",
+      "dispersion": {
+        "kind": "SELLMEIER",
+        "b": [
+          "1.27553696",
+          "0.146083393",
+          "1.16754699"
+        ],
+        "c_um2": [
+          "0.00749692359",
+          "0.031042153",
+          "128.947092"
+        ]
+      },
+      "valid_band_nm": {
+        "min_nm": "480.132",
+        "max_nm": "660.179",
+        "status": "SPECIFIED"
+      },
+      "basis": "Manufacturer dispersion coefficients used by the design study.",
+      "index_reference": {
+        "wavelength": "AIR",
+        "index": "RELATIVE_TO_AIR",
+        "reference_air": {
+          "model": "EDLEN_1953_OPTICSTUDIO",
+          "temperature_c": "20",
+          "pressure_pa": "101325"
+        },
+        "source_band_nm": [
+          "480",
+          "660"
+        ],
+        "stated_by": "SOURCE_TEXT",
+        "basis": "Catalog wavelengths in air and refractive index relative to standard air."
+      }
+    },
+    {
+      "material_id": "S-BSL7",
+      "display_name": "S-BSL7",
+      "dispersion": {
+        "kind": "SELLMEIER",
+        "b": [
+          "1.1515019",
+          "0.118583612",
+          "1.26301359"
+        ],
+        "c_um2": [
+          "0.010598413",
+          "-0.011822519",
+          "129.617662"
+        ]
+      },
+      "valid_band_nm": {
+        "min_nm": "480.132",
+        "max_nm": "660.179",
+        "status": "SPECIFIED"
+      },
+      "basis": "Manufacturer dispersion coefficients used by the design study.",
+      "index_reference": {
+        "wavelength": "AIR",
+        "index": "RELATIVE_TO_AIR",
+        "reference_air": {
+          "model": "EDLEN_1953_OPTICSTUDIO",
+          "temperature_c": "20",
+          "pressure_pa": "101325"
+        },
+        "source_band_nm": [
+          "480",
+          "660"
+        ],
+        "stated_by": "SOURCE_TEXT",
+        "basis": "Catalog wavelengths in air and refractive index relative to standard air."
+      }
+    },
+    {
+      "material_id": "S-LAH65VS",
+      "display_name": "S-LAH65VS",
+      "dispersion": {
+        "kind": "SELLMEIER",
+        "b": [
+          "1.76068422",
+          "0.414128906",
+          "1.33415439"
+        ],
+        "c_um2": [
+          "0.00853607198",
+          "0.0301826383",
+          "98.09421"
+        ]
+      },
+      "valid_band_nm": {
+        "min_nm": "480.132",
+        "max_nm": "660.179",
+        "status": "SPECIFIED"
+      },
+      "basis": "Manufacturer dispersion coefficients used by the design study.",
+      "index_reference": {
+        "wavelength": "AIR",
+        "index": "RELATIVE_TO_AIR",
+        "reference_air": {
+          "model": "EDLEN_1953_OPTICSTUDIO",
+          "temperature_c": "20",
+          "pressure_pa": "101325"
+        },
+        "source_band_nm": [
+          "480",
+          "660"
+        ],
+        "stated_by": "SOURCE_TEXT",
+        "basis": "Catalog wavelengths in air and refractive index relative to standard air."
+      }
+    },
+    {
+      "material_id": "S-NBH52V",
+      "display_name": "S-NBH52V",
+      "dispersion": {
+        "kind": "SELLMEIER",
+        "b": [
+          "1.51336868",
+          "0.212341478",
+          "1.54149143"
+        ],
+        "c_um2": [
+          "0.00987077827",
+          "0.0462843662",
+          "126.97851"
+        ]
+      },
+      "valid_band_nm": {
+        "min_nm": "480.132",
+        "max_nm": "660.179",
+        "status": "SPECIFIED"
+      },
+      "basis": "Manufacturer dispersion coefficients used by the design study.",
+      "index_reference": {
+        "wavelength": "AIR",
+        "index": "RELATIVE_TO_AIR",
+        "reference_air": {
+          "model": "EDLEN_1953_OPTICSTUDIO",
+          "temperature_c": "20",
+          "pressure_pa": "101325"
+        },
+        "source_band_nm": [
+          "480",
+          "660"
+        ],
+        "stated_by": "SOURCE_TEXT",
+        "basis": "Catalog wavelengths in air and refractive index relative to standard air."
+      }
+    },
+    {
+      "material_id": "S-TIL25",
+      "display_name": "S-TIL25",
+      "dispersion": {
+        "kind": "SELLMEIER",
+        "b": [
+          "1.32122534",
+          "0.123824976",
+          "1.43685254"
+        ],
+        "c_um2": [
+          "0.00952091436",
+          "0.0516062665",
+          "149.064883"
+        ]
+      },
+      "valid_band_nm": {
+        "min_nm": "480.132",
+        "max_nm": "660.179",
+        "status": "SPECIFIED"
+      },
+      "basis": "Manufacturer dispersion coefficients used by the design study.",
+      "index_reference": {
+        "wavelength": "AIR",
+        "index": "RELATIVE_TO_AIR",
+        "reference_air": {
+          "model": "EDLEN_1953_OPTICSTUDIO",
+          "temperature_c": "20",
+          "pressure_pa": "101325"
+        },
+        "source_band_nm": [
+          "480",
+          "660"
+        ],
+        "stated_by": "SOURCE_TEXT",
+        "basis": "Catalog wavelengths in air and refractive index relative to standard air."
+      }
+    },
+    {
+      "material_id": "S-TIL26",
+      "display_name": "S-TIL26",
+      "dispersion": {
+        "kind": "SELLMEIER",
+        "b": [
+          "1.31066488",
+          "0.0941903094",
+          "1.23292644"
+        ],
+        "c_um2": [
+          "0.00968897812",
+          "0.0527763106",
+          "133.296422"
+        ]
+      },
+      "valid_band_nm": {
+        "min_nm": "480.132",
+        "max_nm": "660.179",
+        "status": "SPECIFIED"
+      },
+      "basis": "Manufacturer dispersion coefficients used by the design study.",
+      "index_reference": {
+        "wavelength": "AIR",
+        "index": "RELATIVE_TO_AIR",
+        "reference_air": {
+          "model": "EDLEN_1953_OPTICSTUDIO",
+          "temperature_c": "20",
+          "pressure_pa": "101325"
+        },
+        "source_band_nm": [
+          "480",
+          "660"
+        ],
+        "stated_by": "SOURCE_TEXT",
+        "basis": "Catalog wavelengths in air and refractive index relative to standard air."
+      }
+    },
+    {
+      "material_id": "S-TIM35",
+      "display_name": "S-TIM35",
+      "dispersion": {
+        "kind": "SELLMEIER",
+        "b": [
+          "1.55849775",
+          "0.230767007",
+          "1.84436099"
+        ],
+        "c_um2": [
+          "0.0115367235",
+          "0.0586095947",
+          "162.981888"
+        ]
+      },
+      "valid_band_nm": {
+        "min_nm": "480.132",
+        "max_nm": "660.179",
+        "status": "SPECIFIED"
+      },
+      "basis": "Manufacturer dispersion coefficients used by the design study.",
+      "index_reference": {
+        "wavelength": "AIR",
+        "index": "RELATIVE_TO_AIR",
+        "reference_air": {
+          "model": "EDLEN_1953_OPTICSTUDIO",
+          "temperature_c": "20",
+          "pressure_pa": "101325"
+        },
+        "source_band_nm": [
+          "480",
+          "660"
+        ],
+        "stated_by": "SOURCE_TEXT",
+        "basis": "Catalog wavelengths in air and refractive index relative to standard air."
+      }
+    }
+  ],
+  "observations": [
+    {
+      "observation_id": "image_plane",
+      "pose": {
+        "position_mm": [
+          0.0,
+          0,
+          0
+        ],
+        "quaternion_wxyz": [
+          0.5,
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      "absorbing": true,
+      "medium": "air",
+      "aperture": {
+        "shape": "circle",
+        "radius_mm": 58.45,
+        "center_offset_mm": [
+          0,
+          0
+        ],
+        "obstruction_radius_mm": 0
+      }
+    }
+  ],
+  "targets": [],
+  "configurations": [
+    {
+      "configuration_id": "Infinity",
+      "label": "Infinity focus"
+    },
+    {
+      "configuration_id": "Focus900mm",
+      "label": "900 mm object plane to film plane",
+      "component_poses": [
+        {
+          "instance_id": "FrontRing",
+          "nominal_pose": {
+            "position_mm": [
+              -190.16842766609986,
+              0,
+              0
+            ],
+            "quaternion_wxyz": [
+              0.5,
+              0.5,
+              0.5,
+              0.5
+            ]
+          }
+        },
+        {
+          "instance_id": "L01",
+          "nominal_pose": {
+            "position_mm": [
+              -188.16842766609986,
+              0,
+              0
+            ],
+            "quaternion_wxyz": [
+              0.5,
+              0.5,
+              0.5,
+              0.5
+            ]
+          }
+        },
+        {
+          "instance_id": "L02",
+          "nominal_pose": {
+            "position_mm": [
+              -157.43147265957796,
+              0,
+              0
+            ],
+            "quaternion_wxyz": [
+              0.5,
+              0.5,
+              0.5,
+              0.5
+            ]
+          }
+        },
+        {
+          "instance_id": "Stop",
+          "nominal_pose": {
+            "position_mm": [
+              -126.09224305477028,
+              0,
+              0
+            ],
+            "quaternion_wxyz": [
+              0.5,
+              0.5,
+              0.5,
+              0.5
+            ]
+          }
+        },
+        {
+          "instance_id": "L03",
+          "nominal_pose": {
+            "position_mm": [
+              -121.8743004523778,
+              0,
+              0
+            ],
+            "quaternion_wxyz": [
+              0.5,
+              0.5,
+              0.5,
+              0.5
+            ]
+          }
+        },
+        {
+          "instance_id": "L04",
+          "nominal_pose": {
+            "position_mm": [
+              -87.14043959323985,
+              0,
+              0
+            ],
+            "quaternion_wxyz": [
+              0.5,
+              0.5,
+              0.5,
+              0.5
+            ]
+          }
+        },
+        {
+          "instance_id": "AxialSource",
+          "nominal_pose": {
+            "position_mm": [
+              -899.0,
+              0,
+              0
+            ],
+            "quaternion_wxyz": [
+              0.5,
+              0.5,
+              0.5,
+              0.5
+            ]
+          }
+        }
+      ],
+      "source_models": [
+        {
+          "instance_id": "AxialSource",
+          "source_model": {
+            "model_kind": "GAUSSIAN_BEAM",
+            "waist_radius_mm": 0.018844594042879713,
+            "waist_position_mm": -1.0,
+            "m2": 1,
+            "polarization": {
+              "kind": "UNPOLARIZED"
+            },
+            "spectral_lines": [
+              {
+                "wavelength_nm": 486.2661760731029,
+                "power_w": 0.0003333333333333333
+              },
+              {
+                "wavelength_nm": 587.7218645194317,
+                "power_w": 0.0003333333333333333
+              },
+              {
+                "wavelength_nm": 656.4506869507641,
+                "power_w": 0.0003333333333333333
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
