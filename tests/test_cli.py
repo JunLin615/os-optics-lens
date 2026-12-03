@@ -99,6 +99,43 @@ def native_sha256() -> str:
     return record["native_project"]["sha256"]
 
 
+# `project --stdout | head -c 10` (ProjectTest.test_stdout_reader_closing_early_is_silent).
+CLOSED_READER_BYTES = 10
+ASSUMED_PIPE_CAPACITY = 64 * 1024  # Linux default pipe size; the macOS pipe grows to at most this
+
+
+def largest_project() -> tuple[str, bytes]:
+    """The record id and LF-normalised Project bytes of the largest committed Project."""
+    path = max((ROOT / "records").glob("*/*/project.json"), key=lambda p: (len(lf(p.read_bytes())), str(p)))
+    record = json.loads((path.parent / "record.json").read_text(encoding="utf-8"))
+    return record["record_id"], lf(path.read_bytes())
+
+
+def pipe_capacity(fd: int) -> int | None:
+    """Bytes a pipe accepts before a writer blocks: F_GETPIPE_SZ on Linux, a non-blocking fill of a
+    fresh pipe on other POSIX systems, None where it cannot be measured (Windows)."""
+    try:
+        import fcntl
+    except ImportError:
+        return None
+    if hasattr(fcntl, "F_GETPIPE_SZ"):
+        return fcntl.fcntl(fd, fcntl.F_GETPIPE_SZ)
+    read_end, write_end = os.pipe()
+    try:
+        os.set_blocking(write_end, False)
+        total = 0
+        for chunk in (1 << 20, 4096, 1):  # a large write first: macOS grows a pipe only for large writes
+            while True:
+                try:
+                    total += os.write(write_end, b"\0" * chunk)
+                except BlockingIOError:
+                    break
+        return total
+    finally:
+        os.close(read_end)
+        os.close(write_end)
+
+
 class EnvelopeTest(unittest.TestCase):
     def assert_ok(self, run: Run) -> dict[str, Any]:
         self.assertEqual(run.code, 0, run.stdout[:2000])
@@ -451,9 +488,15 @@ class ProjectTest(EnvelopeTest):
         work = TMP / "cwd-project"
         work.mkdir(exist_ok=True)
         doc = self.assert_ok(run_cli("project", P2B, "--out", "rel/p2b.json", cwd=work))
-        target = work.resolve() / "rel" / "p2b.json"
-        self.assertEqual(Path(doc["result"]["path"]), target)
-        self.assertEqual(target.read_bytes(), project_lf_bytes())
+        # The CLI reports `Path(--out).absolute()`, built on the child's os.getcwd(). That can spell
+        # the temporary directory differently from TMP (macOS getcwd() returns /private/var/... for
+        # /var/..., a symlink), so compare the files and the resolved paths, not the text.
+        reported = Path(doc["result"]["path"])
+        self.assertTrue(reported.is_absolute(), reported)
+        self.assertEqual(reported.parts[-2:], ("rel", "p2b.json"))
+        self.assertTrue(reported.samefile(work / "rel" / "p2b.json"))
+        self.assertEqual(reported.resolve(), (work / "rel" / "p2b.json").resolve())
+        self.assertEqual((work / "rel" / "p2b.json").read_bytes(), project_lf_bytes())
 
     def test_stdout_writes_raw_bytes_only(self) -> None:
         for encoding in (None, "cp936"):
@@ -467,8 +510,60 @@ class ProjectTest(EnvelopeTest):
         error = self.assert_error(run_cli("project", "no-such-record", "--stdout"), "RECORD_NOT_FOUND")
         self.assertTrue(error["message"])
 
+    def test_stdout_reader_closing_early_is_silent(self) -> None:
+        """`project --stdout | head -c 10`: the write fails, the process exits 1 and stays silent.
+
+        Exit 1 needs a write that cannot complete: before the reader closes, the bytes it has taken
+        plus the pipe capacity must be less than the Project. Otherwise the whole Project is
+        accepted, the write has genuinely completed and exit 0 is correct (#149): `write_bytes`
+        returned normally, and stderr stayed empty. The old test read through a buffered reader
+        (Popen's default bufsize). Python 3.14 raised io.DEFAULT_BUFFER_SIZE to 128 KiB, so its
+        `read(10)` takes up to the whole pipe (65536 bytes on Linux, against 4096 on 3.13), and the
+        75,650-byte Project could be written completely. That is consistent with the exit 0 seen on
+        Windows and macOS.
+
+        The precondition therefore holds by construction. The pipe is unbuffered (bufsize=0), so the
+        reader takes exactly 10 bytes. The Project is the largest committed one and must exceed
+        those 10 bytes plus 64 KiB, the Linux default pipe size and the largest a macOS pipe grows
+        to. Where the capacity can be measured (F_GETPIPE_SZ on Linux, a non-blocking fill on other
+        POSIX systems) a pipe too large for the Project skips the test with that reason. Windows
+        anonymous pipes from subprocess are smaller than 64 KiB and cannot be measured here.
+
+        The write fails (BrokenPipeError; OSError EINVAL on Windows) and the process exits 1 with
+        nothing on stderr: no traceback, no INTERNAL envelope.
+        """
+        record_id, data = largest_project()
+        self.assertGreater(len(data) - CLOSED_READER_BYTES, ASSUMED_PIPE_CAPACITY)
+        argv = [sys.executable, "-m", "os_optics_lens", "--index", str(INDEX), "project", record_id, "--stdout"]
+        proc = subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.PIPE, stdin=subprocess.DEVNULL,
+                                env=base_env(), cwd=str(TMP), bufsize=0)
+        try:
+            capacity = pipe_capacity(proc.stdout.fileno())
+            if capacity is not None and len(data) - CLOSED_READER_BYTES <= capacity:
+                self.skipTest(f"the pipe holds {capacity} bytes, so the {len(data)}-byte Project can be written "
+                              "completely before the reader closes")
+            head = b""
+            while len(head) < CLOSED_READER_BYTES:  # a raw read may return fewer bytes than asked
+                chunk = proc.stdout.read(CLOSED_READER_BYTES - len(head))
+                if not chunk:
+                    break
+                head += chunk
+            proc.stdout.close()
+            stderr = proc.stderr.read()
+            code = proc.wait(timeout=120)
+        finally:
+            if proc.poll() is None:
+                proc.kill()
+                proc.wait(timeout=120)
+            proc.stdout.close()
+            proc.stderr.close()
+        self.assertEqual(head, data[:CLOSED_READER_BYTES])
+        self.assertEqual(stderr, b"")
+        self.assertEqual(code, 1)
+
     def test_stdout_without_reader_is_silent(self) -> None:
-        # Close the read end before launch so the write fails regardless of pipe capacity.
+        # No reader at all: the read end is closed before launch, so the first write fails
+        # whatever the pipe capacity. The mid-stream case is test_stdout_reader_closing_early_is_silent.
         reader, writer = os.pipe()
         os.close(reader)
         argv = [sys.executable, "-m", "os_optics_lens", "--index", str(INDEX), "project", P2B, "--stdout"]

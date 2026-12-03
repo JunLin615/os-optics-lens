@@ -1,0 +1,141 @@
+{
+  "schema": "opensci.lens.record",
+  "record_schema_version": "1.1",
+  "record_id": "zoom-20-60-constant-f28-at-35",
+  "record_revision": 1,
+  "title": "20–60 mm constant f/2.8 full-frame zoom at 35 mm",
+  "collection": {
+    "collection_id": "opensci-design-studies",
+    "source": "OpenSci reader-request optical design studies, batch 2",
+    "source_input": "comment_requests_batch2/01_zoom_20_60_f28_practical/prescription.csv",
+    "source_input_sha256": "fc4b607aef7bbcbbb30466cd00a48e8323f65e7db09c7c76b682e7e61467c521",
+    "attribution": "20–60 mm constant f/2.8 full-frame zoom at 35 mm. Numerical design study by OpenSci.",
+    "contributor": "JunLin615",
+    "redistribution": "Native design study contributed under the repository MIT License.",
+    "license": {
+      "spdx": "MIT",
+      "notice_path": "LICENSE",
+      "copyright": "Copyright (c) 2026 JunLin615"
+    },
+    "original_publication": {
+      "id": "JP2026143946A",
+      "reference": "Reoptimized from example 2.",
+      "url": "https://patents.google.com/patent/JP2026143946A/en"
+    }
+  },
+  "native_project": {
+    "path": "records/opensci-design-studies/zoom-20-60-constant-f28-at-35/project.json",
+    "sha256": "3e59d06cd5222a9b3ad12b10621777bd0d3b49dc0dbb633478d26edaa2a8b462",
+    "engine_version": "0.14.0",
+    "opening_outcome": "ACCEPTED"
+  },
+  "design": {
+    "design_scope": "COMPLETE_SYSTEM",
+    "lens_type": "camera_lens",
+    "design_family_id": "zoom-20-60-constant-f28",
+    "function_tags": [
+      "imaging"
+    ],
+    "application_tags": [
+      "photography"
+    ],
+    "structure_tags": [
+      "refractive",
+      "zoom"
+    ],
+    "configuration_count": 2,
+    "powered_group_count": 15,
+    "powered_element_count": 19
+  },
+  "configurations": [
+    {
+      "configuration_id": "Infinity",
+      "label": "Infinity",
+      "conjugate": "INFINITE_TO_FINITE",
+      "first_order": {
+        "effective_focal_length_mm": {
+          "value": 34.99999999999998,
+          "basis": "ENGINE_COMPUTED",
+          "conditions": {
+            "wavelength_nm": 587.7218645194317
+          },
+          "definition": "Native d-line paraxial effective focal length."
+        }
+      },
+      "aperture": {
+        "entrance_pupil_f_number": {
+          "value": 2.778074197154787,
+          "basis": "PROJECT_DERIVED",
+          "conditions": {
+            "method": "axial_paraxial_clear_apertures",
+            "convention": "efl_over_admitted_entrance_pupil_diameter",
+            "conjugate": "infinite_to_finite",
+            "field": "on_axis",
+            "wavelength_nm": 587.7218645194317
+          },
+          "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter.",
+          "system_aperture": true
+        },
+        "nominal_f_number": {
+          "value": 2.8,
+          "basis": "SOURCE_STATED",
+          "definition": "Nominal full-aperture design setting at infinity.",
+          "system_aperture": true
+        }
+      }
+    },
+    {
+      "configuration_id": "Focus1m",
+      "label": "Focus1m",
+      "conjugate": "FINITE_TO_FINITE",
+      "first_order": {
+        "effective_focal_length_mm": {
+          "value": 35.04612585976185,
+          "basis": "ENGINE_COMPUTED",
+          "conditions": {
+            "wavelength_nm": 587.7218645194317
+          },
+          "definition": "Native d-line paraxial effective focal length."
+        }
+      },
+      "aperture": {
+        "paraxial_working_f_number": {
+          "value": 2.7611013375572164,
+          "basis": "PROJECT_DERIVED",
+          "conditions": {
+            "method": "axial_paraxial_clear_apertures",
+            "convention": "paraxial_image_space_marginal_ray",
+            "conjugate": "finite_to_finite",
+            "field": "on_axis",
+            "wavelength_nm": 587.7218645194317,
+            "object_distance_mm": 1000.0
+          },
+          "definition": "Reciprocal of twice the admitted axial marginal ray's reduced image angle.",
+          "system_aperture": true
+        }
+      }
+    }
+  ],
+  "image_format": {
+    "format_facets": [
+      "full_frame"
+    ],
+    "width_mm": 36,
+    "height_mm": 24,
+    "basis": "Native rectangular detector."
+  },
+  "spectrum": {
+    "primary_wavelength_nm": 587.7218645194317,
+    "sampling_wavelengths_nm": [
+      486.2661760731029,
+      587.7218645194317,
+      656.4506869507641
+    ],
+    "sampling_wavelengths_basis": "Native three-line source, vacuum wavelengths.",
+    "band_facets": [
+      "visible"
+    ]
+  },
+  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline.",
+  "record_hash": "ce0bc8d063433eeaacbafa43fdd4ae5e960073594da5e681b474f513b8a31911"
+}

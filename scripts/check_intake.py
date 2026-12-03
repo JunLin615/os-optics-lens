@@ -3,11 +3,15 @@
 from __future__ import annotations
 
 import argparse
+import ast
 import json
 import math
+import os
 import subprocess
 import sys
 from collections import defaultdict
+from concurrent.futures import ProcessPoolExecutor
+from functools import lru_cache
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path, PurePosixPath
 from typing import Any
@@ -29,29 +33,241 @@ FIRST_ORDER = {"effective_focal_length_mm": "efl_mm", "back_focal_length_mm": "b
 WAVELENGTH_TOLERANCE_NM = 1e-6
 RELATIVE_TOLERANCE = 1e-6
 ABSOLUTE_TOLERANCE_MM = 1e-7
-CHECKER_FILES = {"scripts/check_intake.py", ".github/workflows/intake.yml", "pyproject.toml"}
+CHECKER_FILES = {"scripts/check_intake.py", ".github/workflows/intake.yml"}
+"""A change to one of these files re-checks every record."""
+PYPROJECT = "pyproject.toml"
+PYPROJECT_METADATA_KEYS = frozenset({
+    "urls", "classifiers", "description", "readme", "keywords", "authors", "maintainers", "version",
+})
+"""`[project]` keys that describe the distribution and cannot change how a record is interpreted."""
+PACKAGE = "os_optics_lens"
+PACKAGE_DIR = f"src/{PACKAGE}/"
+CORPUS_SHARD = 1
+"""The shard that reports corpus-level findings (corpus loading and record layout)."""
 NOMINAL_F_NUMBER_FIELDS = {
     *PARAXIAL_F_NUMBER_CONVENTIONS, "nominal_f_number", "f_number", "image_space_f_number", "working_f_number",
 }
 
 
-def changed_paths(root: Path, base: str) -> set[str]:
-    commit = subprocess.check_output(
+def resolve_commit(root: Path, base: str) -> str:
+    return subprocess.check_output(
         ["git", "-C", str(root), "rev-parse", "--verify", "--end-of-options", f"{base}^{{commit}}"], text=True,
     ).strip()
+
+
+def changed_paths(root: Path, base: str) -> set[str]:
+    commit = resolve_commit(root, base)
     data = subprocess.check_output(["git", "-C", str(root), "diff", "--name-only", "--no-renames", "-z", commit, "--"])
     return set(data.decode("utf-8").split("\0")) - {""}
 
 
-def selected_records(records: list[NormalizedRecord], paths: set[str] | None) -> list[NormalizedRecord]:
-    if paths is None or paths & CHECKER_FILES or any(path.startswith("src/os_optics_lens/") for path in paths):
+def base_text(root: Path, base: str, path: str) -> str | None:
+    """The file `path` as committed at `base`, or None when it is absent or unreadable."""
+    try:
+        commit = resolve_commit(root, base)
+        data = subprocess.run(["git", "-C", str(root), "cat-file", "blob", f"{commit}:{path}"],
+                              capture_output=True, check=True).stdout
+        return data.decode("utf-8")
+    except (subprocess.CalledProcessError, UnicodeDecodeError):
+        return None
+
+
+def pyproject_metadata_only(before: str | None, after: str | None) -> bool:
+    """True when two pyproject.toml texts differ at most in `PYPROJECT_METADATA_KEYS` of `[project]`.
+
+    A missing side, a parse failure or a Python without `tomllib` answers False, so the caller keeps the
+    full sweep.
+    """
+    if before is None or after is None:
+        return False
+    try:
+        import tomllib
+    except ImportError:
+        return False
+    try:
+        documents = [tomllib.loads(text) for text in (before, after)]
+    except (tomllib.TOMLDecodeError, ValueError):
+        return False
+    for document in documents:
+        project = document.get("project")
+        if isinstance(project, dict):
+            for key in PYPROJECT_METADATA_KEYS:
+                project.pop(key, None)
+    return documents[0] == documents[1]
+
+
+_CLOSURE_PROBE = r"""
+import ast, importlib, importlib.util, json, sys
+script, package = sys.argv[1], sys.argv[2]
+spec = importlib.util.spec_from_file_location("_lens_intake_closure_probe", script)
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+
+def ours(name):
+    return name == package or name.startswith(package + ".")
+
+def imported_names(path, package_name):
+    tree = ast.parse(open(path, "rb").read(), path)
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            yield from (alias.name for alias in node.names)
+        elif isinstance(node, ast.ImportFrom):
+            if node.level:
+                parts = (package_name or "").split(".")
+                parent = ".".join(parts[:len(parts) - node.level + 1])
+                target = f"{parent}.{node.module}" if node.module else parent
+            else:
+                target = node.module or ""
+            yield target
+            yield from (f"{target}.{alias.name}" for alias in node.names if alias.name != "*")
+
+scanned = set()
+while True:
+    pending = [(script, None)] if script not in scanned else []
+    pending += [(m.__file__, m.__package__) for name, m in list(sys.modules.items())
+                if ours(name) and getattr(m, "__file__", None) and m.__file__ not in scanned]
+    if not pending:
+        break
+    for path, package_name in pending:
+        scanned.add(path)
+        for name in imported_names(path, package_name):
+            if not ours(name) or name in sys.modules:
+                continue
+            try:
+                found = importlib.util.find_spec(name) is not None
+            except (ImportError, ValueError):
+                found = False  # an attribute imported from a module, not a submodule
+            if found:
+                importlib.import_module(name)
+print(json.dumps(sorted({m.__file__ for name, m in sys.modules.items()
+                          if ours(name) and getattr(m, "__file__", None)})))
+"""
+
+
+def import_closure(script: Path, package: str, root: Path) -> frozenset[str] | None:
+    """Root-relative paths of the `package` modules that running `script` can load, or None if unknown.
+
+    A fresh interpreter imports `script`, then follows every `package` import statement in it and in each
+    loaded module, including imports inside functions, until no new module appears.
+    """
+    try:
+        output = subprocess.run([sys.executable, "-I", "-c", _CLOSURE_PROBE, str(script), package],
+                                capture_output=True, check=True, text=True, timeout=120).stdout
+        files = json.loads(output)
+    except (OSError, subprocess.SubprocessError, ValueError):
+        return None
+    paths = set()
+    for name in files:
+        try:
+            paths.add(Path(name).resolve().relative_to(root.resolve()).as_posix())
+        except ValueError:
+            return None
+    return frozenset(paths) or None
+
+
+@lru_cache(maxsize=None)
+def intake_closure() -> frozenset[str] | None:
+    """Checkout-relative paths of the os_optics_lens modules this check can execute, or None if unknown.
+
+    The closure is computed from the checked-out code each time the check runs, so it follows modules
+    as they are added, split or reorganized.
+    """
+    closure = import_closure(Path(__file__).resolve(), PACKAGE, CHECKOUT)
+    return closure if closure is not None and f"{PACKAGE_DIR}__init__.py" in closure else None
+
+
+def _string_segments(path: Path) -> set[str]:
+    segments = set()
+    for node in ast.walk(ast.parse(path.read_bytes(), str(path))):
+        if isinstance(node, ast.Constant) and isinstance(node.value, str):
+            segments.update(node.value.replace("\\", "/").split("/"))
+    return segments
+
+
+def package_data_read(path: str, closure: frozenset[str]) -> bool:
+    """Whether the intake check may read the package data file `path` (a non-Python file).
+
+    Conservatively, every file directly in the package directory counts, and so does a file whose
+    top-level package subdirectory is named by a string literal in a module of the intake closure.
+    """
+    relative = PurePosixPath(path).relative_to(PACKAGE_DIR)
+    if len(relative.parts) == 1:
+        return True
+    try:
+        literals = set().union(*(_string_segments(CHECKOUT / module) for module in closure))
+    except (OSError, SyntaxError, ValueError):
+        return True
+    return relative.parts[0] in literals
+
+
+def full_sweep_reason(paths: set[str] | None, root: Path = CHECKOUT, base: str | None = None) -> str | None:
+    """Why every record must be checked for this change, or None when the changed records suffice.
+
+    - no comparison base, or a change to the check itself (`CHECKER_FILES`);
+    - a pyproject.toml change outside the metadata-only `[project]` keys, compared against `base`;
+    - a change to a module of `intake_closure()` or to package data that closure can read.
+    """
+    if paths is None:
+        return "no comparison base"
+    for path in sorted(paths & CHECKER_FILES):
+        return f"{path} changed"
+    if PYPROJECT in paths:
+        try:
+            after = (root / PYPROJECT).read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            after = None
+        before = base_text(root, base, PYPROJECT) if base is not None else None
+        if not pyproject_metadata_only(before, after):
+            return f"{PYPROJECT} changed beyond [project] metadata"
+    package_paths = sorted(path for path in paths if path.startswith(PACKAGE_DIR))
+    if package_paths:
+        closure = intake_closure()
+        if closure is None:
+            return "the intake import closure could not be determined"
+        for path in package_paths:
+            if path.endswith(".py"):
+                if path in closure:
+                    return f"{path} is imported by the intake check"
+            elif package_data_read(path, closure):
+                return f"{path} is package data the intake check may read"
+    return None
+
+
+def selected_records(records: list[NormalizedRecord], paths: set[str] | None, *,
+                     root: Path = CHECKOUT, base: str | None = None) -> list[NormalizedRecord]:
+    if full_sweep_reason(paths, root, base) is not None:
         return records
+    return changed_records(records, paths)
+
+
+def changed_records(records: list[NormalizedRecord], paths: set[str]) -> list[NormalizedRecord]:
     changed_directories = {PurePosixPath(path).parent.as_posix() for path in paths}
     return [record for record in records if (
         PurePosixPath(record.file).parent.as_posix() in changed_directories
         or record.project_path in paths
         or any(ref.path in paths for ref in record.evidence_refs)
     )]
+
+
+def parse_shard(text: str) -> tuple[int, int]:
+    index, sep, count = text.partition("/")
+    try:
+        shard = int(index), int(count)
+    except ValueError:
+        shard = (0, 0)
+    if not sep or not 1 <= shard[0] <= shard[1]:
+        raise argparse.ArgumentTypeError("use K/N with 1 <= K <= N, for example 2/8")
+    return shard
+
+
+def shard_records(records: list[NormalizedRecord], index: int, count: int) -> list[NormalizedRecord]:
+    """Shard `index` of `count`: the selected records at 1-based positions index, index+count, index+2*count, ...
+
+    Positions follow the record-ID order of the selection, so the shards are disjoint, cover the
+    selection, differ in size by at most one and depend only on the selected set.
+    """
+    ordered = sorted(records, key=lambda record: record.record_id)
+    return ordered[index - 1::count]
 
 
 def text_present(value: Any) -> bool:
@@ -281,25 +497,126 @@ def check_layout(root: Path) -> list[Finding]:
     return problems
 
 
-def run(root: Path, paths: set[str] | None) -> dict[str, Any]:
+def check_record(record: NormalizedRecord, require_aperture_fact: bool) -> tuple[dict[str, Any], list[Finding]]:
+    """The metadata and native checks of one selected record."""
+    problems = intake_metadata(record)
+    report, native = check_native(record, require_aperture_fact=require_aperture_fact)
+    return report, problems + native
+
+
+def _limit_worker_threads() -> None:
+    # Each worker process gets one core; keep numerical libraries from oversubscribing it.
+    for name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+        os.environ.setdefault(name, "1")
+
+
+def run(root: Path, paths: set[str] | None, *, base: str | None = None, jobs: int = 1,
+        shard: tuple[int, int] | None = None) -> dict[str, Any]:
+    """Check the records selected by `paths` and return the report.
+
+    With `shard=(K, N)` only the records of `shard_records(selected, K, N)` are checked. Corpus-level
+    findings (corpus loading and record layout) belong to shard `CORPUS_SHARD`; a duplicate-Project
+    finding belongs to the shard that checks its record. Each finding therefore appears in exactly one
+    shard, and `merge_reports` over all N shards reproduces the unsharded report. `jobs` checks records
+    in that many processes without changing the report.
+    """
     corpus = load_corpus(root)
-    selected = selected_records(corpus.records, paths)
-    findings = [*corpus.findings, *check_layout(root)]
-    findings.extend(duplicate_projects(corpus.records, {record.record_id for record in selected}))
+    reason = full_sweep_reason(paths, root, base)
+    selected = corpus.records if reason is not None else changed_records(corpus.records, paths)
+    checked = selected if shard is None else shard_records(selected, *shard)
+    findings: list[Finding] = []
+    if shard is None or shard[0] == CORPUS_SHARD:
+        findings.extend([*corpus.findings, *check_layout(root)])
+    findings.extend(duplicate_projects(corpus.records, {record.record_id for record in checked}))
+    requires = [paths is not None and record.project_path in paths for record in checked]
+    if jobs > 1 and len(checked) > 1:
+        with ProcessPoolExecutor(max_workers=min(jobs, len(checked)), initializer=_limit_worker_threads) as pool:
+            results = list(pool.map(check_record, checked, requires))
+    else:
+        results = [check_record(record, require) for record, require in zip(checked, requires)]
     reports = []
-    for record in selected:
-        findings.extend(intake_metadata(record))
-        report, problems = check_native(record, require_aperture_fact=paths is not None and record.project_path in paths)
+    for report, problems in results:
         reports.append(report)
         findings.extend(problems)
-    errors = sum(item.severity == ERROR for item in findings)
+    result = summarize(len(corpus.records), findings, reports,
+                       {"full_sweep": reason, "records": len(selected)})
+    if shard is not None:
+        result["shard"] = {"index": shard[0], "count": shard[1],
+                           "records": [record.record_id for record in checked]}
+    return result
+
+
+def finding_order(item: dict[str, Any]) -> tuple[str, ...]:
+    """A total order of reported findings: `Finding.sort_key`, then the remaining content."""
+    return (item["file"], item["field"], item["code"], item["record_id"] or "", item["message"],
+            item["severity"], json.dumps(item, sort_keys=True))
+
+
+def summarize(corpus_records: int, findings: list[Finding], reports: list[dict[str, Any]],
+              selection: dict[str, Any]) -> dict[str, Any]:
+    items = sorted((f.to_dict() for f in findings), key=finding_order)
+    return report_dict(corpus_records, items, reports, selection)
+
+
+def report_dict(corpus_records: int, findings: list[dict[str, Any]], reports: list[dict[str, Any]],
+                selection: dict[str, Any]) -> dict[str, Any]:
+    errors = sum(item["severity"] == ERROR for item in findings)
     return {
         "ok": errors == 0, "engine_version": ENGINE_VERSION,
-        "corpus_records": len(corpus.records), "projects_checked": len(reports),
+        "corpus_records": corpus_records, "selection": selection, "projects_checked": len(reports),
         "errors": errors, "warnings": len(findings) - errors,
-        "findings": [f.to_dict() for f in sorted(findings, key=Finding.sort_key)],
+        "findings": findings,
         "projects": reports,
     }
+
+
+class MergeError(ValueError):
+    """Shard reports that do not form one complete, consistent set."""
+
+
+def merge_reports(shards: list[dict[str, Any]]) -> dict[str, Any]:
+    """Combine the reports of shards 1..N of one run into the report of the unsharded run.
+
+    Raises `MergeError` when a shard is missing or repeated, or when the shards disagree on the corpus,
+    the selection or the engine version.
+    """
+    if not shards:
+        raise MergeError("no shard reports")
+    for item in shards:
+        if not isinstance(item.get("shard"), dict):
+            raise MergeError("a report without shard information cannot be merged")
+    count = shards[0]["shard"]["count"]
+    indexes = sorted(item["shard"]["index"] for item in shards)
+    if any(item["shard"]["count"] != count for item in shards) or indexes != list(range(1, count + 1)):
+        raise MergeError(f"expected shards 1..{count} exactly once, got {indexes}")
+    for key in ("engine_version", "corpus_records", "selection"):
+        if any(item.get(key) != shards[0].get(key) for item in shards):
+            raise MergeError(f"shard reports disagree on {key}")
+    owned = [record_id for item in shards for record_id in item["shard"]["records"]]
+    projects = [project for item in shards for project in item["projects"]]
+    if (len(set(owned)) != len(owned) or len(owned) != shards[0]["selection"]["records"]
+            or sorted(owned) != sorted(project["record_id"] for project in projects)):
+        raise MergeError("shard reports do not cover the selected records exactly once")
+    findings = sorted((finding for item in shards for finding in item["findings"]), key=finding_order)
+    projects.sort(key=lambda project: project["record_id"])  # the corpus order of an unsharded report
+    return report_dict(shards[0]["corpus_records"], findings, projects, shards[0]["selection"])
+
+
+def print_summary(result: dict[str, Any]) -> None:
+    for item in result["findings"]:
+        location = f"{item['file']} {item['field']}".rstrip()
+        print(f"{item['severity']}: {location}: {item['code']}: {item['message']}")
+    selection = result.get("selection") or {}
+    scope = "" if result.get("shard") is None else f" in shard {result['shard']['index']}/{result['shard']['count']}"
+    if selection.get("full_sweep"):
+        print(f"Lens intake: checking every record ({selection['full_sweep']}).")
+    print(f"Lens intake: {result['projects_checked']} Projects checked{scope}, "
+          f"{result['errors']} errors, {result['warnings']} warnings.")
+
+
+def write_report(path: Path | None, result: dict[str, Any]) -> None:
+    if path:
+        path.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8")
 
 
 def main() -> int:
@@ -307,7 +624,26 @@ def main() -> int:
     parser.add_argument("--corpus", type=Path, default=CHECKOUT, help="directory containing records/")
     parser.add_argument("--base", help="limit Engine checks to records changed since this Git commit")
     parser.add_argument("--output", type=Path, help="write the full JSON report to this file")
+    parser.add_argument("--jobs", type=int, default=1, metavar="N",
+                        help="check records in N processes (0: one per CPU); the report does not change")
+    parser.add_argument("--shard", type=parse_shard, metavar="K/N",
+                        help="check only shard K of N of the selected records; merge the N reports with --merge")
+    parser.add_argument("--merge", type=Path, nargs="+", metavar="REPORT",
+                        help="combine the reports of shards 1..N into one report instead of checking")
     args = parser.parse_args()
+    if args.merge:
+        if args.shard or args.base is not None:
+            parser.error("--merge takes no --shard or --base")
+        try:
+            result = merge_reports([json.loads(path.read_text(encoding="utf-8")) for path in args.merge])
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            parser.error(f"cannot merge shard reports: {exc}")
+        write_report(args.output, result)
+        print_summary(result)
+        return 0 if result["ok"] else 1
+    if args.jobs < 0:
+        parser.error("--jobs must be 0 or more")
+    jobs = args.jobs or getattr(os, "process_cpu_count", os.cpu_count)() or 1
     try:
         installed = version("os-optics")
     except PackageNotFoundError:
@@ -320,14 +656,9 @@ def main() -> int:
         paths = changed_paths(args.corpus, args.base) if args.base is not None else None
     except subprocess.CalledProcessError:
         parser.error(f"could not compare the corpus against {args.base!r}")
-    result = run(args.corpus, paths)
-    if args.output:
-        args.output.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8")
-    for item in result["findings"]:
-        location = f"{item['file']} {item['field']}".rstrip()
-        print(f"{item['severity']}: {location}: {item['code']}: {item['message']}")
-    print(f"Lens intake: {result['projects_checked']} Projects checked, "
-          f"{result['errors']} errors, {result['warnings']} warnings.")
+    result = run(args.corpus, paths, base=args.base, jobs=jobs, shard=args.shard)
+    write_report(args.output, result)
+    print_summary(result)
     return 0 if result["ok"] else 1
 
 

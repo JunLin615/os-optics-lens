@@ -23,6 +23,29 @@ python scripts/check_intake.py --base origin/main --output intake-report.json
 
 The check validates the collection's record, Project and evidence references, then opens each affected Project and checks all its native configurations. For supported single-lens configurations, the report contains EFL and BFL recomputed at the native vacuum wavelengths. For those configurations, the check verifies indexable `ENGINE_COMPUTED` EFL and BFL against its results. Leave unsupported metrics absent. Run without `--base` to check all Projects.
 
+### Check scope, parallelism and shards
+
+With `--base`, the check opens the Projects of records whose record directory, Project or evidence file changed. It checks every record when:
+
+- there is no `--base`;
+- `scripts/check_intake.py` or `.github/workflows/intake.yml` changed;
+- `pyproject.toml` changed in anything other than the `[project]` keys `urls`, `classifiers`, `description`, `readme`, `keywords`, `authors`, `maintainers` and `version`. The check parses the base and head files with `tomllib`. A missing or unparsable file also checks every record;
+- a file under `src/os_optics_lens/` changed that the check can load. Such a file is a module in the check's import closure, a data file directly in the package directory, or a data file in a package subdirectory that a closure module names in a string literal. The check computes the closure from the checked-out code each time it runs.
+
+The report's `selection.full_sweep` gives the reason, or `null` when only changed records were selected. A change confined to retrieval code, such as `query.py`, `evaluate.py`, `cli.py` or `help/`, checks only the records that the rest of the change selects.
+
+`--jobs N` checks the selected records in N processes. `--jobs 0` uses one process per CPU. The report is byte-identical to a serial run.
+
+`--shard K/N` checks shard K of N. Shard K takes the selected records at positions K, K+N, K+2N and so on in record-ID order. The shards are disjoint, together cover the selection, and differ in size by at most one record. Shard 1 also reports the corpus-level findings from corpus loading and the record layout check. A `DUPLICATE_PROJECT` finding appears in the shard that checks its record. `--merge` combines the reports of shards 1 to N into the report of the unsharded run. It refuses a missing or repeated shard and shards that disagree on the corpus or the selection.
+
+```console
+python scripts/check_intake.py --base origin/main --shard 1/2 --jobs 0 --output shard-1.json
+python scripts/check_intake.py --base origin/main --shard 2/2 --jobs 0 --output shard-2.json
+python scripts/check_intake.py --merge shard-1.json shard-2.json --output intake-report.json
+```
+
+CI runs 12 shards in parallel, each with one process per runner CPU. A shard with no selected records only loads the corpus. The **Lens intake** check merges the shard reports. It fails when a shard reports an error, when a shard or the intake unit tests fail or do not finish, or when the merge refuses the set.
+
 ### Model and check aperture
 
 When a source gives an f-number, use it to model the stop and clear apertures of the relevant native configuration. Account for pupil magnification and any surface that limits the admitted cone. Keep the printed number as a `SOURCE_STATED` `aperture.nominal_f_number`, with its convention and conditions when known.
@@ -31,17 +54,21 @@ For each new or revised Project with a nominal f-number, use the intake report's
 
 The initial calculation covers forward, coaxial sequential imaging with centered circular clear apertures. It uses the admitted entrance pupil for an infinite object and the admitted marginal-ray angle at the native object conjugate for a finite object. Use the configured Gaussian waist as the finite object plane. See the [record format](docs/RECORD_FORMAT.md#axial-paraxial-aperture) for the field names and conditions.
 
+### Size the evaluation source
+
+`os-optics` launches pupil rays on rings out to about 1.18 times the Gaussian beam radius at the source plane (the waist radius when the waist is at the source). It launches none from a Gaussian whose far-field half angle exceeds 0.3 rad (`GAUSSIAN_HIGH_NA`). For an infinite object, give the collimated source a waist radius below the admitted entrance-pupil radius at its wavelength; 0.8 times that radius keeps every ring inside the pupil. For a finite object, keep the waist at the object plane, size it so its far-field half angle is 0.8 times the admitted object-side cone, and start the source a short distance downstream of the waist. If that angle would exceed 0.3 rad, the Gaussian source cannot represent the object cone; say so in the PR. Check that `os-optics results rays <run> --monitor image_plane` reports arriving pupil rays.
+
 ## Open a pull request
 
 A single record or correction can come directly in a focused pull request. Describe the intended change. For a new collection, bulk import, or change to the record format or retrieval interface, first check the issue tracker and use the relevant issue to coordinate the scope.
 
-The **Lens intake** check reports the result for routine data submissions and attaches a `lens-intake-report` JSON artifact. Maintainers review changes to the retrieval code, record contract or validation rules. A draft data PR can show a representative Project when a format or validation change is under discussion.
+The **Lens intake** check reports the result for routine data submissions and attaches the merged `lens-intake-report` JSON artifact. Each shard also attaches its own `lens-intake-shard-K` report. Maintainers review changes to the retrieval code, record contract or validation rules. A draft data PR can show a representative Project when a format or validation change is under discussion.
 
 ## Check retrieval and packaging
 
 Run these commands from the repository root with Python 3.13, the version used in CI.
 
-**Retrieval, index and CLI** exercises field discovery, query evaluation, sampled-grid ranking, index creation and rebuild, and the source CLI. **Yutong retrieval acceptance** exercises the mirrorless fixture and its counterexamples, and checks retrieval outcomes against an independent evaluator. CI runs both suites in parallel for changes to the retrieval code, tests, corpus, acceptance fixtures or the query example in `docs/RETRIEVAL.md`.
+**Retrieval, index and CLI** exercises field discovery, query evaluation, sampled-grid ranking, index creation and rebuild, and the source CLI. **Yutong retrieval acceptance** exercises the mirrorless fixture and its counterexamples, and checks retrieval outcomes against an independent evaluator. CI runs both suites in parallel for changes to the retrieval code, tests, corpus, acceptance fixtures, the wheel verifier, the band terms in `docs/RECORD_FORMAT.md` or the query example in `docs/RETRIEVAL.md`.
 
 ```bash
 PYTHONPATH=src:tests python -m unittest -v test_query_unit test_evaluate_unit test_build_foundation \

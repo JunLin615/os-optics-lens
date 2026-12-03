@@ -98,6 +98,17 @@ interpret it. Source targets and side-by-side numerical comparisons belong to co
 - `wavelength_precision` — states that these are computational values at full precision, so a
   reviewer may pass them to the engine unchanged; rounding in this document or in prose is for
   display only.
+- Every source wavelength the Project configures lies inside the `valid_band_nm` of each optical
+  model it declares. `os-optics` reports light outside a model's band as `OUT_OF_MODEL_SCOPE`, so
+  a band rounded inward past the Project's own sources marks their results out of scope. Round a
+  converted model band outward, within the bands of the materials it uses.
+- A source wavelength is a vacuum wavelength even when the glasses are defined in air. Convert air
+  lines such as F, d and C once with the engine's air model at the Project's environment, and keep
+  the air values in `sampling_wavelengths_air_nm`. A material whose law takes air wavelengths
+  (`index_reference.wavelength: AIR`) states its `source_band_nm` in air, and the engine derives its
+  vacuum `valid_band_nm` by rounding inward to 0.001 nm. State that air band so it contains the air
+  lines the law was fitted at, rounded outward to 0.001 nm, or the engine stops the Project's own
+  sources at that material (`MATERIAL_DATA_OUTSIDE_RANGE`).
 - `sampling_span_nm` gives the minimum and maximum of the sampled wavelengths for discovery.
   The bounds coincide for a Project with one sample. The legacy seed records retain
   `SPAN_OF_STATED_SAMPLING_WAVELENGTHS` and `SINGLE_WAVELENGTH_BAND` labels. The latter used a
@@ -259,6 +270,28 @@ Two checks sit beside the value and are **not** values:
   field value and never described as a source disagreement.
 
 A missing value is left out. An unknown field leaves the field constraint unconfirmed.
+
+### Evidence carried over from an earlier revision
+
+A revision that changes a Project's wavelengths or geometry may keep evidence it did not recompute.
+Such evidence must state the conditions it was obtained under, and it must not be presented as a
+check of the current revision:
+
+- `field.verification.state` describes the current revision only. When a check was not repeated,
+  the state is `NOT_CHECKED`. The earlier result goes under `field.verification.historical`, with
+  its own `state`, `wavelength_nm`, `wavelength_medium`, `project_revision` and `project_sha256`.
+- A value kept from an earlier trace carries `trace_conditions` on the value itself:
+  - `provenance: HISTORICAL`;
+  - `project_revision` and `project_sha256` of the Project that was traced;
+  - `wavelength_nm` and `wavelength_medium`;
+  - any reference quantity it used, such as `paraxial_reference_efl_mm`;
+  - `traced_by`;
+  - `retraced_at_project_wavelengths: false`.
+- A value calculated from the current revision without a ray trace carries `calculation_conditions`
+  with `provenance: PARAXIAL`, the wavelength and the formula.
+
+These members are review evidence. They sit inside `verification`, which is a check member, or on
+`DERIVED` values that the retrieval projection does not admit, so they add no search facts.
 
 ## Provenance checks
 
@@ -456,6 +489,12 @@ eligible Project facts and attaches `configuration = {configuration_id, label, n
 
 Every constraint of a query is evaluated against one view. A record never matches because
 different configurations satisfy different constraints.
+
+A reader of `record.json` resolves the view before it reads a configuration-dependent section.
+An entry's `conjugate` replaces any record-wide `design.conjugate`; a configuration that has
+neither has no conjugate. For example, a zoom position focused at infinity is `INFINITE_TO_FINITE` and the
+same position focused at 2 m is `FINITE_TO_FINITE`. Compare an outcome for one configuration
+with facts from that configuration's view only.
 
 ### Sections that cannot be inherited
 

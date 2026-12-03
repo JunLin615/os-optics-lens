@@ -3,8 +3,8 @@
 A fact is one quantity at one location of a configuration view, named by a dotted key:
 
 * `<section>.<member>` for first_order, aperture, field, image_format, design, cost_proxy and
-  future sections, e.g. `first_order.effective_focal_length_mm`, `aperture.f_number`,
-  `field.half_field_deg`, `image_format.image_circle_diameter_mm`,
+  future sections, e.g. `first_order.effective_focal_length_mm`,
+  `aperture.entrance_pupil_f_number`, `field.half_field_deg`, `image_format.image_circle_diameter_mm`,
   `design.powered_element_count`, `cost_proxy.weighted_spherical_element_count`;
 * `spectrum.sampling_span_nm` (discovery only), `spectrum.continuous_coverage_nm` (interval with
   a state), `spectrum.sampling_wavelengths_nm`, `spectrum.primary_wavelength_nm`;

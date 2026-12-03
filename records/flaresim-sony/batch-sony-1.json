@@ -1,0 +1,629 @@
+{
+ "schema": "opensci.lens.batch",
+ "batch_schema_version": "1.0",
+ "batch_id": "sony-1",
+ "series": {
+  "issue": "https://github.com/JunLin615/os-optics-lens/issues/13",
+  "scope": "Sony FE full-frame photography lenses"
+ },
+ "collection": {
+  "collection_id": "flaresim-sony",
+  "source": "LocalStarlight/flaresim_nuke lens corpus, Sony-branded prescriptions",
+  "source_revision": "0e28ead9a3ec4898c7568f27b1ce8c0de6df7a08",
+  "source_basis": "The MIT-licensed corpus supplies surface radii, axial thicknesses, refractive indices, Abbe numbers, element outlines and stop planes. Each Project models one optical position: every glass is modelled from the file's own nd and vd, the apertures are derived from the traced beam, the field is the angle the series format diagonal subtends at the file's own focal length, and the image plane sits on the paraxial focus. A cited patent is a reference from the corpus file, not a transcription this batch performed.",
+  "redistribution": "MIT (see licenses/FlareSim-MIT.txt); the repository's MIT licence covers the records."
+ },
+ "engine": {
+  "name": "os-optics",
+  "version": "0.14.0",
+  "catalog_version": "2026-11-25.1",
+  "prescription_format": "csv-surface-table/1"
+ },
+ "hashing": {
+  "source_input_sha256": "SHA-256 of the corpus file's bytes as the pinned revision stores them",
+  "project_sha256": "SHA-256 of the committed project.json bytes, UTF-8, LF, one trailing newline",
+  "record_hash": "SHA-256 over the record's JSON with record_hash and record_hash_method removed: json.dumps(sort_keys=True, ensure_ascii=False) as UTF-8, no trailing newline"
+ },
+ "acceptance": {
+  "rule": "For each source file, the batch screened Engine acceptance, solid validity, agreement with the stated focal length, chief-ray arrival at the modelled fields, and absolute distortion there. Identical native Projects are represented by one accepted record.",
+  "distortion_limit_percent": 12.0,
+  "reason_counts": {
+   "FIELD_BEYOND_DESIGN": 16,
+   "FORMAT_OUTSIDE_SERIES": 16,
+   "NO_SINGLE_STOP": 2,
+   "THICKNESS_INVALID": 2
+  }
+ },
+ "counts": {
+  "inputs": 52,
+  "accepted": 16,
+  "deferred": 34,
+  "conversion_failed": 2
+ },
+ "accepted_record_ids": [
+  "flaresim-sony-sony-fe-135mm-f1-8-gm",
+  "flaresim-sony-jp-2020-016755-example-2",
+  "flaresim-sony-sony-fe-28mm-f2",
+  "flaresim-sony-sony-fe-28-70mm-f3-5-5-6-oss",
+  "flaresim-sony-jp-2020-016755-example-1",
+  "flaresim-sony-sony-sonnar-t-fe-35mm-f2-8-za",
+  "flaresim-sony-sony-planar-t-fe-50mm-f1-4-za",
+  "flaresim-sony-us-8-964-096-example-2",
+  "flaresim-sony-sony-planar-t-50mm-f1-4-za-ssm",
+  "flaresim-sony-sony-sonnar-t-fe-55mm-f1-8-za",
+  "flaresim-sony-sony-70-400mm-f4-5-6-g-ssm-ii",
+  "flaresim-sony-sony-fe-70-200-mm-f2-8-gm-oss",
+  "flaresim-sony-sony-fe-70-200mm-f2-8-gm-oss-ii",
+  "flaresim-sony-sony-fe-70-200mm-f4-g-oss",
+  "flaresim-sony-sony-fe-85-mm-f1-4-gm-ii",
+  "flaresim-sony-sony-fe-90mm-f2-8-macro-g-oss"
+ ],
+ "outcomes": [
+  {
+   "source_input": "lenses/lens_files/Sony_1.4x_TC_(Sony_1.4x_Teleconverter_Lens_(SEL)).lens",
+   "source_input_sha256": "418ba6bd416f3d8d662491f966b1b40f8f19816dfd83e73afbcc6eca11791a0a",
+   "product": "Sony 1.4x Teleconverter Lens (SEL)",
+   "design": "Sony 1.4x Teleconverter Lens (SEL)",
+   "cited_publication": "WO2017-134928",
+   "outcome": "DEFERRED",
+   "reason_code": "NO_SINGLE_STOP"
+  },
+  {
+   "source_input": "lenses/lens_files/Sony_10-18mm_F4.1_IF_(Sony_E_10-18_mm_F4_OSS).lens",
+   "source_input_sha256": "bfba8b184b8791cee3784168cb8a3f31e94100dc198bb888d6e79e4c6bc2b041",
+   "product": "Sony E 10-18 mm F4 OSS",
+   "design": "Sony E 10-18 mm F4 OSS",
+   "cited_publication": "WO2014-007298",
+   "outcome": "DEFERRED",
+   "reason_code": "FORMAT_OUTSIDE_SERIES",
+   "detail": "the product name states aps-c; the series is full-frame"
+  },
+  {
+   "source_input": "lenses/lens_files/Sony_12-23mm_F2.91_IF_(Sony_FE_12-24mm_F2.8_GM).lens",
+   "source_input_sha256": "b82454d355518ad68f418a4e04ce249f624240cc8009428a51b6eb225c09b41b",
+   "product": "Sony FE 12-24mm F2.8 GM",
+   "design": "Sony FE 12-24mm F2.8 GM",
+   "cited_publication": "WO2021-200206",
+   "outcome": "DEFERRED",
+   "reason_code": "FIELD_BEYOND_DESIGN",
+   "detail": "distortion 45.41 %"
+  },
+  {
+   "source_input": "lenses/lens_files/Sony_131mm_F1.854_IF_(Sony_FE_135mm_F1.8_GM).lens",
+   "source_input_sha256": "8f952a2f970968643d1f81814014660aa3e6218fe8f1f84dc81c60d78704ee81",
+   "product": "Sony FE 135mm F1.8 GM",
+   "design": "Sony FE 135mm F1.8 GM",
+   "cited_publication": "WO2019-187633",
+   "outcome": "ACCEPTED",
+   "record_id": "flaresim-sony-sony-fe-135mm-f1-8-gm",
+   "engine_efl_mm": 130.956713,
+   "engine_bfl_mm": 1.011704,
+   "elements": 14,
+   "max_distortion_percent": 5.9641
+  },
+  {
+   "source_input": "lenses/lens_files/Sony_14mm_F1.85_IF_(Sony_FE_14mm_F1.8_GM).lens",
+   "source_input_sha256": "361b69f947a855bbde507fb270c0af155ebbba5cdc9f215a41f34f8e10777074",
+   "product": "Sony FE 14mm F1.8 GM",
+   "design": "Sony FE 14mm F1.8 GM",
+   "cited_publication": "WO2021-199923",
+   "outcome": "CONVERSION_FAILED",
+   "reason_code": "THICKNESS_INVALID",
+   "detail": "[\"THICKNESS_INVALID\"]"
+  },
+  {
+   "source_input": "lenses/lens_files/Sony_16-34mm_F2.91_IF_(Sony_FE_16-35mm_F2.8_GM_II).lens",
+   "source_input_sha256": "16c9f2d97baf048685c9deb295a17d2866fcfd4878fb13df2e15a4a04fc5eec3",
+   "product": "Sony FE 16-35mm F2.8 GM II",
+   "design": "Sony FE 16-35mm F2.8 GM II",
+   "cited_publication": "WO2024-135126",
+   "outcome": "DEFERRED",
+   "reason_code": "FIELD_BEYOND_DESIGN",
+   "detail": "distortion 30.63 %"
+  },
+  {
+   "source_input": "lenses/lens_files/Sony_16-34mm_F4.07_IF_OS_(Sony_Vario-Tessar_T_FE_16-35mm_F4_ZA_OSS).lens",
+   "source_input_sha256": "60f8969c268d4be9f7a278e6eb581b2d10fa729f38d7544f45c680aa56b37e43",
+   "product": "Sony Vario-Tessar T FE 16-35mm F4 ZA OSS",
+   "design": "Sony Vario-Tessar T FE 16-35mm F4 ZA OSS",
+   "cited_publication": "JP2015-166834",
+   "outcome": "DEFERRED",
+   "reason_code": "FIELD_BEYOND_DESIGN",
+   "detail": "distortion 36.57 %"
+  },
+  {
+   "source_input": "lenses/lens_files/Sony_16-34mm_F4.12_IZ_IF_(Sony_FE_PZ_16-35mm_F4_G).lens",
+   "source_input_sha256": "0340cf899c6efe37f674302816ff4bb2ba2acbd48bd2211cd5d111f8ac64e835",
+   "product": "Sony FE PZ 16-35mm F4 G",
+   "design": "Sony FE PZ 16-35mm F4 G",
+   "cited_publication": "JP2023-044106",
+   "outcome": "DEFERRED",
+   "reason_code": "FIELD_BEYOND_DESIGN",
+   "detail": "distortion 30.69 %"
+  },
+  {
+   "source_input": "lenses/lens_files/Sony_16-49mm_F2.88_(Sony_DT_16-50mm_F2.8_SSM).lens",
+   "source_input_sha256": "b2e2459b076dc44fabda6c5fab3a229869cc7fe7346ad0e8ce8cb39c2b9cc5a0",
+   "product": "Sony DT 16-50mm F2.8 SSM",
+   "design": "Sony DT 16-50mm F2.8 SSM",
+   "cited_publication": "US20120307129",
+   "outcome": "DEFERRED",
+   "reason_code": "FORMAT_OUTSIDE_SERIES",
+   "detail": "the product name states aps-c; the series is full-frame"
+  },
+  {
+   "source_input": "lenses/lens_files/Sony_16-49mm_F3.61-5.77_(Sony_E_PZ_16-50mm_F3.5-5.6_OSS).lens",
+   "source_input_sha256": "6d139412ed82edd5298fdf09c705b1489b4d0783e305c33f991f5d57dda09d84",
+   "product": "Sony E PZ 16-50mm F3.5-5.6 OSS",
+   "design": "Sony E PZ 16-50mm F3.5-5.6 OSS",
+   "cited_publication": "US20150316753",
+   "outcome": "DEFERRED",
+   "reason_code": "FORMAT_OUTSIDE_SERIES",
+   "detail": "the product name states aps-c; the series is full-frame"
+  },
+  {
+   "source_input": "lenses/lens_files/Sony_16-68mm_F4.12_IF_OS_(Sony_Vario-Tessar_T_E_16-70mm_F4_ZA_OSS).lens",
+   "source_input_sha256": "6336287db2ae63d549131c07aa4bf8877a0484b48dd8ed3d9d9ef9a647168f16",
+   "product": "Sony Vario-Tessar T* E 16-70mm F4 ZA OSS",
+   "design": "Sony Vario-Tessar T* E 16-70mm F4 ZA OSS",
+   "cited_publication": "US009538088",
+   "outcome": "DEFERRED",
+   "reason_code": "FORMAT_OUTSIDE_SERIES",
+   "detail": "the product name states aps-c; the series is full-frame"
+  },
+  {
+   "source_input": "lenses/lens_files/Sony_16-78mm_F3.6-4.6_(Sony_Vario-Sonnar_T_DT_16-80mm_F3.5-4.5_ZA).lens",
+   "source_input_sha256": "b7d5fc06704bc0862a1704bf2f1c98fffa1b6f4ec44d6a47e81ad11e81773012",
+   "product": "Sony Vario-Sonnar T DT 16-80mm F3.5-4.5 ZA",
+   "design": "Sony Vario-Sonnar T DT 16-80mm F3.5-4.5 ZA",
+   "cited_publication": "US20070229969",
+   "outcome": "DEFERRED",
+   "reason_code": "FORMAT_OUTSIDE_SERIES",
+   "detail": "the product name states aps-c; the series is full-frame"
+  },
+  {
+   "source_input": "lenses/lens_files/Sony_17-34mm_F2.88_IF_(Sony_FE_C_16-35mm_T3.1).lens",
+   "source_input_sha256": "38cf04144e9c5f0a4f302c59f0a25bbc8cf6e9b9b39a103da5387868afb75f1c",
+   "product": "Sony FE C 16-35mm T3.1",
+   "design": "Sony FE C 16-35mm T3.1",
+   "cited_publication": "US20190369371",
+   "outcome": "DEFERRED",
+   "reason_code": "FIELD_BEYOND_DESIGN",
+   "detail": "distortion 36.00 %"
+  },
+  {
+   "source_input": "lenses/lens_files/Sony_17mm_F2.06_IF_OS.lens",
+   "source_input_sha256": "d264e6f19decc4c39343e7fa34242ee186c54305f858c18a012eb07963261d0f",
+   "product": "JP 2020-016755 Example 6",
+   "design": "JP 2020-016755 Example 6",
+   "cited_publication": "JP2020-016755",
+   "outcome": "DEFERRED",
+   "reason_code": "FIELD_BEYOND_DESIGN",
+   "detail": "distortion 26.86 %"
+  },
+  {
+   "source_input": "lenses/lens_files/Sony_18-194mm_F3.57-6.47_IF_(Sony_E_18-200mm_F3.5-6.3_OSS).lens",
+   "source_input_sha256": "c61d74c8ce04df73940e3096678b67b0edabd27d7b97708e6642882ad85162c7",
+   "product": "Sony E 18-200mm F3.5-6.3 OSS",
+   "design": "Sony E 18-200mm F3.5-6.3 OSS",
+   "cited_publication": "US008553339",
+   "outcome": "DEFERRED",
+   "reason_code": "FORMAT_OUTSIDE_SERIES",
+   "detail": "the product name states aps-c; the series is full-frame"
+  },
+  {
+   "source_input": "lenses/lens_files/Sony_18-242mm_F3.47-6.35_(Sony_DT_18-250_mm_F3.5-6.3).lens",
+   "source_input_sha256": "88d61d1d50e0b7e7c2354e2a49adfbf5643a03290fe5fee4375f399c2804e5d0",
+   "product": "Sony DT 18-250 mm F3.5-6.3",
+   "design": "Sony DT 18-250 mm F3.5-6.3",
+   "cited_publication": "US20070297067",
+   "outcome": "DEFERRED",
+   "reason_code": "FORMAT_OUTSIDE_SERIES",
+   "detail": "the product name states aps-c; the series is full-frame"
+  },
+  {
+   "source_input": "lenses/lens_files/Sony_18-54mm_F3.74-5.62_(Sony_E_18-55_mm_F3.5-5.6_OSS).lens",
+   "source_input_sha256": "5bf0abe986c267a4cc0997eb1af78a3f9f2c6bba3c109e63a889489da5d0b9ad",
+   "product": "Sony E 18-55 mm F3.5-5.6 OSS",
+   "design": "Sony E 18-55 mm F3.5-5.6 OSS",
+   "cited_publication": "US20110273780",
+   "outcome": "DEFERRED",
+   "reason_code": "FORMAT_OUTSIDE_SERIES",
+   "detail": "the product name states aps-c; the series is full-frame"
+  },
+  {
+   "source_input": "lenses/lens_files/Sony_19-131mm_F3.61-5.79_(Sony_DT_18-135mm_F3.5-5.6_SAM).lens",
+   "source_input_sha256": "7987c6679a1276035bf5aea2a2e4c7aa27e4cbb941551e345d7d8813fbe0755c",
+   "product": "Sony DT 18-135mm F3.5-5.6 SAM",
+   "design": "Sony DT 18-135mm F3.5-5.6 SAM",
+   "cited_publication": "US20130155294",
+   "outcome": "DEFERRED",
+   "reason_code": "FORMAT_OUTSIDE_SERIES",
+   "detail": "the product name states aps-c; the series is full-frame"
+  },
+  {
+   "source_input": "lenses/lens_files/Sony_19-194mm_F3.49-6.35_(Sony_DT_18-200mm_F3.5-6.3).lens",
+   "source_input_sha256": "2c8db42c34c8f35498ac1e0f34baed104299743c34c78c78919b61ca329d0ed9",
+   "product": "Sony DT 18-200mm F3.5-6.3",
+   "design": "Sony DT 18-200mm F3.5-6.3",
+   "cited_publication": "US20080158689",
+   "outcome": "DEFERRED",
+   "reason_code": "FORMAT_OUTSIDE_SERIES",
+   "detail": "the product name states aps-c; the series is full-frame"
+  },
+  {
+   "source_input": "lenses/lens_files/Sony_19-54mm_F3.59-5.75_(Sony_DT_18-55mm_F3.5-5.6_SAM_II).lens",
+   "source_input_sha256": "0b5f0419bf05edbcef52b27759bb5607f52b23d92fd5b5089d2c559dcb390025",
+   "product": "Sony DT 18-55mm F3.5-5.6 SAM II",
+   "design": "Sony DT 18-55mm F3.5-5.6 SAM II",
+   "cited_publication": "US20090290227",
+   "outcome": "DEFERRED",
+   "reason_code": "FORMAT_OUTSIDE_SERIES",
+   "detail": "the product name states aps-c; the series is full-frame"
+  },
+  {
+   "source_input": "lenses/lens_files/Sony_19mm_F1.87_IF_OS.lens",
+   "source_input_sha256": "54443b39ac0c73d8afee3cd3e0e0554c105417b0acccafb94ca085b41a9c99a3",
+   "product": "JP 2020-016755 Example 5",
+   "design": "JP 2020-016755 Example 5",
+   "cited_publication": "JP2020-016755",
+   "outcome": "DEFERRED",
+   "reason_code": "FIELD_BEYOND_DESIGN",
+   "detail": "distortion 17.44 %"
+  },
+  {
+   "source_input": "lenses/lens_files/Sony_19mm_F2.9_IF_OS.lens",
+   "source_input_sha256": "a0f3625ff4f067372211049f9de3eb90ae784021e92b45213d4d3ce0e7cab706",
+   "product": "JP 2020-016755 Example 7",
+   "design": "JP 2020-016755 Example 7",
+   "cited_publication": "JP2020-016755",
+   "outcome": "DEFERRED",
+   "reason_code": "FIELD_BEYOND_DESIGN",
+   "detail": "distortion 25.00 %"
+  },
+  {
+   "source_input": "lenses/lens_files/Sony_20mm_F1.85_IF_(Sony_FE_20mm_F1.8_G).lens",
+   "source_input_sha256": "98849e7ec98139e5b165089e75e7a91a7c10e0d15c7614a38b72d739526fc1be",
+   "product": "Sony FE 20mm F1.8 G",
+   "design": "Sony FE 20mm F1.8 G",
+   "cited_publication": "WO2020-213337",
+   "outcome": "DEFERRED",
+   "reason_code": "FIELD_BEYOND_DESIGN",
+   "detail": "distortion 25.81 %"
+  },
+  {
+   "source_input": "lenses/lens_files/Sony_20mm_F2.89_IF_(Sony_E_20mm_F2.8).lens",
+   "source_input_sha256": "d4fb4d96f64566d614cf3d0982f77ec6639d8ec009e6b8248e5b2dd0d02465c0",
+   "product": "Sony E 20mm F2.8",
+   "design": "Sony E 20mm F2.8",
+   "cited_publication": "US20140204265",
+   "outcome": "DEFERRED",
+   "reason_code": "FORMAT_OUTSIDE_SERIES",
+   "detail": "the product name states aps-c; the series is full-frame"
+  },
+  {
+   "source_input": "lenses/lens_files/Sony_21-68mm_F4.12_IF_(Sony_FE_20-70mm_F4.0_G).lens",
+   "source_input_sha256": "9e129c90eb9794583bbf307652de5aa0987e99756bd48718e7bd38daf1f25d38",
+   "product": "Sony FE 20-70mm F4.0 G",
+   "design": "Sony FE 20-70mm F4.0 G",
+   "cited_publication": "WO2023-153076",
+   "outcome": "DEFERRED",
+   "reason_code": "FIELD_BEYOND_DESIGN",
+   "detail": "distortion 30.30 %"
+  },
+  {
+   "source_input": "lenses/lens_files/Sony_21mm_F1.86_IF_OS.lens",
+   "source_input_sha256": "11d39d3203c596b99e63bf773fe93d183951b0fd36ee12bb6bda475abb6910f3",
+   "product": "JP 2020-016755 Example 4",
+   "design": "JP 2020-016755 Example 4",
+   "cited_publication": "JP2020-016755",
+   "outcome": "DEFERRED",
+   "reason_code": "FIELD_BEYOND_DESIGN",
+   "detail": "distortion 14.62 %"
+  },
+  {
+   "source_input": "lenses/lens_files/Sony_23mm_F1.85_IF_(Sony_Sonnar_T_E_24mm_F1.8_ZA).lens",
+   "source_input_sha256": "fea35e83f75418d02ebc3d3a197d9ce65673dd07cdd77573c4d29da64140d77a",
+   "product": "Sony Sonnar T* E 24mm F1.8 ZA",
+   "design": "Sony Sonnar T* E 24mm F1.8 ZA",
+   "cited_publication": "US20130033768",
+   "outcome": "DEFERRED",
+   "reason_code": "FORMAT_OUTSIDE_SERIES",
+   "detail": "the product name states aps-c; the series is full-frame"
+  },
+  {
+   "source_input": "lenses/lens_files/Sony_24mm_F1.44_IF_(Sony_FE_24mm_F1.4_GM).lens",
+   "source_input_sha256": "31864cd9d2dd13edd933206d672a268cedc96a9cc53318bd5a9384f06e8b1746",
+   "product": "Sony FE 24mm F1.4 GM",
+   "design": "Sony FE 24mm F1.4 GM",
+   "cited_publication": "WO2019-073744",
+   "outcome": "DEFERRED",
+   "reason_code": "FIELD_BEYOND_DESIGN",
+   "detail": "distortion 25.54 %"
+  },
+  {
+   "source_input": "lenses/lens_files/Sony_24mm_F1.86_IF_OS.lens",
+   "source_input_sha256": "6195e34910805f71641d7c0f05aa656e638da2546d10c28b9dab8ae4ac53a039",
+   "product": "JP 2020-016755 Example 3",
+   "design": "JP 2020-016755 Example 3",
+   "cited_publication": "JP2020-016755",
+   "outcome": "DEFERRED",
+   "reason_code": "FIELD_BEYOND_DESIGN",
+   "detail": "distortion 18.40 %"
+  },
+  {
+   "source_input": "lenses/lens_files/Sony_25-68mm_F2.88_(Sony_Vario-Sonnar_T_24-70_mm_F2.8_ZA_SSM).lens",
+   "source_input_sha256": "83d4c3e4d5f93ae0cced8cd4165b9e8184298e16296014a29ac74a8f3fbde0da",
+   "product": "Sony Vario-Sonnar T 24-70mm F2.8 ZA SSM",
+   "design": "Sony Vario-Sonnar T 24-70mm F2.8 ZA SSM",
+   "cited_publication": "US20080198475",
+   "outcome": "DEFERRED",
+   "reason_code": "FIELD_BEYOND_DESIGN",
+   "detail": "distortion 25.50 %"
+  },
+  {
+   "source_input": "lenses/lens_files/Sony_25-68mm_F2.91_IF_(Sony_FE_24-70mm_F2.8_GM_II).lens",
+   "source_input_sha256": "f2271a2ebb7b012a05121d228dfc1c54d728b4959a5984899cd9dbc0c5160245",
+   "product": "Sony FE 24-70mm F2.8 GM II",
+   "design": "Sony FE 24-70mm F2.8 GM II",
+   "cited_publication": "WO2023-181666",
+   "outcome": "CONVERSION_FAILED",
+   "reason_code": "THICKNESS_INVALID",
+   "detail": "[\"THICKNESS_INVALID\"]"
+  },
+  {
+   "source_input": "lenses/lens_files/Sony_25mm_F2.884_IF_(Sony_FE_24mm_F2.8_G).lens",
+   "source_input_sha256": "7fb3f31b4264edfb1d9e6292e59add5961190e9f5b55af9bb067e8e04a9090dd",
+   "product": "Sony FE 24mm F2.8 G",
+   "design": "Sony FE 24mm F2.8 G",
+   "cited_publication": "JP2022-030896",
+   "outcome": "DEFERRED",
+   "reason_code": "FIELD_BEYOND_DESIGN",
+   "detail": "distortion 27.60 %"
+  },
+  {
+   "source_input": "lenses/lens_files/Sony_28-70mm_F2.06_IF_(Sony_FE_28-70mm_F2_GM).lens",
+   "source_input_sha256": "90e184129a4fd598689795edbc3de339357925ee558fe1628ae94becc45ee43d",
+   "product": "Sony FE 28-70mm F2 GM",
+   "design": "Sony FE 28-70mm F2 GM",
+   "cited_publication": "WO2025-263124",
+   "outcome": "DEFERRED",
+   "reason_code": "FIELD_BEYOND_DESIGN",
+   "detail": "distortion 23.56 %"
+  },
+  {
+   "source_input": "lenses/lens_files/Sony_28mm_F1.85_IF_OS.lens",
+   "source_input_sha256": "1c79e239d8efdb85b1b5715968a75c4fb282bff1a90b63b784aa5a41194deae0",
+   "product": "JP 2020-016755 Example 2",
+   "design": "JP 2020-016755 Example 2",
+   "cited_publication": "JP2020-016755",
+   "outcome": "ACCEPTED",
+   "record_id": "flaresim-sony-jp-2020-016755-example-2",
+   "engine_efl_mm": 27.9947,
+   "engine_bfl_mm": 0.999808,
+   "elements": 14,
+   "max_distortion_percent": 10.0905
+  },
+  {
+   "source_input": "lenses/lens_files/Sony_28mm_F2.06_IF_(Sony_FE_28mm_F2).lens",
+   "source_input_sha256": "aa740c86df616d0a2f81bb740705fd40d6921e0214f16df3578e22b5cbece722",
+   "product": "Sony FE 28mm F2",
+   "design": "Sony FE 28mm F2",
+   "cited_publication": "US010191254",
+   "outcome": "ACCEPTED",
+   "record_id": "flaresim-sony-sony-fe-28mm-f2",
+   "engine_efl_mm": 28.233624,
+   "engine_bfl_mm": 1.013196,
+   "elements": 10,
+   "max_distortion_percent": 11.874
+  },
+  {
+   "source_input": "lenses/lens_files/Sony_29-68mm_F3.59-5.74_(Sony_FE_28-70mm_F3.5-5.6_OSS).lens",
+   "source_input_sha256": "f663327fbfea7fc8df728a3cce633126f3fc638a57650cdef5b1a17e0c81ee59",
+   "product": "Sony FE 28-70mm F3.5-5.6 OSS",
+   "design": "Sony FE 28-70mm F3.5-5.6 OSS",
+   "cited_publication": "US20150077859",
+   "outcome": "ACCEPTED",
+   "record_id": "flaresim-sony-sony-fe-28-70mm-f3-5-5-6-oss",
+   "engine_efl_mm": 28.854426,
+   "engine_bfl_mm": 0.902687,
+   "elements": 10,
+   "max_distortion_percent": 5.7956
+  },
+  {
+   "source_input": "lenses/lens_files/Sony_29mm_F3.6_IF_macro_(Sony_E_30mm_F3.5_Macro).lens",
+   "source_input_sha256": "9f56f654be7fa2c50ce3aaef0869d51e805d13862a60141ca3f1acfffd56c803",
+   "product": "Sony E 30mm F3.5 Macro",
+   "design": "Sony E 30mm F3.5 Macro",
+   "cited_publication": "JP2012-159613",
+   "outcome": "DEFERRED",
+   "reason_code": "FORMAT_OUTSIDE_SERIES",
+   "detail": "the product name states aps-c; the series is full-frame"
+  },
+  {
+   "source_input": "lenses/lens_files/Sony_2x_TC_(Sony_2x_Teleconverter_Lens_(SEL)).lens",
+   "source_input_sha256": "5af9cae12cdc3c4ba076b415bb38e60a71949e9eb57a4ed97eb7da28448368b1",
+   "product": "Sony 2x Teleconverter Lens (SEL)",
+   "design": "Sony 2x Teleconverter Lens (SEL)",
+   "cited_publication": "WO2017-134928",
+   "outcome": "DEFERRED",
+   "reason_code": "NO_SINGLE_STOP"
+  },
+  {
+   "source_input": "lenses/lens_files/Sony_34mm_F1.85_IF_OS.lens",
+   "source_input_sha256": "f12da8b3b35809bdb5673bb6141d244ca16253f0bcc8f1abd92042e0816d89b0",
+   "product": "JP 2020-016755 Example 1",
+   "design": "JP 2020-016755 Example 1",
+   "cited_publication": "JP2020-016755",
+   "outcome": "ACCEPTED",
+   "record_id": "flaresim-sony-jp-2020-016755-example-1",
+   "engine_efl_mm": 33.993818,
+   "engine_bfl_mm": 1.000158,
+   "elements": 14,
+   "max_distortion_percent": 3.8684
+  },
+  {
+   "source_input": "lenses/lens_files/Sony_35mm_F1.861_IF_OS_(Sony_E_35mm_F1.8_OSS).lens",
+   "source_input_sha256": "23799002bc3aca0e832324bed7f72323fd3a09ddb4cd5d0119fc5784f92ba8b0",
+   "product": "Sony E 35mm F1.8 OSS",
+   "design": "Sony E 35mm F1.8 OSS",
+   "cited_publication": "JP2014-089352",
+   "outcome": "DEFERRED",
+   "reason_code": "FORMAT_OUTSIDE_SERIES",
+   "detail": "the product name states aps-c; the series is full-frame"
+  },
+  {
+   "source_input": "lenses/lens_files/Sony_36mm_F2.884_IF_(Sony_Sonnar_T_FE_35mm_F2.8_ZA).lens",
+   "source_input_sha256": "d15f370f9466eaa3d840f347a9c3ba4ee16088b35b9b24813158fbe68287db16",
+   "product": "Sony Sonnar T* FE 35mm F2.8 ZA",
+   "design": "Sony Sonnar T* FE 35mm F2.8 ZA",
+   "cited_publication": "JP2015-041012",
+   "outcome": "ACCEPTED",
+   "record_id": "flaresim-sony-sony-sonnar-t-fe-35mm-f2-8-za",
+   "engine_efl_mm": 35.948308,
+   "engine_bfl_mm": 20.50044,
+   "elements": 7,
+   "max_distortion_percent": 8.0745
+  },
+  {
+   "source_input": "lenses/lens_files/Sony_50mm_F1.45_IF_(Sony_Planar_T_FE_50mm_F1.4_ZA).lens",
+   "source_input_sha256": "d8d7e0f28cdcb7b9f1a28c00bce112093e016f09a658fcaa1bf411cda8b0aaca",
+   "product": "Sony Planar T* FE 50mm F1.4 ZA",
+   "design": "Sony Planar T* FE 50mm F1.4 ZA",
+   "cited_publication": "WO2017-138250",
+   "outcome": "ACCEPTED",
+   "record_id": "flaresim-sony-sony-planar-t-fe-50mm-f1-4-za",
+   "engine_efl_mm": 50.312486,
+   "engine_bfl_mm": 15.521139,
+   "elements": 12,
+   "max_distortion_percent": 1.2861
+  },
+  {
+   "source_input": "lenses/lens_files/Sony_50mm_F1.85_IF_OS_(Sony_E_50mm_F1.8_OSS).lens",
+   "source_input_sha256": "15fde8bfcb783613c4d6d8aded2994a985e800a299f8ebb879198a1154541aec",
+   "product": "Sony E 50mm F1.8 OSS",
+   "design": "Sony E 50mm F1.8 OSS",
+   "cited_publication": "JP2012-242690",
+   "outcome": "DEFERRED",
+   "reason_code": "FORMAT_OUTSIDE_SERIES",
+   "detail": "the product name states aps-c; the series is full-frame"
+  },
+  {
+   "source_input": "lenses/lens_files/Sony_52mm_F1.44.lens",
+   "source_input_sha256": "ceec69cfa6daa42118c46d400014446ae922e053add2e8743ce1a9b08d2fc06e",
+   "product": "US 8,964,096 Example 2",
+   "design": "US 8,964,096 Example 2",
+   "cited_publication": "US008964096",
+   "outcome": "ACCEPTED",
+   "record_id": "flaresim-sony-us-8-964-096-example-2",
+   "engine_efl_mm": 51.498769,
+   "engine_bfl_mm": 37.72645,
+   "elements": 8,
+   "max_distortion_percent": 4.8347
+  },
+  {
+   "source_input": "lenses/lens_files/Sony_52mm_F1.45_(Sony_Planar_T_50mm_F1.4_ZA_SSM).lens",
+   "source_input_sha256": "6cafe0c25ab979a79b746d7a1ad03918ec43bda8a7ead5ba751bfa17deb3f224",
+   "product": "Sony Planar T* 50mm F1.4 ZA SSM",
+   "design": "Sony Planar T* 50mm F1.4 ZA SSM",
+   "cited_publication": "US20140071331",
+   "outcome": "ACCEPTED",
+   "record_id": "flaresim-sony-sony-planar-t-50mm-f1-4-za-ssm",
+   "engine_efl_mm": 51.508638,
+   "engine_bfl_mm": 36.098251,
+   "elements": 8,
+   "max_distortion_percent": 5.6363
+  },
+  {
+   "source_input": "lenses/lens_files/Sony_54mm_F1.86_IF_(Sony_Sonnar_T_FE_55_mm_F1.8_ZA).lens",
+   "source_input_sha256": "22b745d6a2684f15dff04fdaf3d90b61852209d6fc7877aa532bb36dc562aa86",
+   "product": "Sony Sonnar T* FE 55mm F1.8 ZA",
+   "design": "Sony Sonnar T* FE 55mm F1.8 ZA",
+   "cited_publication": "US20150092100",
+   "outcome": "ACCEPTED",
+   "record_id": "flaresim-sony-sony-sonnar-t-fe-55mm-f1-8-za",
+   "engine_efl_mm": 53.6133,
+   "engine_bfl_mm": 1.039876,
+   "elements": 8,
+   "max_distortion_percent": 5.156
+  },
+  {
+   "source_input": "lenses/lens_files/Sony_71-388mm_F4.05-5.87_IF_(Sony_70-400mm_F4-5.6_G_SSM_II).lens",
+   "source_input_sha256": "eeec531392d9e389316de2f05b62e1573ed4fc3b45491aaf3c9f21bf0338f75e",
+   "product": "Sony 70-400mm F4-5.6 G SSM II",
+   "design": "Sony 70-400mm F4-5.6 G SSM II",
+   "cited_publication": "US008049968",
+   "outcome": "ACCEPTED",
+   "record_id": "flaresim-sony-sony-70-400mm-f4-5-6-g-ssm-ii",
+   "engine_efl_mm": 70.722724,
+   "engine_bfl_mm": 62.010863,
+   "elements": 18,
+   "max_distortion_percent": 0.5374
+  },
+  {
+   "source_input": "lenses/lens_files/Sony_72-194mm_F2.88_IF_OS_(Sony_FE_70-200_mm_F2.8_GM_OSS).lens",
+   "source_input_sha256": "3235973dab2e1a0e1d57f9de49407b5afef0ce483b93d0cff44077a49aa43315",
+   "product": "Sony FE 70-200 mm F2.8 GM OSS",
+   "design": "Sony FE 70-200 mm F2.8 GM OSS",
+   "cited_publication": "US20190018229",
+   "outcome": "ACCEPTED",
+   "record_id": "flaresim-sony-sony-fe-70-200-mm-f2-8-gm-oss",
+   "engine_efl_mm": 72.11209,
+   "engine_bfl_mm": 30.62808,
+   "elements": 23,
+   "max_distortion_percent": 2.4477
+  },
+  {
+   "source_input": "lenses/lens_files/Sony_72-194mm_F2.88_IZ_IF_(Sony_FE_70-200mm_F2.8_GM_OSS_II).lens",
+   "source_input_sha256": "35399e4479c9127ef8b2c593ca807367e1b3ba6a1bcaba2361c0a81c59b518f6",
+   "product": "Sony FE 70-200mm F2.8 GM OSS II",
+   "design": "Sony FE 70-200mm F2.8 GM OSS II",
+   "cited_publication": "JP2023-039817",
+   "outcome": "ACCEPTED",
+   "record_id": "flaresim-sony-sony-fe-70-200mm-f2-8-gm-oss-ii",
+   "engine_efl_mm": 72.079578,
+   "engine_bfl_mm": 28.729644,
+   "elements": 17,
+   "max_distortion_percent": 0.0612
+  },
+  {
+   "source_input": "lenses/lens_files/Sony_72-194mm_F4.15_IZ_(Sony_FE_70-200mm_F4_G_OSS).lens",
+   "source_input_sha256": "be69310989a2502837baff3271f0e9ae1ed02d7ca3a3aefa878b5b7100789efc",
+   "product": "Sony FE 70-200mm F4 G OSS",
+   "design": "Sony FE 70-200mm F4 G OSS",
+   "cited_publication": "US20150226945",
+   "outcome": "ACCEPTED",
+   "record_id": "flaresim-sony-sony-fe-70-200mm-f4-g-oss",
+   "engine_efl_mm": 72.160372,
+   "engine_bfl_mm": 42.115529,
+   "elements": 21,
+   "max_distortion_percent": 1.1908
+  },
+  {
+   "source_input": "lenses/lens_files/Sony_82mm_F1.46_IF_(Sony_FE_85_mm_F1.4_GM_II).lens",
+   "source_input_sha256": "d64128f3fa181384f35ec50d64e2c948c77e2f950c29d45016fdc78cbeaca9b2",
+   "product": "Sony FE 85 mm F1.4 GM II",
+   "design": "Sony FE 85 mm F1.4 GM II",
+   "cited_publication": "WO2025-239028",
+   "outcome": "ACCEPTED",
+   "record_id": "flaresim-sony-sony-fe-85-mm-f1-4-gm-ii",
+   "engine_efl_mm": 82.447754,
+   "engine_bfl_mm": 1.016365,
+   "elements": 15,
+   "max_distortion_percent": 2.388
+  },
+  {
+   "source_input": "lenses/lens_files/Sony_93mm_F2.88_OS_macro_(Sony_FE_90mm_F2.8_Macro_G_OSS).lens",
+   "source_input_sha256": "4828c6df3eab3997355316d9cb9c02c1373a711d2cd5214375df591a554b2887",
+   "product": "Sony FE 90mm F2.8 Macro G OSS",
+   "design": "Sony FE 90mm F2.8 Macro G OSS",
+   "cited_publication": "WO2016-136352",
+   "outcome": "ACCEPTED",
+   "record_id": "flaresim-sony-sony-fe-90mm-f2-8-macro-g-oss",
+   "engine_efl_mm": 92.606555,
+   "engine_bfl_mm": 1.004933,
+   "elements": 16,
+   "max_distortion_percent": 4.4564
+  }
+ ]
+}

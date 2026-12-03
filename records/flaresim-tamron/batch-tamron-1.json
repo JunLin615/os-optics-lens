@@ -1,0 +1,339 @@
+{
+ "schema": "opensci.lens.batch",
+ "batch_schema_version": "1.0",
+ "batch_id": "tamron-1",
+ "series": {
+  "issue": "https://github.com/JunLin615/os-optics-lens/issues/19",
+  "scope": "Tamron Di full-frame photography lenses"
+ },
+ "collection": {
+  "collection_id": "flaresim-tamron",
+  "source": "LocalStarlight/flaresim_nuke lens corpus, Tamron-branded prescriptions",
+  "source_revision": "0e28ead9a3ec4898c7568f27b1ce8c0de6df7a08",
+  "source_basis": "The MIT-licensed corpus supplies surface radii, axial thicknesses, refractive indices, Abbe numbers, element outlines and stop planes. Each Project models one optical position: every glass is modelled from the file's own nd and vd, the apertures are derived from the traced beam, the field is the angle the series format diagonal subtends at the file's own focal length, and the image plane sits on the paraxial focus. A cited patent is a reference from the corpus file, not a transcription this batch performed.",
+  "redistribution": "MIT (see licenses/FlareSim-MIT.txt); the repository's MIT licence covers the records."
+ },
+ "engine": {
+  "name": "os-optics",
+  "version": "0.14.0",
+  "catalog_version": "2026-11-25.1",
+  "prescription_format": "csv-surface-table/1"
+ },
+ "hashing": {
+  "source_input_sha256": "SHA-256 of the corpus file's bytes as the pinned revision stores them",
+  "project_sha256": "SHA-256 of the committed project.json bytes, UTF-8, LF, one trailing newline",
+  "record_hash": "SHA-256 over the record's JSON with record_hash and record_hash_method removed: json.dumps(sort_keys=True, ensure_ascii=False) as UTF-8, no trailing newline"
+ },
+ "acceptance": {
+  "rule": "For each source file, the batch screened Engine acceptance, solid validity, agreement with the stated focal length, chief-ray arrival at the modelled fields, and absolute distortion there. Identical native Projects are represented by one accepted record.",
+  "distortion_limit_percent": 12.0,
+  "reason_counts": {
+   "FIELD_BEYOND_DESIGN": 5,
+   "FIELD_NOT_TRACED": 2,
+   "FORMAT_OUTSIDE_SERIES": 3,
+   "PARAXIAL_DIFFERS": 1
+  }
+ },
+ "counts": {
+  "inputs": 24,
+  "accepted": 13,
+  "deferred": 11,
+  "conversion_failed": 0
+ },
+ "accepted_record_ids": [
+  "flaresim-tamron-tamron-sp-150-600mm-f-5-6-3-di-vc-usd",
+  "flaresim-tamron-jp-2015-096915-example-8",
+  "flaresim-tamron-tamron-sp-af-180mm-f3-5-di-ld-if-macro-b01",
+  "flaresim-tamron-tamron-sp-af-200-500mm-f5-0-6-3-di-ld-if-a08",
+  "flaresim-tamron-tamron-af-28-300mm-f3-5-6-3-xr-di-ld-aspherical-if-macro-a061",
+  "flaresim-tamron-us-8-699-151-example-1",
+  "flaresim-tamron-us-7-286-303-example-1",
+  "flaresim-tamron-tamron-50-300mm-f4-5-6-3-di-iii-vc-vxd",
+  "flaresim-tamron-tamron-70-180mm-f-2-8-di-iii-vxd",
+  "flaresim-tamron-tamron-sp-af70-200mm-f2-8-di",
+  "flaresim-tamron-tamron-sp-70-200mm-f-2-8-di-vc-usd",
+  "flaresim-tamron-tamron-sp-70-300mm-f-4-5-6-di-vc-usd",
+  "flaresim-tamron-zeiss-batis-1-8-85"
+ ],
+ "outcomes": [
+  {
+   "source_input": "lenses/lens_files/Tamron_14-145mm_F3.7-5.9_(Tamron_14-150mm_F3.5-5.8_Di_III).lens",
+   "source_input_sha256": "7b911d1aee9147fd7d89689f76843683d6abd9d16144ccee602a0fb85d196149",
+   "product": "Tamron 14-150mm F/3.5-5.8 Di III",
+   "design": "Tamron 14-150mm F/3.5-5.8 Di III",
+   "cited_publication": "US20140347522",
+   "outcome": "DEFERRED",
+   "reason_code": "FIELD_NOT_TRACED",
+   "detail": "chief ray at 56.296 deg leaves the prescription"
+  },
+  {
+   "source_input": "lenses/lens_files/Tamron_152-583mm_F5-6.54_(Tamron_SP_150-600mm_F5-6.3_Di_VC_USD).lens",
+   "source_input_sha256": "4226960fa3b171452a1066d8db503b1c972e81f81d90b444592c8481c3d9add1",
+   "product": "Tamron SP 150-600mm F/5-6.3 Di VC USD",
+   "design": "Tamron SP 150-600mm F/5-6.3 Di VC USD",
+   "cited_publication": "US010545321",
+   "outcome": "ACCEPTED",
+   "record_id": "flaresim-tamron-tamron-sp-150-600mm-f-5-6-3-di-vc-usd",
+   "engine_efl_mm": 152.166679,
+   "engine_bfl_mm": 1.101133,
+   "elements": 28,
+   "max_distortion_percent": 1.9647
+  },
+  {
+   "source_input": "lenses/lens_files/Tamron_16mm_F2.88_IF.lens",
+   "source_input_sha256": "6ba8dfa720323d47b82572bdb13ced7ae6af15fac0c838efd563cdd8af62843f",
+   "product": "JP 2016-188967 Example 3",
+   "design": "JP 2016-188967 Example 3",
+   "cited_publication": "JP2016-188967",
+   "outcome": "DEFERRED",
+   "reason_code": "FIELD_BEYOND_DESIGN",
+   "detail": "distortion 25.53 %"
+  },
+  {
+   "source_input": "lenses/lens_files/Tamron_17-49mm_F2.88_(Tamron_SP_AF_17-50mm_F2.8_XR_Di_II_LD_Aspherical_[IF]_A16_A16N_II).lens",
+   "source_input_sha256": "964856ae82057d6ab987aa62a5f4848b0e7c68abd5ca94c06279f103a6f444b6",
+   "product": "Tamron SP AF 17-50mm F2.8 XR Di II LD Aspherical [IF] A16 A16N II",
+   "design": "Tamron SP AF 17-50mm F2.8 XR Di II LD Aspherical [IF] A16 A16N II",
+   "cited_publication": "JP2007-133138",
+   "outcome": "DEFERRED",
+   "reason_code": "FORMAT_OUTSIDE_SERIES",
+   "detail": "the product name states aps-c; the series is full-frame"
+  },
+  {
+   "source_input": "lenses/lens_files/Tamron_176mm_F2.87_IF_OS.lens",
+   "source_input_sha256": "4396e5b6ddbb91aa7f4bc0b2e945de8a5f14574c366cfd30c7c805b399382ec1",
+   "product": "JP 2015-096915 Example 8",
+   "design": "JP 2015-096915 Example 8",
+   "cited_publication": "JP2015-096915",
+   "outcome": "ACCEPTED",
+   "record_id": "flaresim-tamron-jp-2015-096915-example-8",
+   "engine_efl_mm": 175.541895,
+   "engine_bfl_mm": 0.976079,
+   "elements": 10,
+   "max_distortion_percent": 3.4413
+  },
+  {
+   "source_input": "lenses/lens_files/Tamron_177mm_F3.536_macro_(Tamron_SP_AF_180mm_F3.5_Di_LD_[IF]_Macro_B01).lens",
+   "source_input_sha256": "7759ccde8247aac43fc710dd96744f62ba59af13f38062ab10c97d50a0bbb4c9",
+   "product": "Tamron SP AF 180mm F3.5 Di LD [IF] Macro B01",
+   "design": "Tamron SP AF 180mm F3.5 Di LD [IF] Macro B01",
+   "cited_publication": "JP2003-329924",
+   "outcome": "ACCEPTED",
+   "record_id": "flaresim-tamron-tamron-sp-af-180mm-f3-5-di-ld-if-macro-b01",
+   "engine_efl_mm": 177.054649,
+   "engine_bfl_mm": 59.267805,
+   "elements": 14,
+   "max_distortion_percent": 0.1304
+  },
+  {
+   "source_input": "lenses/lens_files/Tamron_19-194mm_F3.56-6.47_OS_(Tamron_18-200mm_F3.5-6.3_Di_III_VC).lens",
+   "source_input_sha256": "b40419667bd38f3984fbe7b28f92d82cad8abda4f4193e2d6271b9de1897e83d",
+   "product": "Tamron 18-200mm F3.5-6.3 Di III VC",
+   "design": "Tamron 18-200mm F3.5-6.3 Di III VC",
+   "cited_publication": "JP2012-181525",
+   "outcome": "DEFERRED",
+   "reason_code": "FIELD_NOT_TRACED",
+   "detail": "chief ray at 49.464 deg leaves the prescription"
+  },
+  {
+   "source_input": "lenses/lens_files/Tamron_19-195mm_F3.6-6.3_(Tamron_18-200mm_F3.5-6.3_Di_II_VC).lens",
+   "source_input_sha256": "4cb7b46e1531aaa2f4f06772baf7daffd1a330b5b796b515552564cb86acfb27",
+   "product": "Tamron 18-200mm F/3.5-6.3 Di II VC",
+   "design": "Tamron 18-200mm F/3.5-6.3 Di II VC",
+   "cited_publication": "WO2014-126145",
+   "outcome": "DEFERRED",
+   "reason_code": "FORMAT_OUTSIDE_SERIES",
+   "detail": "the product name states aps-c; the series is full-frame"
+  },
+  {
+   "source_input": "lenses/lens_files/Tamron_19-389mm_F3.4-6.5_OS_(Tamron_18-400mm_F3.5-6.3_Di_II_VC_HLD).lens",
+   "source_input_sha256": "25b58e69ab85761b54cd206b7a103e0fc70f0cf6ed3e9e4d03aaf4233a002f92",
+   "product": "Tamron 18-400mm F/3.5-6.3 Di II VC HLD",
+   "design": "Tamron 18-400mm F/3.5-6.3 Di II VC HLD",
+   "cited_publication": "JP2017-116646",
+   "outcome": "DEFERRED",
+   "reason_code": "FORMAT_OUTSIDE_SERIES",
+   "detail": "the product name states aps-c; the series is full-frame"
+  },
+  {
+   "source_input": "lenses/lens_files/Tamron_19mm_F2.88_IF_(Zeiss_Batis_2.8_18mm).lens",
+   "source_input_sha256": "9829329a3aa85c1fe132bb093d8d9d8dd597da134e47d5434df1e01747683ef6",
+   "product": "Zeiss Batis 2.8 / 18",
+   "design": "Zeiss Batis 2.8 / 18",
+   "cited_publication": "JP2016-188967",
+   "outcome": "DEFERRED",
+   "reason_code": "FIELD_BEYOND_DESIGN",
+   "detail": "distortion 16.21 %"
+  },
+  {
+   "source_input": "lenses/lens_files/Tamron_200-490mm_F5.16-6.25_(Tamron_SP_AF_200-500mm_F5.0-6.3_Di_LD_[IF]_A08).lens",
+   "source_input_sha256": "0a85fc310a51b25494100de96dbecaef3fb3c01d099ffc6412c54e3fba278464",
+   "product": "Tamron SP AF 200-500mm F5.0-6.3 Di LD [IF] A08",
+   "design": "Tamron SP AF 200-500mm F5.0-6.3 Di LD [IF] A08",
+   "cited_publication": "JP2003-344768",
+   "outcome": "ACCEPTED",
+   "record_id": "flaresim-tamron-tamron-sp-af-200-500mm-f5-0-6-3-di-ld-if-a08",
+   "engine_efl_mm": 199.997925,
+   "engine_bfl_mm": 74.885748,
+   "elements": 13,
+   "max_distortion_percent": 1.4535
+  },
+  {
+   "source_input": "lenses/lens_files/Tamron_25-68mm_F2.9_(Tamron_SP_24-70mm_F2.8_Di_VC_USD).lens",
+   "source_input_sha256": "bc767ed4b1d64217b022018cff99c8a229e6877792fab117b2702c7e693ed2cd",
+   "product": "Tamron SP 24-70mm F/2.8 Di VC USD",
+   "design": "Tamron SP 24-70mm F/2.8 Di VC USD",
+   "cited_publication": "US008810918",
+   "outcome": "DEFERRED",
+   "reason_code": "FIELD_BEYOND_DESIGN",
+   "detail": "distortion 29.55 %"
+  },
+  {
+   "source_input": "lenses/lens_files/Tamron_29-193mm_F3.69-5.82_(Tamron_AF_28-200mm_F3.8-5.6_Aspherical_71D).lens",
+   "source_input_sha256": "947926d559ab0a18cd8f3a22714d088d126605c465f769cf6f99fe5d270f6774",
+   "product": "Tamron AF 28-200mm F3.8-5.6 Aspherical 71D",
+   "design": "Tamron AF 28-200mm F3.8-5.6 Aspherical 71D",
+   "cited_publication": "US006437923",
+   "outcome": "DEFERRED",
+   "reason_code": "PARAXIAL_DIFFERS",
+   "detail": "engine 28.5323 mm, source 29.0700 mm"
+  },
+  {
+   "source_input": "lenses/lens_files/Tamron_29-290mm_F3.5-6.5_(Tamron_AF_28-300mm_F3.5-6.3_XR_Di_LD_Aspherical_[IF]_Macro_A061).lens",
+   "source_input_sha256": "2541b4c61a64117e580331644e85b685b27862517647c728b89c752de78222c8",
+   "product": "Tamron AF 28-300mm F3.5-6.3 XR Di LD Aspherical [IF] Macro A061",
+   "design": "Tamron AF 28-300mm F3.5-6.3 XR Di LD Aspherical [IF] Macro A061",
+   "cited_publication": "US20030156333",
+   "outcome": "ACCEPTED",
+   "record_id": "flaresim-tamron-tamron-af-28-300mm-f3-5-6-3-xr-di-ld-aspherical-if-macro-a061",
+   "engine_efl_mm": 28.995684,
+   "engine_bfl_mm": 40.055301,
+   "elements": 18,
+   "max_distortion_percent": 10.354
+  },
+  {
+   "source_input": "lenses/lens_files/Tamron_29-292mm_F3.628-6.459_(Tamron_28-300mm_F3.5-6.3_Di_VC_PZD).lens",
+   "source_input_sha256": "4ac340d72d89205c5c5d215a14bd3d2c7a5e473ed5d6175b48a38269e3260048",
+   "product": "Tamron 28-300mm F3.5-6.3 Di VC PZD",
+   "design": "Tamron 28-300mm F3.5-6.3 Di VC PZD",
+   "cited_publication": "JP2013-254160",
+   "outcome": "DEFERRED",
+   "reason_code": "FIELD_BEYOND_DESIGN",
+   "detail": "distortion 15.15 %"
+  },
+  {
+   "source_input": "lenses/lens_files/Tamron_29-73mm_F2.91_(Tamron_SP_AF28-75mm_F2.8_XR_Di_LD_Aspherical_(Model_A09)).lens",
+   "source_input_sha256": "7f536889b7bd6d947ba659b4c5352d3940e4212d3686ce130aa25583cfbe12c2",
+   "product": "Tamron SP AF28-75mm F/2.8 XR Di LD Aspherical (Model A09)",
+   "design": "Tamron SP AF28-75mm F/2.8 XR Di LD Aspherical (Model A09)",
+   "cited_publication": "US007075731",
+   "outcome": "DEFERRED",
+   "reason_code": "FIELD_BEYOND_DESIGN",
+   "detail": "distortion 20.04 %"
+  },
+  {
+   "source_input": "lenses/lens_files/Tamron_294mm_F2.88_IF_OS.lens",
+   "source_input_sha256": "34e4fe411754d5cae93cd61ac386baa0cb46f5f00ec75e640378bf2dcd8b3f16",
+   "product": "US 8,699,151 Example 1",
+   "design": "US 8,699,151 Example 1",
+   "cited_publication": "US008699151",
+   "outcome": "ACCEPTED",
+   "record_id": "flaresim-tamron-us-8-699-151-example-1",
+   "engine_efl_mm": 294.140404,
+   "engine_bfl_mm": 1.133413,
+   "elements": 19,
+   "max_distortion_percent": 0.8701
+  },
+  {
+   "source_input": "lenses/lens_files/Tamron_45mm_F2.8_macro.lens",
+   "source_input_sha256": "72b13b66dfd5ddc50d909c9d3f0e7aece2503adfa1c49e36da921b089f716fed",
+   "product": "US 7,286,303 Example 1",
+   "design": "US 7,286,303 Example 1",
+   "cited_publication": "US007286303",
+   "outcome": "ACCEPTED",
+   "record_id": "flaresim-tamron-us-7-286-303-example-1",
+   "engine_efl_mm": 45.299939,
+   "engine_bfl_mm": 42.605351,
+   "elements": 9,
+   "max_distortion_percent": 2.124
+  },
+  {
+   "source_input": "lenses/lens_files/Tamron_52-291mm_F4.635-6.489_(Tamron_50-300mm_F4.5-6.3_Di_III_VC_VXD).lens",
+   "source_input_sha256": "61eb2a91dec92f32ea540b2296525ec1195471ec66aeac173f85c524d33d1a53",
+   "product": "Tamron 50-300mm F4.5-6.3 Di III VC VXD",
+   "design": "Tamron 50-300mm F4.5-6.3 Di III VC VXD",
+   "cited_publication": "US20240295723",
+   "outcome": "ACCEPTED",
+   "record_id": "flaresim-tamron-tamron-50-300mm-f4-5-6-3-di-iii-vc-vxd",
+   "engine_efl_mm": 51.507694,
+   "engine_bfl_mm": 1.037623,
+   "elements": 20,
+   "max_distortion_percent": 0.6458
+  },
+  {
+   "source_input": "lenses/lens_files/Tamron_72-175mm_F2.91_(Tamron_70-180mm_F2.8_Di_III_VXD).lens",
+   "source_input_sha256": "0401430705e89600f1fb5ad9b8720039b88de67dc04ff3fb26a5114883851ab4",
+   "product": "Tamron 70-180mm F/2.8 Di III VXD",
+   "design": "Tamron 70-180mm F/2.8 Di III VXD",
+   "cited_publication": "JP2021-043375",
+   "outcome": "ACCEPTED",
+   "record_id": "flaresim-tamron-tamron-70-180mm-f-2-8-di-iii-vxd",
+   "engine_efl_mm": 72.106501,
+   "engine_bfl_mm": 1.006302,
+   "elements": 22,
+   "max_distortion_percent": 2.9084
+  },
+  {
+   "source_input": "lenses/lens_files/Tamron_72-194mm_F2.88_IZ_IF_(Tamron_SP_AF70-200mm_F2.8_Di).lens",
+   "source_input_sha256": "bad33c1a3b5c720f6a512d1b09294422faffff26ac40699d4c94ce5b0e7cd40a",
+   "product": "Tamron SP AF70-200mm F2.8 Di",
+   "design": "Tamron SP AF70-200mm F2.8 Di",
+   "cited_publication": "US20080212200",
+   "outcome": "ACCEPTED",
+   "record_id": "flaresim-tamron-tamron-sp-af70-200mm-f2-8-di",
+   "engine_efl_mm": 71.499475,
+   "engine_bfl_mm": 46.695601,
+   "elements": 18,
+   "max_distortion_percent": 3.758
+  },
+  {
+   "source_input": "lenses/lens_files/Tamron_72-195mm_F2.9_IZ_IF_(Tamron_SP_70-200mm_F2.8_Di_VC_USD).lens",
+   "source_input_sha256": "5b9682245cfa97f91ea01353851495e638ec783c3b5743157a3fec7769f887f5",
+   "product": "Tamron SP 70-200mm F/2.8 Di VC USD",
+   "design": "Tamron SP 70-200mm F/2.8 Di VC USD",
+   "cited_publication": "US008867144",
+   "outcome": "ACCEPTED",
+   "record_id": "flaresim-tamron-tamron-sp-70-200mm-f-2-8-di-vc-usd",
+   "engine_efl_mm": 71.627079,
+   "engine_bfl_mm": 56.92495,
+   "elements": 23,
+   "max_distortion_percent": 0.4086
+  },
+  {
+   "source_input": "lenses/lens_files/Tamron_73-293mm_F4.1-5.85_OS_(Tamron_SP_70-300mm_F4-5.6_Di_VC_USD).lens",
+   "source_input_sha256": "e4e208d8c3a8287c71977d5753bae6714b44015c1cf0fcffd6ff5e423f011f45",
+   "product": "Tamron SP 70-300mm F/4-5.6 Di VC USD",
+   "design": "Tamron SP 70-300mm F/4-5.6 Di VC USD",
+   "cited_publication": "US008228605",
+   "outcome": "ACCEPTED",
+   "record_id": "flaresim-tamron-tamron-sp-70-300mm-f-4-5-6-di-vc-usd",
+   "engine_efl_mm": 71.749771,
+   "engine_bfl_mm": 47.536993,
+   "elements": 17,
+   "max_distortion_percent": 1.6371
+  },
+  {
+   "source_input": "lenses/lens_files/Tamron_83mm_F1.85_IF_OS_(Zeiss_Batis_1.8_85mm).lens",
+   "source_input_sha256": "7c299893dc262e4fd3901bfdbe9e3c9ecbca89cc11173fb8fd2a96bc576ffd8e",
+   "product": "Zeiss Batis 1.8 / 85",
+   "design": "Zeiss Batis 1.8 / 85",
+   "cited_publication": "JP2015-096915",
+   "outcome": "ACCEPTED",
+   "record_id": "flaresim-tamron-zeiss-batis-1-8-85",
+   "engine_efl_mm": 82.882136,
+   "engine_bfl_mm": 0.957107,
+   "elements": 12,
+   "max_distortion_percent": 2.4833
+  }
+ ]
+}

@@ -1,0 +1,160 @@
+{
+  "schema": "opensci.lens.record",
+  "record_schema_version": "1.1",
+  "record_id": "mf67-square-65mm-f3p2",
+  "record_revision": 1,
+  "title": "65 mm f/3.2 floating-focus prime for 6x7 and Instax Square",
+  "collection": {
+    "collection_id": "opensci-design-studies",
+    "source": "OpenSci reader-request optical design studies, batch 3",
+    "source_input": "comment_requests_batch3/02_mf67_square_65mm_f28_35/prescription.csv",
+    "source_input_sha256": "d680721ddf3f129a326e3d37a860abe962085cfb286f4d59d020c82234bce64c",
+    "attribution": "65 mm f/3.2 floating-focus prime for 6x7 and Instax Square. Numerical design study by OpenSci.",
+    "contributor": "JunLin615",
+    "redistribution": "Native design study contributed under the repository MIT License.",
+    "license": {
+      "spdx": "MIT",
+      "notice_path": "LICENSE",
+      "copyright": "Copyright (c) 2026 JunLin615"
+    }
+  },
+  "design": {
+    "design_scope": "COMPLETE_SYSTEM",
+    "lens_type": "camera_lens",
+    "design_family_id": "mf67-square-65mm",
+    "function_tags": [
+      "imaging"
+    ],
+    "application_tags": [
+      "photography"
+    ],
+    "structure_tags": [
+      "fixed_focal_length",
+      "refractive",
+      "cemented_group",
+      "aspheric"
+    ],
+    "configuration_count": 2,
+    "powered_element_count": 7,
+    "powered_group_count": 4
+  },
+  "native_project": {
+    "path": "records/opensci-design-studies/mf67-square-65mm-f3p2/project.json",
+    "sha256": "b08c1ce318b3c7141f26c71e2d0aa1a4f2dd0b4835a2f2ede810fc4ee4bbe303",
+    "engine_version": "0.14.0",
+    "opening_outcome": "ACCEPTED"
+  },
+  "spectrum": {
+    "primary_wavelength_nm": 587.7218645194317,
+    "sampling_wavelengths_nm": [
+      486.2661760731029,
+      587.7218645194317,
+      656.4506869507641
+    ],
+    "sampling_wavelengths_air_nm": [
+      486.1327,
+      587.5618,
+      656.2725
+    ],
+    "sampling_wavelengths_basis": "Native three-line source, vacuum wavelengths.",
+    "band_facets": [
+      "visible"
+    ]
+  },
+  "image_format": {
+    "basis": "Circular film-plane evaluation receiver of radius 44.85 mm."
+  },
+  "configurations": [
+    {
+      "configuration_id": "Infinity",
+      "label": "Infinity focus",
+      "conjugate": "INFINITE_TO_FINITE",
+      "aperture": {
+        "entrance_pupil_f_number": {
+          "value": 3.0970108609478575,
+          "basis": "PROJECT_DERIVED",
+          "conditions": {
+            "method": "axial_paraxial_clear_apertures",
+            "convention": "efl_over_admitted_entrance_pupil_diameter",
+            "conjugate": "infinite_to_finite",
+            "field": "on_axis",
+            "wavelength_nm": 587.7218645194317
+          },
+          "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter.",
+          "system_aperture": true
+        },
+        "nominal_f_number": {
+          "value": 3.2,
+          "basis": "SOURCE_STATED",
+          "system_aperture": true,
+          "definition": "Tested physical iris setting at infinity in the contributed study."
+        }
+      },
+      "first_order": {
+        "effective_focal_length_mm": {
+          "value": 64.99999999999997,
+          "basis": "ENGINE_COMPUTED",
+          "conditions": {
+            "wavelength_nm": 587.7218645194317
+          },
+          "definition": "Native paraxial effective focal length at the d line."
+        },
+        "final_powered_vertex_to_sensor_mm": {
+          "value": 40.34070187385256,
+          "basis": "PROJECT_DERIVED",
+          "definition": "Geometric separation from the final powered vertex to the fixed film plane in air.",
+          "conditions": {
+            "distance_kind": "geometric_axial_distance",
+            "from": "last_powered_surface_vertex",
+            "to": "fixed_image_plane",
+            "includes_cover_glass": false
+          }
+        }
+      }
+    },
+    {
+      "configuration_id": "Focus300mm",
+      "label": "300 mm object plane to film plane",
+      "conjugate": "FINITE_TO_FINITE",
+      "aperture": {
+        "paraxial_working_f_number": {
+          "value": 4.622765345274367,
+          "basis": "PROJECT_DERIVED",
+          "conditions": {
+            "method": "axial_paraxial_clear_apertures",
+            "convention": "paraxial_image_space_marginal_ray",
+            "conjugate": "finite_to_finite",
+            "field": "on_axis",
+            "wavelength_nm": 587.7218645194317,
+            "object_distance_mm": 174.13417892842307
+          },
+          "definition": "Reciprocal of twice the admitted axial marginal ray's reduced image angle.",
+          "system_aperture": true
+        }
+      },
+      "first_order": {
+        "effective_focal_length_mm": {
+          "value": 63.10623846268273,
+          "basis": "ENGINE_COMPUTED",
+          "conditions": {
+            "wavelength_nm": 587.7218645194317
+          },
+          "definition": "Native paraxial effective focal length at the d line."
+        },
+        "final_powered_vertex_to_sensor_mm": {
+          "value": 72.23803385590625,
+          "basis": "PROJECT_DERIVED",
+          "definition": "Geometric separation from the final powered vertex to the fixed film plane in air.",
+          "conditions": {
+            "distance_kind": "geometric_axial_distance",
+            "from": "last_powered_surface_vertex",
+            "to": "fixed_image_plane",
+            "includes_cover_glass": false
+          }
+        }
+      }
+    }
+  ],
+  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline.",
+  "record_hash": "60406b8b380c9e412462e7c94cb8215e1d21430f807d766c0a29a7d861bd0670"
+}
