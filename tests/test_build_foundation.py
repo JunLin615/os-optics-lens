@@ -925,7 +925,7 @@ class StoreTests(unittest.TestCase):
         meta = self.index.meta()
         self.assertEqual(meta["snapshot_id"], self.result.snapshot_id)
         self.assertEqual(meta["index_schema_version"], "2")
-        self.assertEqual(meta["builder"], "os-optics-lens 0.1.0")
+        self.assertEqual(meta["builder"], "os-optics-lens 0.2.0")
         self.assertEqual(int(meta["fact_count"]), self.result.facts)
         self.assertEqual((self.index.record_count, self.index.configuration_count), (records, configurations))
         per_record: dict[str, int] = {}
