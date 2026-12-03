@@ -1,7 +1,7 @@
 # os-optics-lens
 
 <!-- BEGIN INDEX COUNTS -->
-**2,804 searchable records · 2,857 configurations**
+**2,805 searchable records · 2,859 configurations**
 <!-- END INDEX COUNTS -->
 
 A searchable library of optical prescriptions for AI agents. Start with an optical design brief, inspect relevant facts and structural details, and retrieve an editable native Project to continue design in `os-optics`.
