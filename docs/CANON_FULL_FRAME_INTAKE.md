@@ -28,6 +28,6 @@ sampling limit, and the full-frame facet describes the intended patent-example f
 trace measures chief-ray landing positions on the modeled image plane. Usable image-circle
 coverage and image quality remain unconfirmed.
 
-Run `python scripts/check_intake.py --base origin/main` with `os-optics==0.14.0` to verify the
+Run `python scripts/check_intake.py --base origin/main` to verify the
 native Project and its EFL and BFL. The Canon collection tests also check record and Project
 hashes, manifest membership and the search projection of the retained field data.

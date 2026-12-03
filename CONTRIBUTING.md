@@ -14,10 +14,9 @@ Include the Project path, the `os-optics` version used to check it and the hashe
 
 **Lens takes search metrics from the committed Project and calculations on it.** Submit the Project without transcribing optical numbers into metadata. Leave unsupported metrics absent. If you include an optional Project analysis, give its configuration, units and calculation conditions. Comparisons with printed or upstream numbers are optional transcription evidence for the contribution discussion. A source match is not an admission requirement. Keep source files and source-specific conversion scripts outside this repository.
 
-Run the same intake check as CI from the repository root. Stage or commit new files before comparing against a base branch.
+Run the same intake check as CI from the repository root. Stage or commit new files before comparing against a base branch. First install the `os-optics` release that `ENGINE_VERSION` in [`scripts/check_intake.py`](scripts/check_intake.py) names; the [intake workflow](.github/workflows/intake.yml) installs the same release. With any other version installed, the check stops and names the release to install.
 
 ```console
-python -m pip install os-optics==0.14.0
 python scripts/check_intake.py --base origin/main --output intake-report.json
 ```
 
@@ -87,6 +86,14 @@ python scripts/verify_wheel.py "$scratch"/dist/*.whl --scratch "$scratch" --pret
 The verifier installs the wheel into a clean environment offline, runs the bundled search fixture, exports its native Project and compares its SHA-256 with the record. It also rebuilds the index from the installed corpus and checks the snapshot ID. The workflow attaches the JSON results as `lens-wheel-report`.
 
 On Windows with long paths disabled, use a short, writable `--scratch` path such as `C:\lens`. The verifier creates a virtual environment under this directory. A deep scratch path can push the installed corpus paths past the Windows length limit and cause the index rebuild to fail after installation.
+
+## Documentation follows the source
+
+- The README, the guides in `docs/` and the packaged help describe the source on `main`. A feature PR writes their final text once, in that PR, in every language version a document has.
+- Do not write release status such as "unpublished", "last published", "release candidate" or "not yet on PyPI", do not copy this package's own version into install commands, and do not add placeholder links whose only purpose is a later release update. A feature that needs another repository's unpublished `main` links that repository's source and gives the source-install instruction it needs.
+- Real version constraints live in `pyproject.toml`, the release workflow and the intake check's engine pin (`ENGINE_VERSION` and the intake workflow). The index snapshot ID, the wheel verifier and the record and Project hashes are checked by their configuration and tests.
+- The release workflow verifies the built distributions and records its evidence in the workflow run and the GitHub Release. A release needs no wording-only follow-up PR.
+- Delete a stale version number in documentation rather than updating it. A link that points at the wrong feature, or an example that does not run, is a defect worth an issue. Intake records that name the engine and catalog used for a batch are history and keep their versions.
 
 ## Prepare a collection or batch
 
