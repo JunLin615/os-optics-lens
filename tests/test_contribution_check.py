@@ -569,5 +569,143 @@ class ShardedRun(unittest.TestCase):
             self.assertIn("expected shards 1..2", incomplete.stderr)
 
 
+INIT_TEXT = '"""Package."""\n\n__version__ = "0.2.0"\n\n__all__ = ["__version__"]\n'
+
+
+class IntakePlan(unittest.TestCase):
+    """The plan of `intake.yml`: which records a change selects, how many shards and whether unit tests run."""
+
+    def setUp(self):
+        scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(scratch.cleanup)
+        self.root = root = Path(scratch.name)
+        self.corpus = SynthCorpus(root)
+        for name in ("plan-a", "plan-b", "plan-c"):
+            self.corpus.add(name, with_evidence=False)
+        for name, text in {
+            "AGENTS.md": "# Agents\n", "docs/GUIDE.md": "Guide.\n", "licenses/Example-MIT.txt": "MIT\n",
+            check_intake.PACKAGE_INIT: INIT_TEXT, "src/os_optics_lens/query.py": "",
+            "scripts/check_intake.py": "", ".github/workflows/intake.yml": "",
+            "tests/test_contribution_check.py": "", "tests/test_build_foundation.py": "",
+        }.items():
+            (root / name).parent.mkdir(parents=True, exist_ok=True)
+            (root / name).write_text(text, encoding="utf-8")
+        self.git("init", "-q")
+        self.commit("base")
+
+    def git(self, *args):
+        return subprocess.run(["git", "-C", str(self.root), "-c", "user.name=Lens", "-c", "user.email=lens@example.org",
+                               *args], check=True, capture_output=True, text=True).stdout.strip()
+
+    def commit(self, message):
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", message)
+
+    def append(self, path, text="Changed.\n"):
+        with (self.root / path).open("a", encoding="utf-8") as handle:
+            handle.write(text)
+
+    def plan(self, base="HEAD"):
+        return check_intake.plan(self.root, check_intake.changed_paths(self.root, base), base)
+
+    def assertPlan(self, result, **expected):
+        self.assertEqual({key: result[key] for key in expected}, expected, result)
+
+    def test_shard_count(self):
+        cases = {(0, False): 0, (0, True): 1, (1, False): 1, (240, False): 1, (241, False): 2, (2806, True): 12}
+        for (selected, corpus_level), shards in cases.items():
+            self.assertEqual(check_intake.shard_count(selected, corpus_level), shards, (selected, corpus_level))
+
+    def test_prose_change_starts_no_job(self):
+        self.append("AGENTS.md")
+        self.append("docs/GUIDE.md")
+        result = self.plan()
+        self.assertEqual(set(result), {"base", "full_sweep", "corpus_records", "records", "corpus_check",
+                                       "records_per_shard", "shards", "matrix", "unit", "unit_reason"})
+        self.assertPlan(result, base=self.git("rev-parse", "HEAD"), full_sweep=None, corpus_records=3, records=0,
+                        corpus_check=False, shards=0, matrix=[], unit=False, unit_reason=None)
+
+    def test_record_changes_select_their_records_across_commits(self):
+        record = json.loads((self.root / "records/synth/plan-a/record.json").read_text(encoding="utf-8"))
+        record["collection"]["source"] = "Edited source"
+        self.corpus.rewrite("synth", "plan-a", record)
+        self.assertPlan(self.plan(), records=1, corpus_check=True, shards=1, matrix=[1], unit=False)
+        self.commit("modify plan-a")
+        self.corpus.add("plan-d", with_evidence=False)
+        self.commit("add plan-d")
+        self.assertPlan(self.plan("HEAD~1"), corpus_records=4, records=1, shards=1)
+        self.assertPlan(self.plan("HEAD~2"), records=2, shards=1, full_sweep=None)
+
+    def test_deleted_record_runs_the_corpus_level_shard(self):
+        self.git("rm", "-q", "-r", "records/synth/plan-b")
+        self.assertPlan(self.plan(), corpus_records=2, records=0, corpus_check=True, shards=1, matrix=[1], unit=False)
+
+    def test_renamed_record_selects_the_new_directory(self):
+        self.git("mv", "records/synth/plan-c", "records/synth/plan-e")
+        self.corpus.add("plan-e", with_evidence=False)  # the record ID follows its directory
+        self.commit("rename plan-c")
+        self.assertIn("records/synth/plan-e/project.json", check_intake.changed_paths(self.root, "HEAD~1"))
+        self.assertPlan(self.plan("HEAD~1"), corpus_records=3, records=1, corpus_check=True, shards=1)
+
+    def test_license_changes_run_the_corpus_level_shard(self):
+        for path in ("licenses/Example-MIT.txt", "LICENSE"):
+            self.git("checkout", "-q", "--", ".")
+            self.append(path)
+            self.assertPlan(self.plan(), records=0, corpus_check=True, shards=1, unit=False)
+
+    def test_checker_changes_sweep_and_run_unit_tests(self):
+        for path in ("scripts/check_intake.py", ".github/workflows/intake.yml"):
+            self.git("checkout", "-q", "--", ".")
+            self.append(path, "# changed\n")
+            self.assertPlan(self.plan(), full_sweep=f"{path} changed", records=3, corpus_check=True,
+                            shards=1, unit=True)
+        self.assertEqual(check_intake.plan(self.root, None, None)["full_sweep"], "no comparison base")
+
+    def test_unit_tests_follow_their_inputs(self):
+        for path in ("tests/test_contribution_check.py", "tests/test_build_foundation.py",
+                     "src/os_optics_lens/query.py"):
+            self.git("checkout", "-q", "--", ".")
+            self.append(path, "# changed\n")
+            self.assertPlan(self.plan(), full_sweep=None, shards=0, unit=True, unit_reason=f"{path} changed")
+
+    def test_version_only_package_init_change_does_not_sweep(self):
+        init = self.root / check_intake.PACKAGE_INIT
+        init.write_text(INIT_TEXT.replace('"0.2.0"', '"0.3.0"'), encoding="utf-8")
+        self.assertPlan(self.plan(), full_sweep=None, records=0, shards=0, unit=False)
+        self.assertIsNotNone(check_intake.full_sweep_reason({check_intake.PACKAGE_INIT}, self.root, None))
+        init.write_text(INIT_TEXT.replace('"0.2.0"', '"0.3.0"') + "import os\n", encoding="utf-8")
+        result = self.plan()
+        self.assertIn(check_intake.PACKAGE_INIT, result["full_sweep"])
+        self.assertPlan(result, records=3, unit=True)
+
+    def test_version_only_comparison(self):
+        same = check_intake.version_only
+        self.assertTrue(same(INIT_TEXT, INIT_TEXT.replace('"0.2.0"', '"1.0.0"') + "# comment\n"))
+        self.assertTrue(same(INIT_TEXT, INIT_TEXT.replace('__version__ = "0.2.0"', '__version__: str = "0.3.0"')))
+        self.assertFalse(same(INIT_TEXT, INIT_TEXT.replace('"Package."', '"Other."')))
+        self.assertFalse(same(INIT_TEXT, INIT_TEXT.replace("__version__ =", "version =")))
+        self.assertFalse(same(INIT_TEXT, INIT_TEXT + "(\n"))
+        self.assertFalse(same(None, INIT_TEXT))
+
+    @unittest.skipUnless(importlib.util.find_spec("os_optics"), "the intake command requires os-optics")
+    def test_command_line_plan(self):
+        self.append("records/synth/plan-a/record.json", "\n")
+        output = self.root.parent / f"{self.root.name}-plan.json"
+        self.addCleanup(output.unlink, missing_ok=True)
+        env = {**os.environ, "PYTHONPATH": str(REPOSITORY / "src")}
+
+        def check(*args):
+            return subprocess.run([sys.executable, str(CHECK_SCRIPT), "--corpus", str(self.root), *args],
+                                  capture_output=True, text=True, env=env)
+
+        planned = check("--plan", "--base", "HEAD", "--output", str(output))
+        self.assertEqual(planned.returncode, 0, planned.stderr)
+        self.assertIn("1 record selected, 1 shard", planned.stdout)
+        self.assertEqual(json.loads(output.read_text(encoding="utf-8")), self.plan())
+        for extra in (["--shard", "1/2"], ["--merge", str(output)]):
+            refused = check("--plan", *extra)
+            self.assertEqual(refused.returncode, 2, extra)
+
+
 if __name__ == "__main__":
     unittest.main()

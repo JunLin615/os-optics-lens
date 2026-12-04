@@ -6,19 +6,115 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      base:
+        description: Compare against this commit (empty = the merge base with origin/main)
+        type: string
+        default: ''
+      full_sweep:
+        description: Check every record
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
-# A full sweep checks every record. It is split into 12 shards of about 233 records each (2796 records), and
-# each shard checks its records with one process per runner CPU. At the 3.9 s per record measured serially on
-# these runners, a shard stays within its timeout even without any parallel speedup. A shard with no selected
-# records only loads the corpus. The merge step refuses a missing or repeated shard; when changing the shard
-# count, change the matrix list and SHARD_COUNT together.
+# The plan job runs `check_intake.py --plan` once to select the changed records. The shard count is
+# ceil(selected / RECORDS_PER_SHARD) from check_intake.py; a change under records/ or licenses/, or to LICENSE,
+# gets at least shard 1, which reports the corpus-level findings. The unit tests run only when their inputs
+# change. The merge refuses a missing or repeated shard, and the Lens intake job is the stable result.
 
 jobs:
+  plan:
+    name: Lens intake plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      base: ${{ steps.plan.outputs.base }}
+      shards: ${{ steps.plan.outputs.shards }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+      unit: ${{ steps.plan.outputs.unit }}
+    env:
+      PYTHONPATH: src
+    steps:
+      - name: Check out event commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Install os-optics
+        run: python -m pip install os-optics==0.14.0
+
+      - name: Plan intake jobs
+        id: plan
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PREVIOUS_SHA: ${{ github.event.before }}
+          INPUT_BASE: ${{ inputs.base }}
+          INPUT_FULL_SWEEP: ${{ inputs.full_sweep }}
+        run: |
+          base=
+          case "$EVENT_NAME" in
+            pull_request)
+              base=$PR_BASE_SHA
+              ;;
+            push)
+              if [[ -n "$PREVIOUS_SHA" ]] && git merge-base --is-ancestor "$PREVIOUS_SHA" HEAD; then
+                base=$PREVIOUS_SHA
+              fi
+              ;;
+            workflow_dispatch)
+              if [[ "$INPUT_FULL_SWEEP" != true ]]; then
+                if [[ -n "$INPUT_BASE" ]]; then
+                  base=$INPUT_BASE
+                else
+                  base=$(git merge-base origin/main HEAD)
+                fi
+              fi
+              ;;
+          esac
+          args=()
+          if [[ -n "$base" ]]; then
+            args+=(--base "$base")
+          fi
+          plan="$RUNNER_TEMP/lens-intake-plan.json"
+          python scripts/check_intake.py --plan "${args[@]}" --output "$plan"
+          {
+            echo "base=$(jq -r '.base // ""' "$plan")"
+            echo "shards=$(jq -c '.shards' "$plan")"
+            echo "matrix=$(jq -c '.matrix' "$plan")"
+            echo "unit=$(jq -c '.unit' "$plan")"
+          } >> "$GITHUB_OUTPUT"
+          {
+            echo "### Lens intake plan"
+            echo
+            jq -r '"- Base: \(.base // "none")",
+                   "- Full sweep: \(.full_sweep // "no")",
+                   "- Records selected: \(.records) of \(.corpus_records)",
+                   "- Shards: \(.shards)",
+                   "- Unit tests: \(if .unit then "yes (\(.unit_reason))" else "no" end)"' "$plan"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload plan
+        if: success() || failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lens-intake-plan
+          path: ${{ runner.temp }}/lens-intake-plan.json
+          if-no-files-found: ignore
+
   unit:
     name: Lens intake unit tests
+    needs: plan
+    if: needs.plan.outputs.unit == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
@@ -42,17 +138,21 @@ jobs:
         run: python -m unittest discover -s tests -p test_contribution_check.py -v
 
   shard:
-    name: Lens intake shard ${{ matrix.shard }}/12
+    name: Lens intake shard ${{ matrix.shard }}/${{ needs.plan.outputs.shards }}
+    needs: plan
+    if: needs.plan.outputs.shards != '0'
     runs-on: ubuntu-24.04
+    # A shard holds at most RECORDS_PER_SHARD records, about 6 minutes at the slowest measured rate.
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+        shard: ${{ fromJSON(needs.plan.outputs.matrix) }}
     env:
       PYTHONPATH: src
       SHARD_INDEX: ${{ matrix.shard }}
-      SHARD_COUNT: 12
+      SHARD_COUNT: ${{ needs.plan.outputs.shards }}
+      BASE: ${{ needs.plan.outputs.base }}
     steps:
       - name: Check out event commit
         uses: actions/checkout@v4
@@ -69,23 +169,11 @@ jobs:
       - name: Install os-optics
         run: python -m pip install os-optics==0.14.0
 
-      - name: Check pull request intake
-        if: github.event_name == 'pull_request'
-        env:
-          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: >-
-          python scripts/check_intake.py --base "$PR_BASE_SHA"
-          --shard "$SHARD_INDEX/$SHARD_COUNT" --jobs 0
-          --output "$RUNNER_TEMP/lens-intake-shard-$SHARD_INDEX.json"
-
-      - name: Check repository intake
-        if: github.event_name != 'pull_request'
-        env:
-          PREVIOUS_SHA: ${{ github.event.before }}
+      - name: Check intake shard
         run: |
           args=()
-          if [[ -n "$PREVIOUS_SHA" ]] && git merge-base --is-ancestor "$PREVIOUS_SHA" HEAD; then
-            args+=(--base "$PREVIOUS_SHA")
+          if [[ -n "$BASE" ]]; then
+            args+=(--base "$BASE")
           fi
           python scripts/check_intake.py "${args[@]}" --shard "$SHARD_INDEX/$SHARD_COUNT" --jobs 0 \
             --output "$RUNNER_TEMP/lens-intake-shard-$SHARD_INDEX.json"
@@ -100,24 +188,29 @@ jobs:
 
   intake:
     name: Lens intake
-    needs: [unit, shard]
-    # Run even when a shard failed or was cancelled, so that this check fails instead of being skipped.
+    needs: [plan, unit, shard]
+    # Run even when a job failed, was cancelled or was skipped, so that this check always reports a result.
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    env:
+      SHARDS: ${{ needs.plan.outputs.shards }}
     steps:
       - name: Check out event commit
+        if: needs.plan.result == 'success' && needs.plan.outputs.shards != '0'
         uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
 
       - name: Set up Python
+        if: needs.plan.result == 'success' && needs.plan.outputs.shards != '0'
         uses: actions/setup-python@v5
         with:
           python-version: '3.13'
 
       - name: Download shard reports
+        if: needs.plan.result == 'success' && needs.plan.outputs.shards != '0'
         uses: actions/download-artifact@v4
         with:
           pattern: lens-intake-shard-*
@@ -125,21 +218,27 @@ jobs:
           merge-multiple: true
 
       - name: Merge shard reports
+        if: needs.plan.result == 'success' && needs.plan.outputs.shards != '0'
         run: >-
           python scripts/check_intake.py --merge "$RUNNER_TEMP"/shards/*.json
           --output "$RUNNER_TEMP/lens-intake-report.json"
 
-      - name: Require every intake job to succeed
+      - name: Require every planned intake job to succeed
         if: always()
         env:
+          PLAN_RESULT: ${{ needs.plan.result }}
+          UNIT_PLANNED: ${{ needs.plan.outputs.unit }}
           UNIT_RESULT: ${{ needs.unit.result }}
           SHARD_RESULT: ${{ needs.shard.result }}
         run: |
-          echo "Unit tests: $UNIT_RESULT. Shards: $SHARD_RESULT."
-          [[ "$UNIT_RESULT" == success && "$SHARD_RESULT" == success ]]
+          echo "Plan: $PLAN_RESULT. Unit tests (planned: ${UNIT_PLANNED:-unknown}): $UNIT_RESULT. Shards (${SHARDS:-unknown}): $SHARD_RESULT."
+          [[ "$PLAN_RESULT" == success ]] || exit 1
+          if [[ "$UNIT_PLANNED" == true ]]; then expected_unit=success; else expected_unit=skipped; fi
+          if [[ "$SHARDS" != 0 ]]; then expected_shard=success; else expected_shard=skipped; fi
+          [[ "$UNIT_RESULT" == "$expected_unit" && "$SHARD_RESULT" == "$expected_shard" ]]
 
       - name: Upload intake report
-        if: success() || failure()
+        if: (success() || failure()) && needs.plan.result == 'success' && needs.plan.outputs.shards != '0'
         uses: actions/upload-artifact@v4
         with:
           name: lens-intake-report
