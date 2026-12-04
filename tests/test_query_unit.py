@@ -9,6 +9,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -63,6 +64,23 @@ def check_bounds(test: unittest.TestCase, response: dict) -> bytes:
     test.assertEqual(response["bounds"]["output_bytes"], len(data))
     test.assertLessEqual(len(data), response["bounds"]["max_output_bytes"])
     return data
+
+
+def documented_single_queries(markdown: str) -> list[dict]:
+    """The single-query requests among a document's ```json blocks.
+
+    A request is found by what it is, not by the heading above it: a JSON object with `mode` that is
+    neither a batch (`queries`) nor a result (`candidates`). Blocks that are not JSON, such as ones
+    with `...` placeholders, are illustrations and are skipped."""
+    found = []
+    for block in re.findall(r"^```json[ \t]*\r?\n(.*?)^```", markdown, re.MULTILINE | re.DOTALL):
+        try:
+            value = json.loads(block)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(value, dict) and "mode" in value and not {"queries", "candidates"} & value.keys():
+            found.append(value)
+    return found
 
 
 def search_all(request: dict) -> list[dict]:
@@ -227,19 +245,23 @@ class Specification(unittest.TestCase):
         self.assertEqual(len(grid), 11)
 
     def test_retrieval_doc_single_query_example_runs(self) -> None:
-        # docs/RETRIEVAL.md "Single query" verbatim: valid, and P2b is MATCH on every constraint.
-        text = (ROOT / "docs" / "RETRIEVAL.md").read_text(encoding="utf-8").split("### Single query", 1)[1]
-        request = json.loads(text.split("```json", 1)[1].split("```", 1)[0])
-        response = query.run_request(INDEX, request)
-        check_bounds(self, response)
-        [candidate] = [c for c in response["result"]["candidates"] if c["record_id"] == P2B]
-        self.assertEqual(candidate["outcome"], "MATCH")
-        self.assertEqual(candidate["counts"]["MATCH"], len(request["constraints"]))
-        # Empty filter lists are rejected (documented: non-empty when present), never "no filter".
-        for member in ("record_ids", "collections"):
-            error = raises(self, "INVALID_REQUEST", query.run_request, INDEX,
-                           dict(request, filters=dict(request["filters"], **{member: []})))
-            self.assertEqual(error.details["pointer"], f"/filters/{member}")
+        # Every documented single-query request runs verbatim, and one shows P2b as MATCH on every constraint.
+        requests = documented_single_queries((ROOT / "docs" / "RETRIEVAL.md").read_text(encoding="utf-8"))
+        self.assertTrue(requests, "docs/RETRIEVAL.md documents no single-query request in a ```json block")
+        p2b_matches = []
+        for request in requests:
+            with self.subTest(request=request):
+                response = query.run_request(INDEX, request)
+                check_bounds(self, response)
+                constraints = len(request.get("constraints", []))
+                p2b_matches += [c for c in response["result"]["candidates"] if constraints and c["record_id"] == P2B
+                                and c["outcome"] == "MATCH" and c["counts"]["MATCH"] == constraints]
+                # Empty filter lists are rejected (documented: non-empty when present), never "no filter".
+                for member in ("record_ids", "collections"):
+                    error = raises(self, "INVALID_REQUEST", query.run_request, INDEX,
+                                   dict(request, filters=dict(request.get("filters", {}), **{member: []})))
+                    self.assertEqual(error.details["pointer"], f"/filters/{member}")
+        self.assertTrue(p2b_matches, "no documented single-query request lists P2b as MATCH on every constraint")
 
     def test_ordering_and_include(self) -> None:
         request = {"mode": "specification",
