@@ -410,7 +410,8 @@ A new series (one collection directory, or records added to an existing one) is 
    ```
 
    The snapshot changes, and the records of the batch are counted under their collection.
-5. Run the tests (`PYTHONPATH=src python -m unittest discover -s tests -v`). To check the packaged
+5. Run the checks that [Choose the checks](../CONTRIBUTING.md#choose-the-checks) gives for a batch of
+   records, including the collection's own test module when it has one. To check the packaged
    wheel, build it (`uv build --wheel`) and run `python scripts/verify_wheel.py <wheel> --scratch
    <dir outside the checkout>`. The script installs the wheel into a clean venv, uses no network,
    and checks the bundled index, the hand-off and the rebuild snapshot. The wheel and release

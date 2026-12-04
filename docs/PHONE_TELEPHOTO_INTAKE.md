@@ -150,7 +150,7 @@ os-optics project check records/phone-telephoto/patent-us11372203b2-ex01/project
 os-optics project solids records/phone-telephoto/patent-us11372203b2-ex01/project.json
 os-optics project paraxial records/phone-telephoto/patent-us11372203b2-ex01/project.json \
     --components LENS --wavelength-nm 587.720064
-python -m unittest discover -s tests -v
+PYTHONPATH=src:tests python -m unittest -v test_phone_telephoto
 ```
 
 `tests/test_phone_telephoto.py` re-derives every record hash, the prescription hash from the

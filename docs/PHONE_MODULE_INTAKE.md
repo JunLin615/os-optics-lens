@@ -210,7 +210,7 @@ os-optics project check records/phone-modules/patent-us9366845b2-ex01/project.js
 os-optics project solids records/phone-modules/patent-us9366845b2-ex01/project.json
 os-optics project paraxial records/phone-modules/patent-us9366845b2-ex01/project.json \
     --components LENS --wavelength-nm 587.56
-python -m unittest discover -s tests -v
+PYTHONPATH=src:tests python -m unittest -v test_phone_modules
 ```
 
 `tests/test_phone_modules.py` re-derives every record hash, the prescription hash from the committed

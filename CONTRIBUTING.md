@@ -43,7 +43,7 @@ python scripts/check_intake.py --base origin/main --shard 2/2 --jobs 0 --output 
 python scripts/check_intake.py --merge shard-1.json shard-2.json --output intake-report.json
 ```
 
-CI runs 12 shards in parallel, each with one process per runner CPU. A shard with no selected records only loads the corpus. The **Lens intake** check merges the shard reports. It fails when a shard reports an error, when a shard or the intake unit tests fail or do not finish, or when the merge refuses the set.
+CI splits the selection across the shards in [`intake.yml`](.github/workflows/intake.yml), each with one process per runner CPU. The shard count is sized for a full sweep; a small selection needs fewer. The **Lens intake** check merges the shard reports. It fails when a shard reports an error, when a shard or the intake unit tests fail or do not finish, or when the merge refuses the set.
 
 ### Model and check aperture
 
@@ -63,11 +63,40 @@ A single record or correction can come directly in a focused pull request. Descr
 
 The **Lens intake** check reports the result for routine data submissions and attaches the merged `lens-intake-report` JSON artifact. Each shard also attaches its own `lens-intake-shard-K` report. Maintainers review changes to the retrieval code, record contract or validation rules. A draft data PR can show a representative Project when a format or validation change is under discussion.
 
+## Choose the checks
+
+A change runs the checks that read what it changed and what uses it. Check every record only when the change can alter how every record is checked or read; a batch of records checks that batch. The table names the checks for each kind of change, and `rg -l NAME tests scripts` finds the other tests and scripts that name a changed file, module or record. Commands run from the repository root.
+
+| The change touches | Checks |
+| --- | --- |
+| Ordinary prose that runs nothing: Markdown text or comments with no command, query, install example or README link changed, outside the text that code reads (below), and no change to what the record format, retrieval interface or validation rules require | None. The implementing agent reviews its own text diff, and that completes the change: no approval, sign-off, owner reauthorization or CI result. Leave the README text between the `INDEX COUNTS` markers, and the markers, to the job that generates it on `main`. |
+| A copyable command, query or install example, or a README link | The check that runs it. `PYTHONPATH=src:tests python -m unittest -v test_docs_examples` runs the `os-optics-lens` commands in `README.md`, `docs/RETRIEVAL.md` and `src/os_optics_lens/help/*.md` against an index built from the checkout and checks the fact keys they name. It skips synopsis lines, `index` commands and commands with `--index` or `--request`, and it checks that README links are absolute or anchors and that links into this repository name committed files. `test_query_unit` runs the request under **Single query** in `docs/RETRIEVAL.md`. Run any other changed command as written, including an install command; **Installed wheel retrieval** checks the built wheel, not the documented command. |
+| Text that code reads | The test that reads it: `test_build_foundation` for the band terms in `docs/RECORD_FORMAT.md`, `test_query_unit` for the `### Single query` heading in `docs/RETRIEVAL.md` and the first JSON block under it. The CLI prints the pages in `src/os_optics_lens/help/`, so a change there runs `PYTHONPATH=src:tests python -m unittest -v test_cli -k help`: each page is ASCII with a `# ` title, the topic list matches the files, the facets page names every facet and the error page names the `details` key of `UNSUPPORTED_OPERATOR`. |
+| One record or a batch of records under `records/` | The intake check of the changed records, which it selects from the diff; small selections need proportionally few shards. **Retrieval, index and CLI** and **Yutong retrieval acceptance**, whose tests read every committed record: the strict load, facet and configuration counts, each record's Project hand-off and the comparison of search with the independent evaluator. **Installed wheel retrieval**, which bundles and indexes the corpus. The test modules that no workflow runs, which all read the committed corpus: among them the collection's own module when it has one, such as `test_phone_modules`, and `test_model_band_coverage`, which checks that each Project's sources lie inside its model bands. A new collection's license notice is checked when the corpus loads; a file under `licenses/` also needs **Installed wheel retrieval**, which requires the notices in the distribution. |
+| The intake validator: `scripts/check_intake.py`, the `os-optics` release it pins (`ENGINE_VERSION`), the `src/os_optics_lens` modules it imports and the package data they read, such as `vocabulary.json`, or the dependencies in `pyproject.toml` | Every record: the intake check without `--base`, split with `--jobs` and `--shard`, and the intake unit tests (`test_contribution_check`). The same modules load and index the corpus, so a change to them also runs both retrieval suites, **Installed wheel retrieval** and the test modules that no workflow runs. `__version__` in `src/os_optics_lens/__init__.py` cannot alter an intake result: a version bump needs no intake check, and it changes the index builder name and snapshot, which the retrieval suites and **Installed wheel retrieval** check. |
+| Retrieval and index code: `query.py`, `evaluate.py`, `semantics.py`, `build.py`, `store.py`, `output.py` or `cli.py` | **Retrieval, index and CLI**, **Yutong retrieval acceptance**, **Installed wheel retrieval**, which searches, inspects and exports a Project from the installed package, and the test modules that no workflow runs, such as `test_docs_examples`, which runs the documented commands against this code. The intake check selects no record for them. |
+| Packaging: the build settings or metadata in `pyproject.toml`, `hatch_build.py`, `.gitignore`, `LICENSE`, `licenses/`, `acceptance/` or `scripts/verify_wheel.py` | **Installed wheel retrieval**. Both retrieval suites also read `acceptance/`, and **Yutong retrieval acceptance** reads `scripts/verify_wheel.py`. |
+| Tests | The changed module and the modules that load it as a helper (`rg -l MODULE tests`). `test_build_foundation` provides the synthetic corpus and `test_yutong_acceptance` the reference evaluator to many others. |
+| Workflows and other repository scripts | The workflow or script, and the test of a script that has one: `test_readme_counts` for `update_readme_counts.py`, `test_intake_review` for `verify_combined_intake.py`. A change to how `intake.yml` runs the check or which `os-optics` it installs checks every record. `release.yml` runs only for a published release or a manual build. |
+
+**Use existing results.** A check that passed on the same tree, such as the pull request's CI run, is not repeated by hand. A failure the change cannot cause is rerun or filed as an issue, not fixed in that pull request.
+
+**What a check asserts.** A blocking check covers what a program or reader relies on: record and Project validity, recomputed optical facts, hashes, license notices, retrieval results, executable examples and generated counts. Prose wording, section order, document history, retired names and copies of this package's own version need no test. Do not add approval records, checklists or tests of the wording of guidance.
+
+**Job time.** When a CI job takes more than 15 minutes including setup, find where the time goes. Remove obsolete or duplicated work first, then narrow the job to the inputs it checks, then split it by measured cost. Keep a job that long only when one necessary, indivisible operation takes more than 15 minutes. This is a diagnostic, not a timeout or a gate.
+
+**What CI runs today.** The workflows run more than the table asks for in places; a result the table does not ask for is not needed for the change.
+
+- [`intake.yml`](.github/workflows/intake.yml) runs on every pull request and push to `main`: the intake unit tests, every shard and the **Lens intake** merge. A shard that the change selects no records for only loads the corpus.
+- [`retrieval.yml`](.github/workflows/retrieval.yml) and [`wheel.yml`](.github/workflows/wheel.yml) run when a file in their `paths` lists changes, such as any file under `records/` (both) or `tests/` (`retrieval.yml`).
+- [`readme-counts.yml`](.github/workflows/readme-counts.yml) refreshes the README counts on `main` with a bot commit. On a pull request it runs only for its own script, test or workflow.
+- Workflows run `test_contribution_check`, `test_readme_counts` and the modules listed in `retrieval.yml`. Run the other test modules directly when the table names them.
+
 ## Check retrieval and packaging
 
 Run these commands from the repository root with Python 3.13, the version used in CI.
 
-**Retrieval, index and CLI** exercises field discovery, query evaluation, sampled-grid ranking, index creation and rebuild, and the source CLI. **Yutong retrieval acceptance** exercises the mirrorless fixture and its counterexamples, and checks retrieval outcomes against an independent evaluator. CI runs both suites in parallel for changes to the retrieval code, tests, corpus, acceptance fixtures, the wheel verifier, the band terms in `docs/RECORD_FORMAT.md` or the query example in `docs/RETRIEVAL.md`.
+**Retrieval, index and CLI** exercises field discovery, query evaluation, sampled-grid ranking, index creation and rebuild, and the source CLI. **Yutong retrieval acceptance** exercises the mirrorless fixture and its counterexamples, and checks retrieval outcomes against an independent evaluator on every indexed record. CI runs both suites in parallel; [Choose the checks](#choose-the-checks) says which changes need them.
 
 ```bash
 PYTHONPATH=src:tests python -m unittest -v test_query_unit test_evaluate_unit test_build_foundation \
@@ -75,7 +104,7 @@ PYTHONPATH=src:tests python -m unittest -v test_query_unit test_evaluate_unit te
 PYTHONPATH=src:tests python -m unittest -v test_retrieval_yutong
 ```
 
-**Installed wheel retrieval** builds the package when the build configuration, packaged code, data, licenses, README or wheel verifier changes. Use a fresh directory outside the checkout:
+**Installed wheel retrieval** builds the package, which loads the whole corpus strictly and builds its index, and checks the installed package. Use a fresh directory outside the checkout:
 
 ```bash
 scratch=$(mktemp -d)

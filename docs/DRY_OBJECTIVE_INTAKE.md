@@ -149,7 +149,7 @@ os-optics project check records/dry-microscope-objectives/patent-us11067782b2-ob
 os-optics project solids records/dry-microscope-objectives/patent-us11067782b2-obj1/project.json
 os-optics project paraxial records/dry-microscope-objectives/patent-us11067782b2-obj1/project.json \
     --components LENS --wavelength-nm 546.219161
-python -m unittest discover -s tests -v
+PYTHONPATH=src:tests python -m unittest -v test_dry_objectives
 ```
 
 `tests/test_dry_objectives.py` re-derives every record hash, the prescription hash from the

@@ -127,7 +127,7 @@ own warnings are recorded in each record.
 ### 2. Native Project check
 
 `project check` on the committed `project.json` returns `ACCEPTED`, and the optical-solids check
-returns `VALID`. `scripts/check_intake.py` re-runs both over every committed record in a full CI sweep.
+returns `VALID`. `scripts/check_intake.py` re-runs both on each record it selects, and on every record in a full sweep.
 
 ### 3. Optical verification against the collection's summary sheet
 
