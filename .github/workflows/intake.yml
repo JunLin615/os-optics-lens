@@ -20,7 +20,7 @@ permissions:
   contents: read
 
 # The plan job runs `check_intake.py --plan` once to select the changed records. The shard count is
-# ceil(selected / RECORDS_PER_SHARD) from check_intake.py; a change under records/ or licenses/, or to LICENSE,
+# ceil(selected / RECORDS_PER_SHARD) from check_intake.py; a change the corpus loader reads (see corpus_check)
 # gets at least shard 1, which reports the corpus-level findings. The unit tests run only when their inputs
 # change. The merge refuses a missing or repeated shard, and the Lens intake job is the stable result.
 

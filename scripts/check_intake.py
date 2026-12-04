@@ -46,9 +46,15 @@ PACKAGE_INIT = f"{PACKAGE_DIR}__init__.py"
 CORPUS_SHARD = 1
 """The shard that reports corpus-level findings (corpus loading and record layout)."""
 CORPUS_INPUTS = ("records/", "licenses/")
-CORPUS_FILES = {"LICENSE"}
-"""Paths whose change makes shard `CORPUS_SHARD` report the corpus-level findings even without selected records."""
-UNIT_INPUTS = CHECKER_FILES | {"tests/test_contribution_check.py", "tests/test_build_foundation.py"}
+CORPUS_FILES = {"LICENSE", ".gitattributes"}
+"""Paths whose change makes shard `CORPUS_SHARD` report the corpus-level findings even without selected records.
+
+So does any other changed file that a record names, such as a notice or evidence file elsewhere.
+"""
+UNIT_INPUTS = CHECKER_FILES | {
+    "tests/test_contribution_check.py", "tests/test_build_foundation.py",
+    "acceptance/yutong-2025-mirrorless-problem-2.json",  # read when test_build_foundation is imported
+}
 """A change to one of these files runs the intake unit tests."""
 RECORDS_PER_SHARD = 240
 """Selected records per shard job.
@@ -110,31 +116,30 @@ def pyproject_metadata_only(before: str | None, after: str | None) -> bool:
     return documents[0] == documents[1]
 
 
-def _without_version(text: str) -> str:
+def _without_version(text: str) -> str | None:
+    """The module's AST dump with the string of its one `__version__ = "..."` blanked, or None without one."""
     tree = ast.parse(text)
-
-    def assigns_version(node: ast.stmt) -> bool:
-        if isinstance(node, ast.Assign) and len(node.targets) == 1:
-            target = node.targets[0]
-        elif isinstance(node, ast.AnnAssign):
-            target = node.target
-        else:
-            return False
-        return isinstance(target, ast.Name) and target.id == "__version__"
-
-    tree.body = [node for node in tree.body if not assigns_version(node)]
+    found = [node for node in tree.body
+             if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "__version__"
+                                                     for t in node.targets)]
+    if len(found) != 1 or len(found[0].targets) != 1 or not (
+            isinstance(found[0].value, ast.Constant) and isinstance(found[0].value.value, str)):
+        return None
+    found[0].value = ast.Constant("")
     return ast.dump(tree)
 
 
 def version_only(before: str | None, after: str | None) -> bool:
-    """True when two module texts differ at most in their module-level `__version__` assignment.
+    """True when two module texts differ at most in the string their one `__version__ = "..."` assigns.
 
-    A missing side or a parse failure answers False, so the caller keeps the full sweep.
+    Adding, removing or computing `__version__`, a missing side or a parse failure answers False, so the caller
+    keeps the full sweep.
     """
     if before is None or after is None:
         return False
     try:
-        return _without_version(before) == _without_version(after)
+        stripped = _without_version(before)
+        return stripped is not None and stripped == _without_version(after)
     except (SyntaxError, ValueError):
         return False
 
@@ -306,11 +311,21 @@ def changed_records(records: list[NormalizedRecord], paths: set[str]) -> list[No
     )]
 
 
-def corpus_check(paths: set[str] | None, full_sweep: str | None) -> bool:
-    """Whether shard `CORPUS_SHARD` must run to report corpus-level findings for this change."""
+def corpus_check(paths: set[str] | None, full_sweep: str | None, root: Path = CHECKOUT) -> bool:
+    """Whether shard `CORPUS_SHARD` must run to report corpus-level findings for this change.
+
+    Besides `CORPUS_INPUTS` and `CORPUS_FILES`, a changed file that a record names counts: a record whose
+    notice or evidence file broke fails to load, so `changed_records` cannot select it.
+    """
     if paths is None or full_sweep is not None:
         return True
-    return any(path.startswith(CORPUS_INPUTS) or path in CORPUS_FILES for path in paths)
+    if any(path.startswith(CORPUS_INPUTS) or path in CORPUS_FILES for path in paths):
+        return True
+    for record in (root / "records").glob("*/*/record.json"):
+        text = record.read_text(encoding="utf-8", errors="replace")
+        if any(path in text for path in paths):
+            return True
+    return False
 
 
 def shard_count(selected: int, corpus_check: bool) -> int:
@@ -343,7 +358,7 @@ def plan(root: Path, paths: set[str] | None, base: str | None) -> dict[str, Any]
     corpus = load_corpus(root)
     reason = full_sweep_reason(paths, root, base)
     selected = len(corpus.records) if reason is not None else len(changed_records(corpus.records, paths))
-    corpus_level = corpus_check(paths, reason)
+    corpus_level = corpus_check(paths, reason, root)
     shards = shard_count(selected, corpus_level)
     unit = unit_reason(paths, reason, root, base)
     return {
@@ -749,7 +764,7 @@ def main() -> int:
     parser.add_argument("--merge", type=Path, nargs="+", metavar="REPORT",
                         help="combine the reports of shards 1..N into one report instead of checking")
     parser.add_argument("--plan", action="store_true",
-                        help="write the selection, shard count and unit-test decision as JSON instead of checking")
+                        help="print the jobs CI would start instead of checking; --output writes the plan as JSON")
     args = parser.parse_args()
     if args.plan and (args.shard or args.merge):
         parser.error("--plan takes no --shard or --merge")

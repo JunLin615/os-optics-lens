@@ -29,7 +29,7 @@ With `--base`, the check opens the Projects of records whose record directory, P
 - there is no `--base`;
 - `scripts/check_intake.py` or `.github/workflows/intake.yml` changed;
 - `pyproject.toml` changed in anything other than the `[project]` keys `urls`, `classifiers`, `description`, `readme`, `keywords`, `authors`, `maintainers` and `version`. The check parses the base and head files with `tomllib`. A missing or unparsable file also checks every record;
-- a file under `src/os_optics_lens/` changed that the check can load. Such a file is a module in the check's import closure, a data file directly in the package directory, or a data file in a package subdirectory that a closure module names in a string literal. The check computes the closure from the checked-out code each time it runs. A change to `src/os_optics_lens/__init__.py` that changes only the value of `__version__` does not count; the check compares the base and head modules with `ast`.
+- a file under `src/os_optics_lens/` changed that the check can load. Such a file is a module in the check's import closure, a data file directly in the package directory, or a data file in a package subdirectory that a closure module names in a string literal. The check computes the closure from the checked-out code each time it runs. A change to `src/os_optics_lens/__init__.py` that changes only the string assigned to `__version__` does not count; the check compares the base and head modules with `ast`.
 
 The report's `selection.full_sweep` gives the reason, or `null` when only changed records were selected. A change confined to retrieval code, such as `query.py`, `evaluate.py`, `cli.py` or `help/`, checks only the records that the rest of the change selects.
 
@@ -43,7 +43,7 @@ python scripts/check_intake.py --base origin/main --shard 2/2 --jobs 0 --output 
 python scripts/check_intake.py --merge shard-1.json shard-2.json --output intake-report.json
 ```
 
-`--plan` writes the CI plan for the selection as JSON, to the console or to the `--output` file. It gives the comparison `base`, the `full_sweep` reason, the corpus size (`corpus_records`), the selected `records`, `corpus_check`, `records_per_shard`, the shard count (`shards`) and its `matrix`, and whether the intake unit tests run (`unit`, with `unit_reason`).
+`--plan` prints the jobs CI would start for the selection instead of checking. With `--output`, it writes the plan as JSON. The plan gives the comparison `base`, the `full_sweep` reason, the corpus size (`corpus_records`), the selected `records`, `corpus_check`, `records_per_shard`, the shard count (`shards`) and its `matrix`, and whether the intake unit tests run (`unit`, with `unit_reason`).
 
 ```console
 python scripts/check_intake.py --base origin/main --plan
@@ -51,9 +51,9 @@ python scripts/check_intake.py --base origin/main --plan
 
 In [`intake.yml`](.github/workflows/intake.yml), the **Lens intake plan** job runs `--plan` once and attaches the plan as the `lens-intake-plan` artifact. Its base is the pull request's base commit, or the previous `main` commit for a push to `main`; a push without a previous commit checks every record. A manual run takes a `base` input, by default the merge base with `origin/main`, and a `full_sweep` input, off by default, that checks every record.
 
-Each shard takes up to 240 selected records (`RECORDS_PER_SHARD`): the plan sizes the matrix at one shard per 240 selected records or part of them. At about 0.8 s per record (median) and 1.5 s (worst) measured with one process per runner CPU, a full shard job takes about 6 minutes including setup. With no selected record, no shard runs unless the plan sets `corpus_check`: no base, a full sweep, or a change under `records/`, `licenses/` or `LICENSE`. Shard 1 then runs alone to report the corpus-level findings. The **Lens intake shard K/N** jobs check one shard each with one process per runner CPU.
+Each shard takes up to 240 selected records (`RECORDS_PER_SHARD`): the plan sizes the matrix at one shard per 240 selected records or part of them. At about 0.8 s per record (median) and 1.5 s (worst) measured with one process per runner CPU, a full shard job takes about 6 minutes including setup. With no selected record, no shard runs unless the plan sets `corpus_check`: no base, a full sweep, a change under `records/` or `licenses/`, to `LICENSE` or `.gitattributes`, or to another file that a record names. Shard 1 then runs alone to report the corpus-level findings. The **Lens intake shard K/N** jobs check one shard each with one process per runner CPU.
 
-The plan selects **Lens intake unit tests** (`test_contribution_check`) when there is no base, in a full sweep, or when `scripts/check_intake.py`, `.github/workflows/intake.yml`, `tests/test_contribution_check.py`, `tests/test_build_foundation.py` or a `.py` module under `src/os_optics_lens/` changed, other than a `__version__`-only change to `__init__.py`.
+The plan selects **Lens intake unit tests** (`test_contribution_check`) when there is no base, in a full sweep, or when `scripts/check_intake.py`, `.github/workflows/intake.yml`, `tests/test_contribution_check.py`, `tests/test_build_foundation.py`, the acceptance fixture that `test_build_foundation` reads on import, or a `.py` module under `src/os_optics_lens/` changed, other than a `__version__`-only change to `__init__.py`.
 
 The **Lens intake** check merges the shard reports when shards ran. It fails when a shard reports an error, when the plan, a selected job or the merge fails or does not finish, or when the merge refuses the set. When the plan selects no job, it succeeds after the plan alone: a prose-only change runs only the plan and this check.
 

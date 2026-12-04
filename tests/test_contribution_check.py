@@ -587,6 +587,7 @@ class IntakePlan(unittest.TestCase):
             check_intake.PACKAGE_INIT: INIT_TEXT, "src/os_optics_lens/query.py": "",
             "scripts/check_intake.py": "", ".github/workflows/intake.yml": "",
             "tests/test_contribution_check.py": "", "tests/test_build_foundation.py": "",
+            "acceptance/yutong-2025-mirrorless-problem-2.json": "{}\n", "docs/notices/Example.txt": "MIT\n",
         }.items():
             (root / name).parent.mkdir(parents=True, exist_ok=True)
             (root / name).write_text(text, encoding="utf-8")
@@ -648,10 +649,24 @@ class IntakePlan(unittest.TestCase):
         self.assertPlan(self.plan("HEAD~1"), corpus_records=3, records=1, corpus_check=True, shards=1)
 
     def test_license_changes_run_the_corpus_level_shard(self):
-        for path in ("licenses/Example-MIT.txt", "LICENSE"):
-            self.git("checkout", "-q", "--", ".")
+        for path in ("licenses/Example-MIT.txt", "LICENSE", ".gitattributes"):
+            self.git("reset", "-q", "--hard")
             self.append(path)
+            self.git("add", "--", path)  # a new file is compared once staged
             self.assertPlan(self.plan(), records=0, corpus_check=True, shards=1, unit=False)
+
+    def test_a_file_a_record_names_runs_the_corpus_level_shard(self):
+        # A notice outside licenses/ that breaks drops its record from the corpus, so only shard 1 reports it.
+        path = self.root / "records/synth/plan-a/record.json"
+        record = json.loads(path.read_text(encoding="utf-8"))
+        record["collection"]["license"] = {"notice_path": "docs/notices/Example.txt"}
+        path.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+        self.commit("name a notice outside licenses/")
+        self.append("docs/notices/Example.txt")
+        self.assertPlan(self.plan(), records=0, corpus_check=True, shards=1, unit=False)
+        self.git("checkout", "-q", "--", ".")
+        self.append("docs/GUIDE.md")
+        self.assertPlan(self.plan(), corpus_check=False, shards=0)
 
     def test_checker_changes_sweep_and_run_unit_tests(self):
         for path in ("scripts/check_intake.py", ".github/workflows/intake.yml"):
@@ -663,7 +678,7 @@ class IntakePlan(unittest.TestCase):
 
     def test_unit_tests_follow_their_inputs(self):
         for path in ("tests/test_contribution_check.py", "tests/test_build_foundation.py",
-                     "src/os_optics_lens/query.py"):
+                     "acceptance/yutong-2025-mirrorless-problem-2.json", "src/os_optics_lens/query.py"):
             self.git("checkout", "-q", "--", ".")
             self.append(path, "# changed\n")
             self.assertPlan(self.plan(), full_sweep=None, shards=0, unit=True, unit_reason=f"{path} changed")
@@ -681,8 +696,13 @@ class IntakePlan(unittest.TestCase):
     def test_version_only_comparison(self):
         same = check_intake.version_only
         self.assertTrue(same(INIT_TEXT, INIT_TEXT.replace('"0.2.0"', '"1.0.0"') + "# comment\n"))
-        self.assertTrue(same(INIT_TEXT, INIT_TEXT.replace('__version__ = "0.2.0"', '__version__: str = "0.3.0"')))
         self.assertFalse(same(INIT_TEXT, INIT_TEXT.replace('"Package."', '"Other."')))
+        # Only the assigned string may change: not its removal, a second or computed value, or an annotation.
+        self.assertFalse(same(INIT_TEXT, INIT_TEXT.replace('__version__ = "0.2.0"', "")))
+        self.assertFalse(same(INIT_TEXT.replace('__version__ = "0.2.0"', ""), INIT_TEXT))
+        self.assertFalse(same(INIT_TEXT, INIT_TEXT + '__version__ = "0.3.0"\n'))
+        self.assertFalse(same(INIT_TEXT, INIT_TEXT.replace('"0.2.0"', 'str(0.3)')))
+        self.assertFalse(same(INIT_TEXT, INIT_TEXT.replace('__version__ = "0.2.0"', '__version__: str = "0.3.0"')))
         self.assertFalse(same(INIT_TEXT, INIT_TEXT.replace("__version__ =", "version =")))
         self.assertFalse(same(INIT_TEXT, INIT_TEXT + "(\n"))
         self.assertFalse(same(None, INIT_TEXT))
