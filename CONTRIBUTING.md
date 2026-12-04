@@ -29,7 +29,7 @@ With `--base`, the check opens the Projects of records whose record directory, P
 - there is no `--base`;
 - `scripts/check_intake.py` or `.github/workflows/intake.yml` changed;
 - `pyproject.toml` changed in anything other than the `[project]` keys `urls`, `classifiers`, `description`, `readme`, `keywords`, `authors`, `maintainers` and `version`. The check parses the base and head files with `tomllib`. A missing or unparsable file also checks every record;
-- a file under `src/os_optics_lens/` changed that the check can load. Such a file is a module in the check's import closure, a data file directly in the package directory, or a data file in a package subdirectory that a closure module names in a string literal. The check computes the closure from the checked-out code each time it runs.
+- a file under `src/os_optics_lens/` changed that the check can load. Such a file is a module in the check's import closure, a data file directly in the package directory, or a data file in a package subdirectory that a closure module names in a string literal. The check computes the closure from the checked-out code each time it runs. A change to `src/os_optics_lens/__init__.py` that changes only the value of `__version__` does not count; the check compares the base and head modules with `ast`.
 
 The report's `selection.full_sweep` gives the reason, or `null` when only changed records were selected. A change confined to retrieval code, such as `query.py`, `evaluate.py`, `cli.py` or `help/`, checks only the records that the rest of the change selects.
 
@@ -43,7 +43,19 @@ python scripts/check_intake.py --base origin/main --shard 2/2 --jobs 0 --output 
 python scripts/check_intake.py --merge shard-1.json shard-2.json --output intake-report.json
 ```
 
-CI splits the selection across the shards in [`intake.yml`](.github/workflows/intake.yml), each with one process per runner CPU. The shard count is sized for a full sweep; a small selection needs fewer. The **Lens intake** check merges the shard reports. It fails when a shard reports an error, when a shard or the intake unit tests fail or do not finish, or when the merge refuses the set.
+`--plan` writes the CI plan for the selection as JSON, to the console or to the `--output` file. It gives the comparison `base`, the `full_sweep` reason, the corpus size (`corpus_records`), the selected `records`, `corpus_check`, `records_per_shard`, the shard count (`shards`) and its `matrix`, and whether the intake unit tests run (`unit`, with `unit_reason`).
+
+```console
+python scripts/check_intake.py --base origin/main --plan
+```
+
+In [`intake.yml`](.github/workflows/intake.yml), the **Lens intake plan** job runs `--plan` once and attaches the plan as the `lens-intake-plan` artifact. Its base is the pull request's base commit, or the previous `main` commit for a push to `main`; a push without a previous commit checks every record. A manual run takes a `base` input, by default the merge base with `origin/main`, and a `full_sweep` input, off by default, that checks every record.
+
+Each shard takes up to 240 selected records (`RECORDS_PER_SHARD`): the plan sizes the matrix at one shard per 240 selected records or part of them. At about 0.8 s per record (median) and 1.5 s (worst) measured with one process per runner CPU, a full shard job takes about 6 minutes including setup. With no selected record, no shard runs unless the plan sets `corpus_check`: no base, a full sweep, or a change under `records/`, `licenses/` or `LICENSE`. Shard 1 then runs alone to report the corpus-level findings. The **Lens intake shard K/N** jobs check one shard each with one process per runner CPU.
+
+The plan selects **Lens intake unit tests** (`test_contribution_check`) when there is no base, in a full sweep, or when `scripts/check_intake.py`, `.github/workflows/intake.yml`, `tests/test_contribution_check.py`, `tests/test_build_foundation.py` or a `.py` module under `src/os_optics_lens/` changed, other than a `__version__`-only change to `__init__.py`.
+
+The **Lens intake** check merges the shard reports when shards ran. It fails when a shard reports an error, when the plan, a selected job or the merge fails or does not finish, or when the merge refuses the set. When the plan selects no job, it succeeds after the plan alone: a prose-only change runs only the plan and this check.
 
 ### Model and check aperture
 
@@ -61,7 +73,7 @@ The initial calculation covers forward, coaxial sequential imaging with centered
 
 A single record or correction can come directly in a focused pull request. Describe the intended change. For a new collection, bulk import, or change to the record format or retrieval interface, first check the issue tracker and use the relevant issue to coordinate the scope.
 
-The **Lens intake** check reports the result for routine data submissions and attaches the merged `lens-intake-report` JSON artifact. Each shard also attaches its own `lens-intake-shard-K` report. Maintainers review changes to the retrieval code, record contract or validation rules. A draft data PR can show a representative Project when a format or validation change is under discussion.
+The **Lens intake** check reports the result for routine data submissions. Every run attaches the `lens-intake-plan` JSON artifact. When shards run, each attaches its `lens-intake-shard-K` report and **Lens intake** attaches the merged `lens-intake-report`. Maintainers review changes to the retrieval code, record contract or validation rules. A draft data PR can show a representative Project when a format or validation change is under discussion.
 
 ## Choose the checks
 
@@ -87,11 +99,10 @@ A change runs the checks that read what it changed and what uses it. A corpus-wi
 
 **What CI runs today.** The workflows run more than the table asks for in places; a result the table does not ask for is not needed for the change.
 
-- [`intake.yml`](.github/workflows/intake.yml) runs on every pull request and push to `main`: the intake unit tests, every shard and the **Lens intake** merge. A shard that the change selects no records for only loads the corpus.
+- [`intake.yml`](.github/workflows/intake.yml) runs on every pull request and push to `main`. Its plan selects the shards and the unit tests, as [above](#check-scope-parallelism-and-shards); a prose-only change runs only the plan and the **Lens intake** result.
 - [`retrieval.yml`](.github/workflows/retrieval.yml) and [`wheel.yml`](.github/workflows/wheel.yml) run when a file in their `paths` lists changes, such as any file under `records/` (both) or `tests/` (`retrieval.yml`). Today they also run on a change of a few records, and several of their tests read every committed record. A failure there that the change caused is fixed in that pull request.
-- Some tests find their input by a literal heading: `test_query_unit` takes the request under `### Single query` in `docs/RETRIEVAL.md`, and `test_cli` expects each help page to start with `# `. These are test details, not rules: a heading can change, and the test's lookup changes with it.
-- [`readme-counts.yml`](.github/workflows/readme-counts.yml) refreshes the README counts on `main` with a bot commit. On a pull request it runs only for its own script, test or workflow.
-- Workflows run `test_contribution_check`, `test_readme_counts` and the modules listed in `retrieval.yml`. Run the other test modules directly when the table names them.
+- [`readme-counts.yml`](.github/workflows/readme-counts.yml) refreshes the README counts on `main` with a bot commit after a push that changes `records/`, `licenses/`, the package modules or data the index build reads, `README.md`, its script or the workflow. On a pull request that changes `README.md`, its script, test or workflow, it runs the script's test and the update, which fails unless `README.md` has exactly one ordered pair of count markers.
+- Workflows run `test_readme_counts`, the modules listed in `retrieval.yml` and, when the intake plan selects it, `test_contribution_check`. Run the other test modules directly when the table names them.
 
 ## Check retrieval and packaging
 
