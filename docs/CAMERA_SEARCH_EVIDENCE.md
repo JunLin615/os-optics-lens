@@ -64,7 +64,7 @@ An isolated point or a sparser sweep leaves the interval unconfirmed.
 ## Run the acceptance case
 
 ```console
-python -m unittest discover -s tests -v
+PYTHONPATH=src:tests python -m unittest -v test_yutong_acceptance test_retrieval_yutong
 ```
 
 The fixture defines 16 checks and one ranking preference at the P2b Project's infinity-focus
