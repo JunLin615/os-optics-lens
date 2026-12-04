@@ -25,4 +25,4 @@ Help an agent find a usable optical design starting point or reference structure
 
 Use English by default for repository documentation, agent-facing text, issues and pull requests. Preserve source titles and original identifiers in citations.
 
-Follow the architecture and field semantics in [ARCHITECTURE.md](ARCHITECTURE.md) and the workflow in [CONTRIBUTING.md](CONTRIBUTING.md). Use a focused pull request linked to the relevant issue when one exists. Keep shared decisions in issues or repository rules so later contributors can find them.
+Follow the architecture and field semantics in [ARCHITECTURE.md](ARCHITECTURE.md) and the workflow in [CONTRIBUTING.md](CONTRIBUTING.md). Write documentation for the source on `main`, as described in [Documentation follows the source](CONTRIBUTING.md#documentation-follows-the-source). Use a focused pull request linked to the relevant issue when one exists. Keep shared decisions in issues or repository rules so later contributors can find them.
