@@ -42,8 +42,28 @@ PYPROJECT_METADATA_KEYS = frozenset({
 """`[project]` keys that describe the distribution and cannot change how a record is interpreted."""
 PACKAGE = "os_optics_lens"
 PACKAGE_DIR = f"src/{PACKAGE}/"
+PACKAGE_INIT = f"{PACKAGE_DIR}__init__.py"
 CORPUS_SHARD = 1
 """The shard that reports corpus-level findings (corpus loading and record layout)."""
+CORPUS_INPUTS = ("records/", "licenses/")
+CORPUS_FILES = {"LICENSE", ".gitattributes"}
+"""Paths whose change makes shard `CORPUS_SHARD` report the corpus-level findings even without selected records.
+
+So does any other changed file that a record names, such as a notice or evidence file elsewhere.
+"""
+UNIT_INPUTS = CHECKER_FILES | {
+    "tests/test_contribution_check.py", "tests/test_build_foundation.py",
+    "acceptance/yutong-2025-mirrorless-problem-2.json",  # read when test_build_foundation is imported
+}
+"""A change to one of these files runs the intake unit tests."""
+RECORDS_PER_SHARD = 240
+"""Selected records per shard job.
+
+Full-sweep shard jobs on ubuntu-24.04 with `--jobs 0` checked about 0.81 s per record at the median and
+1.46 s per record at worst (120 shard jobs, 2026-11-27 to 2026-12-04). At the worst rate 240 records take
+about 6 minutes including setup, well under the 15-minute job-time diagnostic. The 2805 records of
+2026-12-05 need 12 shards.
+"""
 NOMINAL_F_NUMBER_FIELDS = {
     *PARAXIAL_F_NUMBER_CONVENTIONS, "nominal_f_number", "f_number", "image_space_f_number", "working_f_number",
 }
@@ -94,6 +114,45 @@ def pyproject_metadata_only(before: str | None, after: str | None) -> bool:
             for key in PYPROJECT_METADATA_KEYS:
                 project.pop(key, None)
     return documents[0] == documents[1]
+
+
+def _without_version(text: str) -> str | None:
+    """The module's AST dump with the string of its one `__version__ = "..."` blanked, or None without one."""
+    tree = ast.parse(text)
+    found = [node for node in tree.body
+             if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "__version__"
+                                                     for t in node.targets)]
+    if len(found) != 1 or len(found[0].targets) != 1 or not (
+            isinstance(found[0].value, ast.Constant) and isinstance(found[0].value.value, str)):
+        return None
+    found[0].value = ast.Constant("")
+    return ast.dump(tree)
+
+
+def version_only(before: str | None, after: str | None) -> bool:
+    """True when two module texts differ at most in the string their one `__version__ = "..."` assigns.
+
+    Adding, removing or computing `__version__`, a missing side or a parse failure answers False, so the caller
+    keeps the full sweep.
+    """
+    if before is None or after is None:
+        return False
+    try:
+        stripped = _without_version(before)
+        return stripped is not None and stripped == _without_version(after)
+    except (SyntaxError, ValueError):
+        return False
+
+
+def package_init_version_only(root: Path, base: str | None) -> bool:
+    """Whether the package `__init__.py` differs from `base` only in `__version__`."""
+    if base is None:
+        return False
+    try:
+        after = (root / PACKAGE_INIT).read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return False
+    return version_only(base_text(root, base, PACKAGE_INIT), after)
 
 
 _CLOSURE_PROBE = r"""
@@ -205,7 +264,8 @@ def full_sweep_reason(paths: set[str] | None, root: Path = CHECKOUT, base: str |
 
     - no comparison base, or a change to the check itself (`CHECKER_FILES`);
     - a pyproject.toml change outside the metadata-only `[project]` keys, compared against `base`;
-    - a change to a module of `intake_closure()` or to package data that closure can read.
+    - a change to a module of `intake_closure()` or to package data that closure can read, except a change
+      of the package `__init__.py` that only sets another `__version__`, compared against `base`.
     """
     if paths is None:
         return "no comparison base"
@@ -226,6 +286,8 @@ def full_sweep_reason(paths: set[str] | None, root: Path = CHECKOUT, base: str |
             return "the intake import closure could not be determined"
         for path in package_paths:
             if path.endswith(".py"):
+                if path == PACKAGE_INIT and package_init_version_only(root, base):
+                    continue
                 if path in closure:
                     return f"{path} is imported by the intake check"
             elif package_data_read(path, closure):
@@ -247,6 +309,77 @@ def changed_records(records: list[NormalizedRecord], paths: set[str]) -> list[No
         or record.project_path in paths
         or any(ref.path in paths for ref in record.evidence_refs)
     )]
+
+
+def corpus_check(paths: set[str] | None, full_sweep: str | None, root: Path = CHECKOUT) -> bool:
+    """Whether shard `CORPUS_SHARD` must run to report corpus-level findings for this change.
+
+    Besides `CORPUS_INPUTS` and `CORPUS_FILES`, a changed file that a record names counts: a record whose
+    notice or evidence file broke fails to load, so `changed_records` cannot select it.
+    """
+    if paths is None or full_sweep is not None:
+        return True
+    if any(path.startswith(CORPUS_INPUTS) or path in CORPUS_FILES for path in paths):
+        return True
+    for record in (root / "records").glob("*/*/record.json"):
+        text = record.read_text(encoding="utf-8", errors="replace")
+        if any(path in text for path in paths):
+            return True
+    return False
+
+
+def shard_count(selected: int, corpus_check: bool) -> int:
+    """Shard jobs for `selected` records: none when nothing is selected and no corpus-level check is due."""
+    if selected == 0 and not corpus_check:
+        return 0
+    return max(1, math.ceil(selected / RECORDS_PER_SHARD))
+
+
+def unit_reason(paths: set[str] | None, full_sweep: str | None, root: Path = CHECKOUT,
+                base: str | None = None) -> str | None:
+    """Why the intake unit tests must run for this change, or None when they need not."""
+    if paths is None:
+        return "no comparison base"
+    if full_sweep is not None:
+        return full_sweep
+    for path in sorted(paths & UNIT_INPUTS):
+        return f"{path} changed"
+    for path in sorted(paths):
+        # The unit tests also import the retrieval modules (build, query, store).
+        if path.startswith(PACKAGE_DIR) and path.endswith(".py"):
+            if path == PACKAGE_INIT and package_init_version_only(root, base):
+                continue
+            return f"{path} changed"
+    return None
+
+
+def plan(root: Path, paths: set[str] | None, base: str | None) -> dict[str, Any]:
+    """The jobs the intake workflow runs for this change: shard count, matrix and whether unit tests run."""
+    corpus = load_corpus(root)
+    reason = full_sweep_reason(paths, root, base)
+    selected = len(corpus.records) if reason is not None else len(changed_records(corpus.records, paths))
+    corpus_level = corpus_check(paths, reason, root)
+    shards = shard_count(selected, corpus_level)
+    unit = unit_reason(paths, reason, root, base)
+    return {
+        "base": resolve_commit(root, base) if base is not None else None,
+        "full_sweep": reason, "corpus_records": len(corpus.records), "records": selected,
+        "corpus_check": corpus_level, "records_per_shard": RECORDS_PER_SHARD,
+        "shards": shards, "matrix": list(range(1, shards + 1)),
+        "unit": unit is not None, "unit_reason": unit,
+    }
+
+
+def print_plan(result: dict[str, Any]) -> None:
+    records, shards = result["records"], result["shards"]
+    print(f"Lens intake plan: {records} record{'s' * (records != 1)} selected, "
+          f"{shards} shard{'s' * (shards != 1)}; unit tests: {'yes' if result['unit'] else 'no'}.")
+    if result["full_sweep"]:
+        print(f"Checking every record: {result['full_sweep']}.")
+    if result["corpus_check"] and not records:
+        print("Shard 1 reports the corpus-level findings.")
+    if result["unit_reason"]:
+        print(f"Unit tests: {result['unit_reason']}.")
 
 
 def parse_shard(text: str) -> tuple[int, int]:
@@ -630,7 +763,11 @@ def main() -> int:
                         help="check only shard K of N of the selected records; merge the N reports with --merge")
     parser.add_argument("--merge", type=Path, nargs="+", metavar="REPORT",
                         help="combine the reports of shards 1..N into one report instead of checking")
+    parser.add_argument("--plan", action="store_true",
+                        help="print the jobs CI would start instead of checking; --output writes the plan as JSON")
     args = parser.parse_args()
+    if args.plan and (args.shard or args.merge):
+        parser.error("--plan takes no --shard or --merge")
     if args.merge:
         if args.shard or args.base is not None:
             parser.error("--merge takes no --shard or --base")
@@ -656,6 +793,11 @@ def main() -> int:
         paths = changed_paths(args.corpus, args.base) if args.base is not None else None
     except subprocess.CalledProcessError:
         parser.error(f"could not compare the corpus against {args.base!r}")
+    if args.plan:
+        result = plan(args.corpus, paths, args.base)
+        write_report(args.output, result)
+        print_plan(result)
+        return 0
     result = run(args.corpus, paths, base=args.base, jobs=jobs, shard=args.shard)
     write_report(args.output, result)
     print_summary(result)

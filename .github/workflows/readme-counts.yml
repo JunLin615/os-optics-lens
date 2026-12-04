@@ -7,8 +7,21 @@ on:
       - .github/workflows/readme-counts.yml
       - scripts/update_readme_counts.py
       - tests/test_readme_counts.py
+      # An edit can remove or repeat the count markers, which stops the refresh on main.
+      - README.md
   push:
     branches: [main]
+    # What the refresh reads: the README markers, the corpus that build_index loads (records, the
+    # license notices) and the package that loads it. The help pages are printed by the CLI only.
+    paths:
+      - .github/workflows/readme-counts.yml
+      - scripts/update_readme_counts.py
+      - README.md
+      - records/**
+      - licenses/**
+      - LICENSE
+      - src/os_optics_lens/**
+      - '!src/os_optics_lens/help/**'
   workflow_dispatch:
 
 permissions:

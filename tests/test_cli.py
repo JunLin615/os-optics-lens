@@ -287,7 +287,8 @@ class UsageErrorTest(EnvelopeTest):
             with self.subTest(topic=topic):
                 result = run_cli("help", topic, index=False, PYTHONIOENCODING="cp936")
                 self.assertEqual(result.code, 0)
-                self.assertTrue(result.stdout.startswith(b"# "))
+                # The topic prints its shipped file unchanged, whatever the page's text.
+                self.assertEqual(result.stdout, (SRC / "os_optics_lens" / "help" / f"{topic}.md").read_bytes())
                 result.stdout.decode("ascii")
                 self.assertIn(topic.encode("ascii"), listing.stdout)
         shipped = {p.stem for p in (SRC / "os_optics_lens" / "help").glob("*.md")}
