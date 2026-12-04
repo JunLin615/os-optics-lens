@@ -19,7 +19,6 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
-from os_optics_lens import __version__  # noqa: E402
 from os_optics_lens import build as build_module  # noqa: E402
 from os_optics_lens.build import build_index, dump_index, validate_corpus  # noqa: E402
 from os_optics_lens.canonical import (  # noqa: E402
@@ -926,7 +925,7 @@ class StoreTests(unittest.TestCase):
         meta = self.index.meta()
         self.assertEqual(meta["snapshot_id"], self.result.snapshot_id)
         self.assertEqual(meta["index_schema_version"], "2")
-        self.assertEqual(meta["builder"], f"os-optics-lens {__version__}")
+        self.assertEqual(meta["builder"], "os-optics-lens 0.2.0")
         self.assertEqual(int(meta["fact_count"]), self.result.facts)
         self.assertEqual((self.index.record_count, self.index.configuration_count), (records, configurations))
         per_record: dict[str, int] = {}
