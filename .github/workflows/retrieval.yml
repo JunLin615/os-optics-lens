@@ -5,47 +5,197 @@ on:
     branches: [main]
     paths: &inputs
       - '.github/workflows/retrieval.yml'
+      - 'scripts/plan_retrieval.py'
       - 'src/os_optics_lens/**'
       - 'tests/**'
       - 'records/**'
       - 'licenses/**'
       - 'LICENSE'
       - 'acceptance/**'
+      - 'README.md'
       - 'docs/RECORD_FORMAT.md'
       - 'docs/RETRIEVAL.md'
       - 'scripts/verify_wheel.py'
+      - 'scripts/verify_combined_intake.py'
       - 'pyproject.toml'
   push:
     branches: [main]
     paths: *inputs
   workflow_dispatch:
+    inputs:
+      base:
+        description: Compare against this commit (empty = the merge base with origin/main)
+        type: string
+        default: ''
+      full:
+        description: Run the full set
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
+# The plan job runs `scripts/plan_retrieval.py` once. It selects each suite only for a change to an input the suite
+# reads, and lists the other test modules or tests the change needs for "Selected retrieval checks". The suites'
+# modules are CORE_MODULES and YUTONG_MODULES in the planner.
+
 jobs:
-  test:
-    name: ${{ matrix.name }}
+  plan:
+    name: Lens retrieval plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      core: ${{ steps.plan.outputs.core }}
+      core_modules: ${{ steps.plan.outputs.core_modules }}
+      yutong: ${{ steps.plan.outputs.yutong }}
+      yutong_modules: ${{ steps.plan.outputs.yutong_modules }}
+      targets: ${{ steps.plan.outputs.targets }}
+      engine: ${{ steps.plan.outputs.engine }}
+      engine_version: ${{ steps.plan.outputs.engine_version }}
+    env:
+      PYTHONPATH: src:tests
+    steps:
+      - name: Check out event commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Plan retrieval checks
+        id: plan
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PREVIOUS_SHA: ${{ github.event.before }}
+          INPUT_BASE: ${{ inputs.base }}
+          INPUT_FULL: ${{ inputs.full }}
+        run: |
+          base=
+          args=()
+          case "$EVENT_NAME" in
+            pull_request)
+              base=$PR_BASE_SHA
+              ;;
+            push)
+              if [[ -n "$PREVIOUS_SHA" ]] && git merge-base --is-ancestor "$PREVIOUS_SHA" HEAD; then
+                base=$PREVIOUS_SHA
+              fi
+              ;;
+            workflow_dispatch)
+              if [[ "$INPUT_FULL" == true ]]; then
+                args+=(--full)
+              elif [[ -n "$INPUT_BASE" ]]; then
+                base=$INPUT_BASE
+              else
+                base=$(git merge-base origin/main HEAD)
+              fi
+              ;;
+          esac
+          if [[ -n "$base" ]]; then
+            args+=(--base "$base")
+          fi
+          plan="$RUNNER_TEMP/lens-retrieval-plan.json"
+          python scripts/plan_retrieval.py --head HEAD "${args[@]}" --output "$plan"
+          {
+            echo "core=$(jq -r '.core' "$plan")"
+            echo "core_modules=$(jq -r '.core_modules | join(" ")' "$plan")"
+            echo "yutong=$(jq -r '.yutong' "$plan")"
+            echo "yutong_modules=$(jq -r '.yutong_modules | join(" ")' "$plan")"
+            echo "targets=$(jq -r '.targets | join(" ")' "$plan")"
+            echo "engine=$(jq -r '.engine' "$plan")"
+            echo "engine_version=$(jq -r '.engine_version // ""' "$plan")"
+          } >> "$GITHUB_OUTPUT"
+          {
+            echo "### Lens retrieval plan"
+            echo
+            jq -r '"- Base: \(.base // "none")",
+                   "- Full set: \(.full // "no")",
+                   "- Retrieval, index and CLI: \(if .core then "yes" else "no" end)",
+                   "- Yutong retrieval acceptance: \(if .yutong then "yes" else "no" end)",
+                   "- Selected retrieval checks: \(if .targets == [] then "none" else .targets | join(", ") end)",
+                   "- os-optics: \(if .engine then .engine_version else "not needed" end)"' "$plan"
+            echo
+            echo "| Changed path | Selects |"
+            echo "| --- | --- |"
+            jq -r '.reasons | to_entries | .[:60][] | "| `\(.key)` | \(if .value == [] then "nothing" else .value | join(", ") end) |"' "$plan"
+            jq -r '.reasons | length | if . > 60 then "\nand \(. - 60) more paths in the plan artifact." else empty end' "$plan"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload plan
+        if: success() || failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lens-retrieval-plan
+          path: ${{ runner.temp }}/lens-retrieval-plan.json
+          if-no-files-found: ignore
+
+  core:
+    name: Retrieval, index and CLI
+    needs: plan
+    if: needs.plan.outputs.core == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: Retrieval, index and CLI
-            modules: >-
-              test_query_unit test_evaluate_unit test_build_foundation test_build test_cli
-              test_sampled_grid_ranking
-          - name: Yutong retrieval acceptance
-            modules: test_retrieval_yutong
+    env:
+      PYTHONPATH: src:tests
+      MODULES: ${{ needs.plan.outputs.core_modules }}
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.sha }}
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
       - name: Run the source regression suites
+        run: python -m unittest -v $MODULES
+
+  yutong:
+    name: Yutong retrieval acceptance
+    needs: plan
+    if: needs.plan.outputs.yutong == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      PYTHONPATH: src:tests
+      MODULES: ${{ needs.plan.outputs.yutong_modules }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Run the source regression suites
+        run: python -m unittest -v $MODULES
+
+  selected:
+    name: Selected retrieval checks
+    needs: plan
+    if: needs.plan.outputs.targets != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      PYTHONPATH: src:tests
+      TARGETS: ${{ needs.plan.outputs.targets }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install os-optics
+        if: needs.plan.outputs.engine == 'true'
         env:
-          PYTHONPATH: src:tests
-        run: python -m unittest -v ${{ matrix.modules }}
+          ENGINE_VERSION: ${{ needs.plan.outputs.engine_version }}
+        run: python -m pip install "os-optics==$ENGINE_VERSION"
+      - name: Run the selected checks
+        run: python -m unittest -v $TARGETS
