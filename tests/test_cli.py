@@ -424,11 +424,12 @@ class SearchTest(EnvelopeTest):
                           "INVALID_REQUEST")
 
     def test_cursor_continuation_concatenates_pages(self) -> None:
-        # Following --cursor through the CLI gives the list the query layer ranks. A filtered request
-        # keeps the walk to a few subprocesses; test_query_unit.Pagination walks the whole corpus.
+        # Following --cursor through the CLI gives the list the query layer ranks in this process. The
+        # design studies hold several ranking ties (variants of one design), so the tie order is compared
+        # across processes in a few subprocesses; test_query_unit.Pagination walks the whole corpus.
         body = {"mode": "starting_point",
                 "targets": [{"fact": "first_order.effective_focal_length_mm", "target": 50}],
-                "filters": {"facets": {"design_type": ["microscope_objective"]}}}
+                "filters": {"facets": {"collection": ["opensci-design-studies"]}}}
         request = TMP / "paged.json"
         request.write_text(json.dumps(body), encoding="utf-8")
         seen: list[str] = []
