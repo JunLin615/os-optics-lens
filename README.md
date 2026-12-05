@@ -154,7 +154,7 @@ outcome per candidate.
 
 The `os-optics-lens` package ships the retriever together with a prebuilt index and the
 collection it indexes. Queries run locally, using only the Python standard library (Python 3.10
-or newer). Every command prints one bounded JSON document.
+or newer). Each command prints one bounded JSON document.
 
 Install it from PyPI:
 
