@@ -1285,7 +1285,7 @@ def _budget(request_value: Any, argument: int | None, pointer: str) -> int:
 
 
 def search(index: Index, request: Any, *, max_output_bytes: int | None = None) -> dict[str, Any]:
-    """Run one search query (no `queries` member); see `run_request`."""
+    """Run one search query (no `queries` member) and return its envelope; see `run_request`."""
     if isinstance(request, dict) and "queries" in request:
         raise _invalid("search takes a single query; use run_request for a batch", "/queries")
     return run_request(index, request, max_output_bytes=max_output_bytes)
