@@ -1,0 +1,76 @@
+name: README counts after merge
+
+# Refreshes the README counts on main after readme-counts-merged.yml completes for a merged pull request,
+# including one from a fork, whose pull_request token cannot push. workflow_run runs this file from main.
+# It takes nothing from the pull request run except its head SHA, which it matches against GitHub's merged
+# pull requests, and it checks out and runs main only.
+on:
+  workflow_run:
+    workflows: [README counts merge signal]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  publish:
+    name: Refresh README index counts
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: readme-index-counts-main
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      # A pull request run can come from a workflow file edited in an unmerged pull request, so the merge is
+      # confirmed with GitHub: a merged pull request into main whose head is the run's head commit.
+      - name: Confirm the merge
+        id: merge
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          number=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=closed&base=main&sort=updated&direction=desc&per_page=100" \
+            | jq -r --arg sha "$HEAD_SHA" 'first(.[] | select(.head.sha == $sha and .merged_at != null) | .number) // empty')
+          if [ -z "$number" ]; then
+            echo "No pull request merged into main has head $HEAD_SHA; nothing to refresh."
+            exit 0
+          fi
+          echo "Pull request #$number merged into main."
+          echo "merged=true" >> "$GITHUB_OUTPUT"
+      - if: steps.merge.outputs.merged == 'true'
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - if: steps.merge.outputs.merged == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Publish changed counts
+        if: steps.merge.outputs.merged == 'true'
+        shell: bash
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git fetch --no-tags origin main
+          for _ in 1 2 3; do
+            # A newer main push can arrive while the index is building.
+            git switch --detach FETCH_HEAD
+            base=$(git rev-parse HEAD)
+            python scripts/update_readme_counts.py
+            if git diff --quiet -- README.md; then
+              exit 0
+            fi
+            git add -- README.md
+            git commit -m 'Update README collection counts'
+            if git push origin HEAD:refs/heads/main; then
+              exit 0
+            fi
+            git fetch --no-tags origin main
+            if [ "$(git rev-parse FETCH_HEAD)" = "$base" ]; then
+              exit 1
+            fi
+          done
+          exit 1
