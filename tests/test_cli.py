@@ -29,10 +29,11 @@ SRC = ROOT / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
-from os_optics_lens import cli, output  # noqa: E402
+from os_optics_lens import cli, output, query  # noqa: E402
 from os_optics_lens.build import build_index  # noqa: E402
 from os_optics_lens.canonical import lf, record_hash  # noqa: E402
 from os_optics_lens.errors import EXIT_CODES, LensError  # noqa: E402
+from os_optics_lens.store import open_index  # noqa: E402
 from os_optics_lens.vocabulary import load_vocabulary  # noqa: E402
 
 FIXTURE_PATH = ROOT / "acceptance" / "yutong-2025-mirrorless-problem-2.json"
@@ -423,26 +424,41 @@ class SearchTest(EnvelopeTest):
                           "INVALID_REQUEST")
 
     def test_cursor_continuation_concatenates_pages(self) -> None:
-        request = TMP / "paged.json"
-        request.write_text(json.dumps({"mode": "starting_point",
-                                       "targets": [{"fact": "first_order.effective_focal_length_mm", "target": 50}]}),
-                           encoding="utf-8")
-        def every_page(*options: str) -> tuple[list[str], int]:
-            seen: list[str] = []
+        # Following --cursor through the CLI, one process per page, gives the list the query layer ranks in
+        # this process, tied candidates included. One collection keeps the walk to a few subprocesses;
+        # test_query_unit.Pagination walks the whole corpus.
+        body = {"mode": "starting_point",
+                "targets": [{"fact": "first_order.effective_focal_length_mm", "target": 50}],
+                "filters": {"facets": {"collection": ["opensci-design-studies"]}}}
+        expected: list[str] = []
+        with open_index(INDEX) as index:
             cursor = None
             while True:
-                extra = ["--cursor", cursor] if cursor else []
-                page = self.assert_ok(run_cli("search", "--request", str(request), *options, *extra))
-                seen += [c["record_id"] for c in page["result"]["candidates"]]
-                cursor = page["result"]["page"]["next_cursor"]
+                result = query.run_request(index, dict(body, limit=50, max_output_bytes=262144,
+                                                        cursor=cursor))["result"]
+                expected += [c["record_id"] for c in result["candidates"]]
+                cursor = result["page"]["next_cursor"]
                 if cursor is None:
-                    return seen, page["result"]["total"]["listed"]
+                    break
+        self.assertGreater(len(expected), 1, "the walk needs more than one page")
 
-        # The corpus grows with new batches and can exceed one page of the largest size.
-        expected, listed = every_page("--limit", "50", "--max-output-bytes", "262144")
-        self.assertEqual(len(expected), listed)
-        self.assertGreater(len(expected), 15)
-        self.assertEqual(every_page("--limit", "15")[0], expected)
+        request = TMP / "paged.json"
+        request.write_text(json.dumps(body), encoding="utf-8")
+        limit = str(-(-len(expected) // 4))  # about four pages
+        seen: list[str] = []
+        pages = 0
+        cursor = None
+        while True:
+            extra = ["--cursor", cursor] if cursor else []
+            page = self.assert_ok(run_cli("search", "--request", str(request), "--limit", limit, *extra))
+            pages += 1
+            seen += [c["record_id"] for c in page["result"]["candidates"]]
+            cursor = page["result"]["page"]["next_cursor"]
+            if cursor is None:
+                break
+        self.assertGreater(pages, 1)
+        self.assertEqual(len(seen), page["result"]["total"]["listed"])
+        self.assertEqual(seen, expected)
 
     def test_batch_budget(self) -> None:
         request = TMP / "batch-budget.json"
