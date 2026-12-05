@@ -3,21 +3,15 @@ name: Lens intake
 on:
   pull_request:
     branches: [main]
-  push:
-    branches: [main]
-  workflow_dispatch:
-    inputs:
-      base:
-        description: Compare against this commit (empty = the merge base with origin/main)
-        type: string
-        default: ''
-      full_sweep:
-        description: Check every record
-        type: boolean
-        default: false
+    # opened, synchronize and reopened check the pull request; closed runs again on the merged commit when it merged.
+    types: [opened, synchronize, reopened, closed]
 
 permissions:
   contents: read
+
+env:
+  # The commit to check: the pull request's test merge, or the commit the merge put on main.
+  COMMIT: ${{ github.event.pull_request.merged && github.event.pull_request.merge_commit_sha || github.sha }}
 
 # The plan job runs `check_intake.py --plan` once to select the changed records. The shard count is
 # ceil(selected / RECORDS_PER_SHARD) from check_intake.py; a change the corpus loader reads (see corpus_check)
@@ -27,6 +21,7 @@ permissions:
 jobs:
   plan:
     name: Lens intake plan
+    if: github.event.action != 'closed' || github.event.pull_request.merged
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     outputs:
@@ -40,7 +35,7 @@ jobs:
       - name: Check out event commit
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ env.COMMIT }}
           fetch-depth: 0
           persist-credentials: false
 
@@ -55,32 +50,29 @@ jobs:
       - name: Plan intake jobs
         id: plan
         env:
-          EVENT_NAME: ${{ github.event_name }}
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          PREVIOUS_SHA: ${{ github.event.before }}
-          INPUT_BASE: ${{ inputs.base }}
-          INPUT_FULL_SWEEP: ${{ inputs.full_sweep }}
+          PR_MERGED: ${{ github.event.pull_request.merged }}
+          PR_COMMITS: ${{ github.event.pull_request.commits }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          base=
-          case "$EVENT_NAME" in
-            pull_request)
-              base=$PR_BASE_SHA
-              ;;
-            push)
-              if [[ -n "$PREVIOUS_SHA" ]] && git merge-base --is-ancestor "$PREVIOUS_SHA" HEAD; then
-                base=$PREVIOUS_SHA
-              fi
-              ;;
-            workflow_dispatch)
-              if [[ "$INPUT_FULL_SWEEP" != true ]]; then
-                if [[ -n "$INPUT_BASE" ]]; then
-                  base=$INPUT_BASE
-                else
-                  base=$(git merge-base origin/main HEAD)
-                fi
-              fi
-              ;;
-          esac
+          if [[ "$PR_MERGED" != true ]]; then
+            base=$PR_BASE_SHA
+          elif [[ $(git rev-parse HEAD) == "$PR_HEAD_SHA" ]]; then
+            # main was fast-forwarded to the pull request head, whose first parent need not be on main: no base.
+            base=
+          elif [[ $(git rev-list --no-walk --parents HEAD | wc -w) -gt 2 ]]; then
+            base=$(git rev-parse HEAD^1)  # a merge commit: its first parent is main before the merge
+          elif git merge-base --is-ancestor "$PR_HEAD_SHA" HEAD 2>/dev/null; then
+            # The pull request head itself reached main by a push, with an unknown number of other commits: no base.
+            base=
+          elif [[ "$PR_COMMITS" =~ ^[1-9][0-9]*$ ]]; then
+            # A squash or rebase merge adds one commit, or one per pull request commit, on top of main: going back as
+            # many first parents as the pull request has commits reaches main before the merge or an earlier main
+            # commit, so the diff covers the merge (and for a multi-commit squash also rechecks a few earlier changes).
+            base=$(git rev-parse -q --verify "HEAD~$PR_COMMITS^{commit}") || base=
+          else
+            base=
+          fi
           args=()
           if [[ -n "$base" ]]; then
             args+=(--base "$base")
@@ -123,7 +115,7 @@ jobs:
       - name: Check out event commit
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ env.COMMIT }}
           persist-credentials: false
 
       - name: Set up Python
@@ -157,7 +149,7 @@ jobs:
       - name: Check out event commit
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ env.COMMIT }}
           fetch-depth: 0
           persist-credentials: false
 
@@ -190,7 +182,8 @@ jobs:
     name: Lens intake
     needs: [plan, unit, shard]
     # Run even when a job failed, was cancelled or was skipped, so that this check always reports a result.
-    if: always()
+    # A pull request closed without merging runs no job.
+    if: always() && (github.event.action != 'closed' || github.event.pull_request.merged)
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
@@ -200,7 +193,7 @@ jobs:
         if: needs.plan.result == 'success' && needs.plan.outputs.shards != '0'
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ env.COMMIT }}
           persist-credentials: false
 
       - name: Set up Python

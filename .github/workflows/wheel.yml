@@ -3,7 +3,9 @@ name: Lens wheel
 on:
   pull_request:
     branches: [main]
-    paths: &inputs
+    # opened, synchronize and reopened check the pull request; closed runs again on the merged commit when it merged.
+    types: [opened, synchronize, reopened, closed]
+    paths:
       - '.github/workflows/wheel.yml'
       - 'pyproject.toml'
       - 'hatch_build.py'
@@ -14,22 +16,24 @@ on:
       - 'LICENSE'
       - 'acceptance/**'
       - 'scripts/verify_wheel.py'
-  push:
-    branches: [main]
-    paths: *inputs
-  workflow_dispatch:
 
 permissions:
   contents: read
 
+env:
+  # The commit to check: the pull request's test merge, or the commit the merge put on main.
+  COMMIT: ${{ github.event.pull_request.merged && github.event.pull_request.merge_commit_sha || github.sha }}
+
 jobs:
   wheel:
     name: Installed wheel retrieval
+    if: github.event.action != 'closed' || github.event.pull_request.merged
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ env.COMMIT }}
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:

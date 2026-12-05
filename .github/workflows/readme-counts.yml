@@ -9,8 +9,11 @@ on:
       - tests/test_readme_counts.py
       # An edit can remove or repeat the count markers, which stops the refresh on main.
       - README.md
-  push:
+  # After a pull request merges into main. pull_request_target gives the publish job a token that can push for
+  # a merged pull request from a fork too; the job runs the refresh from main, never from the pull request head.
+  pull_request_target:
     branches: [main]
+    types: [closed]
     # What the refresh reads: the README markers, the corpus that build_index loads (records, the
     # license notices) and the package that loads it. The help pages are printed by the CLI only.
     paths:
@@ -22,7 +25,6 @@ on:
       - LICENSE
       - src/os_optics_lens/**
       - '!src/os_optics_lens/help/**'
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -44,7 +46,7 @@ jobs:
 
   publish:
     name: Refresh README index counts
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: github.event_name == 'pull_request_target' && github.event.pull_request.merged
     runs-on: ubuntu-24.04
     concurrency:
       group: readme-index-counts-main

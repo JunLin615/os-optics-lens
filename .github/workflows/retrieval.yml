@@ -3,7 +3,9 @@ name: Lens retrieval
 on:
   pull_request:
     branches: [main]
-    paths: &inputs
+    # opened, synchronize and reopened check the pull request; closed runs again on the merged commit when it merged.
+    types: [opened, synchronize, reopened, closed]
+    paths:
       - '.github/workflows/retrieval.yml'
       - 'src/os_optics_lens/**'
       - 'tests/**'
@@ -16,18 +18,13 @@ on:
       - 'docs/RETRIEVAL.md'
       - 'docs/RECORD_FORMAT.md'
       - 'pyproject.toml'
-  push:
-    branches: [main]
-    paths: *inputs
-  workflow_dispatch:
-    inputs:
-      base:
-        description: Run only the jobs the changes since this commit need (empty = run every job)
-        type: string
-        default: ''
 
 permissions:
   contents: read
+
+env:
+  # The commit to check: the pull request's test merge, or the commit the merge put on main.
+  COMMIT: ${{ github.event.pull_request.merged && github.event.pull_request.merge_commit_sha || github.sha }}
 
 # What each job tests:
 # - Retrieval, index and CLI: the index build from the committed corpus, the query layer (search, compare,
@@ -44,6 +41,7 @@ permissions:
 jobs:
   plan:
     name: Lens retrieval plan
+    if: github.event.action != 'closed' || github.event.pull_request.merged
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
@@ -54,28 +52,36 @@ jobs:
       - name: Check out event commit
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ env.COMMIT }}
           fetch-depth: 0
           persist-credentials: false
 
       - name: Choose the jobs
         id: plan
         env:
-          EVENT_NAME: ${{ github.event_name }}
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          PREVIOUS_SHA: ${{ github.event.before }}
-          INPUT_BASE: ${{ inputs.base }}
+          PR_MERGED: ${{ github.event.pull_request.merged }}
+          PR_COMMITS: ${{ github.event.pull_request.commits }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          base=
-          case "$EVENT_NAME" in
-            pull_request) base=$PR_BASE_SHA ;;
-            push)
-              if [[ -n "$PREVIOUS_SHA" ]] && git merge-base --is-ancestor "$PREVIOUS_SHA" HEAD; then
-                base=$PREVIOUS_SHA
-              fi
-              ;;
-            workflow_dispatch) base=$INPUT_BASE ;;
-          esac
+          if [[ "$PR_MERGED" != true ]]; then
+            base=$PR_BASE_SHA
+          elif [[ $(git rev-parse HEAD) == "$PR_HEAD_SHA" ]]; then
+            # main was fast-forwarded to the pull request head, whose first parent need not be on main: no base.
+            base=
+          elif [[ $(git rev-list --no-walk --parents HEAD | wc -w) -gt 2 ]]; then
+            base=$(git rev-parse HEAD^1)  # a merge commit: its first parent is main before the merge
+          elif git merge-base --is-ancestor "$PR_HEAD_SHA" HEAD 2>/dev/null; then
+            # The pull request head itself reached main by a push, with an unknown number of other commits: no base.
+            base=
+          elif [[ "$PR_COMMITS" =~ ^[1-9][0-9]*$ ]]; then
+            # A squash or rebase merge adds one commit, or one per pull request commit, on top of main: going back as
+            # many first parents as the pull request has commits reaches main before the merge or an earlier main
+            # commit, so the diff covers the merge (and for a multi-commit squash also rechecks a few earlier changes).
+            base=$(git rev-parse -q --verify "HEAD~$PR_COMMITS^{commit}") || base=
+          else
+            base=
+          fi
 
           suites=false docs=false help=false request=false bands=false
           # The copyable blocks, README links and backticked terms of a file at a commit.
@@ -151,7 +157,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ env.COMMIT }}
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -172,7 +178,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ env.COMMIT }}
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -193,7 +199,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ env.COMMIT }}
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
