@@ -217,7 +217,7 @@ is `INVALID_REQUEST` with the pointer of the repeated member (it never silently 
   "include": ["MATCH", "UNCONFIRMED"],
   "fields": ["first_order.effective_focal_length_mm", "first_order.total_track_mm"],
   "detail": "compact",
-  "limit": 10,
+  "limit": 5,
   "cursor": null,
   "max_output_bytes": 32768
 }
