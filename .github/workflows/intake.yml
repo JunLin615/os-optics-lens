@@ -50,28 +50,32 @@ jobs:
       - name: Plan intake jobs
         id: plan
         env:
+          GH_TOKEN: ${{ github.token }}
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PR_MERGED: ${{ github.event.pull_request.merged }}
-          PR_COMMITS: ${{ github.event.pull_request.commits }}
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           if [[ "$PR_MERGED" != true ]]; then
             base=$PR_BASE_SHA
-          elif [[ $(git rev-parse HEAD) == "$PR_HEAD_SHA" ]]; then
-            # main was fast-forwarded to the pull request head, whose first parent need not be on main: no base.
-            base=
-          elif [[ $(git rev-list --no-walk --parents HEAD | wc -w) -gt 2 ]]; then
-            base=$(git rev-parse HEAD^1)  # a merge commit: its first parent is main before the merge
-          elif git merge-base --is-ancestor "$PR_HEAD_SHA" HEAD 2>/dev/null; then
-            # The pull request head itself reached main by a push, with an unknown number of other commits: no base.
-            base=
-          elif [[ "$PR_COMMITS" =~ ^[1-9][0-9]*$ ]]; then
-            # A squash or rebase merge adds one commit, or one per pull request commit, on top of main: going back as
-            # many first parents as the pull request has commits reaches main before the merge or an earlier main
-            # commit, so the diff covers the merge (and for a multi-commit squash also rechecks a few earlier changes).
-            base=$(git rev-parse -q --verify "HEAD~$PR_COMMITS^{commit}") || base=
+          elif [[ -n "$PR_HEAD_SHA" && "$(git rev-parse -q --verify 'HEAD^2' || true)" == "$PR_HEAD_SHA" ]]; then
+            base=$(git rev-parse 'HEAD^1')  # GitHub's merge commit: its first parent is main before the merge
           else
+            # A squash or rebase merge puts new commits on main. GitHub's activity record of that landing (pr_merge
+            # or merge_queue_merge, after = the landed commit) names main before it as `before`. Without such a
+            # record, such as for a pull request a direct push merged, there is no base and everything is checked.
+            landed=$(git rev-parse HEAD)
             base=
+            for pause in 0 10 10 10; do
+              sleep "$pause"
+              base=$(gh api "repos/$GITHUB_REPOSITORY/activity?ref=refs/heads/main&per_page=100" --jq \
+                "[.[] | select(.after == \"$landed\" and (.activity_type == \"pr_merge\"
+                  or .activity_type == \"merge_queue_merge\"))][0].before // empty") || base=
+              [[ -z "$base" ]] || break
+            done
+            if [[ -n "$base" ]] && ! git merge-base --is-ancestor "$base" HEAD 2>/dev/null; then
+              base=
+            fi
+            [[ -n "$base" ]] || echo "::notice::No record of main before $landed landed: checking everything."
           fi
           args=()
           if [[ -n "$base" ]]; then
