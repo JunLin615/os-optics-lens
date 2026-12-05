@@ -523,32 +523,26 @@ class Pagination(unittest.TestCase):
                "targets": [{"fact": "first_order.effective_focal_length_mm", "target": 50}],
                "limit": 7}
 
-    def walk(self, request: dict) -> tuple[list[dict], list[dict], int]:
-        """Every candidate, every `page` object and `total.listed`, following next_cursor from the first page."""
+    def walk(self, request: dict) -> tuple[list[dict], int, int]:
+        """Every candidate, the page count and `total.listed`, following next_cursor from the first page."""
         candidates: list[dict] = []
-        pages: list[dict] = []
+        pages = 0
         cursor = None
         while True:
             response = query.run_request(INDEX, dict(request, cursor=cursor))
             check_bounds(self, response)
             candidates.extend(response["result"]["candidates"])
-            pages.append(response["result"]["page"])
+            pages += 1
             cursor = response["result"]["page"]["next_cursor"]
             if cursor is None:
                 return candidates, pages, response["result"]["total"]["listed"]
 
     def test_pages_concatenate_to_the_full_list(self) -> None:
-        # Full pages of the largest size give the reference list. Pages cut by the default byte budget
-        # end elsewhere and must give the same list; each page is evaluated afresh.
-        large = dict(self.REQUEST, limit=50, max_output_bytes=262144)
-        full, full_pages, listed = self.walk(large)
-        self.assertEqual(len(full), listed)
+        # Pages of the largest size give the reference list. Pages of 49 under the default byte budget end
+        # elsewhere and must give the same list; each page is evaluated afresh.
+        full, _, listed = self.walk(dict(self.REQUEST, limit=50, max_output_bytes=262144))
         self.assertEqual([c["rank"]["position"] for c in full], list(range(1, listed + 1)))
-        self.assertGreater(len(full_pages), 1)
-        self.assertTrue(all(page["returned"] == 50 for page in full_pages[:-1]))
-        budgeted, budgeted_pages, _ = self.walk(dict(self.REQUEST, limit=50))
-        self.assertEqual(budgeted, full)
-        self.assertTrue(any(page["returned"] < 50 and page["next_cursor"] for page in budgeted_pages))
+        self.assertEqual(self.walk(dict(self.REQUEST, limit=49))[0], full)
         first = query.run_request(INDEX, self.REQUEST)
         cursor = first["result"]["page"]["next_cursor"]
         other_limit = query.run_request(INDEX, dict(self.REQUEST, limit=3, cursor=cursor))

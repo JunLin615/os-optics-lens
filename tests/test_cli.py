@@ -424,20 +424,33 @@ class SearchTest(EnvelopeTest):
                           "INVALID_REQUEST")
 
     def test_cursor_continuation_concatenates_pages(self) -> None:
-        # Following --cursor through the CLI gives the list the query layer ranks in this process. The
-        # design studies hold several ranking ties (variants of one design), so the tie order is compared
-        # across processes in a few subprocesses; test_query_unit.Pagination walks the whole corpus.
+        # Following --cursor through the CLI, one process per page, gives the list the query layer ranks in
+        # this process, tied candidates included. One collection keeps the walk to a few subprocesses;
+        # test_query_unit.Pagination walks the whole corpus.
         body = {"mode": "starting_point",
                 "targets": [{"fact": "first_order.effective_focal_length_mm", "target": 50}],
                 "filters": {"facets": {"collection": ["opensci-design-studies"]}}}
+        expected: list[str] = []
+        with open_index(INDEX) as index:
+            cursor = None
+            while True:
+                result = query.run_request(index, dict(body, limit=50, max_output_bytes=262144,
+                                                        cursor=cursor))["result"]
+                expected += [c["record_id"] for c in result["candidates"]]
+                cursor = result["page"]["next_cursor"]
+                if cursor is None:
+                    break
+        self.assertGreater(len(expected), 1, "the walk needs more than one page")
+
         request = TMP / "paged.json"
         request.write_text(json.dumps(body), encoding="utf-8")
+        limit = str(-(-len(expected) // 4))  # about four pages
         seen: list[str] = []
         pages = 0
         cursor = None
         while True:
             extra = ["--cursor", cursor] if cursor else []
-            page = self.assert_ok(run_cli("search", "--request", str(request), "--limit", "10", *extra))
+            page = self.assert_ok(run_cli("search", "--request", str(request), "--limit", limit, *extra))
             pages += 1
             seen += [c["record_id"] for c in page["result"]["candidates"]]
             cursor = page["result"]["page"]["next_cursor"]
@@ -445,17 +458,6 @@ class SearchTest(EnvelopeTest):
                 break
         self.assertGreater(pages, 1)
         self.assertEqual(len(seen), page["result"]["total"]["listed"])
-
-        expected: list[str] = []
-        with open_index(INDEX) as index:
-            cursor = None
-            while True:
-                response = query.run_request(index, dict(body, limit=50, max_output_bytes=262144, cursor=cursor))
-                result = response["result"]
-                expected += [c["record_id"] for c in result["candidates"]]
-                cursor = result["page"]["next_cursor"]
-                if cursor is None:
-                    break
         self.assertEqual(seen, expected)
 
     def test_batch_budget(self) -> None:
