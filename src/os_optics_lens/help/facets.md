@@ -1,6 +1,6 @@
 # Facets
 
-Facets narrow the collection for discovery; they never decide a constraint outcome. Values are
+Facets narrow the collection for discovery; they never decide the outcome of a constraint. Values are
 canonical lower_snake_case terms. `os-optics-lens facets` lists the values present with record
 counts; `--describe` adds these descriptions. Filters match terms case-insensitively after
 replacing spaces and hyphens with underscores, and accept aliases.
