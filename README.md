@@ -171,7 +171,7 @@ with `uv build --wheel` and install the file it writes to `dist/`.
 From brief to an editable Project:
 
 ```
-os-optics-lens facets --facet design_type --facet image_format
+os-optics-lens facets --facet design_type --facet band
 os-optics-lens fields --fact image_format.image_circle_diameter_mm
 os-optics-lens search --mode specification --filter design_type=camera_lens \
   --where 'first_order.effective_focal_length_mm between_inclusive [17.1,18.9]' \
