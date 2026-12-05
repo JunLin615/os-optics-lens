@@ -159,7 +159,7 @@ or newer). Every command prints one bounded JSON document.
 Install it from PyPI:
 
 ```
-pip install os-optics-lens
+python -m pip install os-optics-lens
 os-optics-lens help quickstart
 ```
 
