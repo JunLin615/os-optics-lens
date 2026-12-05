@@ -323,12 +323,14 @@ class _Text:
 
 
 def documented(text: str | None) -> tuple[frozenset, frozenset]:
-    """(runnable commands, fact keys) as `test_docs_examples` extracts them from one document."""
+    """(commands, fact keys) as `test_docs_examples` extracts them from one document.
+
+    Commands are not filtered by `runnable`: the quickstart compare test runs every compare command."""
     if text is None:
         return frozenset(), frozenset()
     import test_docs_examples as docs
 
-    commands = frozenset(tuple(argv) for _, argv in docs.documented_commands(_Text(text)) if docs.runnable(argv))
+    commands = frozenset(tuple(argv) for _, argv in docs.documented_commands(_Text(text)))
     keys = set()
     for block in docs.FENCE.finditer(text):
         body = block.group(1)

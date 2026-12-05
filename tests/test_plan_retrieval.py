@@ -190,6 +190,12 @@ class Documentation(unittest.TestCase):
         self.assertEqual(selected(plan_for({path: HELP.replace("facets", "fields")})), help_tests | {DOCS})
         self.assertEqual(selected(plan_for({"src/os_optics_lens/help/new.md": "# New\n"})), help_tests | {DOCS})
 
+    def test_command_the_runnable_filter_skips_still_selects_the_examples(self):
+        # test_quickstart_compare_example_is_runnable runs every quickstart compare command, --index or not.
+        path = "src/os_optics_lens/help/quickstart.md"
+        text = HELP.replace("os-optics-lens facets", "os-optics-lens facets\nos-optics-lens compare a b --index x.sqlite")
+        self.assertIn(DOCS, selected(plan_for({path: text})))
+
     def test_deleting_a_linked_file_selects_the_examples(self):
         self.assertEqual(selected(plan_for({"docs/GUIDE.md": None})), {DOCS})
 
