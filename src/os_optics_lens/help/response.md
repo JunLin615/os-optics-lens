@@ -113,7 +113,9 @@ A batch returns `"results": [{"index": 0, "ok": true, "result": {...}}, {"index"
   keyed by path, with `sha256` and `sections {name: content}` for each file. `evidence` lists
   `refs {path, section, status, count}`, `sections {path: [names]}` and files with their
   configuration IDs. A damaged file has a `status` and lists no sections. `--configuration`
-  narrows these lists to one configuration.
+  narrows these lists to one configuration. A known primary publication may appear as
+  `original_reference {type, reference, locator?}` in ordinary inspection and search candidates.
+  A budget-compacted candidate can omit this citation.
 * `project` returns `{record_id, revision, sha256, size_bytes, native_configuration_ids,
   configurations, engine_version, next}`. `--out` adds `path` (absolute) and `written_sha256`.
   `--stdout` prints the raw Project bytes instead of JSON (`--max-output-bytes` is rejected

@@ -507,7 +507,7 @@ class Index:
         return content
 
     def original_source(self, record_pk: int) -> dict[str, Any]:
-        """Read one original-source citation for an explicit inspection request."""
+        """Read the typed, original-source citation stored for this record."""
         row = self._conn.execute("SELECT source_json FROM original_sources WHERE record_pk=?", (record_pk,)).fetchone()
         if row is None:
             raise LensError("INDEX_UNAVAILABLE", "the index is missing the requested original source", hint=BUILD_HINT)

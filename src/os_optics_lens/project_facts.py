@@ -493,9 +493,11 @@ def project_view(record: dict[str, Any], project: Any, *, as_written: bool,
             if key in design:
                 view["design"][key] = design[key]
         field = _object(record.get("field"))
-        view.setdefault("field", {}).update(_pick(field, "kind", "max_image_height_mm", "image_height_kind",
-                                                   "half_field_deg", "field_points_mm"))
-        image_height = field.get("max_image_height_mm")
-        if is_number(image_height):
-            view.setdefault("image_format", {})["image_circle_diameter_mm"] = 2 * image_height
+        if _analysis_supported(field, applies, legacy_analysis=True):
+            measured = _clean(field, applies, ANALYSIS_BASES)
+            view.setdefault("field", {}).update(_pick(measured, "kind", "max_image_height_mm", "image_height_kind",
+                                                       "half_field_deg", "field_points_mm"))
+            image_height = measured.get("max_image_height_mm")
+            if is_number(image_height):
+                view.setdefault("image_format", {})["image_circle_diameter_mm"] = 2 * image_height
     return view

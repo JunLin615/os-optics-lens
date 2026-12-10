@@ -294,15 +294,12 @@ class _Session:
             details={"pointer": pointer, "fact": key, "did_you_mean": close})
 
     def reject_check(self, key: Any, pointer: str) -> None:
-        """A name (fact key or predicate path) that reaches a provenance check is an error: checks
-        compare source data and can be neither matched nor ranked."""
+        """Reject comparison metadata anywhere in a requested fact key or predicate path."""
         if not isinstance(key, str):
             return
         members = self.vocab.fact_extraction.get("check_members", [])
-        member = next((segment for segment in key.split(".") if segment in members), None)
-        if member is None:
-            return
-        raise self.unknown_field(_short_text(key), pointer)
+        if any(segment in members for segment in key.split(".")):
+            raise self.unknown_field(_short_text(key), pointer)
 
     def require_fact(self, key: Any, pointer: str) -> str:
         if not isinstance(key, str) or not key:
@@ -1121,6 +1118,13 @@ def _unknowns(best: _ConfigResult, with_details: bool) -> list[dict[str, Any]]:
     return out
 
 
+def _publication_reference(source: dict[str, Any]) -> dict[str, Any]:
+    """An optional bibliographic citation. It never affects matching, ranking or pagination order."""
+    if source["type"] in ("patent", "paper", "textbook"):
+        return {"original_reference": source}
+    return {}
+
+
 def _candidate_forms(s: _Session, q: dict[str, Any], options: _Options, named: list[str], record: dict[str, Any],
                      best: _ConfigResult, others: list[_ConfigResult], position: int, scope: _Scope
                      ) -> tuple[dict[str, Any], dict[str, Any]]:
@@ -1148,7 +1152,8 @@ def _candidate_forms(s: _Session, q: dict[str, Any], options: _Options, named: l
     notes = scope.multi_valued.get(config["config_pk"])
     if notes:
         tail["notes"] = notes
-    full = {**head, "constraints": constraints, "shortfalls": shortfalls,
+    citation = _publication_reference(s.index.original_source(record["record_pk"]))
+    full = {**head, **citation, "constraints": constraints, "shortfalls": shortfalls,
             "unknowns": _unknowns(best, full_detail),
             "facts": _summary_facts(s, config["config_pk"], options.fields, named, full_detail),
             "rank": rank, **tail}
@@ -2079,8 +2084,11 @@ def inspect(index: Index, record_id: str, *, revision: int | None = None, config
             "project": f"os-optics-lens project {row['record_id']} --out <file>",
         },
     }
+    source = index.original_source(row["record_pk"])
     if provenance:
-        result["provenance"] = index.original_source(row["record_pk"])
+        result["provenance"] = source
+    else:
+        result.update(_publication_reference(source))
     if fields is not None:
         keys = _string_list(list(fields), "/fields", "fields")
         selected: dict[str, Any] = {}
