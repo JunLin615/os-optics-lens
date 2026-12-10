@@ -36,9 +36,18 @@ _spec = importlib.util.spec_from_file_location("_review_build_helpers", ROOT / "
 helpers = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(helpers)
 
-P2B = "yutong-2025-mirrorless-18-p2b"
-DUMP_RECORD = "lenslibrary-528155"
-P2B_RECORD = json.loads((ROOT / "records/yutong-cup" / P2B / "record.json").read_text(encoding="utf-8"))
+SWEEP3_ID = "lens-ab0000000001"
+SWEEP3B_ID = "lens-ab0000000002"
+SWEEP5_ID = "lens-ab0000000003"
+NOGRID_ID = "lens-ab0000000004"
+ZOOM_ID = "lens-ab0000000005"
+CLAIMED_ID = "lens-ab0000000006"
+PHONE_ID = "lens-ab0000000007"
+
+
+P2B = "lens-6d2d03b5ab3c"
+PRIME_RECORD = "lens-7e9f65398c44"
+P2B_RECORD = json.loads((ROOT / "records" / P2B[5:7] / P2B / "record.json").read_text(encoding="utf-8"))
 ALL = ["MATCH", "UNCONFIRMED", "DOES_NOT_MATCH"]
 EFL = "first_order.effective_focal_length_mm"
 MTF = "performance.mtf_field_minimum"
@@ -240,17 +249,17 @@ class ProvenanceCheckCli(CliTestCase):
         )
         for constraint in constraints:
             with self.subTest(constraint=constraint):
-                result = self.candidate(DUMP_RECORD, {"id": "c", **constraint})["constraints"]["c"]
+                result = self.candidate(PRIME_RECORD, {"id": "c", **constraint})["constraints"]["c"]
                 self.assertEqual((result["outcome"], result.get("reason")), ("UNCONFIRMED", "COMPARISON_ONLY"), result)
 
     def test_raw_field_and_glass_data_are_unavailable_to_constraints(self) -> None:
-        for record_id, key in ((DUMP_RECORD, "field"), ("lenslibrary-4037934a", "materials.named_glasses")):
+        for record_id, key in ((PRIME_RECORD, "field"), ("lens-efd7c9a51436", "materials.named_glasses")):
             with self.subTest(record_id=record_id, key=key):
                 constraint = {"id": "c", "fact": key, "path": "", "op": "ne", "value": 1}
                 result = self.candidate(record_id, constraint)["constraints"]["c"]
                 self.assertEqual((result["outcome"], result.get("reason")), ("UNCONFIRMED", "FACT_MISSING"), result)
 
-    def test_naming_the_check_is_an_error_with_a_provenance_hint(self) -> None:
+    def test_unknown_maintenance_fields_do_not_prompt_source_inspection(self) -> None:
         requests = (
             {"mode": "starting_point", "targets": [{"fact": CHECK, "target": 1}]},
             {"mode": "starting_point", "targets": [{"fact": "field.half_field_deg", "target": 1,
@@ -264,19 +273,17 @@ class ProvenanceCheckCli(CliTestCase):
         errors = [self.cli_error("UNKNOWN_FIELD", 2, "search", request=request) for request in requests]
         errors.append(self.cli_error("UNKNOWN_FIELD", 2, "fields", "--fact", CHECK))
         errors.append(self.cli_error("UNKNOWN_FIELD", 2, "facets", "--range", f"{CHECK}=0:1"))
-        errors.append(self.cli_error("UNKNOWN_FIELD", 2, "compare", DUMP_RECORD, "--fields", CHECK))
-        errors.append(self.cli_error("UNKNOWN_FIELD", 2, "inspect", DUMP_RECORD, "--fields", CHECK))
-        errors.append(self.cli_error("UNKNOWN_FIELD", 2, "inspect", DUMP_RECORD, "--fields",
+        errors.append(self.cli_error("UNKNOWN_FIELD", 2, "compare", PRIME_RECORD, "--fields", CHECK))
+        errors.append(self.cli_error("UNKNOWN_FIELD", 2, "inspect", PRIME_RECORD, "--fields", CHECK))
+        errors.append(self.cli_error("UNKNOWN_FIELD", 2, "inspect", PRIME_RECORD, "--fields",
                                      "first_order.engine_check"))
         for error in errors:
-            self.assertIn("provenance check that cannot be matched or ranked", error["hint"], error)
-            self.assertIn("inspect <record_id> --provenance", error["hint"])
-            self.assertIn("provenance_check", error["details"])
+            self.assertNotIn("provenance", json.dumps(error).lower())
 
     def test_intake_checks_are_omitted_from_inspection(self) -> None:
         listed = self.cli_ok("fields", "--prefix", "field.")["result"]["fields"]
         self.assertNotIn(CHECK, listed)
-        inspected = self.cli_ok("inspect", DUMP_RECORD, "--fields", "first_order", "--sections", "first_order",
+        inspected = self.cli_ok("inspect", PRIME_RECORD, "--fields", "first_order", "--sections", "first_order",
                                 "--provenance")["result"]
         self.assertNotIn(CHECK, inspected["fact_keys"])
         self.assertNotIn("engine_check", inspected["sections"]["first_order"])
@@ -399,7 +406,7 @@ class FiniteArithmeticSweep(unittest.TestCase):
 
 # F4 the sampling grid is a comparison condition --------------------------------------------------
 
-SWEEPS = {"sweep3": [0, 0.4, 0.8], "sweep5": [0, 0.2, 0.4, 0.6, 0.8], "nogrid": None}
+SWEEPS = {SWEEP3_ID: [0, 0.4, 0.8], SWEEP5_ID: [0, 0.2, 0.4, 0.6, 0.8], NOGRID_ID: None}
 
 
 def sweep(grid: list[float] | None):
@@ -421,7 +428,7 @@ class SamplingGridCli(CliTestCase):
         corpus = helpers.SynthCorpus(root)
         for record_id, grid in SWEEPS.items():
             corpus.add(record_id, with_evidence=False, mutate=sweep(grid))
-        corpus.add("sweep3b", with_evidence=False, mutate=sweep([0.0, 0.4, 0.8]))
+        corpus.add(SWEEP3B_ID, with_evidence=False, mutate=sweep([0.0, 0.4, 0.8]))
         cls.sweeps = Path(cls._tmp.name) / "index.sqlite"
         build_index(root, cls.sweeps)
 
@@ -437,14 +444,14 @@ class SamplingGridCli(CliTestCase):
         return row
 
     def test_compare_distinguishes_grids(self) -> None:
-        for refs in (("sweep3", "sweep5"), ("sweep3", "nogrid")):
+        for refs in ((SWEEP3_ID, SWEEP5_ID), (SWEEP3_ID, NOGRID_ID)):
             with self.subTest(refs=refs):
                 row = self.row(*refs)
                 self.assertFalse(row["comparable"])
                 self.assertEqual(row["differs_by"], ["sampled_field_fractions"])
                 self.assertEqual([cell["sampled_field_fractions"] for cell in row["values"]],
                                  [SWEEPS[ref] for ref in refs])
-        same = self.row("sweep3", "sweep3b")
+        same = self.row(SWEEP3_ID, SWEEP3B_ID)
         self.assertTrue(same["comparable"], same)
         self.assertNotIn("sampled_field_fractions", same["values"][0])
 
@@ -454,11 +461,11 @@ class SamplingGridCli(CliTestCase):
         grids = [variant.get("sampled_field_fractions") for variant in described["variants"]]
         self.assertCountEqual(grids, SWEEPS.values())
         self.assertEqual(self.cli_ok("fields")["result"]["fields"][MTF]["condition_variants"], 3)
-        described = self.cli_ok("fields", "--fact", MTF, "--record-id", "sweep5")["result"]
+        described = self.cli_ok("fields", "--fact", MTF, "--record-id", SWEEP5_ID)["result"]
         example = described["example_constraint"]
-        self.assertEqual(example["required_sampled_field_fractions"], SWEEPS["sweep5"])
-        self.assertEqual(self.candidate("sweep5", {"id": "e", **example})["constraints"]["e"]["outcome"], "MATCH")
-        self.assertEqual(self.candidate("sweep3", {"id": "e", **example})["constraints"]["e"]["reason"],
+        self.assertEqual(example["required_sampled_field_fractions"], SWEEPS[SWEEP5_ID])
+        self.assertEqual(self.candidate(SWEEP5_ID, {"id": "e", **example})["constraints"]["e"]["outcome"], "MATCH")
+        self.assertEqual(self.candidate(SWEEP3_ID, {"id": "e", **example})["constraints"]["e"]["reason"],
                          "SAMPLING_DIFFERS")
 
     def ranked(self, **extra: Any) -> dict[str, dict[str, Any]]:
@@ -475,14 +482,14 @@ class SamplingGridCli(CliTestCase):
                     self.assertEqual(reasons, ["SAMPLING_UNSPECIFIED"], record_id)
 
     def test_pinned_grid_ranks_only_that_grid(self) -> None:
-        pin = {"required_sampled_field_fractions": SWEEPS["sweep5"]}
+        pin = {"required_sampled_field_fractions": SWEEPS[SWEEP5_ID]}
         for extra in ({"preferences": [{"fact": MTF, "direction": "descending", **pin}]},
                       {"targets": [{"fact": MTF, "target": 0.7, **pin}]}):
             with self.subTest(extra=extra):
                 ranked = self.ranked(**extra)
-                self.assertEqual(ranked["sweep5"]["unknowns"], [])
-                self.assertEqual(ranked["sweep5"]["rank"]["position"], 1)
-                for record_id in ("sweep3", "nogrid"):
+                self.assertEqual(ranked[SWEEP5_ID]["unknowns"], [])
+                self.assertEqual(ranked[SWEEP5_ID]["rank"]["position"], 1)
+                for record_id in (SWEEP3_ID, NOGRID_ID):
                     self.assertEqual([u["reason"] for u in ranked[record_id]["unknowns"]], ["SAMPLING_DIFFERS"])
 
     def test_quick_flags_rank_values_on_an_implicit_grid(self) -> None:
@@ -495,9 +502,9 @@ class SamplingGridCli(CliTestCase):
 
     def test_compact_ranking_unknown_says_how_to_pin_the_grid(self) -> None:
         ranked = self.ranked(preferences=[{"fact": MTF, "direction": "descending"}])
-        [unknown] = ranked["sweep3"]["unknowns"]
+        [unknown] = ranked[SWEEP3_ID]["unknowns"]
         self.assertEqual(unknown["reason"], "SAMPLING_UNSPECIFIED")
-        self.assertEqual(unknown["details"]["actual"], SWEEPS["sweep3"])
+        self.assertEqual(unknown["details"]["actual"], SWEEPS[SWEEP3_ID])
         self.assertIn("required_sampled_field_fractions", unknown["details"]["hint"])
 
     def test_compact_match_keeps_every_unpinned_mtf_condition_visible(self) -> None:
@@ -549,7 +556,7 @@ class EvidenceScopeCli(CliTestCase):
         cls.paths: dict[tuple[str, str], str] = {}
 
         def evidence(record_id: str, name: str, sections: dict[str, Any]) -> dict[str, str]:
-            path = f"records/synth/{record_id}/{name}.json"
+            path = f"records/{record_id[5:7]}/{record_id}/{name}.json"
             payload = helpers._write_json(root / path, {"schema": "opensci.lens.evidence_extract",
                                                         "record_id": record_id, "sections": sections})
             cls.paths[(record_id, name)] = path
@@ -564,7 +571,7 @@ class EvidenceScopeCli(CliTestCase):
                 record["record_schema_version"] = "1.1"
                 record["design"].pop("conjugate")
                 record["design"]["configuration_count"] = 2
-                record["collection"]["evidence_extract"] = extract
+                record["evidence_extract"] = extract
                 first_order, aperture, field = (record.pop(k) for k in ("first_order", "aperture", "field"))
                 entries = []
                 for cid, own, note in (("Wide", wide, "wide_note"), ("Tele", tele, "tele_note")):
@@ -584,14 +591,14 @@ class EvidenceScopeCli(CliTestCase):
             return mutate
 
         project = helpers.minimal_project([{"configuration_id": "Wide"}, {"configuration_id": "Tele"}])
-        corpus.add("zoom", project=project, with_evidence=False, mutate=zoom_record("zoom", False))
-        corpus.add("claimed", project=project, with_evidence=False, mutate=zoom_record("claimed", True))
+        corpus.add(ZOOM_ID, project=project, with_evidence=False, mutate=zoom_record(ZOOM_ID, False))
+        corpus.add(CLAIMED_ID, project=project, with_evidence=False, mutate=zoom_record(CLAIMED_ID, True))
 
         def phone(record: dict[str, Any]) -> None:
-            record["collection"]["evidence_extract"] = evidence(
-                "phone", "evidence", {"prescription": {"rows": [1]}, "stated": {"efl_mm": 1}})
+            record["evidence_extract"] = evidence(
+                PHONE_ID, "evidence", {"prescription": {"rows": [1]}, "stated": {"efl_mm": 1}})
 
-        corpus.add("phone", with_evidence=False, mutate=phone)
+        corpus.add(PHONE_ID, with_evidence=False, mutate=phone)
         cls.corpus_index = Path(cls._tmp.name) / "index.sqlite"
         build_index(root, cls.corpus_index)
 
@@ -602,7 +609,7 @@ class EvidenceScopeCli(CliTestCase):
     def index_path(self) -> Path:
         return self.corpus_index
 
-    def path(self, name: str, record_id: str = "zoom") -> str:
+    def path(self, name: str, record_id: str = ZOOM_ID) -> str:
         return self.paths[(record_id, name)]
 
     def inspect(self, record_id: str, *args: str) -> dict[str, Any]:
@@ -613,41 +620,41 @@ class EvidenceScopeCli(CliTestCase):
 
     def test_configuration_selects_its_own_section(self) -> None:
         for cid, name in (("Wide", "wide"), ("Tele", "tele")):
-            result = self.inspect("zoom", "--configuration", cid, "--evidence", "mtf")
+            result = self.inspect(ZOOM_ID, "--configuration", cid, "--evidence", "mtf")
             self.assertEqual(self.contents(result), {self.path(name): {"mtf": {"which": cid}}})
 
     def test_unqualified_name_of_several_files_is_ambiguous(self) -> None:
-        error = self.cli_error("EVIDENCE_AMBIGUOUS", 2, "inspect", "zoom", "--evidence", "mtf")
+        error = self.cli_error("EVIDENCE_AMBIGUOUS", 2, "inspect", ZOOM_ID, "--evidence", "mtf")
         self.assertEqual(error["details"]["section"], "mtf")
         self.assertEqual(error["details"]["candidates"], [
             {"path": self.path("tele"), "configurations": ["Tele"]},
             {"path": self.path("wide"), "configurations": ["Wide"]}])
         self.assertIn("path#section", error["hint"])
         self.assertIn("--configuration", error["hint"])
-        result = self.inspect("zoom", "--evidence", f"{self.path('wide')}#mtf")
+        result = self.inspect(ZOOM_ID, "--evidence", f"{self.path('wide')}#mtf")
         self.assertEqual(self.contents(result), {self.path("wide"): {"mtf": {"which": "Wide"}}})
 
     def test_all_keeps_every_distinct_path(self) -> None:
-        result = self.inspect("zoom", "--evidence", "all")
+        result = self.inspect(ZOOM_ID, "--evidence", "all")
         self.assertEqual(self.contents(result), {
-            self.path("extract"): {"summary": {"of": "zoom"}},
+            self.path("extract"): {"summary": {"of": ZOOM_ID}},
             self.path("shared"): {"common": 3, "tele_note": 2, "wide_note": 1},
             self.path("tele"): {"mtf": {"which": "Tele"}},
             self.path("wide"): {"mtf": {"which": "Wide"}}})
-        result = self.inspect("zoom", "--configuration", "Wide", "--evidence", "all")
+        result = self.inspect(ZOOM_ID, "--configuration", "Wide", "--evidence", "all")
         self.assertEqual(self.contents(result), {
-            self.path("extract"): {"summary": {"of": "zoom"}},
+            self.path("extract"): {"summary": {"of": ZOOM_ID}},
             self.path("shared"): {"common": 3, "wide_note": 1},
             self.path("wide"): {"mtf": {"which": "Wide"}}})
 
     def test_sections_of_other_configurations_do_not_apply(self) -> None:
         for wanted in ("tele_note", f"{self.path('tele')}#mtf", f"{self.path('shared')}#tele_note"):
             with self.subTest(wanted=wanted):
-                self.cli_error("EVIDENCE_SECTION_NOT_FOUND", 3, "inspect", "zoom", "--configuration", "Wide",
+                self.cli_error("EVIDENCE_SECTION_NOT_FOUND", 3, "inspect", ZOOM_ID, "--configuration", "Wide",
                                "--evidence", wanted)
 
     def test_default_listing_is_scoped_and_names_configurations(self) -> None:
-        listing = self.inspect("zoom", "--configuration", "Wide")["evidence"]
+        listing = self.inspect(ZOOM_ID, "--configuration", "Wide")["evidence"]
         self.assertEqual(listing["sections"], {self.path("extract"): ["summary"],
                                                self.path("shared"): ["common", "wide_note"],
                                                self.path("wide"): ["mtf"]})
@@ -657,26 +664,26 @@ class EvidenceScopeCli(CliTestCase):
         self.assertEqual(listing["files"], {self.path("extract"): {"configurations": []},
                                             self.path("shared"): {"configurations": ["Wide", "Tele"]},
                                             self.path("wide"): {"configurations": ["Wide"]}})
-        everything = self.inspect("zoom")["evidence"]
+        everything = self.inspect(ZOOM_ID)["evidence"]
         self.assertEqual(len(everything["sections"]), 4)
         self.assertEqual(everything["files"][self.path("tele")], {"configurations": ["Tele"]})
 
     def test_extract_claimed_by_another_configuration_is_excluded(self) -> None:
-        listing = self.inspect("claimed", "--configuration", "Wide")["evidence"]
-        extract = self.path("extract", "claimed")
+        listing = self.inspect(CLAIMED_ID, "--configuration", "Wide")["evidence"]
+        extract = self.path("extract", CLAIMED_ID)
         self.assertNotIn(extract, listing["sections"])
         self.assertNotIn(extract, {r["path"] for r in listing["refs"]})
-        self.cli_error("EVIDENCE_SECTION_NOT_FOUND", 3, "inspect", "claimed", "--configuration", "Wide",
+        self.cli_error("EVIDENCE_SECTION_NOT_FOUND", 3, "inspect", CLAIMED_ID, "--configuration", "Wide",
                        "--evidence", "summary")
         for args in (("--configuration", "Tele"), ()):
-            result = self.inspect("claimed", *args, "--evidence", "summary")
+            result = self.inspect(CLAIMED_ID, *args, "--evidence", "summary")
             self.assertEqual(list(result["evidence_sections"]), [extract])
 
     def test_record_with_only_an_extract_resolves_its_sections(self) -> None:
-        result = self.inspect("phone", "--evidence", "prescription")
-        self.assertEqual(self.contents(result), {self.path("evidence", "phone"): {"prescription": {"rows": [1]}}})
+        result = self.inspect(PHONE_ID, "--evidence", "prescription")
+        self.assertEqual(self.contents(result), {self.path("evidence", PHONE_ID): {"prescription": {"rows": [1]}}})
         self.assertEqual(result["evidence"]["sections"],
-                         {self.path("evidence", "phone"): ["prescription", "stated"]})
+                         {self.path("evidence", PHONE_ID): ["prescription", "stated"]})
 
 
 if __name__ == "__main__":

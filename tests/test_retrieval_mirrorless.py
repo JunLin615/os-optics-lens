@@ -1,8 +1,8 @@
-"""Binding retrieval acceptance for the Yutong mirrorless problem 2 (SPEC amendments section 9).
+"""Binding retrieval acceptance for the 18 mm mirrorless design brief (SPEC amendments section 9).
 
 Everything here runs through the production pipeline: corpus -> `build_index` -> `store` ->
 `query` (and once through the CLI). Outcomes are checked against the reference evaluator in
-tests/test_yutong_acceptance.py, which is loaded by file path and never modified.
+tests/test_mirrorless_acceptance.py, which is loaded by file path and never modified.
 """
 
 from __future__ import annotations
@@ -11,7 +11,6 @@ import copy
 import importlib.util
 import json
 import os
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -24,14 +23,16 @@ from os_optics_lens.canonical import lf, record_hash, sha256_hex
 from os_optics_lens.errors import LensError
 from os_optics_lens.store import open_index
 
+from test_build_foundation import copy_optical_fixture
+
 ROOT = Path(__file__).resolve().parents[1]
-FIXTURE = "acceptance/yutong-2025-mirrorless-problem-2.json"
+FIXTURE = "acceptance/mirrorless-18mm.json"
 CASE = json.loads((ROOT / FIXTURE).read_text(encoding="utf-8"))
 CONSTRAINTS = {item["id"]: item for item in CASE["constraints"]}
 P2B = CASE["record"]["id"]
 P2B_PATH = CASE["record"]["path"]
 
-_spec = importlib.util.spec_from_file_location("_yutong_reference_retrieval", ROOT / "tests/test_yutong_acceptance.py")
+_spec = importlib.util.spec_from_file_location("_mirrorless_reference_retrieval", ROOT / "tests/test_mirrorless_acceptance.py")
 reference = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(reference)
 
@@ -66,7 +67,7 @@ P2B_RECORD = load_json(ROOT / P2B_PATH)
 
 
 def mutate(record: dict, case: dict) -> dict:
-    """Apply a counterexample exactly as tests/test_yutong_acceptance.py does."""
+    """Apply a counterexample exactly as tests/test_mirrorless_acceptance.py does."""
     record = copy.deepcopy(record)
     constraint = CONSTRAINTS[case["constraint"]]
     scope_path = constraint["scope"]
@@ -105,15 +106,12 @@ def outcome_of(entry: object) -> str:
 
 
 class _TempCorpus:
-    """A copy of the checkout corpus (records/, LICENSE, licenses/, acceptance/) in a temp dir."""
+    """The camera record and its evidence, isolated for each mutation build."""
 
     def __init__(self) -> None:
         self._tmp = tempfile.TemporaryDirectory()
         self.root = Path(self._tmp.name) / "corpus"
-        self.root.mkdir()
-        for name in ("records", "licenses", "acceptance"):
-            shutil.copytree(ROOT / name, self.root / name)
-        shutil.copy2(ROOT / "LICENSE", self.root / "LICENSE")
+        copy_optical_fixture(self.root, P2B)
         self.out_dir = Path(self._tmp.name) / "indexes"
         self.out_dir.mkdir()
 

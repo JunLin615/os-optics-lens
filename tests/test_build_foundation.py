@@ -7,6 +7,7 @@ import hashlib
 import importlib.util
 import json
 import os
+import shutil
 import sqlite3
 import sys
 import tempfile
@@ -38,14 +39,35 @@ from os_optics_lens.normalize import configuration_views, extract_facts, unit_fo
 from os_optics_lens.store import ENV_VAR, Index, resolve_source_in  # noqa: E402
 from os_optics_lens.vocabulary import load_vocabulary  # noqa: E402
 
-P2B = "yutong-2025-mirrorless-18-p2b"
-P2B_REVISION = json.loads((ROOT / "acceptance/yutong-2025-mirrorless-problem-2.json").read_text(
+REC_A_ID = "lens-ab0000000001"
+REC_B_ID = "lens-ab0000000002"
+REC_C_ID = "lens-ab0000000003"
+REC_A_COPY_ID = "lens-ab0000000004"
+REC_INT_ID = "lens-ab0000000005"
+REC_VALUE_ID = "lens-ab0000000006"
+REC_SURROGATE_ID = "lens-ab0000000007"
+REC_DEEP_ID = "lens-ab0000000008"
+REC_REVISION_ID = "lens-ab0000000009"
+REC_OK_ID = "lens-ab000000000a"
+REC_GONE_ID = "lens-ab000000000b"
+ZOOM_ID = "lens-ab000000000c"
+SINGLE_ID = "lens-ab000000000d"
+INVALID_ID = "lens-ab000000000e"
+UNMAPPED_ID = "lens-ab000000000f"
+INHERITS_ID = "lens-ab0000000010"
+UNKNOWN_ID = "lens-ab0000000011"
+OLD_ID = "lens-ab0000000012"
+COUNT_ID = "lens-ab0000000013"
+
+
+P2B = "lens-6d2d03b5ab3c"
+P2B_REVISION = json.loads((ROOT / "acceptance/mirrorless-18mm.json").read_text(
     encoding="utf-8"))["record"]["revision"]
-SONNAR = "portrait-85-sonnar-eight"
+SONNAR = "lens-771b7ff7eac9"
 
 
 def _reference_module():
-    spec = importlib.util.spec_from_file_location("_reference_yutong", ROOT / "tests" / "test_yutong_acceptance.py")
+    spec = importlib.util.spec_from_file_location("_reference_mirrorless", ROOT / "tests" / "test_mirrorless_acceptance.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -87,7 +109,7 @@ def minimal_project(configurations: list[dict[str, Any]] | None = None) -> dict[
     return project
 
 
-def minimal_record(record_id: str, collection: str = "synth", evidence_path: str | None = None,
+def minimal_record(record_id: str, evidence_path: str | None = None,
                    evidence_sha: str | None = None) -> dict[str, Any]:
     record: dict[str, Any] = {
         "schema": "opensci.lens.record",
@@ -95,10 +117,9 @@ def minimal_record(record_id: str, collection: str = "synth", evidence_path: str
         "record_id": record_id,
         "record_revision": 1,
         "title": f"Synthetic {record_id}",
-        "collection": {"collection_id": collection},
         "design": {
             "lens_type": "camera",
-            "design_family_id": f"family-{record_id}",
+            "design_family_id": record_id.replace("lens-", "fam-", 1),
             "design_scope": "COMPLETE_SYSTEM",
             "conjugate": "INFINITE_TO_FINITE",
             "configuration_count": 1,
@@ -106,7 +127,7 @@ def minimal_record(record_id: str, collection: str = "synth", evidence_path: str
                                   "eligible_for_stop_dependent_evaluation": True,
                                   "satisfies_stop_dependent_constraints": False},
         },
-        "native_project": {"path": f"records/{collection}/{record_id}/project.json", "sha256": "0" * 64,
+        "native_project": {"path": f"records/{record_id[5:7]}/{record_id}/project.json", "sha256": "0" * 64,
                            "engine_version": "0.14.0"},
         "spectrum": {
             "basis": "PROJECT_DECLARED",
@@ -130,6 +151,19 @@ def minimal_record(record_id: str, collection: str = "synth", evidence_path: str
     return record
 
 
+def copy_optical_fixture(destination: Path, *record_ids: str) -> None:
+    """Copy selected prescriptions and their original references for a mutation test."""
+    destination.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(ROOT / "LICENSE", destination / "LICENSE")
+    for record_id in record_ids:
+        shard = record_id[5:7]
+        directory = Path("records") / shard / record_id
+        shutil.copytree(ROOT / directory, destination / directory)
+        source = Path("maintenance/provenance") / shard / f"{record_id}.json"
+        (destination / source).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / source, destination / source)
+
+
 class SynthCorpus:
     """Writes records with correct hashes into a temporary corpus root."""
 
@@ -138,23 +172,25 @@ class SynthCorpus:
         (root / "records").mkdir(parents=True, exist_ok=True)
         (root / "LICENSE").write_text("MIT License\n\nCopyright (c) 2026 Synthetic\n", encoding="utf-8")
 
-    def record_dir(self, collection: str, record_id: str) -> Path:
-        return self.root / "records" / collection / record_id
+    def record_dir(self, record_id: str) -> Path:
+        return self.root / "records" / record_id[5:7] / record_id
 
-    def add(self, record_id: str, collection: str = "synth", *, project: dict[str, Any] | None = None,
+    def add(self, record_id: str, *, project: dict[str, Any] | None = None,
             with_evidence: bool = True, mutate=None, crlf: bool = False, record_dir: str | None = None,
             finalize_hash: bool = True) -> dict[str, Any]:
         """Write project, evidence and record; `mutate(record)` runs before the hash is computed."""
-        directory = self.root / "records" / collection / (record_dir or record_id)
+        directory = self.root / "records" / record_id[5:7] / (record_dir or record_id)
+        _write_json(self.root / "maintenance" / "provenance" / record_id[5:7] / f"{record_id}.json",
+                    {"type": "self_built", "reference": "Test author"})
         project_bytes = _write_json(directory / "project.json", project or minimal_project(), crlf)
         evidence_path = evidence_sha = None
         if with_evidence:
             evidence = {"schema": "opensci.lens.evidence_extract", "sections": {"mtf": {"rows": [[0.0, 0.7]]}}}
             evidence_bytes = _write_json(directory / "evidence.json", evidence, crlf)
-            evidence_path = f"records/{collection}/{record_dir or record_id}/evidence.json"
+            evidence_path = f"records/{record_id[5:7]}/{record_dir or record_id}/evidence.json"
             evidence_sha = hashlib.sha256(evidence_bytes).hexdigest()
-        record = minimal_record(record_id, collection, evidence_path, evidence_sha)
-        record["native_project"]["path"] = f"records/{collection}/{record_dir or record_id}/project.json"
+        record = minimal_record(record_id, evidence_path, evidence_sha)
+        record["native_project"]["path"] = f"records/{record_id[5:7]}/{record_dir or record_id}/project.json"
         record["native_project"]["sha256"] = hashlib.sha256(project_bytes).hexdigest()
         if mutate is not None:
             mutate(record)
@@ -163,10 +199,10 @@ class SynthCorpus:
         _write_json(directory / "record.json", record, crlf)
         return record
 
-    def rewrite(self, collection: str, record_id: str, record: dict[str, Any], rehash: bool = True) -> None:
+    def rewrite(self, record_id: str, record: dict[str, Any], rehash: bool = True) -> None:
         if rehash:
             record["record_hash"] = record_hash(record)
-        _write_json(self.record_dir(collection, record_id) / "record.json", record)
+        _write_json(self.record_dir(record_id) / "record.json", record)
 
 
 def codes(findings: list[Any]) -> set[tuple[str, str, str]]:
@@ -193,7 +229,7 @@ class CanonicalTests(unittest.TestCase):
     def test_canonical_json_and_hashes(self):
         self.assertEqual(canonical_json({"b": 1, "a": "é"}), '{"a":"é","b":1}')
         self.assertEqual(sha256_lf(b"a\r\nb\n"), hashlib.sha256(b"a\nb\n").hexdigest())
-        record = json.loads((ROOT / "records/yutong-cup" / P2B / "record.json").read_text(encoding="utf-8"))
+        record = json.loads((ROOT / "records" / P2B[5:7] / P2B / "record.json").read_text(encoding="utf-8"))
         self.assertEqual(record_hash(record), record["record_hash"])
 
     def test_strict_json_rejects_non_finite_with_pointer(self):
@@ -278,7 +314,7 @@ class VocabularyTests(unittest.TestCase):
         self.assertEqual(vocab.resolve_term("image_format", "FF"), ("full_frame", True))
         self.assertEqual(vocab.resolve_term("band", "NIR"), ("near_infrared", True))
         self.assertEqual(vocab.resolve_term("conjugate", "infinity"), ("infinite_to_finite", True))
-        self.assertEqual(vocab.resolve_term("collection", "LensLibrary"), ("LensLibrary", False))
+        self.assertNotIn("collection", vocab.facet_names())
         with self.assertRaises(LensError) as ctx:
             vocab.resolve_term("design_type", "objective")
         self.assertEqual(ctx.exception.code, "AMBIGUOUS_TERM")
@@ -309,11 +345,12 @@ class RealCorpusTests(unittest.TestCase):
         self.assertEqual(sorted(self.records), on_disk)
         self.assertGreaterEqual(len(on_disk), 41)
         self.assertEqual(self.corpus.errors, [])
-        for rid in (P2B, SONNAR, "lenslibrary-528155"):
+        for rid in (P2B, SONNAR, "lens-7e9f65398c44"):
             self.assertIn(rid, self.records)
         self.assertEqual([r.record_id for r in self.corpus.records], sorted(self.records))
         self.assertIn("LICENSE", self.corpus.licenses)
-        self.assertIn("licenses/LensLibrary-MIT.txt", self.corpus.licenses)
+        self.assertTrue(set(path.relative_to(ROOT).as_posix() for path in (ROOT / "licenses").glob("*.txt"))
+                        <= self.corpus.licenses.keys())
 
     def test_configuration_views_match_the_reference_evaluator(self):
         reference = _reference_module()
@@ -325,7 +362,7 @@ class RealCorpusTests(unittest.TestCase):
                          ("", None, False, "project as written", 0))
         self.assertEqual(view.view["configuration"], {"configuration_id": None, "label": "project as written",
                                                       "native": False})
-        self.assertEqual(view.view["collection"], {"collection_id": "yutong-cup"})
+        self.assertNotIn("collection", view.view)
         self.assertNotIn("validation", view.view)
         self.assertNotIn("engine_check", view.view["first_order"])
         for constraint in case["constraints"]:
@@ -379,8 +416,8 @@ class RealCorpusTests(unittest.TestCase):
         self.assertNotIn("first_order.engine_check", by_key)
         self.assertNotIn("aperture.property_list_comparison", by_key)
 
-    def test_lenslibrary_fact_samples(self):
-        facts = {f["fact_key"]: f for f in self.records["lenslibrary-6744570a"].facts[""]}
+    def test_aperture_fact_samples(self):
+        facts = {f["fact_key"]: f for f in self.records["lens-4b0f1b325f72"].facts[""]}
         system = facts["aperture.stop_opening_diameter_mm"]
         self.assertEqual((system["unit"], system["system_aperture"], system["basis_class"]),
                          ("mm", True, "PROJECT_DECLARED"))
@@ -392,10 +429,10 @@ class RealCorpusTests(unittest.TestCase):
         self.assertEqual(facts["design.aperture_validity.stop_blocks_light"]["value_json"], "true")
 
     def test_facets(self):
-        record = self.records["lenslibrary-6744570a"]
+        record = self.records["lens-4b0f1b325f72"]
         values = {(v.facet, v.value, v.basis) for v in record.record_facets}
         self.assertIn(("design_type", "camera_lens", "VOCABULARY_MAPPING"), values)
-        self.assertIn(("source_lens_type", "cell_phone", "RECORD"), values)
+        self.assertNotIn("source_lens_type", {facet for facet, _, _ in values})
         self.assertIn(("application", "mobile_imaging", "RECORD"), values)
         self.assertIn(("function", "imaging", "VOCABULARY_MAPPING"), values)
         self.assertIn(("stop_state", "stop_blocking", "RECORD"), values)
@@ -435,51 +472,51 @@ class SyntheticFindingTests(unittest.TestCase):
         return matches
 
     def test_clean_synthetic_corpus_with_crlf_files(self):
-        self.corpus.add("rec-a", crlf=True)
-        self.corpus.add("rec-b")
+        self.corpus.add(REC_A_ID, crlf=True)
+        self.corpus.add(REC_B_ID)
         corpus = load_corpus(self.root)
         self.assertEqual([f.to_dict() for f in corpus.findings], [])
-        self.assertEqual([r.record_id for r in corpus.records], ["rec-a", "rec-b"])
-        self.assertEqual(list(corpus.evidence_files), ["records/synth/rec-a/evidence.json",
-                                                        "records/synth/rec-b/evidence.json"])
-        content = corpus.evidence_files["records/synth/rec-a/evidence.json"][1]
+        self.assertEqual([r.record_id for r in corpus.records], [REC_A_ID, REC_B_ID])
+        self.assertEqual(list(corpus.evidence_files), ["records/ab/lens-ab0000000001/evidence.json",
+                                                        "records/ab/lens-ab0000000002/evidence.json"])
+        content = corpus.evidence_files["records/ab/lens-ab0000000001/evidence.json"][1]
         self.assertNotIn(b"\r\n", content)
 
     def test_malformed_json_and_nan(self):
-        self.corpus.add("rec-a")
-        broken = self.corpus.record_dir("synth", "rec-a") / "record.json"
+        self.corpus.add(REC_A_ID)
+        broken = self.corpus.record_dir(REC_A_ID) / "record.json"
         broken.write_text('{"schema": "opensci.lens.record",', encoding="utf-8")
-        self.corpus.add("rec-b")
-        nan_file = self.corpus.record_dir("synth", "rec-b") / "record.json"
+        self.corpus.add(REC_B_ID)
+        nan_file = self.corpus.record_dir(REC_B_ID) / "record.json"
         nan_file.write_text(nan_file.read_text(encoding="utf-8").replace('"value": 50.0', '"value": NaN'),
                             encoding="utf-8")
         findings = self.findings()
-        self.assert_finding(findings, "error", "MALFORMED_JSON", "", file="records/synth/rec-a/record.json")
+        self.assert_finding(findings, "error", "MALFORMED_JSON", "", file="records/ab/lens-ab0000000001/record.json")
         self.assert_finding(findings, "error", "MALFORMED_JSON", "first_order.effective_focal_length_mm.value",
-                            file="records/synth/rec-b/record.json")
+                            file="records/ab/lens-ab0000000002/record.json")
 
     def test_out_of_range_values_fail_the_build_with_findings(self):
         # Values that parse but cannot be indexed are findings naming file and field (BUILD_FAILED,
         # exit 6), never an INTERNAL crash.
         huge = "1" + "0" * 400
         edits = {
-            "rec-int": ('"configuration_count": 1', '"configuration_count": ' + huge,
+            REC_INT_ID: ('"configuration_count": 1', '"configuration_count": ' + huge,
                         "MALFORMED_JSON", "design.configuration_count"),
-            "rec-value": ('"value": 50.0', '"value": ' + huge,
+            REC_VALUE_ID: ('"value": 50.0', '"value": ' + huge,
                           "MALFORMED_JSON", "first_order.effective_focal_length_mm.value"),
-            "rec-surrogate": ('"title": "Synthetic', '"title": "\\ud800Synthetic', "MALFORMED_JSON",
+            REC_SURROGATE_ID: ('"title": "Synthetic', '"title": "\\ud800Synthetic', "MALFORMED_JSON",
                               "title"),
-            "rec-deep": ('"collection": {', '"collection": {"deep": ' + "[" * 900 + "]" * 900 + ", ",
-                         "MALFORMED_JSON", "collection.deep" + "[0]" * 126),
+            REC_DEEP_ID: ('"design": {', '"design": {"deep": ' + "[" * 900 + "]" * 900 + ", ",
+                         "MALFORMED_JSON", "design.deep" + "[0]" * 126),
         }
         for record_id, (old, new, _, _) in edits.items():
             self.corpus.add(record_id)
-            path = self.corpus.record_dir("synth", record_id) / "record.json"
+            path = self.corpus.record_dir(record_id) / "record.json"
             text = path.read_text(encoding="utf-8")
             self.assertIn(old, text)
             path.write_text(text.replace(old, new, 1), encoding="utf-8")
-        self.corpus.add("rec-revision", mutate=lambda record: record.__setitem__("record_revision", 2 ** 63))
-        self.corpus.add("rec-ok")
+        self.corpus.add(REC_REVISION_ID, mutate=lambda record: record.__setitem__("record_revision", 2 ** 63))
+        self.corpus.add(REC_OK_ID)
         with self.assertRaises(LensError) as ctx:
             build_index(self.root, Path(self._tmp.name) / "out.sqlite")
         error = ctx.exception
@@ -488,7 +525,7 @@ class SyntheticFindingTests(unittest.TestCase):
                  for f in error.details["findings"]}
         for record_id, (_, _, code, field) in edits.items():
             self.assertIn((record_id, code, field), found)
-        self.assertIn(("rec-revision", "INVALID_FIELD", "record_revision"), found)
+        self.assertIn((REC_REVISION_ID, "INVALID_FIELD", "record_revision"), found)
         self.assertEqual(error.details["errors"], 5)
 
     def test_missing_and_invalid_fields(self):
@@ -499,73 +536,73 @@ class SyntheticFindingTests(unittest.TestCase):
             record["first_order"]["effective_focal_length_mm"]["value"] = "fifty"
             record["record_schema_version"] = "9.9"
 
-        self.corpus.add("rec-a", mutate=mutate)
+        self.corpus.add(REC_A_ID, mutate=mutate)
         findings = self.findings()
-        self.assert_finding(findings, "error", "MISSING_FIELD", "title", "rec-a")
-        self.assert_finding(findings, "error", "INVALID_FIELD", "record_revision", "rec-a")
-        self.assert_finding(findings, "warning", "MISSING_FAMILY", "design.design_family_id", "rec-a")
+        self.assert_finding(findings, "error", "MISSING_FIELD", "title", REC_A_ID)
+        self.assert_finding(findings, "error", "INVALID_FIELD", "record_revision", REC_A_ID)
+        self.assert_finding(findings, "warning", "MISSING_FAMILY", "design.design_family_id", REC_A_ID)
         self.assert_finding(findings, "error", "INVALID_FIELD", "first_order.effective_focal_length_mm.value")
         self.assert_finding(findings, "error", "UNSUPPORTED_SCHEMA_VERSION", "record_schema_version")
         self.assertEqual(findings, sorted(findings, key=lambda f: (f.file, f.field, f.code, f.record_id or "",
                                                                    f.message)))
 
     def test_duplicate_ids_and_directory_mismatch(self):
-        self.corpus.add("rec-a")
-        self.corpus.add("rec-a", record_dir="rec-a-copy")
+        self.corpus.add(REC_A_ID)
+        self.corpus.add(REC_A_ID, record_dir=REC_A_COPY_ID)
         corpus = load_corpus(self.root)
-        dupes = self.assert_finding(corpus.findings, "error", "DUPLICATE_RECORD_ID", "record_id", "rec-a")
-        self.assertEqual({f.file for f in dupes}, {"records/synth/rec-a/record.json",
-                                                   "records/synth/rec-a-copy/record.json"})
+        dupes = self.assert_finding(corpus.findings, "error", "DUPLICATE_RECORD_ID", "record_id", REC_A_ID)
+        self.assertEqual({f.file for f in dupes}, {"records/ab/lens-ab0000000001/record.json",
+                                                   "records/ab/lens-ab0000000004/record.json"})
         self.assert_finding(corpus.findings, "error", "RECORD_DIR_MISMATCH", "record_id",
-                            file="records/synth/rec-a-copy/record.json")
+                            file="records/ab/lens-ab0000000004/record.json")
         self.assertEqual(corpus.records, [])
 
     def test_hash_mismatches(self):
-        record = self.corpus.add("rec-a")
+        record = self.corpus.add(REC_A_ID)
         record["title"] = "edited without rehash"
-        self.corpus.rewrite("synth", "rec-a", record, rehash=False)
-        project = self.corpus.record_dir("synth", "rec-a") / "project.json"
+        self.corpus.rewrite(REC_A_ID, record, rehash=False)
+        project = self.corpus.record_dir(REC_A_ID) / "project.json"
         project.write_bytes(project.read_bytes() + b"\n")
-        evidence = self.corpus.record_dir("synth", "rec-a") / "evidence.json"
+        evidence = self.corpus.record_dir(REC_A_ID) / "evidence.json"
         evidence.write_bytes(evidence.read_bytes() + b" ")
         findings = self.findings()
-        [mismatch] = self.assert_finding(findings, "error", "RECORD_HASH_MISMATCH", "record_hash", "rec-a")
+        [mismatch] = self.assert_finding(findings, "error", "RECORD_HASH_MISMATCH", "record_hash", REC_A_ID)
         self.assertEqual(mismatch.actual, record["record_hash"])
         self.assertEqual(mismatch.expected, record_hash(record))
-        self.assert_finding(findings, "error", "PROJECT_HASH_MISMATCH", "native_project.sha256", "rec-a")
+        self.assert_finding(findings, "error", "PROJECT_HASH_MISMATCH", "native_project.sha256", REC_A_ID)
         [evidence_mismatch] = self.assert_finding(findings, "error", "EVIDENCE_HASH_MISMATCH",
-                                                  "performance[0].source.sha256", "rec-a")
+                                                  "performance[0].source.sha256", REC_A_ID)
         self.assertEqual(evidence_mismatch.expected, sha256_lf(evidence.read_bytes()))
 
     def test_broken_project_references(self):
-        self.corpus.add("rec-a", mutate=lambda r: r["native_project"].update(path="records/synth/rec-a/none.json"))
-        self.corpus.add("rec-b", mutate=lambda r: r["native_project"].update(path="../outside/project.json"))
-        self.corpus.add("rec-c", project={"schema": "something.else"})
+        self.corpus.add(REC_A_ID, mutate=lambda r: r["native_project"].update(path="records/ab/lens-ab0000000001/none.json"))
+        self.corpus.add(REC_B_ID, mutate=lambda r: r["native_project"].update(path="../outside/project.json"))
+        self.corpus.add(REC_C_ID, project={"schema": "something.else"})
         findings = self.findings()
-        self.assert_finding(findings, "error", "PROJECT_MISSING", "native_project.path", "rec-a")
-        self.assert_finding(findings, "error", "PROJECT_PATH_ESCAPES", "native_project.path", "rec-b")
-        self.assert_finding(findings, "error", "PROJECT_MALFORMED", "native_project.path", "rec-c")
+        self.assert_finding(findings, "error", "PROJECT_MISSING", "native_project.path", REC_A_ID)
+        self.assert_finding(findings, "error", "PROJECT_PATH_ESCAPES", "native_project.path", REC_B_ID)
+        self.assert_finding(findings, "error", "PROJECT_MALFORMED", "native_project.path", REC_C_ID)
 
     def test_broken_evidence_references_and_allow_mode(self):
         def missing_file(record):
-            record["performance"][0]["source"]["path"] = "records/synth/rec-a/missing.json"
+            record["performance"][0]["source"]["path"] = "records/ab/lens-ab0000000001/missing.json"
 
         def missing_section(record):
             record["performance"][0]["source"]["section"] = "nope"
 
-        self.corpus.add("rec-a", mutate=missing_file)
-        record_b = self.corpus.add("rec-b", mutate=missing_section)
-        self.corpus.add("rec-c")
-        malformed = self.corpus.record_dir("synth", "rec-c") / "evidence.json"
+        self.corpus.add(REC_A_ID, mutate=missing_file)
+        record_b = self.corpus.add(REC_B_ID, mutate=missing_section)
+        self.corpus.add(REC_C_ID)
+        malformed = self.corpus.record_dir(REC_C_ID) / "evidence.json"
         malformed.write_text('{"sections": []}\n', encoding="utf-8")
-        record_c = json.loads((self.corpus.record_dir("synth", "rec-c") / "record.json").read_text(encoding="utf-8"))
+        record_c = json.loads((self.corpus.record_dir(REC_C_ID) / "record.json").read_text(encoding="utf-8"))
         record_c["performance"][0]["source"]["sha256"] = sha256_lf(malformed.read_bytes())
-        self.corpus.rewrite("synth", "rec-c", record_c)
+        self.corpus.rewrite(REC_C_ID, record_c)
 
         strict = self.findings()
-        self.assert_finding(strict, "error", "EVIDENCE_FILE_MISSING", "performance[0].source.path", "rec-a")
-        self.assert_finding(strict, "error", "EVIDENCE_SECTION_MISSING", "performance[0].source.section", "rec-b")
-        self.assert_finding(strict, "error", "EVIDENCE_MALFORMED", "performance[0].source.path", "rec-c")
+        self.assert_finding(strict, "error", "EVIDENCE_FILE_MISSING", "performance[0].source.path", REC_A_ID)
+        self.assert_finding(strict, "error", "EVIDENCE_SECTION_MISSING", "performance[0].source.section", REC_B_ID)
+        self.assert_finding(strict, "error", "EVIDENCE_MALFORMED", "performance[0].source.path", REC_C_ID)
 
         out = Path(self._tmp.name) / "index.sqlite"
         with self.assertRaises(LensError) as ctx:
@@ -585,9 +622,9 @@ class SyntheticFindingTests(unittest.TestCase):
                 for ref in index.evidence_refs(row["record_pk"]):
                     if ref["field"] == "performance[0].source":
                         statuses[row["record_id"]] = ref["status"]
-            self.assertEqual(statuses, {"rec-a": "FILE_MISSING", "rec-b": "SECTION_MISSING", "rec-c": "MALFORMED"})
-            self.assertEqual(index.evidence_paths(), ["records/synth/rec-b/evidence.json"])
-            self.assertNotIn("performance", index.get_record("rec-b")["record"])
+            self.assertEqual(statuses, {REC_A_ID: "FILE_MISSING", REC_B_ID: "SECTION_MISSING", REC_C_ID: "MALFORMED"})
+            self.assertEqual(index.evidence_paths(), ["records/ab/lens-ab0000000002/evidence.json"])
+            self.assertNotIn("performance", index.get_record(REC_B_ID)["record"])
             self.assertEqual(index.resolve_source(record_b["performance"][0]["source"])["status"], "SECTION_MISSING")
             self.assertEqual({f["code"] for f in index.findings()},
                              {"EVIDENCE_FILE_MISSING", "EVIDENCE_SECTION_MISSING", "EVIDENCE_MALFORMED"})
@@ -601,54 +638,41 @@ class SyntheticFindingTests(unittest.TestCase):
         def no_sha(record):
             del record["performance"][0]["source"]["sha256"]
 
-        self.corpus.add("rec-a", mutate=no_section)
-        self.corpus.add("rec-b", mutate=no_sha)
-        self.corpus.add("rec-c")
+        self.corpus.add(REC_A_ID, mutate=no_section)
+        self.corpus.add(REC_B_ID, mutate=no_sha)
+        self.corpus.add(REC_C_ID)
         strict = self.findings()
-        self.assert_finding(strict, "error", "EVIDENCE_MALFORMED", "performance[0].source.section", "rec-a")
-        self.assert_finding(strict, "error", "EVIDENCE_MALFORMED", "performance[0].source.sha256", "rec-b")
-        self.assertNotIn("rec-c", {f.record_id for f in strict})  # native_project is not a source
+        self.assert_finding(strict, "error", "EVIDENCE_MALFORMED", "performance[0].source.section", REC_A_ID)
+        self.assert_finding(strict, "error", "EVIDENCE_MALFORMED", "performance[0].source.sha256", REC_B_ID)
+        self.assertNotIn(REC_C_ID, {f.record_id for f in strict})  # native_project is not a source
         out = Path(self._tmp.name) / "index.sqlite"
         with self.assertRaises(LensError) as ctx:
             build_index(self.root, out)
         self.assertEqual(ctx.exception.code, "BUILD_FAILED")
         allowed = self.findings(allow=True)
-        self.assert_finding(allowed, "warning", "EVIDENCE_MALFORMED", "performance[0].source.section", "rec-a")
+        self.assert_finding(allowed, "warning", "EVIDENCE_MALFORMED", "performance[0].source.section", REC_A_ID)
         build_index(self.root, out, allow_unresolved_evidence=True)
         with Index.open(out) as index:
-            refs = [ref for row in index.iter_records() if row["record_id"] == "rec-a"
+            refs = [ref for row in index.iter_records() if row["record_id"] == REC_A_ID
                     for ref in index.evidence_refs(row["record_pk"]) if ref["field"] == "performance[0].source"]
             self.assertEqual([ref["status"] for ref in refs], ["MALFORMED"])
 
-    def test_license_notice_path_not_a_string_is_missing_not_escape(self):
-        for index, bad in enumerate((None, 5, "")):
-            self.corpus.add(f"rec-{index}", mutate=lambda r, bad=bad: r["collection"].update(
-                license={"spdx": "MIT", "notice_path": bad}))
-        strict = self.findings()
-        self.assertNotIn("PROJECT_PATH_ESCAPES", {f.code for f in strict})
-        for index in range(3):
-            self.assert_finding(strict, "error", "LICENSE_NOTICE_MISSING", "collection.license.notice_path",
-                                f"rec-{index}")
-        allowed = self.findings(allow=True)
-        self.assertEqual({(f.severity, f.code) for f in allowed}, {("warning", "LICENSE_NOTICE_MISSING")})
-        result = build_index(self.root, Path(self._tmp.name) / "index.sqlite", allow_unresolved_evidence=True)
-        self.assertEqual(result.records, 3)
-        # An absolute path is still an escape, never downgraded.
-        self.corpus.add("rec-abs", mutate=lambda r: r["collection"].update(license={"notice_path": "/etc/x"}))
-        self.assert_finding(self.findings(allow=True), "error", "PROJECT_PATH_ESCAPES",
-                            "collection.license.notice_path", "rec-abs")
-
-    def test_license_notice(self):
-        def notice(record):
-            record["collection"]["license"] = {"spdx": "MIT", "notice_path": "LICENSE",
-                                               "copyright": "Copyright (c) 2026 Someone Else"}
-
-        self.corpus.add("rec-a", mutate=notice)
-        self.corpus.add("rec-b", mutate=lambda r: r["collection"].update(
-            license={"notice_path": "licenses/NOPE.txt", "copyright": "x"}))
-        findings = self.findings()
-        self.assert_finding(findings, "error", "LICENSE_NOTICE_MISMATCH", "collection.license.copyright", "rec-a")
-        self.assert_finding(findings, "error", "LICENSE_NOTICE_MISSING", "collection.license.notice_path", "rec-b")
+    def test_original_source_sidecar_is_required_and_checked(self):
+        record_id = REC_A_ID
+        self.corpus.add(record_id)
+        sidecar = self.root / "maintenance" / "provenance" / record_id[5:7] / f"{record_id}.json"
+        valid_bytes = sidecar.read_bytes()
+        for data in (None, {"type": "self_built"}, {"type": "self_built", "reference": "Test author",
+                                                   "intermediate_url": "https://example.invalid/"}):
+            with self.subTest(data=data):
+                if data is None:
+                    sidecar.unlink()
+                else:
+                    _write_json(sidecar, data)
+                findings = self.findings()
+                self.assertTrue(any(f.severity == "error" for f in findings), findings)
+                sidecar.write_bytes(valid_bytes)
+        self.assertEqual(self.findings(), [])
 
     def test_configurations(self):
         project = minimal_project([{"configuration_id": "Wide", "label": "wide end"},
@@ -669,7 +693,7 @@ class SyntheticFindingTests(unittest.TestCase):
                                 "band_facets": ["near_infrared"]}
             record["configurations"] = [wide, tele]
 
-        record = self.corpus.add("zoom", project=project, mutate=two_configurations)
+        record = self.corpus.add(ZOOM_ID, project=project, mutate=two_configurations)
         corpus = load_corpus(self.root)
         self.assertEqual([f.to_dict() for f in corpus.findings], [])
         [normalized] = corpus.records
@@ -688,7 +712,7 @@ class SyntheticFindingTests(unittest.TestCase):
         result = build_index(self.root, out)
         self.assertEqual((result.records, result.configurations), (1, 2))
         with Index.open(out) as index:
-            rec = index.get_record("zoom")
+            rec = index.get_record(ZOOM_ID)
             configs = index.configurations(rec["record_pk"])
             self.assertEqual([c["configuration_id"] for c in configs], ["Wide", "Tele"])
             self.assertEqual(index.configuration(rec["record_pk"], "Tele")["label"], "tele end")
@@ -708,12 +732,12 @@ class SyntheticFindingTests(unittest.TestCase):
                              ["configurations[0].performance[0].source", "configurations[1].performance[0].source"])
 
     def test_configuration_errors(self):
-        self.corpus.add("unmapped", project=minimal_project([{"configuration_id": "A"}, {"configuration_id": "B"}]))
-        self.corpus.add("single", project=minimal_project([{"configuration_id": "Only", "label": "the one"}]))
-        self.corpus.add("invalid", project=minimal_project([{"configuration_id": "con"}, {"configuration_id": "X"},
+        self.corpus.add(UNMAPPED_ID, project=minimal_project([{"configuration_id": "A"}, {"configuration_id": "B"}]))
+        self.corpus.add(SINGLE_ID, project=minimal_project([{"configuration_id": "Only", "label": "the one"}]))
+        self.corpus.add(INVALID_ID, project=minimal_project([{"configuration_id": "con"}, {"configuration_id": "X"},
                                                             {"configuration_id": "x"}, {"configuration_id": "9a"}]))
-        self.corpus.add("old", mutate=lambda r: r.update(configurations=[{"configuration_id": "A"}]))
-        self.corpus.add("count", mutate=lambda r: r["design"].update(configuration_count=2))
+        self.corpus.add(OLD_ID, mutate=lambda r: r.update(configurations=[{"configuration_id": "A"}]))
+        self.corpus.add(COUNT_ID, mutate=lambda r: r["design"].update(configuration_count=2))
 
         def unknown(record):
             record["record_schema_version"] = "1.1"
@@ -730,45 +754,47 @@ class SyntheticFindingTests(unittest.TestCase):
             record["design"]["configuration_count"] = 1
             record["configurations"] = [{"configuration_id": "A"}]
 
-        self.corpus.add("unknown", mutate=unknown)
-        self.corpus.add("inherits", project=minimal_project([{"configuration_id": "A"}]), mutate=inherits)
+        self.corpus.add(UNKNOWN_ID, mutate=unknown)
+        self.corpus.add(INHERITS_ID, project=minimal_project([{"configuration_id": "A"}]), mutate=inherits)
         corpus = load_corpus(self.root)
         findings = corpus.findings
-        self.assert_finding(findings, "error", "CONFIGURATION_UNMAPPED", "configurations", "unmapped")
-        self.assert_finding(findings, "error", "INVALID_FIELD", "configurations", "old")
-        self.assert_finding(findings, "error", "CONFIGURATION_COUNT_MISMATCH", "design.configuration_count", "count")
+        self.assert_finding(findings, "error", "CONFIGURATION_UNMAPPED", "configurations", UNMAPPED_ID)
+        self.assert_finding(findings, "error", "INVALID_FIELD", "configurations", OLD_ID)
+        self.assert_finding(findings, "error", "CONFIGURATION_COUNT_MISMATCH", "design.configuration_count", COUNT_ID)
         invalid = self.assert_finding(findings, "error", "PROJECT_CONFIGURATION_INVALID",
-                                      "configurations[0].configuration_id", "invalid")
-        self.assertEqual(invalid[0].file, "records/synth/invalid/project.json")
+                                      "configurations[0].configuration_id", INVALID_ID)
+        self.assertEqual(invalid[0].file, "records/ab/lens-ab000000000e/project.json")
         self.assert_finding(findings, "error", "PROJECT_CONFIGURATION_INVALID", "configurations[2].configuration_id")
         self.assert_finding(findings, "error", "PROJECT_CONFIGURATION_INVALID", "configurations[3].configuration_id")
-        self.assert_finding(findings, "error", "CONFIGURATION_UNKNOWN", "configurations[0].configuration_id", "unknown")
+        self.assert_finding(findings, "error", "CONFIGURATION_UNKNOWN", "configurations[0].configuration_id", UNKNOWN_ID)
         self.assert_finding(findings, "error", "DUPLICATE_CONFIGURATION_ID", "configurations[1].configuration_id")
-        self.assert_finding(findings, "error", "INVALID_FIELD", "configurations[0].zoom_ratio", "unknown")
-        inherited = [f for f in findings if f.record_id == "inherits" and f.code == "INVALID_FIELD"]
+        self.assert_finding(findings, "error", "INVALID_FIELD", "configurations[0].zoom_ratio", UNKNOWN_ID)
+        inherited = [f for f in findings if f.record_id == INHERITS_ID and f.code == "INVALID_FIELD"]
         self.assertEqual({f.field for f in inherited}, {"configurations"})
         self.assertEqual(len(inherited), 5)
-        self.assertNotIn("single", {f.record_id for f in findings})
-        single = next(r for r in corpus.records if r.record_id == "single")
+        self.assertNotIn(SINGLE_ID, {f.record_id for f in findings})
+        single = next(r for r in corpus.records if r.record_id == SINGLE_ID)
         self.assertEqual((single.views[0].configuration_id, single.views[0].native, single.views[0].label),
                          ("Only", True, "the one"))
 
     def test_batch_manifest_and_vocabulary_warnings(self):
-        self.corpus.add("rec-a", mutate=lambda r: r["design"].update(lens_type="kaleidoscope",
+        self.corpus.add(REC_A_ID, mutate=lambda r: r["design"].update(lens_type="kaleidoscope",
                                                                      structure_tags=["Fancy Layout"]))
-        self.corpus.add("rec-b")
-        manifest = {"collection": {"collection_id": "synth"}, "accepted_record_ids": ["rec-a", "rec-gone"]}
-        _write_json(self.root / "records/synth/batch-synth-1.json", manifest)
+        self.corpus.add(REC_B_ID)
+        manifest = {"accepted_record_ids": [REC_A_ID, REC_GONE_ID, REC_A_ID],
+                    "counts": {"inputs": 3, "accepted": 3, "deferred": 0, "conversion_failed": 0}}
+        _write_json(self.root / "maintenance/manifests/intake-0001.json", manifest)
         corpus = load_corpus(self.root)
         findings = corpus.findings
-        self.assert_finding(findings, "error", "BATCH_MANIFEST_MISMATCH", "accepted_record_ids[1]", "rec-gone",
-                            file="records/synth/batch-synth-1.json")
-        self.assert_finding(findings, "warning", "BATCH_MANIFEST_MISMATCH", "record_id", "rec-b")
-        self.assert_finding(findings, "warning", "UNKNOWN_TERM", "design.lens_type", "rec-a")
-        self.assert_finding(findings, "warning", "UNKNOWN_TERM", "design.structure_tags[0]", "rec-a")
-        rec_a = next(r for r in corpus.records if r.record_id == "rec-a")
+        self.assert_finding(findings, "error", "BATCH_MANIFEST_MISMATCH", "accepted_record_ids[1]", REC_GONE_ID,
+                            file="maintenance/manifests/intake-0001.json")
+        self.assert_finding(findings, "error", "BATCH_MANIFEST_MISMATCH", "accepted_record_ids[2]", REC_A_ID)
+        self.assertFalse(any(f.record_id == REC_B_ID for f in findings))
+        self.assert_finding(findings, "warning", "UNKNOWN_TERM", "design.lens_type", REC_A_ID)
+        self.assert_finding(findings, "warning", "UNKNOWN_TERM", "design.structure_tags[0]", REC_A_ID)
+        rec_a = next(r for r in corpus.records if r.record_id == REC_A_ID)
         values = {(v.facet, v.value) for v in rec_a.record_facets}
-        self.assertIn(("source_lens_type", "kaleidoscope"), values)
+        self.assertNotIn("source_lens_type", {name for name, _ in values})
         self.assertIn(("structure", "fancy_layout"), values)
         self.assertNotIn("design_type", {v.facet for v in rec_a.record_facets})
 
@@ -782,8 +808,8 @@ class BuildMechanicsTests(unittest.TestCase):
         self.tmp = Path(self._tmp.name)
         self.root = self.tmp / "corpus"
         self.corpus = SynthCorpus(self.root)
-        self.corpus.add("rec-a")
-        self.corpus.add("rec-b", crlf=True)
+        self.corpus.add(REC_A_ID)
+        self.corpus.add(REC_B_ID, crlf=True)
 
     def tearDown(self):
         self._tmp.cleanup()
@@ -792,7 +818,7 @@ class BuildMechanicsTests(unittest.TestCase):
         out = self.tmp / "out" / "index.sqlite"
         first = build_index(self.root, out)
         before = out.read_bytes()
-        broken = self.corpus.record_dir("synth", "rec-a") / "record.json"
+        broken = self.corpus.record_dir(REC_A_ID) / "record.json"
         broken.write_text("{ not json", encoding="utf-8")
         with self.assertRaises(LensError) as ctx:
             build_index(self.root, out)
@@ -800,7 +826,7 @@ class BuildMechanicsTests(unittest.TestCase):
         self.assertEqual(error.code, "BUILD_FAILED")
         self.assertEqual(error.details["errors"], 1)
         self.assertEqual(error.details["findings"][0]["code"], "MALFORMED_JSON")
-        self.assertEqual(error.details["findings"][0]["file"], "records/synth/rec-a/record.json")
+        self.assertEqual(error.details["findings"][0]["file"], "records/ab/lens-ab0000000001/record.json")
         self.assertEqual(out.read_bytes(), before)
         self.assertEqual(sorted(p.name for p in out.parent.iterdir()), ["index.sqlite"])
         with Index.open(out) as index:
@@ -810,7 +836,7 @@ class BuildMechanicsTests(unittest.TestCase):
         out = self.tmp / "index.sqlite"
         build_index(self.root, out)
         before = out.read_bytes()
-        self.corpus.add("rec-c")
+        self.corpus.add(REC_C_ID)
         with mock.patch.object(build_module.os, "replace", side_effect=PermissionError(13, "in use")):
             with self.assertRaises(LensError) as ctx:
                 build_index(self.root, out)
@@ -850,7 +876,7 @@ class BuildMechanicsTests(unittest.TestCase):
 
         allow = build_index(self.root, self.tmp / "c.sqlite", allow_unresolved_evidence=True)
         self.assertNotEqual(allow.snapshot_id, result_a.snapshot_id)
-        self.corpus.add("rec-c")
+        self.corpus.add(REC_C_ID)
         grown = build_index(self.root, first)
         self.assertNotEqual(grown.snapshot_id, result_a.snapshot_id)
         self.assertEqual(grown.records, 3)
@@ -925,7 +951,7 @@ class StoreTests(unittest.TestCase):
         self.assertEqual(self.result.warnings, len(self.index.findings()))
         meta = self.index.meta()
         self.assertEqual(meta["snapshot_id"], self.result.snapshot_id)
-        self.assertEqual(meta["index_schema_version"], "2")
+        self.assertEqual(meta["index_schema_version"], "3")
         self.assertEqual(meta["builder"], f"os-optics-lens {__version__}")
         self.assertEqual(int(meta["fact_count"]), self.result.facts)
         self.assertEqual((self.index.record_count, self.index.configuration_count), (records, configurations))
@@ -942,7 +968,7 @@ class StoreTests(unittest.TestCase):
         record = self.index.get_record(P2B)
         self.assertEqual((record["revision"], record["record"]["record_id"]), (P2B_REVISION, P2B))
         with self.assertRaises(LensError) as ctx:
-            self.index.get_record("yutong-2025-mirrorless-18")
+            self.index.get_record("lens-6d2d03b5ab3")
         self.assertEqual((ctx.exception.code, ctx.exception.exit_code), ("RECORD_NOT_FOUND", 3))
         self.assertIn(P2B, ctx.exception.details["did_you_mean"])
         with self.assertRaises(LensError) as ctx:
@@ -992,7 +1018,7 @@ class StoreTests(unittest.TestCase):
                    for view in views for tag in view.get("spectrum", {}).get("band_facets", [])}
         self.assertEqual(bands, sorted(carried))
         self.assertEqual({row["value"] for row in band if row["config_pk"] == config["config_pk"]}, {"visible"})
-        self.assertIn("lenslibrary", self.index.facet_values("collection"))
+        self.assertEqual(self.index.facet_values("collection"), [])
 
     def test_evidence_resolution(self):
         record = self.index.get_record(P2B)
@@ -1013,7 +1039,7 @@ class StoreTests(unittest.TestCase):
             "MISSING": None,
             "MALFORMED": dict(source, sha256="xyz"),
             "PATH_ESCAPES": dict(source, path="../evidence.json"),
-            "FILE_MISSING": dict(source, path="records/yutong-cup/missing-evidence.json"),
+            "FILE_MISSING": dict(source, path="records/01/missing-evidence.json"),
             "HASH_MISMATCH": dict(source, sha256="0" * 64),
             "SECTION_MISSING": dict(source, section="no_such_section"),
         }
@@ -1033,7 +1059,8 @@ class StoreTests(unittest.TestCase):
             self.assertEqual((meta["sha256"], meta["size_bytes"]), (digest, len(content)))
         licenses = self.index.licenses()
         self.assertIn("LICENSE", licenses)
-        self.assertIn("licenses/LensLibrary-MIT.txt", licenses)
+        self.assertTrue(set(path.relative_to(ROOT).as_posix() for path in (ROOT / "licenses").glob("*.txt"))
+                        <= licenses.keys())
         self.assertTrue(all(item["severity"] == "warning" for item in self.index.findings()))
 
 
@@ -1042,7 +1069,7 @@ class IndexResolutionTests(unittest.TestCase):
         self._tmp = tempfile.TemporaryDirectory()
         self.tmp = Path(self._tmp.name)
         corpus = SynthCorpus(self.tmp / "corpus")
-        corpus.add("rec-a")
+        corpus.add(REC_A_ID)
         self.path = self.tmp / "index.sqlite"
         self.snapshot = build_index(corpus.root, self.path).snapshot_id
 

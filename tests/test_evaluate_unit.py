@@ -24,11 +24,11 @@ except ImportError:  # running without PYTHONPATH=src
     sys.path.insert(0, str(ROOT / "src"))
     from os_optics_lens import evaluate as ev
 
-_spec = importlib.util.spec_from_file_location("_yutong_reference", ROOT / "tests/test_yutong_acceptance.py")
+_spec = importlib.util.spec_from_file_location("_mirrorless_reference", ROOT / "tests/test_mirrorless_acceptance.py")
 reference = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(reference)
 
-CASE = json.loads((ROOT / "acceptance/yutong-2025-mirrorless-problem-2.json").read_text(encoding="utf-8"))
+CASE = json.loads((ROOT / "acceptance/mirrorless-18mm.json").read_text(encoding="utf-8"))
 CONSTRAINTS = {item["id"]: item for item in CASE["constraints"]}
 RECORD_PATHS = sorted(ROOT.glob("records/*/*/record.json"))
 
@@ -85,8 +85,8 @@ CTX = ev.EvalContext(
     resolve_source=resolve_source,
 )
 
-P2B = load_record("yutong-2025-mirrorless-18-p2b")
-SONNAR = load_record("portrait-85-sonnar-eight")
+P2B = load_record("lens-6d2d03b5ab3c")
+SONNAR = load_record("lens-771b7ff7eac9")
 
 EXPECTED_REASONS = {
     "rear_focal_point_cannot_replace_sensor_distance": "CONDITIONS_DIFFER",
@@ -110,7 +110,7 @@ EXPECTED_REASONS = {
 
 
 def mutate(record: dict, case: dict) -> dict:
-    """Apply a counterexample exactly as tests/test_yutong_acceptance.py does."""
+    """Apply a counterexample exactly as tests/test_mirrorless_acceptance.py does."""
     record = copy.deepcopy(record)
     constraint = CONSTRAINTS[case["constraint"]]
     scope_path = constraint["scope"]
@@ -137,7 +137,7 @@ def run(record: dict, constraint: dict, **kwargs) -> dict:
     return ev.evaluate_constraint(as_view(record), constraint, CTX, **kwargs)
 
 
-class YutongFixture(unittest.TestCase):
+class MirrorlessFixture(unittest.TestCase):
     def test_all_constraints_match_on_p2b(self):
         result = ev.evaluate_configuration(as_view(P2B), CASE["constraints"], CTX, detail=True)
         self.assertEqual(result["outcome"], "MATCH")
@@ -230,7 +230,7 @@ class YutongFixture(unittest.TestCase):
 
 class StopGates(unittest.TestCase):
     def test_eligible_but_not_satisfying_record(self):
-        record = load_record("lenslibrary-1792917")
+        record = load_record("lens-2fd04ee9c066")
         within = run(record, {"id": "w", "fact": "aperture.working_f_number", "op": "lte", "value": 5})
         self.assertEqual((within["outcome"], within["reason"]), ("UNCONFIRMED", "STOP_MATCH_NOT_SUPPORTED"))
         self.assertEqual(within["details"]["state"], "STOP_BLOCKING")
@@ -240,7 +240,7 @@ class StopGates(unittest.TestCase):
         self.assertAlmostEqual(beyond["shortfalls"][0]["shortfall"], 0.511507, places=9)
 
     def test_paraxial_working_convention_record(self):
-        record = load_record("lenslibrary-6744570a")
+        record = load_record("lens-4b0f1b325f72")
         declared = run(record, {"fact": "aperture.paraxial_working_f_number", "op": "lte", "value": 4})
         self.assertEqual(declared["reason"], "STOP_MATCH_NOT_SUPPORTED")
         self.assertEqual(declared["id"], "c0")
@@ -251,7 +251,7 @@ class StopGates(unittest.TestCase):
         self.assertNotIn("aperture.property_list_comparison", names)
 
     def test_nonblocking_stop_is_not_eligible(self):
-        record = load_record("lenslibrary-7821720c")
+        record = load_record("lens-1509bddc863d")
         for constraint in (
             {"id": "n", "fact": "aperture.image_space_f_number", "op": "lte", "value": 3},
             {"id": "d", "fact": "aperture.entrance_pupil_diameter_mm", "op": "gte", "value": 0.4},
@@ -271,7 +271,7 @@ class StopGates(unittest.TestCase):
     def test_path_guard_stop_prefix(self):
         guard = {"id": "b", "scope": ["aperture"],
                  "predicates": [{"path": "working_f_number.value", "op": "lte", "value": 3}]}
-        record = load_record("lenslibrary-7821720c")
+        record = load_record("lens-1509bddc863d")
         self.assertEqual(reference.evaluate(record, guard), "MATCH")
         result = run(record, guard)
         self.assertEqual((result["outcome"], result["reason"]), ("UNCONFIRMED", "STOP_NOT_ELIGIBLE"))
@@ -773,10 +773,10 @@ class TargetsAndPreferences(unittest.TestCase):
         with self.assertRaises(ev.RequestError):
             ev.target_value(view, {"fact": "performance.distortion_range", "target": 0}, CTX)
         # Eligibility only: an eligible record whose stop cannot support a match still ranks.
-        value, reason, _ = ev.target_value(as_view(load_record("lenslibrary-1792917")),
+        value, reason, _ = ev.target_value(as_view(load_record("lens-2fd04ee9c066")),
                                            {"fact": "aperture.working_f_number", "target": 4}, CTX)
         self.assertEqual((value, reason), (4.511507, None))
-        self.assertEqual(ev.target_value(as_view(load_record("lenslibrary-7821720c")),
+        self.assertEqual(ev.target_value(as_view(load_record("lens-1509bddc863d")),
                                          {"fact": "aperture.working_f_number", "target": 4}, CTX)[1],
                          "STOP_NOT_ELIGIBLE")
 

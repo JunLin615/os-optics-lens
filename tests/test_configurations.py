@@ -35,6 +35,16 @@ EFL = "first_order.effective_focal_length_mm"
 HALF_FIELD = "field.half_field_deg"
 
 
+ZOOM_ID = "lens-ab0000000001"
+PRIME_ID = "lens-ab0000000002"
+PLAIN_ID = "lens-ab0000000003"
+FOCUS_ID = "lens-ab0000000004"
+INVALID_ID = "lens-ab0000000005"
+UNMAPPED_ID = "lens-ab0000000006"
+UNKNOWN_ID = "lens-ab0000000007"
+INHERITS_ID = "lens-ab0000000008"
+
+
 def two_configurations(record: dict) -> None:
     """Wide: EFL 50 mm, half field 23 deg. Tele: EFL 100 mm, half field 12 deg."""
     record["record_schema_version"] = "1.1"
@@ -59,9 +69,9 @@ class ConfigurationSearch(unittest.TestCase):
         corpus = helpers.SynthCorpus(root)
         project = helpers.minimal_project([{"configuration_id": "Wide", "label": "wide end"},
                                            {"configuration_id": "Tele"}])
-        corpus.add("zoom", project=project, mutate=two_configurations)
-        corpus.add("prime", project=helpers.minimal_project([{"configuration_id": "Only", "label": "the one"}]))
-        corpus.add("plain")
+        corpus.add(ZOOM_ID, project=project, mutate=two_configurations)
+        corpus.add(PRIME_ID, project=helpers.minimal_project([{"configuration_id": "Only", "label": "the one"}]))
+        corpus.add(PLAIN_ID)
         cls.index_path = Path(cls._tmp.name) / "index.sqlite"
         result = build_index(root, cls.index_path)
         assert (result.records, result.configurations) == (3, 4), result.to_dict()
@@ -73,7 +83,7 @@ class ConfigurationSearch(unittest.TestCase):
         cls._tmp.cleanup()
 
     def search(self, constraints: list[dict], **extra) -> dict:
-        request = {"mode": "specification", "filters": {"record_ids": ["zoom"]}, "constraints": constraints,
+        request = {"mode": "specification", "filters": {"record_ids": [ZOOM_ID]}, "constraints": constraints,
                    "include": ALL, **extra}
         [candidate] = query.search(self.index, request)["result"]["candidates"]
         return candidate
@@ -89,7 +99,7 @@ class ConfigurationSearch(unittest.TestCase):
         self.assertEqual(len(others), 1)
         self.assertEqual({candidate["configuration_id"], others[0]["configuration_id"]}, {"Wide", "Tele"})
         self.assertEqual(others[0]["outcome"], "DOES_NOT_MATCH")
-        default = query.search(self.index, {"mode": "specification", "filters": {"record_ids": ["zoom"]},
+        default = query.search(self.index, {"mode": "specification", "filters": {"record_ids": [ZOOM_ID]},
                                             "constraints": constraints})
         self.assertEqual(default["result"]["candidates"], [])
 
@@ -125,35 +135,35 @@ class ConfigurationSearch(unittest.TestCase):
                                    "counts": {"MATCH": 0, "UNCONFIRMED": 0, "DOES_NOT_MATCH": 2}}])
 
     def test_starting_point_picks_nearest_configuration(self) -> None:
-        response = query.search(self.index, {"mode": "starting_point", "filters": {"record_ids": ["zoom"]},
+        response = query.search(self.index, {"mode": "starting_point", "filters": {"record_ids": [ZOOM_ID]},
                                              "targets": [{"fact": EFL, "target": 95, "tolerance": 5}]})
         [candidate] = response["result"]["candidates"]
         self.assertEqual(candidate["configuration_id"], "Tele")
         self.assertAlmostEqual(candidate["shortfalls"][0]["deviation"], 5.0)
 
     def test_single_native_configuration_and_project_as_written(self) -> None:
-        response = query.search(self.index, {"mode": "specification", "filters": {"record_ids": ["prime", "plain"]},
+        response = query.search(self.index, {"mode": "specification", "filters": {"record_ids": [PRIME_ID, PLAIN_ID]},
                                              "constraints": [{"fact": EFL, "op": "lte", "value": 60}]})
         ids = {c["record_id"]: c["configuration_id"] for c in response["result"]["candidates"]}
-        self.assertEqual(ids, {"prime": "Only", "plain": None})
-        inspected = query.inspect(self.index, "prime")["result"]
+        self.assertEqual(ids, {PRIME_ID: "Only", PLAIN_ID: None})
+        inspected = query.inspect(self.index, PRIME_ID)["result"]
         self.assertEqual(inspected["configurations"][0]["configuration_id"], "Only")
         self.assertIs(inspected["configurations"][0]["native"], True)
 
     def test_compare_and_inspect_by_configuration(self) -> None:
-        rows = query.compare(self.index, ["zoom@Wide", "zoom@Tele"], fields=[EFL])["result"]["rows"]
+        rows = query.compare(self.index, [f"{ZOOM_ID}@Wide", f"{ZOOM_ID}@Tele"], fields=[EFL])["result"]["rows"]
         self.assertEqual([v["value"] for v in rows[0]["values"]], [50.0, 100.0])
         # Distinctness is checked on the resolved configuration: `zoom` is `zoom@Wide`.
         with self.assertRaises(LensError) as caught:
-            query.compare(self.index, ["zoom@Wide", "zoom"], fields=[EFL])
+            query.compare(self.index, [f"{ZOOM_ID}@Wide", ZOOM_ID], fields=[EFL])
         self.assertEqual((caught.exception.code, caught.exception.details["pointer"]), ("INVALID_REQUEST", "/refs/1"))
-        inspected = query.inspect(self.index, "zoom", configuration="Tele", fields=[EFL])["result"]
+        inspected = query.inspect(self.index, ZOOM_ID, configuration="Tele", fields=[EFL])["result"]
         self.assertEqual(inspected["configuration"]["configuration_id"], "Tele")
         self.assertEqual(inspected["fields"][EFL]["value"]["value"], 100.0)
         with self.assertRaises(LensError) as caught:
-            query.inspect(self.index, "zoom", configuration="Mid")
+            query.inspect(self.index, ZOOM_ID, configuration="Mid")
         self.assertEqual(caught.exception.code, "CONFIGURATION_NOT_FOUND")
-        project = query.project_metadata(self.index, "zoom")
+        project = query.project_metadata(self.index, ZOOM_ID)
         self.assertEqual(project["native_configuration_ids"], ["Wide", "Tele"])
 
 
@@ -176,14 +186,14 @@ class PerConfigurationConjugate(unittest.TestCase):
         root = Path(cls._tmp.name) / "corpus"
         corpus = helpers.SynthCorpus(root)
         project = helpers.minimal_project([{"configuration_id": "Infinity"}, {"configuration_id": "Focus1m"}])
-        cls.record = corpus.add("focus", project=project, mutate=focus_configurations)
+        cls.record = corpus.add(FOCUS_ID, project=project, mutate=focus_configurations)
         if "conjugate" in cls.record["design"]:
             raise RuntimeError("the synthetic record must state conjugate only per configuration")
         index_path = Path(cls._tmp.name) / "index.sqlite"
         build_index(root, index_path)
         cls.index = open_index(index_path)
-        spec = importlib.util.spec_from_file_location("_yutong_reference_conjugate",
-                                                      ROOT / "tests/test_yutong_acceptance.py")
+        spec = importlib.util.spec_from_file_location("_mirrorless_reference_conjugate",
+                                                      ROOT / "tests/test_mirrorless_acceptance.py")
         cls.reference = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(cls.reference)
 
@@ -194,7 +204,7 @@ class PerConfigurationConjugate(unittest.TestCase):
 
     def outcomes(self, value: str) -> dict:
         """Production outcome per configuration for `design.conjugate eq value`."""
-        request = {"mode": "specification", "filters": {"record_ids": ["focus"]}, "include": ALL,
+        request = {"mode": "specification", "filters": {"record_ids": [FOCUS_ID]}, "include": ALL,
                    "constraints": [{"id": "conjugate", "fact": self.CONJUGATE, "op": "eq", "value": value}]}
         [candidate] = query.search(self.index, request)["result"]["candidates"]
         produced = {candidate["configuration_id"]: candidate["outcome"]}
@@ -206,13 +216,13 @@ class PerConfigurationConjugate(unittest.TestCase):
         self.assertEqual({cid: view["design"].get("conjugate") for cid, view in views.items()},
                          {"Infinity": "INFINITE_TO_FINITE", "Focus1m": "FINITE_TO_FINITE"})
         for cid, expected in (("Infinity", "INFINITE_TO_FINITE"), ("Focus1m", "FINITE_TO_FINITE")):
-            inspected = query.inspect(self.index, "focus", configuration=cid, fields=[self.CONJUGATE])["result"]
+            inspected = query.inspect(self.index, FOCUS_ID, configuration=cid, fields=[self.CONJUGATE])["result"]
             self.assertEqual(inspected["design"]["conjugate"], expected)
             self.assertEqual(inspected["fields"][self.CONJUGATE]["value"], expected)
-        rows = query.compare(self.index, ["focus@Infinity", "focus@Focus1m"], fields=[self.CONJUGATE])["result"]["rows"]
+        rows = query.compare(self.index, [f"{FOCUS_ID}@Infinity", f"{FOCUS_ID}@Focus1m"], fields=[self.CONJUGATE])["result"]["rows"]
         self.assertEqual([v["value"] for v in rows[0]["values"]], ["INFINITE_TO_FINITE", "FINITE_TO_FINITE"])
         response = query.search(self.index, {"mode": "starting_point", "filters": {
-            "record_ids": ["focus"], "facets": {"conjugate": ["finite_to_finite"]}},
+            "record_ids": [FOCUS_ID], "facets": {"conjugate": ["finite_to_finite"]}},
             "targets": [{"fact": EFL, "target": 50, "tolerance": 60}]})
         self.assertEqual([c["configuration_id"] for c in response["result"]["candidates"]], ["Focus1m"])
 
@@ -235,28 +245,28 @@ class ConfigurationBuildErrors(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "corpus"
             corpus = helpers.SynthCorpus(root)
-            corpus.add("unmapped", project=helpers.minimal_project([{"configuration_id": "A"},
+            corpus.add(UNMAPPED_ID, project=helpers.minimal_project([{"configuration_id": "A"},
                                                                    {"configuration_id": "B"}]))
 
             def unknown(record: dict) -> None:
                 two_configurations(record)
                 record["configurations"][1]["configuration_id"] = "Ghost"
 
-            corpus.add("unknown", project=helpers.minimal_project([{"configuration_id": "Wide"},
+            corpus.add(UNKNOWN_ID, project=helpers.minimal_project([{"configuration_id": "Wide"},
                                                                   {"configuration_id": "Tele"}]), mutate=unknown)
-            corpus.add("invalid", project=helpers.minimal_project([{"configuration_id": "nul"}]))
+            corpus.add(INVALID_ID, project=helpers.minimal_project([{"configuration_id": "nul"}]))
 
             def inherits(record: dict) -> None:
                 record["record_schema_version"] = "1.1"
                 record["configurations"] = [{"configuration_id": "A"}]
 
-            corpus.add("inherits", project=helpers.minimal_project([{"configuration_id": "A"}]), mutate=inherits)
+            corpus.add(INHERITS_ID, project=helpers.minimal_project([{"configuration_id": "A"}]), mutate=inherits)
             with self.assertRaises(LensError) as caught:
                 build_index(root, Path(tmp) / "index.sqlite")
             self.assertEqual(caught.exception.code, "BUILD_FAILED")
             found = {(f["code"], f["record_id"]) for f in caught.exception.details["findings"]}
-            for expected in (("CONFIGURATION_UNMAPPED", "unmapped"), ("CONFIGURATION_UNKNOWN", "unknown"),
-                             ("PROJECT_CONFIGURATION_INVALID", "invalid"), ("INVALID_FIELD", "inherits")):
+            for expected in (("CONFIGURATION_UNMAPPED", UNMAPPED_ID), ("CONFIGURATION_UNKNOWN", UNKNOWN_ID),
+                             ("PROJECT_CONFIGURATION_INVALID", INVALID_ID), ("INVALID_FIELD", INHERITS_ID)):
                 self.assertIn(expected, found)
             self.assertFalse((Path(tmp) / "index.sqlite").exists())
 

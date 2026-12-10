@@ -1,4 +1,4 @@
-"""Check the Yutong query contract against the P2b record."""
+"""Check the mirrorless lens query contract against the P2b record."""
 
 import copy
 import hashlib
@@ -10,10 +10,10 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CASE = json.loads((ROOT / "acceptance/yutong-2025-mirrorless-problem-2.json").read_text(encoding="utf-8"))
+CASE = json.loads((ROOT / "acceptance/mirrorless-18mm.json").read_text(encoding="utf-8"))
 RECORD_PATH = ROOT / CASE["record"]["path"]
 RECORD = json.loads(RECORD_PATH.read_text(encoding="utf-8"))
-SONNAR_PATH = ROOT / "records/opensci-design-studies/portrait-85-sonnar-eight/record.json"
+SONNAR_PATH = ROOT / "records/77/lens-771b7ff7eac9/record.json"
 CAMERA_RECORDS = (RECORD, json.loads(SONNAR_PATH.read_text(encoding="utf-8")))
 
 MATCH = "MATCH"
@@ -134,7 +134,7 @@ def evaluate(record, constraint):
     return MATCH
 
 
-class YutongAcceptance(unittest.TestCase):
+class MirrorlessAcceptance(unittest.TestCase):
     def test_optical_requirements_and_evidence(self):
         self.assertEqual(RECORD["record_id"], CASE["record"]["id"])
         self.assertEqual(RECORD["record_revision"], CASE["record"]["revision"])
@@ -247,20 +247,16 @@ class YutongAcceptance(unittest.TestCase):
         )
         self.assertTrue(all(fact["source"] == facts[0]["source"] for fact in facts))
 
-    def test_contributed_licenses_and_review_extracts(self):
+    def test_supporting_extracts_match_project_and_record(self):
         for record in CAMERA_RECORDS:
             with self.subTest(record=record["record_id"]):
-                collection = record["collection"]
-                license = collection["license"]
-                self.assertEqual(license["spdx"], "MIT")
-                self.assertIn(license["copyright"], (ROOT / license["notice_path"]).read_text(encoding="utf-8"))
-                source = collection["evidence_extract"]
-                payload = (ROOT / source["path"]).read_bytes().replace(b"\r\n", b"\n")
-                self.assertEqual(hashlib.sha256(payload).hexdigest(), source["sha256"])
+                evidence = record["evidence_extract"]
+                payload = (ROOT / evidence["path"]).read_bytes().replace(b"\r\n", b"\n")
+                self.assertEqual(hashlib.sha256(payload).hexdigest(), evidence["sha256"])
                 extract = json.loads(payload)
-                self.assertEqual(extract["license"], license)
                 self.assertEqual(extract["native_project_sha256"], record["native_project"]["sha256"])
-                self.assertEqual(extract["study_project_sha256"], collection["source_input_sha256"])
+                self.assertNotIn("collection", record)
+                self.assertNotIn("license", extract)
 
     def test_record_and_native_project_hashes(self):
         for source in CAMERA_RECORDS:
@@ -291,18 +287,10 @@ class YutongAcceptance(unittest.TestCase):
                 self.assertGreater(float(stop["edge_radius_mm"]), float(stop["opening_radius_mm"]))
                 engine = record["first_order"]["engine_check"]
                 self.assertEqual(engine["wavelength_nm"], spectrum["primary_wavelength_nm"])
-                comparison = engine["comparison"]
-                efl = comparison["effective_focal_length"]
-                bfl = comparison["back_focal_length"]
-                self.assertEqual(efl["scale_mm"], abs(efl["source_mm"]))
-                self.assertEqual(bfl["scale_mm"], max(abs(bfl["source_mm"]), abs(efl["source_mm"])))
-                for quantity in (efl, bfl):
-                    tolerance = comparison["atol_mm"] + comparison["rtol"] * quantity["scale_mm"]
-                    self.assertEqual(quantity["tolerance_mm"], tolerance)
-                    difference = abs(quantity["engine_mm"] - quantity["source_mm"])
-                    self.assertEqual(quantity["absolute_difference_mm"], difference)
-                    self.assertEqual(quantity["within_tolerance"], difference <= tolerance)
-                    self.assertTrue(quantity["within_tolerance"])
+                for key in ("effective_focal_length_mm", "back_focal_length_mm"):
+                    self.assertEqual(engine[key], record["first_order"][key]["value"])
+                    self.assertEqual(record["first_order"][key]["basis"], "ENGINE_COMPUTED")
+                self.assertNotIn("comparison", engine)
 
 
 if __name__ == "__main__":

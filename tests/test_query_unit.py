@@ -22,9 +22,9 @@ from os_optics_lens.store import open_index
 from os_optics_lens.vocabulary import load_vocabulary, normalize_term
 
 ROOT = Path(__file__).resolve().parents[1]
-CASE = json.loads((ROOT / "acceptance/yutong-2025-mirrorless-problem-2.json").read_text(encoding="utf-8"))
+CASE = json.loads((ROOT / "acceptance/mirrorless-18mm.json").read_text(encoding="utf-8"))
 P2B = CASE["record"]["id"]
-SONNAR = "portrait-85-sonnar-eight"
+SONNAR = "lens-771b7ff7eac9"
 
 _TMP: tempfile.TemporaryDirectory | None = None
 INDEX = None
@@ -222,7 +222,7 @@ class Fields(unittest.TestCase):
 
 
 class Specification(unittest.TestCase):
-    def test_yutong_fixture(self) -> None:
+    def test_mirrorless_fixture(self) -> None:
         request = query.fixture_to_request(CASE)
         response = query.run_request(INDEX, request)
         check_bounds(self, response)
@@ -257,10 +257,9 @@ class Specification(unittest.TestCase):
                 p2b_matches += [c for c in response["result"]["candidates"] if constraints and c["record_id"] == P2B
                                 and c["outcome"] == "MATCH" and c["counts"]["MATCH"] == constraints]
                 # Empty filter lists are rejected (documented: non-empty when present), never "no filter".
-                for member in ("record_ids", "collections"):
-                    error = raises(self, "INVALID_REQUEST", query.run_request, INDEX,
-                                   dict(request, filters=dict(request.get("filters", {}), **{member: []})))
-                    self.assertEqual(error.details["pointer"], f"/filters/{member}")
+                error = raises(self, "INVALID_REQUEST", query.run_request, INDEX,
+                               dict(request, filters=dict(request.get("filters", {}), record_ids=[])))
+                self.assertEqual(error.details["pointer"], "/filters/record_ids")
         self.assertTrue(p2b_matches, "no documented single-query request lists P2b as MATCH on every constraint")
 
     def test_ordering_and_include(self) -> None:
@@ -292,7 +291,7 @@ class Specification(unittest.TestCase):
         self.assertEqual(compact["outcome"], "MATCH")
         self.assertIn("field_end", compact["unpinned"])
         focal_length = query.run_request(INDEX, {
-            "mode": "specification", "filters": {"record_ids": ["lenslibrary-1792917"]},
+            "mode": "specification", "filters": {"record_ids": ["lens-2fd04ee9c066"]},
             "constraints": [{"fact": "first_order.effective_focal_length_mm", "op": "gt", "value": 1}],
         })
         self.assertEqual(focal_length["result"]["candidates"][0]["constraints"]["c0"]["unpinned"],
@@ -422,11 +421,11 @@ class StartingPoint(unittest.TestCase):
 
 class Compare(unittest.TestCase):
     def test_compare_rows(self) -> None:
-        response = query.compare(INDEX, [P2B, SONNAR, "lenslibrary-1792917"])
+        response = query.compare(INDEX, [P2B, SONNAR, "lens-2fd04ee9c066"])
         check_bounds(self, response)
         rows = {row["fact"]: row for row in response["result"]["rows"]}
         self.assertEqual([c["record_id"] for c in response["result"]["candidates"]],
-                         [P2B, SONNAR, "lenslibrary-1792917"])
+                         [P2B, SONNAR, "lens-2fd04ee9c066"])
         efl = rows["first_order.effective_focal_length_mm"]
         self.assertTrue(all(cell is not None for cell in efl["values"]))
         self.assertFalse(efl["comparable"])
@@ -448,7 +447,7 @@ class Compare(unittest.TestCase):
         raises(self, "INVALID_REQUEST", query.compare, INDEX, [f"r{i}" for i in range(11)])
         error = raises(self, "CONFIGURATION_NOT_FOUND", query.compare, INDEX, [P2B, f"{SONNAR}@Wide"])
         self.assertEqual(error.details["pointer"], "/refs/1")
-        error = raises(self, "RECORD_NOT_FOUND", query.compare, INDEX, ["yutong-2025-mirrorless-18-p2", SONNAR])
+        error = raises(self, "RECORD_NOT_FOUND", query.compare, INDEX, ["lens-6d2d03b5ab3", SONNAR])
         self.assertIn(P2B, error.details["did_you_mean"])
 
 
@@ -460,12 +459,12 @@ class Inspect(unittest.TestCase):
         self.assertEqual(result["revision"], CASE["record"]["revision"])
         self.assertIn("performance.mtf_field_minimum", result["fact_keys"])
         self.assertIn("field_performance", result["evidence"]["sections"][
-            f"records/yutong-cup/{P2B}/evidence.json"])
+            f"records/{P2B[5:7]}/{P2B}/evidence.json"])
         self.assertEqual(result["configuration"]["configuration_id"], None)
         self.assertNotIn("fields", result)
         self.assertNotIn("license", result)
         self.assertNotIn("provenance", result)
-        self.assertEqual(query.inspect(INDEX, P2B, provenance=True)["result"]["provenance"]["license"]["spdx"], "MIT")
+        self.assertEqual(query.inspect(INDEX, P2B, provenance=True)["result"]["provenance"]["type"], "self_built")
 
     def test_fields_evidence_prescription(self) -> None:
         result = query.inspect(INDEX, P2B, fields=["first_order", "aperture.stop_opening_diameter_mm"])["result"]

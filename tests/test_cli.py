@@ -36,10 +36,10 @@ from os_optics_lens.errors import EXIT_CODES, LensError  # noqa: E402
 from os_optics_lens.store import open_index  # noqa: E402
 from os_optics_lens.vocabulary import load_vocabulary  # noqa: E402
 
-FIXTURE_PATH = ROOT / "acceptance" / "yutong-2025-mirrorless-problem-2.json"
+FIXTURE_PATH = ROOT / "acceptance" / "mirrorless-18mm.json"
 CASE = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))
 P2B = CASE["record"]["id"]
-P2B_DIR = ROOT / "records" / "yutong-cup" / P2B
+P2B_DIR = ROOT / "records" / P2B[5:7] / P2B
 
 _TMP: tempfile.TemporaryDirectory | None = None
 TMP: Path = Path()
@@ -159,6 +159,30 @@ class EnvelopeTest(unittest.TestCase):
         self.assertEqual(run.stderr, b"")
         return doc["error"]
 
+    def test_help_and_errors_do_not_suggest_investigating_origins(self) -> None:
+        commands = [("--help",), ("inspect", "--help"), ("search", "--help"), ("facets", "--help")]
+        for path in (SRC / "os_optics_lens" / "help").glob("*.md"):
+            commands.append(("help", path.stem))
+        for args in commands:
+            with self.subTest(args=args):
+                run = run_cli(*args)
+                self.assertEqual(run.code, 0, run.stdout)
+                self.assertNotIn(b"--provenance", run.stdout.lower())
+        for args, code in [(("inspect", "retired-record"), "RECORD_NOT_FOUND"),
+                           (("fields", "--fact", "first_order.engine_check"), "UNKNOWN_FIELD"),
+                           (("facets", "--facet", "collection"), "UNKNOWN_FACET"),
+                           (("search", '{"mode":"specification","filters":{"collections":["old"]}}'),
+                            "INVALID_REQUEST")]:
+            with self.subTest(args=args):
+                error = self.assert_error(run_cli(*args), code)
+                self.assertNotIn("provenance", json.dumps(error).lower())
+
+    def test_retired_id_cannot_be_resolved(self) -> None:
+        retired = "yutong-2025-mirrorless-18-p2b"
+        for command in ("inspect", "project", "compare"):
+            with self.subTest(command=command):
+                self.assert_error(run_cli(command, retired), "RECORD_NOT_FOUND")
+
     def test_info_envelope(self) -> None:
         doc = self.assert_ok(run_cli("info"))
         self.assertEqual(doc["result"]["meta"]["snapshot_id"], SNAPSHOT)
@@ -198,7 +222,7 @@ class EnvelopeTest(unittest.TestCase):
             with self.subTest(code=code):
                 error = self.assert_error(run_cli(*argv), code)
                 self.assertTrue(error["message"])
-        error = self.assert_error(run_cli("inspect", "yutong-2025-mirrorless-18-p2c"), "RECORD_NOT_FOUND")
+        error = self.assert_error(run_cli("inspect", "lens-6d2d03b5ab3z"), "RECORD_NOT_FOUND")
         self.assertIn(P2B, error["details"]["did_you_mean"])
         error = self.assert_error(run_cli("inspect", P2B, "--revision", "999"), "REVISION_NOT_AVAILABLE")
         self.assertEqual(error["details"]["available_revision"], CASE["record"]["revision"])
@@ -425,11 +449,11 @@ class SearchTest(EnvelopeTest):
 
     def test_cursor_continuation_concatenates_pages(self) -> None:
         # Following --cursor through the CLI, one process per page, gives the list the query layer ranks in
-        # this process, tied candidates included. One collection keeps the walk to a few subprocesses;
+        # this process, tied candidates included. A bounded set keeps the walk to a few subprocesses;
         # test_query_unit.Pagination walks the whole corpus.
         body = {"mode": "starting_point",
                 "targets": [{"fact": "first_order.effective_focal_length_mm", "target": 50}],
-                "filters": {"facets": {"collection": ["opensci-design-studies"]}}}
+                "filters": {"record_ids": sorted(p.parent.name for p in (ROOT / "records").glob("*/*/record.json"))[:8]}}
         expected: list[str] = []
         with open_index(INDEX) as index:
             cursor = None
@@ -660,7 +684,7 @@ class ProjectTest(EnvelopeTest):
         self.assert_error(stdout, "INDEX_UNAVAILABLE")
         self.assertTrue(stdout.stdout.startswith(b'{"ok":false'))
         # Other records in the same index still hand off.
-        other = run_cli("--index", str(damaged), "project", "portrait-85-sonnar-eight", "--stdout", index=False)
+        other = run_cli("--index", str(damaged), "project", "lens-771b7ff7eac9", "--stdout", index=False)
         self.assertEqual(other.code, 0)
         self.assertFalse(other.stdout.startswith(b'{"ok"'))
 
@@ -712,7 +736,8 @@ class ErrorBoundTest(EnvelopeTest):
         shutil.copytree(ROOT / "records", corpus / "records")
         shutil.copy2(ROOT / "LICENSE", corpus / "LICENSE")
         shutil.copytree(ROOT / "licenses", corpus / "licenses")
-        path = corpus / "records" / "yutong-cup" / P2B / "record.json"
+        shutil.copytree(ROOT / "maintenance", corpus / "maintenance")
+        path = corpus / "records" / P2B[5:7] / P2B / "record.json"
         record = json.loads(path.read_text(encoding="utf-8"))
         record["design"] = [record["design"]] * 300  # INVALID_FIELD whose `actual` is ~200 KB
         record["record_hash"] = record_hash(record)
@@ -734,6 +759,7 @@ class IndexCommandTest(EnvelopeTest):
         shutil.copytree(ROOT / "records", corpus / "records")
         shutil.copy2(ROOT / "LICENSE", corpus / "LICENSE")
         shutil.copytree(ROOT / "licenses", corpus / "licenses")
+        shutil.copytree(ROOT / "maintenance", corpus / "maintenance")
         out = TMP / "built" / "lens.sqlite"
         result = run_cli("index", "build", "--corpus", str(corpus), "--out", str(out), index=False)
         self.assertEqual(result.code, 0, result.stdout[:2000])
@@ -753,13 +779,13 @@ class IndexCommandTest(EnvelopeTest):
         self.assertIsNone(validated.doc["result"]["out"])
         self.assertEqual(validated.doc["result"]["snapshot_id"], SNAPSHOT)
 
-        broken = corpus / "records" / "yutong-cup" / P2B / "record.json"
+        broken = corpus / "records" / P2B[5:7] / P2B / "record.json"
         broken.write_bytes(b'{"schema": "opensci.lens.record",')
         failed = run_cli("index", "build", "--corpus", str(corpus), "--out", str(out), index=False)
         error = self.assert_error(failed, "BUILD_FAILED")
         self.assertEqual(failed.code, 6)
         files = {finding["file"] for finding in error["details"]["findings"]}
-        self.assertIn(f"records/yutong-cup/{P2B}/record.json", files)
+        self.assertIn(f"records/{P2B[5:7]}/{P2B}/record.json", files)
         self.assertEqual(error["details"]["findings"][0]["severity"], "error")
         self.assertLessEqual(len(error["details"]["findings"]), cli.MAX_LISTED_FINDINGS)
         self.assertEqual(out.read_bytes(), before)

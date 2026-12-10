@@ -1,4 +1,4 @@
-"""Real queries across the committed corpus (section 9 `test_search_lenslibrary`).
+"""Real queries across the committed corpus (section 9 `test_search_optical_facts`).
 
 Expected values are derived from the committed records, so new series do not require edits here.
 """
@@ -39,9 +39,18 @@ def tearDownModule() -> None:
         _TMP.cleanup()
 
 
-def lenslibrary_records() -> list[dict]:
-    return [json.loads(lf(p.read_bytes()).decode("utf-8"))
-            for p in sorted((ROOT / "records/lenslibrary").glob("*/record.json"))]
+def camera_sample() -> list[dict]:
+    """A bounded sample of single-configuration camera records with paraxial results."""
+    sample = []
+    for path in sorted((ROOT / "records").glob("*/*/record.json")):
+        record = json.loads(lf(path.read_bytes()).decode("utf-8"))
+        if (not record.get("configurations") and record["design"].get("lens_type") in {"camera", "camera_lens"}
+                and isinstance(record.get("first_order", {}).get("engine_check", {}).get("effective_focal_length_mm"),
+                               (int, float))):
+            sample.append(record)
+            if len(sample) == 40:
+                break
+    return sample
 
 
 def wire(response: dict) -> bytes:
@@ -52,23 +61,21 @@ def wire(response: dict) -> bytes:
 
 
 class Discovery(unittest.TestCase):
-    def test_collection_and_lens_type_counts(self) -> None:
-        records = lenslibrary_records()
-        expected = Counter(r["design"]["lens_type"] for r in records if r["design"].get("lens_type") is not None)
-        # An explicit limit covering every expected value, so the comparison is not cut by the
-        # default 20-value window as the collection grows (#148).
-        result = query.facets(INDEX, {"facets": {"collection": ["lenslibrary"]}}, ["source_lens_type", "collection"],
-                              limit_per_facet=max(1, len(expected)))["result"]
+    def test_design_scope_counts(self) -> None:
+        records = camera_sample()
+        self.assertGreater(len(records), 1)
+        expected = Counter(record["design"]["design_scope"].lower() for record in records)
+        result = query.facets(INDEX, {"record_ids": [r["record_id"] for r in records]},
+                              ["design_scope"], limit_per_facet=len(expected))["result"]
         self.assertEqual(result["records"], len(records))
-        self.assertEqual(result["facets"]["source_lens_type"]["more"], 0)
-        counts = dict(map(tuple, result["facets"]["source_lens_type"]["values"]))
-        self.assertEqual(counts, dict(expected))
+        self.assertEqual(result["facets"]["design_scope"]["more"], 0)
+        self.assertEqual(dict(result["facets"]["design_scope"]["values"]), dict(expected))
 
     def test_fields_cover_every_record(self) -> None:
-        result = query.fields(INDEX, {"facets": {"collection": ["lenslibrary"]}}, limit=500)["result"]
+        result = query.fields(INDEX, {"record_ids": [r["record_id"] for r in camera_sample()]}, limit=500)["result"]
         efl = result["fields"][EFL]
-        self.assertEqual(efl["records"], len(lenslibrary_records()))
-        values = [r["first_order"]["engine_check"]["effective_focal_length_mm"] for r in lenslibrary_records()]
+        self.assertEqual(efl["records"], len(camera_sample()))
+        values = [r["first_order"]["engine_check"]["effective_focal_length_mm"] for r in camera_sample()]
         self.assertEqual((efl["min"], efl["max"]), (min(values), max(values)))
         self.assertEqual(efl["unit"], "mm")
 
@@ -107,14 +114,14 @@ class Searches(unittest.TestCase):
             self.assertEqual(candidate["constraints"]["c0"]["reason"], "FACT_MISSING")
 
     def test_compare_and_inspect(self) -> None:
-        ids = [r["record_id"] for r in lenslibrary_records()[:3]]
+        ids = [r["record_id"] for r in camera_sample()[:3]]
         rows = query.compare(INDEX, ids, fields=[EFL])["result"]["rows"]
         self.assertEqual(len(rows[0]["values"]), 3)
         inspected = query.inspect(INDEX, ids[0])["result"]
         self.assertIn(EFL, inspected["fact_keys"])
 
-    def test_every_lenslibrary_project_hand_off(self) -> None:
-        for record in lenslibrary_records():
+    def test_every_sampled_project_handoff(self) -> None:
+        for record in camera_sample():
             with self.subTest(record=record["record_id"]):
                 data = query.project_bytes(INDEX, record["record_id"])
                 self.assertEqual(hashlib.sha256(data).hexdigest(), record["native_project"]["sha256"])
@@ -139,10 +146,10 @@ class BatchBudget(unittest.TestCase):
             self.assertGreaterEqual(entry["result"]["page"]["returned"], 1)
 
     # The continuation test drains every query at the 4 KB budget. The camera-lens query is scoped
-    # to one collection so that a full drain stays cheap as the corpus grows (#148): at 4 KB a page
+    # to a fixed-size sample so that a full drain stays cheap as the corpus grows: at 4 KB a page
     # holds about two candidates, and the unscoped query matches thousands of records.
     DRAIN_QUERIES = [
-        dict(QUERIES[0], filters={"collections": ["lenslibrary"], "facets": {"design_type": ["camera_lens"]}}),
+        dict(QUERIES[0], filters={"record_ids": [r["record_id"] for r in camera_sample()]}),
         QUERIES[1],
         QUERIES[2],
     ]
