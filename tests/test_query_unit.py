@@ -297,6 +297,22 @@ class Specification(unittest.TestCase):
         self.assertEqual(focal_length["result"]["candidates"][0]["constraints"]["c0"]["unpinned"],
                          {"wavelength_nm": 587.7220645720764})
 
+    def test_candidate_facts_follow_only_the_requested_optical_dimensions(self) -> None:
+        efl = "first_order.effective_focal_length_mm"
+        base = {"mode": "starting_point", "filters": {"record_ids": [P2B]}}
+        def facts(**request):
+            [candidate] = query.search(INDEX, {**base, **request})["result"]["candidates"]
+            return candidate["facts"]
+
+        self.assertEqual(set(facts(targets=[{"fact": efl, "target": 18}])), {efl})
+        dimensions = {"scope": ["image_format"], "predicates": [
+            {"path": "width_mm", "op": "gte", "value": 36}, {"path": "height_mm", "op": "gte", "value": 24}]}
+        self.assertEqual(set(facts(constraints=[dimensions])), {"image_format.width_mm", "image_format.height_mm"})
+        self.assertEqual(set(facts(constraints=[dimensions], fields=[efl])), {efl})
+        filters = {**base["filters"], "ranges": [{"fact": efl, "min": 10}], "spectral_span": [500, 600]}
+        self.assertEqual(set(facts(filters=filters)), {efl, "spectrum.sampling_span_nm"})
+        self.assertLessEqual(len(facts()), 2)
+
     def test_ranges_and_spectral_span(self) -> None:
         response = query.run_request(INDEX, {
             "mode": "starting_point", "limit": 50,
@@ -323,6 +339,7 @@ class Specification(unittest.TestCase):
                                              "constraints": [{"fact": "first_order.effective_focal_lenght_mm",
                                                               "op": "lte", "value": 30}]})
         warning = response["warnings"][0]
+        self.assertFalse(response["result"]["candidates"][0]["facts"])
         self.assertEqual((warning["code"], warning["pointer"]), ("UNKNOWN_FIELD", "/constraints/0/fact"))
         self.assertIn("first_order.effective_focal_length_mm", warning["did_you_mean"])
         self.assertEqual(response["result"]["candidates"][0]["constraints"]["c0"],
