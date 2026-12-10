@@ -51,13 +51,20 @@ class OriginalSourceSchema(unittest.TestCase):
             {"type": "paper", "reference": "Title", "mirror": "Archive"},
             {"type": "archive", "reference": "Title"}, {"type": "textbook", "reference": " "},
             {"type": "patent", "reference": "US1234567", "locator": 4},
+            {"type": "patent", "reference": "mirror.example.org/path/from-intake.zmx"},
+            {"type": "paper", "reference": "An intake archive.zip"},
+            {"type": "self_built", "reference": "mirror.example.org/optics"},
+            {"type": "textbook", "reference": "Textbook title", "locator": "path/to/design.zos"},
         ):
             with self.subTest(source=source):
                 self.write(self.source, source)
                 self.assertTrue(self.errors())
-        for kind in ("paper", "patent", "self_built", "textbook"):
-            with self.subTest(kind=kind):
-                self.write(self.source, {"type": kind, "reference": "Primary reference", "locator": "Example 4"})
+        for kind, reference in (
+            ("paper", "https://doi.org/10.1234/example"), ("patent", "WO2014-007298"),
+            ("patent", "US 2025/0123456 A1"), ("self_built", "Test author"), ("textbook", "Textbook title"),
+        ):
+            with self.subTest(kind=kind, reference=reference):
+                self.write(self.source, {"type": kind, "reference": reference, "locator": "Example 4"})
                 self.assertFalse(self.errors())
         (self.root / self.source).unlink()
         self.assertIn(("MISSING_SOURCE", ""), self.errors())
@@ -101,6 +108,21 @@ class OriginalSourceSchema(unittest.TestCase):
             self.assertEqual(json.loads(source), {"type": "self_built", "reference": "Test author"})
         self.write(self.source, {"type": "paper", "reference": "Primary paper"})
         self.assertNotEqual(a.snapshot_id, build_index(self.root, target).snapshot_id)
+
+    def test_malformed_record_does_not_orphan_its_own_sidecar(self):
+        (self.root / self.record_path).write_bytes(b"{")
+        self.assertEqual(self.errors(), {("MALFORMED_JSON", "")})
+
+    def test_evidence_sections_cannot_reintroduce_intake_metadata(self):
+        folder = Path(self.record_path).parent
+        path = (folder / "evidence.json").as_posix()
+        data = self.write(path, {
+            "schema": "opensci.lens.evidence_extract", "record_id": self.rid,
+            "sections": {"analysis": {"rows": [{"upstream": "An intake archive"}]}},
+        })
+        self.record["evidence_extract"] = {"path": path, "sha256": hashlib.sha256(data).hexdigest()}
+        self.write_record()
+        self.assertIn(("EVIDENCE_MALFORMED", "evidence_extract.path"), self.errors())
 
     def test_release_notice_associations_resolve_independently(self):
         self.write("licenses/attributions.json", {self.rid: {

@@ -40,6 +40,16 @@ SUPPORTED_SCHEMA_VERSIONS = ("1.0", "1.1")
 RECORD_ID = re.compile(r"lens-[0-9a-f]{12}")
 FAMILY_ID = re.compile(r"fam-[0-9a-f]{12}")
 SOURCE_TYPES = {"self_built", "patent", "paper", "textbook"}
+# A publication number may include a year/serial separator, a JP era or US series code, and a kind code.
+PATENT_PUBLICATION = re.compile(r"[A-Z]{2}\s*(?:[A-Z]{1,2}\s*)?[0-9]+(?:[-/,][0-9]+)*(?:\s*[A-Z][0-9]{0,2})?",
+                                re.ASCII | re.IGNORECASE)
+# Optical exchange files, downloaded archives and explicitly labelled intake groups are not citations.
+INTAKE_REFERENCE = re.compile(
+    r"\.(?:zmx|zos|seq|osd|agf|zip|7z|tar(?:\.gz)?|tgz|rar)(?=$|[^a-z0-9])"
+    r"|(?:^|[/:\s])mirrors?\.[a-z0-9-]+(?:[./:]|$)"
+    r"|\b(?:collection[_ -]id|intake[_ -](?:batch|archive)|batch[_ -]manifest)\s*[:=]",
+    re.ASCII | re.IGNORECASE,
+)
 SOURCE_EXCEPTIONS = "maintenance/source-exceptions.json"
 RECORD_FIELDS = {
     "schema", "record_schema_version", "record_id", "record_revision", "record_hash", "record_hash_method",
@@ -50,7 +60,7 @@ RECORD_FIELDS = {
 INTAKE_FIELDS = {
     "collection", "collection_id", "provenance", "source_input", "source_revision", "source_reference",
     "source_url", "source_links", "source_locator", "source_input_sha256", "original_publication",
-    "attribution", "redistribution",
+    "attribution", "redistribution", "upstream", "upstream_archive",
 }
 
 
@@ -120,6 +130,12 @@ def evidence_extract_problem(data: Any) -> tuple[str, str] | None:
     `field` is '' for the whole document."""
     if not isinstance(data, dict):
         return "", f"the root must be a JSON object, not {_json_type(data)}"
+    for key in ("source", "license"):
+        if key in data:
+            return key, "Evidence cannot contain intake or release metadata."
+    extra = next(intake_fields(data), None)
+    if extra is not None:
+        return extra, "Evidence cannot contain intake metadata."
     if data.get("schema") != EVIDENCE_SCHEMA:
         return "schema", f"schema must be {EVIDENCE_SCHEMA!r}"
     sections = data.get("sections")
@@ -350,8 +366,15 @@ class _Loader:
                      "one of self_built, patent, paper, textbook", rid, file)
         for member in ("reference", "locator"):
             if member == "reference" or member in data:
-                self.require(data, member, lambda v: isinstance(v, str) and v.strip(),
-                             "a nonempty string", rid, file)
+                value = self.require(data, member, lambda v: isinstance(v, str) and v.strip(),
+                                     "a nonempty string", rid, file)
+                if isinstance(value, str) and INTAKE_REFERENCE.search(value):
+                    self.add(ERROR, "INVALID_FIELD", rid, file, member,
+                             "An intake file, mirror or batch label cannot identify the original work.")
+        if (data.get("type") == "patent" and isinstance(data.get("reference"), str)
+                and not PATENT_PUBLICATION.fullmatch(data["reference"].strip())):
+            self.add(ERROR, "INVALID_FIELD", rid, file, "reference",
+                     "A patent reference must be a publication number with its issuing authority.")
         return data
 
     # Record validation --------------------------------------------------------------------
@@ -766,11 +789,18 @@ class _Loader:
                     self.add(ERROR, "DUPLICATE_RECORD_ID", rid, file, "record_id",
                              f"record_id {rid!r} is also used by {others}; neither is indexed")
 
-        expected_sources = {original_source_path(rid) for rid in by_id}
+        # A malformed record already has its own diagnostic. Its physically present dependencies
+        # are not orphans merely because its record_id could not be decoded.
+        present = set(by_id)
+        for path in record_files:
+            rid = path.parent.name
+            if (RECORD_ID.fullmatch(rid) and self.rel(path) == f"records/{rid[5:7]}/{rid}/record.json"):
+                present.add(rid)
+        expected_sources = {original_source_path(rid) for rid in present}
         for source in sorted((self.root / "maintenance/provenance").rglob("*.json")):
             if self.rel(source) not in expected_sources:
                 self.add(ERROR, "ORPHAN_SOURCE", None, self.rel(source), "", "This source has no matching record.")
-        for rid in sorted(exceptions - by_id.keys()):
+        for rid in sorted(exceptions - present):
             self.add(ERROR, "INVALID_FIELD", rid, SOURCE_EXCEPTIONS, "record_ids", "No record has this ID.")
 
         normalized: list[NormalizedRecord] = []
@@ -783,9 +813,9 @@ class _Loader:
             if item is not None and not failed:
                 normalized.append(item)
 
-        self.check_manifests(set(by_id))
+        self.check_manifests(present)
         self.load_licenses()
-        self.check_attributions(set(by_id))
+        self.check_attributions(present)
         normalized.sort(key=lambda rec: rec.record_id)
         evidence = dict(sorted(self.evidence_files.items()))
         return Corpus(self.root, normalized, evidence, dict(sorted(self.licenses.items())),

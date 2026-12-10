@@ -645,7 +645,10 @@ def record_facets(record: dict[str, Any], vocabulary: Vocabulary | None = None) 
     mapped_applications: tuple[str, ...] = ()
     if isinstance(lens_type, str) and lens_type:
         mapping = vocab.map_lens_type(lens_type)
-        if mapping is not None:
+        if mapping is None:
+            issues.append(Issue("warning", "UNKNOWN_TERM", "design.lens_type",
+                                f"lens type {lens_type!r} has no optical classification in the vocabulary"))
+        else:
             design_type = mapping.design_type
             mapped_applications = mapping.applications
             if design_type:
