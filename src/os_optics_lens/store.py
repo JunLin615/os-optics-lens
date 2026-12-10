@@ -514,7 +514,7 @@ class Index:
         source = json.loads(row[0])
         fields = ("type", "reference", "locator")
         if source["type"] == "patent":
-            fields += ("title", "assignee")
+            fields += ("title", "assignee", "publication_date", "priority_date")
         return {name: source[name] for name in fields if name in source}
 
     def licenses(self) -> dict[str, str]:
