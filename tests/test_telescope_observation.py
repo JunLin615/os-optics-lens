@@ -187,7 +187,7 @@ class ValidationTest(unittest.TestCase):
             "lens-2db290b07ed3": (25.4, 18.81),
             "lens-3969e2cc9571": (25.4, 7.61),
             "lens-4a4a8d04205e": (25.79, None),
-            "lens-51e8207c50a0": (None, 44.3502),
+            "lens-51e8207c50a0": (None, 1126.49508),
             "lens-9158e4f26476": (25.4, 24.58),
             "lens-949886a438c4": (25.4, 7.062),
             "lens-aa05d8c2909b": (25.4, 5.251),

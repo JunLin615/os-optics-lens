@@ -689,13 +689,15 @@ class EvidenceContractCli(IntakeCase):
         self.assertEqual([(f["severity"], f["code"]) for f in doc["result"]["findings"]],
                          [("warning", "EVIDENCE_MALFORMED")])
 
-    def test_top_level_metadata_is_not_addressable(self) -> None:
-        self.add({**self.GOOD, "source": {"publication": "x"}, "schema_version": "1.0"}, "extract")
+    def test_intake_metadata_is_rejected_and_extract_headers_are_not_sections(self) -> None:
+        self.add({**self.GOOD, "source": {"publication": "x"}}, "extract")
+        self.assertTrue(any(f["code"] == "EVIDENCE_MALFORMED" for f in self.validate_errors()))
+        self.add({**self.GOOD, "schema_version": "1.0"}, "extract")
         out = self.work / "index.sqlite"
         self.ok("index", "build", "--corpus", str(self.root), "--out", str(out))
         result = self.ok("inspect", "lens-ab0000000001", "--evidence", "all", index=out)["result"]
         self.assertEqual([sorted(e["sections"]) for e in result["evidence_sections"].values()], [["mtf"]])
-        self.fails("EVIDENCE_SECTION_NOT_FOUND", 3, "inspect", "lens-ab0000000001", "--evidence", "source", index=out)
+        self.fails("EVIDENCE_SECTION_NOT_FOUND", 3, "inspect", "lens-ab0000000001", "--evidence", "schema_version", index=out)
 
     def test_committed_extracts_comply(self) -> None:
         findings = load_corpus(ROOT).findings
@@ -730,7 +732,10 @@ class EvidenceOwnerCli(IntakeCase):
                     shutil.rmtree(self.root / "records", ignore_errors=True)
                     self.write_extract("lens-ab0000000001", **members)
                     self.add_record("lens-ab0000000001", "lens-ab0000000001", extra)
-                    [error] = self.validate_errors()
+                    findings = self.validate_errors()
+                    self.assertEqual({f["field"] for f in findings},
+                                     {"evidence_extract.path", "evidence_extract"} if extra else {"evidence_extract.path"})
+                    [error] = [f for f in findings if f["field"] == "evidence_extract.path"]
                     self.assertEqual((error["code"], error["field"], error["record_id"]),
                                      ("EVIDENCE_MALFORMED", "evidence_extract.path", "lens-ab0000000001"))
                     for text in (self.extract_path("lens-ab0000000001"), "field record_id", found):

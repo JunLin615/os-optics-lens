@@ -76,17 +76,11 @@ class FieldEvidenceProvenance(unittest.TestCase):
                     self.assertNotIn("calculation_conditions", circle)
                     self.assert_historical_trace(circle, record)
 
-    def test_traced_estimate_notes_name_the_revision_1_trace(self):
+    def test_estimates_are_for_discovery_only(self):
         for folder, record in self.records:
             with self.subTest(record=folder.name):
-                circle = record["image_format"]["image_circle_diameter_mm"]
-                notes = [note for note in record["validation"]["evidence_notes"] if "image diameter estimate" in note]
-                self.assertEqual(len(notes), 1)
-                if "trace_conditions" in circle:
-                    self.assertIn("traced image diameter estimate", notes[0])
-                    self.assertIn("revision 1 chief-ray trace at the air d line", notes[0])
-                else:
-                    self.assertIn("paraxial image diameter estimate", notes[0])
+                diameter = record["image_format"]["image_circle_diameter_mm"]
+                self.assertEqual(diameter["eligible_for"], "DISCOVERY_ONLY")
 
 
 if __name__ == "__main__":

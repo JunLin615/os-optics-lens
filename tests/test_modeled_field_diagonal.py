@@ -4,6 +4,7 @@ import math
 import unittest
 
 from os_optics_lens.canonical import record_hash, sha256_lf
+from corpus_samples import ROOT, samples
 
 SAMPLES = (9, 10)
 DIAGONAL_MM = 43.2666

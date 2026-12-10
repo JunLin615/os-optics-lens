@@ -65,7 +65,7 @@ class ImagePlanePosition(unittest.TestCase):
                 focus = last_vertex + bfl["value"]
                 self.assertLessEqual(abs(image_plane_z(project) - focus), IMAGE_PLANE_TO_FOCUS_TOLERANCE_MM)
                 self.assertAlmostEqual(image_plane_z(project),
-                                       record["first_order"]["total_track_mm"]["engine_value_mm"], places=9)
+                                       float(record["first_order"]["total_track_mm"]["engine_value_mm"]), places=9)
 
     def test_aspheric_tag_matches_the_project(self):
         for folder, record in samples(35):
