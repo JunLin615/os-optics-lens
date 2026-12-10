@@ -88,7 +88,8 @@ class ProjectProvenanceCli(unittest.TestCase):
         self.assertEqual(source["type"], "patent")
         self.assertEqual(source["reference"], "CH321571")
         self.assertEqual(source["locator"], "Example 1")
-        self.assertLessEqual(set(source), {"type", "reference", "locator", "title", "assignee"})
+        self.assertLessEqual(set(source), {"type", "reference", "locator", "title", "assignee",
+                                           "publication_date", "priority_date"})
 
         record_id = "lens-00219ae7141e"
         ordinary = self.cli("inspect", record_id)["original_reference"]
@@ -99,9 +100,11 @@ class ProjectProvenanceCli(unittest.TestCase):
         })["candidates"]
         self.assertEqual(candidate["original_reference"], ordinary)
         self.assertNotIn("title", ordinary)
-        self.assertNotIn("assignee", ordinary)
+        self.assertEqual(set(ordinary), {"type", "reference", "locator"})
         self.assertEqual(publication["title"], "Large aperture ratio ultra wide angle lens")
         self.assertEqual(publication["assignee"], "Sigma Corporation")
+        self.assertEqual(publication["publication_date"], "2025-06-26")
+        self.assertEqual(publication["priority_date"], "2023-12-22")
 
         self.assertNotIn("original_reference", self.cli("inspect", P2B))
         study = self.cli("inspect", P2B, "--provenance")["provenance"]

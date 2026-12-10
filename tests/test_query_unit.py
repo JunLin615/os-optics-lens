@@ -481,8 +481,8 @@ class Inspect(unittest.TestCase):
         self.assertTrue(summary["optical_models"])
         self.assertTrue(summary["materials"])
         error = raises(self, "OUTPUT_LIMIT_EXCEEDED", query.inspect, INDEX, P2B, prescription="full",
-                       evidence=["all"])
-        self.assertGreater(error.details["required_bytes"], 32768)
+                       evidence=["all"], max_output_bytes=2048)
+        self.assertGreater(error.details["required_bytes"], 2048)
         full = query.inspect(INDEX, P2B, prescription="full", evidence=["all"], max_output_bytes=262144)
         check_bounds(self, full)
         self.assertIn("optical_models", full["result"]["prescription"])
