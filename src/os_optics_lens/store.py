@@ -512,7 +512,10 @@ class Index:
         if row is None:
             raise LensError("INDEX_UNAVAILABLE", "the index is missing the requested original source", hint=BUILD_HINT)
         source = json.loads(row[0])
-        return {name: source[name] for name in ("type", "reference", "locator") if name in source}
+        fields = ("type", "reference", "locator")
+        if source["type"] == "patent":
+            fields += ("title", "assignee")
+        return {name: source[name] for name in fields if name in source}
 
     def licenses(self) -> dict[str, str]:
         """License texts by corpus-relative path."""

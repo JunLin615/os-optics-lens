@@ -1121,7 +1121,7 @@ def _unknowns(best: _ConfigResult, with_details: bool) -> list[dict[str, Any]]:
 def _publication_reference(source: dict[str, Any]) -> dict[str, Any]:
     """An optional bibliographic citation. It never affects matching, ranking or pagination order."""
     if source["type"] in ("patent", "paper", "textbook"):
-        return {"original_reference": source}
+        return {"original_reference": {key: source[key] for key in ("type", "reference", "locator") if key in source}}
     return {}
 
 
