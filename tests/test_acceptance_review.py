@@ -356,7 +356,8 @@ class FiniteArithmeticSweep(unittest.TestCase):
     def test_extremes_never_reach_internal(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "corpus"
-            helpers.SynthCorpus(root).add("extreme", mutate=extreme_values)
+            record_id = "lens-aa0000000009"
+            helpers.SynthCorpus(root).add(record_id, mutate=extreme_values)
             build_index(root, Path(tmp) / "index.sqlite")
             requests = []
             facts = (EFL, "first_order.back_focal_length_mm", "first_order.total_track_mm", "field.half_field_deg")
@@ -399,7 +400,7 @@ class FiniteArithmeticSweep(unittest.TestCase):
                             self.assertNotEqual(error.code, "INTERNAL", (request, error.to_dict()))
                         except Exception as error:  # pragma: no cover - the regression
                             self.fail(f"{type(error).__name__}: {error} for {request}")
-                output.serialize(query.compare(index, ["extreme"], fields=list(facts)))
+                output.serialize(query.compare(index, [record_id], fields=list(facts)))
                 output.serialize(query.fields(index, fact=EFL))
             self.assertGreater(answered, len(requests))
 

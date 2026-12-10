@@ -206,7 +206,8 @@ class PathGuards(unittest.TestCase):
         record_id = "lens-1509bddc863d"
         projected = query.inspect(INDEX, record_id, sections=["aperture"])["result"]["sections"]["aperture"]
         original = json.loads((ROOT / "records" / record_id[5:7] / record_id / "record.json").read_bytes())["aperture"]
-        self.assertEqual(set(projected), {"stop_opening_diameter_mm"})
+        self.assertEqual(set(projected), {"stop_opening_diameter_mm", "entrance_pupil_f_number"})
+        self.assertEqual(projected["entrance_pupil_f_number"]["basis"], "PROJECT_DERIVED")
         for value, outcome in ((projected, "MATCH"), (original, "DOES_NOT_MATCH")):
             entry, _ = evaluate(record_id, {"scope": ["aperture"], "predicates": [
                 {"path": "", "op": "eq", "value": value}]})
