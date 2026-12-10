@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
+from datetime import date
 from pathlib import Path
 from typing import Any, Iterator
 
@@ -122,6 +123,15 @@ def _is_object(value: Any) -> bool:
 
 def _is_text(value: Any) -> bool:
     return isinstance(value, str)
+
+
+def _iso_date(value: Any) -> bool:
+    if not isinstance(value, str):
+        return False
+    try:
+        return date.fromisoformat(value).isoformat() == value
+    except ValueError:
+        return False
 
 
 def _json_type(value: Any) -> str:
@@ -368,7 +378,7 @@ class _Loader:
                      "Remove this exception when the original source is identified.")
         members = {"type", "reference", "locator"}
         if isinstance(data, dict) and data.get("type") == "patent":
-            members.update(("assignee", "title"))
+            members.update(("assignee", "title", "publication_date", "priority_date"))
         if not isinstance(data, dict) or set(data) - members:
             self.add(ERROR, "INVALID_FIELD", rid, file, "", "Unexpected fields in the original-source record.")
             return {}
@@ -381,6 +391,9 @@ class _Loader:
                 if isinstance(value, str) and INTAKE_REFERENCE.search(value):
                     self.add(ERROR, "INVALID_FIELD", rid, file, member,
                              "An intake file, mirror or batch label cannot identify the original work.")
+        for member in ("publication_date", "priority_date"):
+            if member in data:
+                self.require(data, member, _iso_date, "a valid YYYY-MM-DD date", rid, file)
         if (data.get("type") == "patent" and isinstance(data.get("reference"), str)
                 and not PATENT_PUBLICATION.fullmatch(data["reference"].strip())):
             self.add(ERROR, "INVALID_FIELD", rid, file, "reference",

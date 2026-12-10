@@ -61,6 +61,9 @@ class OriginalSourceSchema(unittest.TestCase):
             {"type": "self_built", "reference": "file:///D:/library/design"},
             {"type": "patent", "reference": "US1234567", "assignee": "  "},
             {"type": "paper", "reference": "Title", "assignee": "Publisher"},
+            {"type": "patent", "reference": "US1234567", "publication_date": "2023-02-29"},
+            {"type": "patent", "reference": "US1234567", "priority_date": "20240131"},
+            {"type": "paper", "reference": "Title", "publication_date": "2000-01-01"},
         ):
             with self.subTest(source=source):
                 self.write(self.source, source)
@@ -74,7 +77,8 @@ class OriginalSourceSchema(unittest.TestCase):
                 self.assertFalse(self.errors())
         self.write(self.source, {"type": "patent", "reference": "US1234567",
                                  "locator": "https://patents.google.com/patent/US1234567",
-                                 "assignee": "Original applicant", "title": "Imaging objective"})
+                                 "assignee": "Original applicant", "title": "Imaging objective",
+                                 "publication_date": "2024-02-29", "priority_date": "2022-01-31"})
         self.assertFalse(self.errors())
         self.write(self.source, {"type": "paper", "reference": "A. Author, Article. https://publisher.example/article"})
         self.assertFalse(self.errors())
