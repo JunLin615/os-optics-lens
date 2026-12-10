@@ -46,6 +46,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import os
 import shutil
 import subprocess
@@ -71,7 +72,6 @@ RESOLVED_EVIDENCE_CONSTRAINTS = ("mtf_0_to_0p8", "corner_relative_illumination")
 SAMPLED_GRID_CONSTRAINT = "mtf_0_to_0p8"
 SAMPLED_GRID_FACT = "performance.mtf_field_minimum"
 SAMPLED_GRID_SIZE = 11
-REFERENCE_EFL_MM = 239.89335686784239
 COMMAND_TIMEOUT_S = 600
 REMOVED_ENV = ("PYTHONIOENCODING", "PYTHONUTF8", "OS_OPTICS_LENS_INDEX", "PYTHONHOME", "VIRTUAL_ENV",
                "PYTHONSTARTUP", "PYTHONSAFEPATH", "PYTHONNOUSERSITE")
@@ -172,6 +172,19 @@ def walk(doc: Any) -> Iterator[tuple[str, Any]]:
     elif isinstance(doc, list):
         for item in doc:
             yield from walk(item)
+
+
+def focal_length_fact(first_order: Any) -> tuple[int | float, str] | None:
+    """The signed effective focal length and its stated basis, when both are meaningful."""
+    fact = first_order.get("effective_focal_length_mm") if isinstance(first_order, dict) else None
+    if not isinstance(fact, dict):
+        return None
+    value, basis = fact.get("value"), fact.get("basis")
+    if type(value) not in (int, float) or value == 0 or (isinstance(value, float) and not math.isfinite(value)):
+        return None
+    if not isinstance(basis, str) or not basis.strip():
+        return None
+    return value, basis
 
 
 def check_optical_output(check: Check, doc: Any) -> None:
@@ -400,6 +413,10 @@ def check_wheel_contents(report: Report) -> dict[str, Any]:
                 facts["inspect_project_sha256"] = record["native_project"]["sha256"]
                 facts["inspect_revision"] = record.get("record_revision")
             record_id = record["record_id"]
+            if record_id == PROVENANCE_RECORD:
+                facts["expected_efl"] = focal_length_fact(record.get("first_order"))
+                if facts["expected_efl"] is None:
+                    check.fail(f"{record_id} lacks a finite, nonzero effective focal length with a stated basis")
             source_path = f"{CORPUS}/maintenance/provenance/{record_id[5:7]}/{record_id}.json"
             source_files.add(source_path.removeprefix(CORPUS + "/"))
             if source_path not in names:
@@ -594,10 +611,9 @@ def run_installed_checks(report: Report, run_dir: Path, venv: Path, facts: dict[
     else:
         check_optical_output(check, result)
         check_reference(check, result, facts["sources"])
-        first_order = (result.get("sections") or {}).get("first_order") or {}
-        efl = first_order.get("effective_focal_length_mm") or {}
-        if efl.get("basis") != "ENGINE_COMPUTED" or efl.get("value") != REFERENCE_EFL_MM:
-            check.fail("ordinary inspect does not report the Project's engine-computed focal length")
+        first_order = (result.get("sections") or {}).get("first_order")
+        if focal_length_fact(first_order) != facts["expected_efl"]:
+            check.fail("ordinary inspection's focal length or basis differs from the bundled record")
         hidden = {"conversion", "validation", "checks", "engine_check", "property_list_comparison", "prescription_dump_check"}
         leaked = sorted({key for key, _ in walk(result)} & hidden)
         if leaked:

@@ -882,6 +882,22 @@ class FractionOfUnitCli(IntakeCase):
 class WheelEvidenceCheckTests(unittest.TestCase):
     """The evidence assertion of scripts/verify_wheel.py (the installed-wheel run needs a build)."""
 
+    def test_wheel_focal_length_tracks_record_value_and_basis(self):
+        wheel = _load("_verify_wheel_efl", ROOT / "scripts/verify_wheel.py")
+
+        def fact(value, basis):
+            return wheel.focal_length_fact({"effective_focal_length_mm": {"value": value, "basis": basis}})
+
+        self.assertEqual(fact(-37.5, "PROJECT_DERIVED"), (-37.5, "PROJECT_DERIVED"))
+        self.assertEqual(fact(1, "PROJECT_DECLARED"), (1, "PROJECT_DECLARED"))
+        self.assertNotEqual(fact(1, "ENGINE_COMPUTED"), fact(1, "PROJECT_DECLARED"))
+        for value in (True, False, 0, float("nan"), float("inf"), "1", None):
+            with self.subTest(value=value):
+                self.assertIsNone(fact(value, "ENGINE_COMPUTED"))
+        for basis in ("", "  ", 1, None):
+            with self.subTest(basis=basis):
+                self.assertIsNone(fact(1, basis))
+
     def test_returned_content_and_statuses_are_asserted(self) -> None:
         wheel = _load("_verify_wheel_evidence", ROOT / "scripts/verify_wheel.py")
         extract = json.loads((ROOT / P2B_EVIDENCE).read_bytes())
