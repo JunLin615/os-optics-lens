@@ -9,17 +9,18 @@ Help an agent find a usable optical design starting point or reference structure
 - The native `os-optics` Project is the authoritative prescription. Preserve geometry, units, configuration relationships and the material records or references needed to interpret it. Use the engine's native representation for each.
 - Keep a native Project and compact retrieval metadata per record. Give each record a stable ID and revision. Preserve meaningful configurations and variants, and identify the design family when known.
 - Use values defined by, measured on or computed from the committed Project for search, ranking and comparison. Identify their units, configuration and relevant conditions. Leave a requested fact unconfirmed when the Project has no comparable value.
-- Record the direct source identified by the contributor, such as the library and file used for a conversion, the example used for a direct transcription, or the contributor for an original design. Keep applicable attribution and redistribution terms. A direct source is sufficient.
-- Follow [Submit a native Project](CONTRIBUTING.md#submit-a-native-project) for new records. Keep supporting data only when it makes a Project fact usable. Keep source files and source-specific conversion scripts outside this repository. Share optional transcription comparisons and intake reports in the contribution discussion. Include required license notices in distributions.
+- Use permanent neutral record and family IDs. Name designs by optical form, focal length, aperture or other established physical properties. Omit manufacturers, publication identifiers, acquisition labels and contributor identities from display names, paths, examples, Project descriptions and evidence shown during design work.
+- For each submission record exactly one original source in its maintenance file. The four contributor choices are self-built design, patent, paper and textbook. The [contribution guide](CONTRIBUTING.md#submit-a-native-project) defines the identifying details. Exclude intermediary catalogs, downloaded files, mirrors and conversion history. Preserve required distribution notices.
+- Keep preparation artifacts and conversion scripts outside the corpus. Keep supporting evidence only when it makes a Project fact usable.
 
-## Retrieval requirements for the future package
+## Retrieval contract
 
-- Ship a searchable collection and the retriever together. After installation, queries should run locally with the package's index and data. Use an index that can be generated from the source records. Keep each record independently maintainable so contributors can work in parallel.
-- Return compact, structured summaries with the ID, revision, configuration and facts relevant to the query. Report shortfalls and unconfirmed facts for the requested constraints. Omit unrelated gaps.
-- Support narrowing, comparison and inspection of selected Project facts, surfaces and configurations. Keep provenance behind an explicit request, including for ordinary inspection and Project handoff. Exclude source optical values and intake comparisons from the search index, matching, ranking and routine responses.
-- Allow direct retrieval by record ID and include the resolved revision. Preserve the distinction between a specification match and a starting point for refinement.
-- Bound total output for a multi-query request as well as output for a single query. Provide deterministic ordering within a collection snapshot and a way to continue through omitted results. Keep details accessible on demand.
-- Retrieval hands off an editable native Project. `os-optics` evaluates it. `os-optics-kit` can teach or apply the relevant downstream workflows.
+- Ship the native Projects, a reproducible index and the retriever together for offline use.
+- Return the stable ID, revision, configuration and optical facts relevant to the query. Give units, applicable conditions and a reason for each requested quantity that remains unconfirmed. Use only documented output fields.
+- Search, facet discovery, candidate summaries, comparison, ordinary inspection, optical evidence and Project handoff must serve the optical task throughout. Apply this to help, examples, next-step suggestions, empty results and errors. Never suggest investigating a design's origin during any of these operations. A verified patent, paper or textbook citation may accompany a candidate or ordinary inspection as a compact `original_reference`. Keep it apart from the optical title. Detailed source inspection requires a deliberate request.
+- Accept only the current neutral record ID for direct retrieval. Do not provide aliases for retired source-encoded IDs. A specification match satisfies the requested constraints in a single configuration. Starting-point search ranks flexible targets and reports shortfalls. Keep output bounded across the entire request, with deterministic ordering and pagination for each snapshot.
+- Test the ordinary path through export and the explicit citation lookup separately. An extra summary field, facet, hint or evidence detail changes the public interface and needs a corresponding contract change and regression check.
+- Retrieval hands off an editable native Project. `os-optics` evaluates it. `os-optics-kit` provides downstream workflows.
 
 ## Changes
 

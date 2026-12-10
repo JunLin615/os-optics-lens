@@ -1,0 +1,56 @@
+# Optical modeling and intake checks
+
+## Geometry and conjugates
+
+Preserve the surface sequence, sign convention, units, stop location and material on each side of
+every interface in the native Project. Keep air spaces, cover plates and cemented interfaces in the
+optical path. Use the prescribed axis consistently for source, optics and receiver.
+
+For an infinite object, place a collimated source on the design axis. Record whether the image plane
+is a specified receiver or the paraxial rear focal plane. A diverging system may have a virtual
+rear focus. For a finite object, state the plane used for the conjugate. In an objective with a
+cover glass, measure the specimen distance from the stated surface and count the glass once.
+Keep working distance, focal distance and mechanical clearance distinct.
+
+If a design is a zoom or a focusing system, use native configurations when the geometry defines
+their relationship. A single verified position supports only that position. A straight optical
+train alone cannot establish that a module is folded.
+
+## Wavelengths and materials
+
+Record vacuum wavelengths of native sources at computational precision. If a line was specified
+in air, convert it once at the modeled atmospheric conditions. Check the Project's illumination
+wavelengths against each material and optical model's valid band after rounding.
+
+Keep the index reference (air or vacuum), dispersion law and wavelength basis explicit. A single
+refractive index supports a constant-index model at that wavelength. Two glass parameters alone
+cannot determine broadband dispersion. Identify any fitted or approximate law and the interval
+over which its error is known. A spectral sampling span alone cannot establish continuous coverage
+or chromatic correction.
+
+## Apertures and field
+
+An aperture stop needs both an opening and surrounding material that blocks light. Check the
+admitted axial cone through all clear apertures. Another surface can limit the entrance pupil
+even when the nominal iris opens farther. Keep entrance-pupil f-number, finite-conjugate working
+f-number and object-side numerical aperture distinct.
+
+For derived clear apertures, trace the chief and pupil rays across the requested field, including
+interior positions and the edge. Check where the aspheric profile and physical element edges
+remain valid. Give the verified field, the clear-aperture assumption and any clipping. A ray that
+bypasses a finite surface cannot establish transmission through the prescription.
+
+Measure image height and chief-ray angle on the specified receiver under the configured conjugate.
+A stated sensor size is a geometric constraint. Confirmation of field coverage depends on the
+tested field mapping, and a claim of image quality needs its own field-dependent evidence. The
+[camera evidence guide](CAMERA_SEARCH_EVIDENCE.md) describes the sampling grid and spectral
+conditions for MTF and illumination.
+
+## Numerical checks
+
+Open the Project with the supported engine, check its solids and evaluate paraxial properties at
+the modeled wavelength and configuration. Differences in wavelength convention, material
+dispersion, stop placement, image plane or conjugate can change results even for identical
+surface radii. Correct the native prescription or qualify its facts under the conditions it
+actually supports. Keep only compact, revision-specific supporting optical evidence with the
+record. See [contribution checks](../CONTRIBUTING.md#choose-the-checks) for the executable checks.
