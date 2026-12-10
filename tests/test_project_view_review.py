@@ -162,7 +162,7 @@ class ImageReceiverRole(CliCase):
         for key in ("image_format.width_mm", "image_format.height_mm", "first_order.total_track_mm",
                     "first_order.final_powered_vertex_to_sensor_mm"):
             self.assertNotIn(key, inspected["fact_keys"])
-        facts = self.ok(index, "fields", "--filter", f"family={PRIME}", "--prefix", "image_format")
+        facts = self.ok(index, "fields", "--filter", "family=fam-7e9f65398c44", "--prefix", "image_format")
         self.assertNotIn("image_format.width_mm", facts["fields"])
 
     def test_same_monitor_behind_the_lens_is_the_receiver(self) -> None:
