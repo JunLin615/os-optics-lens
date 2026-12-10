@@ -77,8 +77,10 @@ A candidate (one record, at its best configuration):
   (`PROJECT_DECLARED`, `PROJECT_DERIVED`, `ENGINE_COMPUTED`, `DERIVED` or `OTHER`). Full detail
   gives the verbatim basis.
   Multi-valued facts show `{values: n, min, max, unit}`. Discovery-only facts carry
-  `eligible_for: "DISCOVERY_ONLY"`. Defaults: EFL, the system aperture, the field, image circle,
-  total track, sampling span and every fact named by the query (at most 12); `fields` overrides.
+  `eligible_for: "DISCOVERY_ONLY"`. By default, a candidate shows available facts used by the
+  constraints, targets, preferences and numeric filters (at most 12). When a discovery request
+  names no quantities, it shows up to two available optical descriptors. Use `fields` to select
+  the summary facts explicitly.
 * `rank.key` is the exact sort key. Specification: `[outcome, preference entries..., record_id,
   configuration ordinal]`. Starting point: `[hard DNM count, hard UNCONFIRMED count, unknown
   targets, weighted target score, preference entries..., record_id, ordinal]`. A preference entry

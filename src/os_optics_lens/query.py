@@ -822,34 +822,33 @@ def _default_summary_keys(facts: dict[str, list[dict[str, Any]]]) -> list[str]:
 
 
 def _named_fact_keys(s: _Session, q: dict[str, Any]) -> list[str]:
-    """Fact keys named by targets, preferences and constraints (longest indexed prefix)."""
-    keys: list[str] = []
-    for target in q["targets"]:
-        keys.append(s.known_prefix(target["fact"]) or target["fact"])
+    """The indexed facts that explain the request, in order of use in its optical brief."""
+    names = [target["fact"] for target in q["targets"]]
     for preference in q["preferences"]:
-        name = ".".join(list(preference["scope"]) + [preference["metric"]]) \
-            if is_fixture_preference(preference) else preference["fact"]
-        keys.append(s.known_prefix(name) or name)
-    for constraint in q["constraints"]:
-        if is_shorthand(constraint):
-            name = constraint["fact"]
+        if is_fixture_preference(preference):
+            names.append(".".join([*preference["scope"], preference["metric"]]))
         else:
-            name = constraint_fact_key(constraint)
-            path = (constraint.get("predicates") or [{}])[0].get("path") or ""
-            if path:
-                name = f"{name}.{path}"
-        prefix = s.known_prefix(name)
-        if prefix:
-            keys.append(prefix)
-    return list(dict.fromkeys(keys))
+            names.append(preference["fact"])
+    for constraint in q["constraints"]:
+        base = constraint_fact_key(constraint)
+        if is_shorthand(constraint):
+            names.append(base)
+        else:
+            for predicate in constraint["predicates"]:
+                path = predicate.get("path")
+                names.append(f"{base}.{path}" if path else base)
+    names.extend(item["fact"] for item in q["filters"].get("ranges", []))
+    if "spectral_span" in q["filters"]:
+        names.append("spectrum.sampling_span_nm")
+    return list(dict.fromkeys(s.known_prefix(name) or name for name in names))
 
 
 def _summary_facts(s: _Session, config_pk: int, keys: Sequence[str] | None, named: Sequence[str],
                    full_basis: bool) -> dict[str, Any]:
     facts = s.config_facts(config_pk)
     if keys is None:
-        ordered = list(dict.fromkeys(list(named) + _default_summary_keys(facts)))
-        ordered = [k for k in ordered if k in facts][:MAX_SUMMARY_FIELDS]
+        candidates = named or _default_summary_keys(facts)[:2]
+        ordered = [key for key in candidates if key in facts][:MAX_SUMMARY_FIELDS]
     else:
         ordered = list(keys)
     out: dict[str, Any] = {}
