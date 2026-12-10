@@ -1,0 +1,202 @@
+{
+ "schema": "opensci.lens.record",
+ "record_schema_version": "1.0",
+ "record_id": "lens-1876620c3706",
+ "record_revision": 1,
+ "title": "Ramsden eyepiece",
+ "design": {
+  "lens_type": "eyepiece",
+  "design_type": "eyepiece",
+  "design_family_id": "fam-7168141fae2d",
+  "function_tags": [
+   "imaging",
+   "collimation"
+  ],
+  "application_tags": [
+   "astronomy",
+   "microscopy"
+  ],
+  "structure_tags": [
+   "refractive",
+   "fixed_focal_length"
+  ],
+  "powered_element_count": 2,
+  "conjugate": "INFINITE_TO_FINITE",
+  "design_scope": "COMPLETE_SYSTEM",
+  "configuration_count": 1,
+  "aperture_validity": {
+   "state": "STOP_BLOCKING",
+   "stop_blocks_light": true,
+   "basis": "The aperture-stop plate extends beyond its opening.",
+   "eligible_for_stop_dependent_evaluation": true,
+   "satisfies_stop_dependent_constraints": false,
+   "satisfaction_basis": "No pupil, illumination or MTF evidence is recorded, so no stop-dependent match is claimed.",
+   "consequence": "The record supports first-order and structural queries; a stop-dependent constraint stays unconfirmed."
+  }
+ },
+ "native_project": {
+  "path": "records/18/lens-1876620c3706/project.json",
+  "sha256": "77d18bd652ad675a0494a8bcc89ef6e8643ff7eac537e8d557e0553bf981f83e",
+  "engine_version": "0.14.0",
+  "catalog_version": null,
+  "instance_id": "OPTIC",
+  "model_id": "OPTIC",
+  "opening_outcome": "ACCEPTED",
+  "optical_validation": "PARAXIAL_MATCH"
+ },
+ "spectrum": {
+  "sampling_wavelengths_nm": [
+   587.721866
+  ],
+  "sampling_wavelengths_air_nm": [
+   587.5618
+  ],
+  "sampling_wavelengths_basis": "Sampling wavelengths stated in air, converted to vacuum using the Project air model.",
+  "incident_weights": [
+   1
+  ],
+  "primary_wavelength_nm": 587.721866,
+  "band_facets": [
+   "visible"
+  ],
+  "wavelength_precision": "A single sample; no rounding in the Project.",
+  "sampling_span_nm": {
+   "min_nm": 587.721866,
+   "max_nm": 587.721866,
+   "basis": "SINGLE_WAVELENGTH_BAND",
+   "eligible_for": "DISCOVERY_ONLY",
+   "note": "a zero-width interval cannot be filtered: the span is a +/-0.5 nm window around the one stated sample. The sample itself is sampling_wavelengths_nm; the window is a numerical convenience, not a second wavelength and not a measured band"
+  },
+  "continuous_coverage_nm": {
+   "state": "UNCONFIRMED",
+   "min_nm": null,
+   "max_nm": null,
+   "note": "The example states one reference wavelength only."
+  }
+ },
+ "first_order": {
+  "effective_focal_length_mm": {
+   "value": 25.407190614148604,
+   "basis": "ENGINE_COMPUTED",
+   "conditions": {
+    "wavelength_nm": 587.721866
+   },
+   "definition": "Signed paraxial effective focal length of the native Project.",
+   "engine_value_mm": 25.407190614148604
+  },
+  "back_focal_length_mm": {
+   "value": 6.7477624392055535,
+   "basis": "ENGINE_COMPUTED",
+   "conditions": {
+    "wavelength_nm": 587.721866,
+    "from": "final_optical_surface_vertex",
+    "to": "paraxial_rear_focal_point",
+    "distance_kind": "paraxial_focal_distance",
+    "conjugate": "infinite_to_finite"
+   },
+   "definition": "Signed paraxial distance from the last optical surface vertex to the rear focal point for collimated input."
+  },
+  "total_track_mm": {
+   "value": 47.117762439205556,
+   "basis": "PROJECT_DERIVED",
+   "conditions": {
+    "from": "first_optical_surface_vertex",
+    "to": "fixed_image_plane"
+   },
+   "definition": "Axial distance from the first optical surface to the image plane."
+  },
+  "engine_check": {
+   "engine_version": "0.14.0",
+   "basis": "ENGINE_COMPUTED",
+   "method": "Thick-lens ABCD through the committed Project at the reference wavelength.",
+   "effective_focal_length_mm": 25.407190614148604,
+   "back_focal_length_mm": 6.7477624392055535,
+   "wavelength_nm": 587.721866
+  },
+  "nominal_effective_focal_length_mm": {
+   "value": 25.4,
+   "basis": "SOURCE_STATED",
+   "definition": "Effective focal length as printed for the example",
+   "conditions": "Reference wavelength (587.5618 nm in air); object at infinity.",
+   "engine_value_mm": 25.407190614148604
+  }
+ },
+ "aperture": {
+  "exit_pupil_diameter_mm": {
+   "value": 5.0,
+   "basis": "SOURCE_STATED",
+   "definition": "The eye-side pupil the source states for the eyepiece (its exit pupil). In this transcription direction the same plane is the model's entrance pupil.",
+   "system_aperture": true
+  },
+  "entrance_pupil_diameter_mm": {
+   "value": 5.0,
+   "basis": "DERIVED",
+   "definition": "Diameter of the modelled aperture that bounds the axial beam (the eye pupil plane in front of the eyepiece)",
+   "system_aperture": false
+  },
+  "entrance_pupil_f_number": {
+   "value": 5.081438122829721,
+   "basis": "PROJECT_DERIVED",
+   "conditions": {
+    "method": "axial_paraxial_clear_apertures",
+    "convention": "efl_over_admitted_entrance_pupil_diameter",
+    "conjugate": "infinite_to_finite",
+    "field": "on_axis",
+    "wavelength_nm": 587.721866
+   },
+   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
+  }
+ },
+ "field": {
+  "kind": "ANGULAR",
+  "definition": "Field angle; the full field is twice the stated half field",
+  "half_field_deg": 15.0,
+  "full_field_deg": 30.0,
+  "basis": "SOURCE_STATED",
+  "note": null
+ },
+ "materials": {
+  "basis": "Every element is a constant index equal to its printed nd, valid at the reference wavelength only; the printed vd values are kept in the evidence extract.",
+  "model_glasses": [
+   {
+    "name": "P01",
+    "kind": "CONSTANT_INDEX",
+    "index": 1.517,
+    "min_nm": 480.0,
+    "max_nm": 680.0
+   }
+  ]
+ },
+ "approximations": [
+  {
+   "code": "CONSTANT_INDEX_FROM_ND",
+   "statement": "Each element is a constant index equal to its printed nd, valid only at the reference wavelength; the printed vd values are kept in the evidence extract but are not modelled."
+  },
+  {
+   "code": "CLEAR_APERTURES_DERIVED",
+   "statement": "The source states no clear semi-diameters. Each element is given one clear diameter: the largest of the paraxial marginal-ray and chief-ray envelopes over its own surfaces (marginal ray through the 5 mm exit pupil, chief ray at the stated half field), times a 2 per cent mechanical margin. The envelope is a minimum clear aperture, so every surface of the element passes the axial beam and the chief ray at the full stated field. It is a buildable estimate, not a drawing: no vignetting beyond the stop is modelled and no vignetting figure is claimed."
+  }
+ ],
+ "validation": {
+  "project_check": "ACCEPTED",
+  "optical_solids": "VALID",
+  "paraxial": "MATCHED",
+  "notes": [],
+  "solids_findings": [
+   {
+    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+    "severity": "INFO",
+    "message": "element OPTIC member L1: the P01 between S1 and S2 is 2.696 mm thick at its edge, 44% of its clear diameter 6.1702 mm, above the review ratio 35%",
+    "member_id": "L1",
+    "surface_id": "S1",
+    "other_surface_id": "S2"
+   }
+  ]
+ },
+ "record_hash": "7a2dddc3dcd3b1d685e0be31729fb054180936eefa1e88ee8715381944807fe5",
+ "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline",
+ "evidence_extract": {
+  "path": "records/18/lens-1876620c3706/evidence.json",
+  "sha256": "0419b5159566438bc3608f88d27bc4150b3c9091887a65652c8542eca956df05"
+ }
+}

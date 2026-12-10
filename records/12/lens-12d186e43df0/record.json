@@ -1,0 +1,600 @@
+{
+ "schema": "opensci.lens.record",
+ "record_schema_version": "1.0",
+ "record_id": "lens-12d186e43df0",
+ "record_revision": 2,
+ "title": "Camera lens 70-300 mm f/4-5.6",
+ "design": {
+  "lens_type": "camera_lens",
+  "design_family_id": "fam-cad1f8ec77c8",
+  "design_scope": "COMPLETE_SYSTEM",
+  "function_tags": [
+   "imaging"
+  ],
+  "application_tags": [
+   "photography"
+  ],
+  "structure_tags": [
+   "refractive",
+   "fixed_focal_length",
+   "cemented_group"
+  ],
+  "conjugate": "INFINITE_TO_FINITE",
+  "configuration_count": 1,
+  "nominal_focal_length_mm": 71.75,
+  "nominal_f_number": 4.0,
+  "powered_element_count": 17,
+  "powered_group_count": 12,
+  "aspheric_element_count": 0,
+  "aperture_validity": {
+   "state": "STOP_BLOCKING",
+   "stop_blocks_light": true,
+   "basis": "The imported stop plate is the smallest opening on the axis, so it blocks light outside it.",
+   "consequence": "The record may be evaluated against stop-dependent constraints, but no field-resolved pupil or illumination evidence is claimed.",
+   "eligible_for_stop_dependent_evaluation": true,
+   "satisfies_stop_dependent_constraints": false,
+   "satisfaction_basis": "No pupil sample or illumination measurement is recorded, so a stop-dependent match is not claimed."
+  }
+ },
+ "native_project": {
+  "path": "records/12/lens-12d186e43df0/project.json",
+  "sha256": "585c37f4066209cccdff9ece70cff5c6f6916ae26dc11f397715f85ab6b68f6e",
+  "engine_version": "0.14.0",
+  "catalog_version": "2026-11-25.1",
+  "instance_id": "LENS",
+  "model_id": "LENS",
+  "opening_outcome": "ACCEPTED",
+  "optical_validation": "PARAXIAL_MATCH"
+ },
+ "spectrum": {
+  "sampling_wavelengths_nm": [
+   486.266176,
+   587.721865,
+   656.450687
+  ],
+  "sampling_wavelengths_air_nm": [
+   486.1327,
+   587.5618,
+   656.2725
+  ],
+  "sampling_wavelengths_basis": "DERIVED: the prescription states no wavelength; the glasses' nd and vd define the helium d line and the hydrogen F and C lines, which are the sampling set; the Project carries their vacuum wavelengths, converted from the air lines (sampling_wavelengths_air_nm) by the engine's air model at the Project's 20 C and 101325 Pa",
+  "incident_weights": [
+   1,
+   2,
+   1
+  ],
+  "primary_wavelength_nm": 587.721865,
+  "band_facets": [
+   "visible"
+  ],
+  "wavelength_precision": "Vacuum nanometres, full precision, as the engine evaluates them.",
+  "sampling_span_nm": {
+   "min_nm": 486.266176,
+   "max_nm": 656.450687,
+   "basis": "SPAN_OF_STATED_SAMPLING_WAVELENGTHS",
+   "eligible_for": "DISCOVERY_ONLY"
+  },
+  "continuous_coverage_nm": {
+   "state": "UNCONFIRMED",
+   "min_nm": null,
+   "max_nm": null,
+   "note": "the prescription states no operating band; only the three sampling wavelengths exist."
+  }
+ },
+ "image_format": {
+  "image_circle_diameter_mm": {
+   "value": 42.5581,
+   "basis": "DERIVED",
+   "eligible_for": "DISCOVERY_ONLY",
+   "definition": "Twice the traced image height at the outer modelled field; the difference from the paraxial height is the modelled distortion. Geometric coverage remains unconfirmed.",
+   "trace_conditions": {
+    "method_basis": "HISTORICAL",
+    "project_revision": 1,
+    "project_sha256": "8c250bcbef3fac295f6a01142c3812be74086e426c12f3b12d6dfc3436496397",
+    "wavelength_nm": 587.5618,
+    "wavelength_medium": "air",
+    "paraxial_reference_efl_mm": 71.74977134404006,
+    "traced_by": "Meridional chief ray aimed at the aperture-stop centre in the bound Project revision.",
+    "retraced_at_project_wavelengths": false,
+    "note": "The traced image-circle estimate keeps its revision 1 value; it was not re-traced at the vacuum d line this revision configures."
+   }
+  },
+  "basis": "the prescription states no image format. The field is the angle the assumed format diagonal (43.2666 mm) subtends at the stated focal length, so the image circle is that diagonal seen through the lens.",
+  "format_basis": "NOT_STATED"
+ },
+ "first_order": {
+  "effective_focal_length_mm": {
+   "value": 71.74993845187547,
+   "basis": "ENGINE_COMPUTED",
+   "definition": "Paraxial EFL at 587.721865 nm",
+   "conditions": "Primary wavelength 587.721865 nm (vacuum), object at infinity."
+  },
+  "back_focal_length_mm": {
+   "value": 47.5371142887082,
+   "basis": "ENGINE_COMPUTED",
+   "definition": "Paraxial distance from the final surface vertex to the rear focal point",
+   "conditions": {
+    "distance_kind": "paraxial_focal_distance",
+    "from": "final_optical_surface_vertex",
+    "to": "paraxial_rear_focal_point",
+    "wavelength_nm": 587.721865
+   }
+  },
+  "total_track_mm": {
+   "value": 187.11919476235113,
+   "basis": "DERIVED",
+   "definition": "First surface vertex to the image plane along the axis",
+   "conditions": {
+    "from": "first_optical_surface_vertex",
+    "to": "image_plane"
+   }
+  },
+  "engine_check": {
+   "engine_version": "0.14.0",
+   "basis": "ENGINE_COMPUTED",
+   "method": "Thick-lens ABCD at the primary wavelength through the committed Project",
+   "effective_focal_length_mm": 71.74993845187547,
+   "back_focal_length_mm": 47.5371142887082,
+   "wavelength_nm": 587.721865
+  }
+ },
+ "aperture": {
+  "f_number": {
+   "value": 4.0,
+   "basis": "SOURCE_STATED",
+   "definition": "Nominal image-space f-number.",
+   "system_aperture": true
+  },
+  "stop_opening_diameter_mm": {
+   "value": 28.688934,
+   "basis": "DERIVED",
+   "definition": "Diameter of the declared iris opening in the native Project",
+   "source_model_id": "LENS-STOP",
+   "system_aperture": false
+  },
+  "entrance_pupil_f_number": {
+   "value": 4.4589414429890475,
+   "basis": "PROJECT_DERIVED",
+   "conditions": {
+    "method": "axial_paraxial_clear_apertures",
+    "convention": "efl_over_admitted_entrance_pupil_diameter",
+    "conjugate": "infinite_to_finite",
+    "field": "on_axis",
+    "wavelength_nm": 587.721865
+   },
+   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
+  }
+ },
+ "field": {
+  "kind": "ANGULAR",
+  "full_field_deg": 33.5572,
+  "half_field_deg": 16.7786,
+  "field_points_deg": [
+   0.0,
+   11.745,
+   16.7786
+  ],
+  "definition": "Object-space field angles at infinity",
+  "basis": "DERIVED",
+  "basis_note": "DERIVED: the angle the assumed format diagonal (43.2666 mm) subtends at the stated focal length; the source states no format",
+  "projection": "RECTILINEAR",
+  "verification": {
+   "state": "NOT_CHECKED",
+   "basis": "NOT_CHECKED at the vacuum sampling wavelengths this revision configures: the stop-centred chief-ray trace recorded under `historical` was made on the revision 1 Project at the air F, d and C lines and has not been repeated. os-optics 0.14.0 offers no stop-aimed chief-ray trace, and the chief ray of an os-optics run follows each field source's beam axis, a different ray, so a run does not repeat this check.",
+   "wavelength_nm": [
+    486.266176,
+    587.721865,
+    656.450687
+   ],
+   "wavelength_medium": "vacuum",
+   "project_revision": 2,
+   "historical": {
+    "state": "MATCHED",
+    "basis": "MATCHED when the chief ray of every declared field reaches the image plane; the difference from the paraxial height is the modelled distortion",
+    "wavelength_aggregation": "every sampling wavelength traced separately",
+    "wavelength_nm": [
+     486.1327,
+     587.5618,
+     656.2725
+    ],
+    "paraxial_reference": "image height = EFL * tan(theta) for a rectilinear projection",
+    "wavelength_medium": "air",
+    "project_revision": 1,
+    "project_sha256": "8c250bcbef3fac295f6a01142c3812be74086e426c12f3b12d6dfc3436496397",
+    "traced_by": "Meridional chief ray aimed at the aperture-stop centre in the bound Project revision."
+   }
+  }
+ },
+ "materials": {
+  "basis": "Each glass is modelled from the printed nd and Abbe number: a two-term Cauchy curve through (nd, vd), then a three-term Sellmeier fitted to it over the sampling band. The nearest published catalog glass is recorded as a comparison and is never substituted.",
+  "model_glasses": [
+   {
+    "material_id": "M-1.4875-70.20",
+    "written_as": "M-1.4875-70.20",
+    "stated_nd": 1.48749,
+    "stated_vd": 70.2,
+    "dispersion": {
+     "kind": "SELLMEIER",
+     "b": [
+      0.5588822002662179,
+      0.625638978108003,
+      0.290248450518157
+     ],
+     "c_um2": [
+      0.0035,
+      0.0125,
+      90.0
+     ]
+    },
+    "valid_band_nm": {
+     "min_nm": 486.266,
+     "max_nm": 656.451
+    },
+    "basis": "ND_VD_CAUCHY_SELLMEIER fit to the printed nd and vd"
+   },
+   {
+    "material_id": "M-1.6989-30.10",
+    "written_as": "M-1.6989-30.10",
+    "stated_nd": 1.69895,
+    "stated_vd": 30.1,
+    "dispersion": {
+     "kind": "SELLMEIER",
+     "b": [
+      -1.5887818523948085,
+      3.36949815318835,
+      1.1886200611218039
+     ],
+     "c_um2": [
+      0.0035,
+      0.0125,
+      90.0
+     ]
+    },
+    "valid_band_nm": {
+     "min_nm": 486.266,
+     "max_nm": 656.451
+    },
+    "basis": "ND_VD_CAUCHY_SELLMEIER fit to the printed nd and vd"
+   },
+   {
+    "material_id": "M-1.4387-94.90",
+    "written_as": "M-1.4387-94.90",
+    "stated_nd": 1.43875,
+    "stated_vd": 94.9,
+    "dispersion": {
+     "kind": "SELLMEIER",
+     "b": [
+      0.7490932540660543,
+      0.30248600927221225,
+      0.15865853045759096
+     ],
+     "c_um2": [
+      0.0035,
+      0.0125,
+      90.0
+     ]
+    },
+    "valid_band_nm": {
+     "min_nm": 486.266,
+     "max_nm": 656.451
+    },
+    "basis": "ND_VD_CAUCHY_SELLMEIER fit to the printed nd and vd"
+   },
+   {
+    "material_id": "M-1.7725-49.60",
+    "written_as": "M-1.7725-49.60",
+    "stated_nd": 1.7725,
+    "stated_vd": 49.6,
+    "dispersion": {
+     "kind": "SELLMEIER",
+     "b": [
+      0.005943731591959753,
+      2.06150832338078,
+      0.8281019335576454
+     ],
+     "c_um2": [
+      0.0035,
+      0.0125,
+      90.0
+     ]
+    },
+    "valid_band_nm": {
+     "min_nm": 486.266,
+     "max_nm": 656.451
+    },
+    "basis": "ND_VD_CAUCHY_SELLMEIER fit to the printed nd and vd"
+   },
+   {
+    "material_id": "M-1.8467-23.80",
+    "written_as": "M-1.8467-23.80",
+    "stated_nd": 1.84666,
+    "stated_vd": 23.8,
+    "dispersion": {
+     "kind": "SELLMEIER",
+     "b": [
+      -3.6666832494470087,
+      5.899733886850115,
+      1.8054149910145625
+     ],
+     "c_um2": [
+      0.0035,
+      0.0125,
+      90.0
+     ]
+    },
+    "valid_band_nm": {
+     "min_nm": 486.266,
+     "max_nm": 656.451
+    },
+    "basis": "ND_VD_CAUCHY_SELLMEIER fit to the printed nd and vd"
+   },
+   {
+    "material_id": "M-1.6180-63.40",
+    "written_as": "M-1.6180-63.40",
+    "stated_nd": 1.618,
+    "stated_vd": 63.4,
+    "dispersion": {
+     "kind": "SELLMEIER",
+     "b": [
+      0.5374535476442888,
+      1.03774490835105,
+      0.4562864742734811
+     ],
+     "c_um2": [
+      0.0035,
+      0.0125,
+      90.0
+     ]
+    },
+    "valid_band_nm": {
+     "min_nm": 486.266,
+     "max_nm": 656.451
+    },
+    "basis": "ND_VD_CAUCHY_SELLMEIER fit to the printed nd and vd"
+   },
+   {
+    "material_id": "M-1.8830-40.80",
+    "written_as": "M-1.8830-40.80",
+    "stated_nd": 1.883,
+    "stated_vd": 40.8,
+    "dispersion": {
+     "kind": "SELLMEIER",
+     "b": [
+      -0.8300836593777143,
+      3.2662806008797056,
+      1.2185342182382
+     ],
+     "c_um2": [
+      0.0035,
+      0.0125,
+      90.0
+     ]
+    },
+    "valid_band_nm": {
+     "min_nm": 486.266,
+     "max_nm": 656.451
+    },
+    "basis": "ND_VD_CAUCHY_SELLMEIER fit to the printed nd and vd"
+   },
+   {
+    "material_id": "M-1.4970-81.50",
+    "written_as": "M-1.4970-81.50",
+    "stated_nd": 1.497,
+    "stated_vd": 81.5,
+    "dispersion": {
+     "kind": "SELLMEIER",
+     "b": [
+      0.7218330761597285,
+      0.49414640663181547,
+      0.2397988211833633
+     ],
+     "c_um2": [
+      0.0035,
+      0.0125,
+      90.0
+     ]
+    },
+    "valid_band_nm": {
+     "min_nm": 486.266,
+     "max_nm": 656.451
+    },
+    "basis": "ND_VD_CAUCHY_SELLMEIER fit to the printed nd and vd"
+   },
+   {
+    "material_id": "M-1.9037-31.30",
+    "written_as": "M-1.9037-31.30",
+    "stated_nd": 1.90366,
+    "stated_vd": 31.3,
+    "dispersion": {
+     "kind": "SELLMEIER",
+     "b": [
+      -2.227763376297185,
+      4.703963207005627,
+      1.597542662370637
+     ],
+     "c_um2": [
+      0.0035,
+      0.0125,
+      90.0
+     ]
+    },
+    "valid_band_nm": {
+     "min_nm": 486.266,
+     "max_nm": 656.451
+    },
+    "basis": "ND_VD_CAUCHY_SELLMEIER fit to the printed nd and vd"
+   },
+   {
+    "material_id": "M-1.9108-35.30",
+    "written_as": "M-1.9108-35.30",
+    "stated_nd": 1.91082,
+    "stated_vd": 35.3,
+    "dispersion": {
+     "kind": "SELLMEIER",
+     "b": [
+      -1.5903890962486786,
+      4.1091684516501985,
+      1.455536598007867
+     ],
+     "c_um2": [
+      0.0035,
+      0.0125,
+      90.0
+     ]
+    },
+    "valid_band_nm": {
+     "min_nm": 486.266,
+     "max_nm": 656.451
+    },
+    "basis": "ND_VD_CAUCHY_SELLMEIER fit to the printed nd and vd"
+   },
+   {
+    "material_id": "M-1.5174-52.20",
+    "written_as": "M-1.5174-52.20",
+    "stated_nd": 1.51742,
+    "stated_vd": 52.2,
+    "dispersion": {
+     "kind": "SELLMEIER",
+     "b": [
+      0.18897887132775953,
+      1.0731097764723898,
+      0.4589303163281793
+     ],
+     "c_um2": [
+      0.0035,
+      0.0125,
+      90.0
+     ]
+    },
+    "valid_band_nm": {
+     "min_nm": 486.266,
+     "max_nm": 656.451
+    },
+    "basis": "ND_VD_CAUCHY_SELLMEIER fit to the printed nd and vd"
+   },
+   {
+    "material_id": "M-1.8061-33.30",
+    "written_as": "M-1.8061-33.30",
+    "stated_nd": 1.8061,
+    "stated_vd": 33.3,
+    "dispersion": {
+     "kind": "SELLMEIER",
+     "b": [
+      -1.5293472648084263,
+      3.674029283163922,
+      1.3046791963816107
+     ],
+     "c_um2": [
+      0.0035,
+      0.0125,
+      90.0
+     ]
+    },
+    "valid_band_nm": {
+     "min_nm": 486.266,
+     "max_nm": 656.451
+    },
+    "basis": "ND_VD_CAUCHY_SELLMEIER fit to the printed nd and vd"
+   },
+   {
+    "material_id": "M-1.8061-40.70",
+    "written_as": "M-1.8061-40.70",
+    "stated_nd": 1.8061,
+    "stated_vd": 40.7,
+    "dispersion": {
+     "kind": "SELLMEIER",
+     "b": [
+      -0.6897546640004915,
+      2.855709986603627,
+      1.079749030445702
+     ],
+     "c_um2": [
+      0.0035,
+      0.0125,
+      90.0
+     ]
+    },
+    "valid_band_nm": {
+     "min_nm": 486.266,
+     "max_nm": 656.451
+    },
+    "basis": "ND_VD_CAUCHY_SELLMEIER fit to the printed nd and vd"
+   }
+  ]
+ },
+ "approximations": [
+  {
+   "code": "APERTURES_DERIVED",
+   "description": "the prescription file states one outline per element and no clear aperture. The stop is sized for the stated f-number; each surface's clear semi-diameter is the smaller of the unvignetted envelope of the axial marginal and the chief ray of the modelled field, and the radius at which the surface's own sag turns vertical, retried 10 per cent tighter when the Engine refuses the geometry. Where the printed element edges close before the axial cone, the derived aperture clips it, so the Project's entrance pupil can be narrower than the product's stated f-number; aperture.entrance_pupil_f_number states the admitted cone."
+  },
+  {
+   "code": "GLASS_MODELLED_FROM_ND_VD",
+   "description": "Each glass is a three-term Sellmeier through a Cauchy curve fitted to the printed nd and vd. Its chromatic behaviour over the sampling band is modelled, so no colour-correction claim is made."
+  },
+  {
+   "code": "FIELD_FROM_SERIES_FORMAT",
+   "description": "The modelled field is the angle the assumed format diagonal (43.2666 mm) subtends at the stated focal length. The source states no format and no field, so coverage remains unconfirmed."
+  },
+  {
+   "code": "IMAGE_PLANE_AT_PARAXIAL_FOCUS",
+   "description": "The image plane is the exit vertex plus the paraxial back focal distance, not the sum of the printed thicknesses, so a collimated beam focuses on it."
+  },
+  {
+   "code": "COATINGS_NOT_MODELLED",
+   "description": "the prescription prints one coating flag per surface and no coating data, so no coating is modelled and no throughput claim is made."
+  }
+ ],
+ "unsupported_constructs": [],
+ "validation": {
+  "project_check": "ACCEPTED",
+  "optical_solids": "VALID",
+  "paraxial": "MATCHED",
+  "engine_version": "0.14.0",
+  "solids_findings": [],
+  "evidence_notes": []
+ },
+ "performance": [
+  {
+   "metric": "distortion",
+   "basis": "DERIVED",
+   "field_deg": 11.745,
+   "value_percent": -0.8092,
+   "definition": "signed radial distortion at the stated field angle: the traced chief ray's image height against the paraxial reference, positive outward",
+   "reference_projection": "RECTILINEAR",
+   "condition": "nominal configuration, object at infinity, at the image plane the Project places",
+   "trace_conditions": {
+    "method_basis": "HISTORICAL",
+    "project_revision": 1,
+    "project_sha256": "8c250bcbef3fac295f6a01142c3812be74086e426c12f3b12d6dfc3436496397",
+    "wavelength_nm": 587.5618,
+    "wavelength_medium": "air",
+    "paraxial_reference_efl_mm": 71.74977134404006,
+    "traced_by": "Meridional chief ray aimed at the aperture-stop centre in the bound Project revision.",
+    "retraced_at_project_wavelengths": false,
+    "note": "The distortion sample keeps its revision 1 value; it was not re-traced at the vacuum d line this revision configures."
+   }
+  },
+  {
+   "metric": "distortion",
+   "basis": "DERIVED",
+   "field_deg": 16.7786,
+   "value_percent": -1.6371,
+   "definition": "signed radial distortion at the stated field angle: the traced chief ray's image height against the paraxial reference, positive outward",
+   "reference_projection": "RECTILINEAR",
+   "condition": "nominal configuration, object at infinity, at the image plane the Project places",
+   "trace_conditions": {
+    "method_basis": "HISTORICAL",
+    "project_revision": 1,
+    "project_sha256": "8c250bcbef3fac295f6a01142c3812be74086e426c12f3b12d6dfc3436496397",
+    "wavelength_nm": 587.5618,
+    "wavelength_medium": "air",
+    "paraxial_reference_efl_mm": 71.74977134404006,
+    "traced_by": "Meridional chief ray aimed at the aperture-stop centre in the bound Project revision.",
+    "retraced_at_project_wavelengths": false,
+    "note": "The distortion sample keeps its revision 1 value; it was not re-traced at the vacuum d line this revision configures."
+   }
+  }
+ ],
+ "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False)",
+ "record_hash": "b0d2a96088ca0f6209f27dc930244faf9a5124cd294cc7f938c1d07fe053d6d2"
+}

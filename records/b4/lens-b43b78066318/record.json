@@ -1,0 +1,247 @@
+{
+ "schema": "opensci.lens.record",
+ "record_schema_version": "1.0",
+ "record_id": "lens-b43b78066318",
+ "record_revision": 1,
+ "title": "Endoscope objective optical system",
+ "design": {
+  "lens_type": "endoscope_objective",
+  "design_family_id": "fam-282e5941d704",
+  "design_scope": "COMPLETE_SYSTEM",
+  "aperture_validity": {
+   "state": "NO_STOP",
+   "stop_blocks_light": false,
+   "basis": "the prescription's surface table contains no aperture-stop surface and marks none: every plane surface in it has glass on the image side (surface 3 opens the plano-convex element of surfaces 3-4, surface 10 opens the 1.000 mm plate, surface 11 the 0.300 mm plate), so no plane with air on both sides exists that a stop could be",
+   "consequence": "the Project carries no stop plate. Its axial aperture is set by the derived clear semi-diameters, not by a source-stated stop, so no stop-dependent quantity (pupil, vignetting, illumination) is modelled or claimed",
+   "eligible_for_stop_dependent_evaluation": false,
+   "satisfies_stop_dependent_constraints": false,
+   "satisfaction_basis": "no stop in the source and none in the Project: a stop-dependent match has nothing to be evaluated against"
+  },
+  "structure_tags": [
+   "variable_focus",
+   "four_group"
+  ],
+  "application_tags": [
+   "endoscopy",
+   "medical_imaging"
+  ],
+  "conjugate": "FINITE_TO_FINITE",
+  "configuration_count": 1
+ },
+ "native_project": {
+  "path": "records/b4/lens-b43b78066318/project.json",
+  "sha256": "400ec298c4c5cee4b62a77417c66a1789cff0c6d4cd8a1f0d6b224820f0126aa",
+  "engine_version": "0.14.0",
+  "catalog_version": null,
+  "model_id": "LENS",
+  "opening_outcome": "ACCEPTED",
+  "optical_validation": "PARAXIAL_DIFFERS"
+ },
+ "spectrum": {
+  "sampling_wavelengths_nm": [
+   587.7220645720764
+  ],
+  "sampling_wavelengths_basis": "SOURCE_STATED air wavelength 587.56 nm (the d line, the wavelength the source's nd refers to), converted once to vacuum with the engine's own air model (6432.8 / 2949810 / 25540, material_physics.air_index_exact)",
+  "sampling_wavelengths_air_nm": [
+   587.562
+  ],
+  "wavelength_precision": "full precision as used by the Project; rounded values in this document are for display only",
+  "primary_wavelength_nm": 587.7220645720764,
+  "sampling_span_nm": {
+   "min_nm": 587.2220645720764,
+   "max_nm": 588.2220645720764,
+   "eligible_for": "DISCOVERY_ONLY",
+   "basis": "SINGLE_WAVELENGTH_BAND",
+   "note": "the source states indices at the d line only. A zero-width interval cannot be filtered, so the span is a +/-0.5 nm window around that one sample; it is a numerical convenience, not a second wavelength and not a measured band"
+  },
+  "continuous_coverage_nm": {
+   "min_nm": null,
+   "max_nm": null,
+   "state": "UNCONFIRMED",
+   "note": "the source states no operating wavelength range; the single d-line index pair does not establish continuous coverage"
+  },
+  "band_facets": [
+   "visible"
+  ]
+ },
+ "first_order": {
+  "effective_focal_length_mm": {
+   "value": 1.3049278886462228,
+   "basis": "ENGINE_COMPUTED",
+   "conditions": {
+    "wavelength_nm": 587.7220645720764
+   },
+   "definition": "Signed paraxial effective focal length of the native Project."
+  },
+  "back_focal_length_mm": {
+   "value": -0.10214174458742266,
+   "basis": "ENGINE_COMPUTED",
+   "conditions": {
+    "wavelength_nm": 587.7220645720764,
+    "from": "final_optical_surface_vertex",
+    "to": "paraxial_rear_focal_point",
+    "distance_kind": "paraxial_focal_distance",
+    "conjugate": "infinite_to_finite"
+   },
+   "definition": "Signed paraxial distance from the last optical surface vertex to the rear focal point for collimated input."
+  },
+  "total_track_mm": {
+   "value": 8.974,
+   "basis": "PROJECT_DERIVED",
+   "conditions": {
+    "from": "first_optical_surface_vertex",
+    "to": "fixed_image_plane"
+   },
+   "definition": "Axial distance from the first optical surface to the image plane."
+  },
+  "engine_check": {
+   "engine_version": "0.14.0",
+   "method": "thick-lens paraxial ABCD through the committed Project's COMPOUND unit",
+   "wavelength_nm": 587.7220645720764,
+   "effective_focal_length_mm": 1.3049278886462228,
+   "back_focal_length_mm": -0.10214174458742266,
+   "back_focal_length_definition": "the image distance from the exit vertex (surface 12) at the Project's stated 10.00 mm object distance, from the same ABCD: s = -(A*L + B)/(C*L + D) with L = 10.00 mm",
+   "rear_focal_distance_infinite_conjugate_mm": -0.10214174458742266,
+   "rear_focal_distance_note": "this is the quantity `os-optics project paraxial` reports as system.bfl_mm (-A/C, from the exit vertex to the rear focal point of an object at infinity). The source's fB is the image distance at its stated 10.00 mm object distance, so the finite-conjugate value above is the one compared; both are recorded so a reviewer can reconcile them",
+   "basis": "ENGINE_COMPUTED"
+  },
+  "nominal_effective_focal_length_mm": {
+   "value": 1.303,
+   "basis": "SOURCE_STATED",
+   "conditions": "the prescription's parameter table for TABLE 3 states f 1.303-1.941 mm; 1.303 mm is the value at the short focal length extremity (fw), which is the state this record transcribes. The same table's f1 = -1.897, f2 = 2.214 and f4 = -9.952 mm reproduce the focal lengths of elements 1, 2 and 4 computed from this surface table in millimetres, so the table's f values are millimetres and not a normalised target"
+  },
+  "nominal_back_focal_length_mm": {
+   "value": 0.05,
+   "basis": "SOURCE_STATED",
+   "definition": "from the last surface vertex (surface 12, the rear face of the second plane-parallel plate) to the paraxial image point, at the stated object distance",
+   "conditions": "the prescription's parameter table for TABLE 3 states fB 0.050-0.050 mm, the same value in both states, and the last row of its surface table leaves the image distance blank, so 0.050 mm is the source's own image distance"
+  }
+ },
+ "aperture": {
+  "f_number": {
+   "value": 5.78,
+   "definition": "image-space F-number at the short focal length extremity, as the prescription states it",
+   "basis": "SOURCE_STATED",
+   "system_aperture": true,
+   "note": "the prescription states no stop surface and no stop diameter, so this is a stated system fact, not a modelled stop. The derived clear semi-diameter of the first surface (0.11 mm) is the axial beam radius EFL/(2*F#) of this value, so the Project's axial aperture is consistent with the stated F-number without a stop plate being invented"
+  },
+  "paraxial_working_f_number": {
+   "value": 5.422454508878772,
+   "basis": "PROJECT_DERIVED",
+   "conditions": {
+    "method": "axial_paraxial_clear_apertures",
+    "convention": "paraxial_image_space_marginal_ray",
+    "conjugate": "finite_to_finite",
+    "field": "on_axis",
+    "wavelength_nm": 587.7220645720764,
+    "object_distance_mm": 10.0
+   },
+   "definition": "Reciprocal of twice the admitted axial marginal ray's reduced image angle."
+  }
+ },
+ "field": {
+  "kind": "ANGULAR",
+  "definition": "the prescription states W, an angle of view in degrees, without saying whether it is a half or a full field; this record reads it as the full angle of view and records the half field as W/2",
+  "full_field_deg": 69.8,
+  "half_field_deg": 34.9,
+  "field_points_deg": [
+   34.9
+  ],
+  "basis": "SOURCE_STATED",
+  "convention_note": "a half-field reading of 69.8 deg at the stated f = 1.303 mm would put the paraxial image height at 3.55 mm, which the 0.30-1.29 mm thick elements of this prescription cannot carry; the full-field reading gives 0.911 mm. The two states do not share one paraxial image height either (0.911 mm at the short focal length extremity with W 69.8 and f 1.303, 0.524 mm at the long one with W 30.2 and f 1.941), so W cannot be a paraxial field angle in both states. The difference is what barrel distortion does in a 70 deg endoscope objective, which the prescription does not state. The mismatch is left open rather than resolved by assumption, and no image height is recorded because the prescription states none"
+ },
+ "materials": {
+  "model_glasses": [
+   {
+    "name": "G188300",
+    "kind": "CONSTANT_INDEX",
+    "index": 1.883,
+    "min_nm": 480,
+    "max_nm": 660,
+    "basis": "the source states nd 1.88300 and vd 40.8 only; two numbers do not define a dispersion curve, so the material is a constant index at the stated nd and no dispersion is claimed"
+   },
+   {
+    "name": "G177250",
+    "kind": "CONSTANT_INDEX",
+    "index": 1.7725,
+    "min_nm": 480,
+    "max_nm": 660,
+    "basis": "the source states nd 1.77250 and vd 49.6 only; constant index at the stated nd, no dispersion claimed"
+   },
+   {
+    "name": "G184666",
+    "kind": "CONSTANT_INDEX",
+    "index": 1.84666,
+    "min_nm": 480,
+    "max_nm": 660,
+    "basis": "the source states nd 1.84666 and vd 23.8 only; constant index at the stated nd, no dispersion claimed"
+   },
+   {
+    "name": "G158913",
+    "kind": "CONSTANT_INDEX",
+    "index": 1.58913,
+    "min_nm": 480,
+    "max_nm": 660,
+    "basis": "the source states nd 1.58913 and vd 61.2 only; constant index at the stated nd, no dispersion claimed"
+   },
+   {
+    "name": "G151633",
+    "kind": "CONSTANT_INDEX",
+    "index": 1.51633,
+    "min_nm": 480,
+    "max_nm": 660,
+    "basis": "the source states nd 1.51633 and vd 64.1 only; constant index at the stated nd, no dispersion claimed"
+   },
+   {
+    "name": "G153113",
+    "kind": "CONSTANT_INDEX",
+    "index": 1.53113,
+    "min_nm": 480,
+    "max_nm": 660,
+    "basis": "the source states nd 1.53113 and vd 62.4 only; constant index at the stated nd, no dispersion claimed"
+   }
+  ],
+  "named_glasses": [],
+  "policy": "Every glass is a constant index at the source's stated nd. the prescription gives nd and vd only, which cannot define a dispersion curve; fitting one would invent a material. Published catalog glasses were compared as a cross-check and are recorded under catalog_comparisons, never substituted."
+ },
+ "approximations": [
+  {
+   "code": "CONSTANT_INDEX_NO_DISPERSION",
+   "detail": "every glass is a constant index at the source's stated nd; the source's vd is recorded but no dispersion curve is modelled, so axial colour and chromatic focal shift are not represented"
+  },
+  {
+   "code": "SINGLE_WAVELENGTH",
+   "detail": "the Project is evaluated at the d line only"
+  },
+  {
+   "code": "ONE_STATE_OF_A_VARIABLE_FOCUS_PRESCRIPTION",
+   "detail": "the source writes three spacings as ranges (surface 2: 2.368-0.730, surface 4: 0.931-0.305, surface 7: 0.320-2.584) and one object distance per state. This record transcribes the short focal length extremity (normal viewing): 2.368 / 0.931 / 0.320 with the object 10.00 mm in front of the first surface. The basis for choosing that end: the three first-listed values sum to 3.619 mm and the three second-listed ones also sum to 3.619 mm, which is the source's own statement that the overall length from the first lens group to the image plane does not change, so the endpoints pair as written; and the engine confirms the pairing at the stated conjugate: at a 10.00 mm object distance its paraxial magnification is -0.1193 against the source's -0.119, and in the source's own index basis (n_air = 1) the image distance is 0.0502 mm against the source's fB 0.050. The long-focal-length state (0.730 / 0.305 / 2.584, object 2.50 mm, f 1.941, F/7.05, W 30.2) is not transcribed"
+  },
+  {
+   "code": "OBJECT_DISTANCE_READ_FROM_OBIS",
+   "detail": "the source states 'OBIS -10.00- -2.50' without naming the quantity. It is read as the object distance from the first surface, which the source's own magnification confirms: at a 10.00 mm object distance the engine's paraxial magnification is -0.11933 against the stated -0.119. Read as an object-to-image distance it would put the object 1.03 mm in front of a 8.97 mm long system and give a magnification of -0.665, which the source does not state"
+  },
+  {
+   "code": "SEMI_DIAMETER_DERIVED",
+   "detail": "the source states no clear apertures and no stop. Each clear semi-diameter is the axial beam radius EFL/(2*F#) = 1.305/(2*5.78) = 0.113 mm at the first surface, growing linearly to the stated field's paraxial image height f*tan(W/2) = 0.911 mm at the image plane, so the envelope follows the beam cone from the front aperture to the image point; the second element's radii were raised to 0.45 and 0.48 mm because its 1.290 mm thickness would otherwise be reported as implausible for its clear diameter (the engine's EDGE_THICKNESS_IMPLAUSIBLE check). Mechanical semi-diameters are 0.02 mm larger. They set the solid checks and the axial aperture, never a first-order value"
+  },
+  {
+   "code": "NO_STOP_STATED",
+   "detail": "the prescription states no aperture-stop surface and no stop diameter, so the Project has no stop plate and the aperture stop is not modelled; the axial aperture is the derived clear aperture of the first surface"
+  },
+  {
+   "code": "SURFACE_FIGURE_NOMINAL",
+   "detail": "nominal prescription surfaces; no figure, centring or surface-roughness error is modelled"
+  }
+ ],
+ "unsupported_constructs": [],
+ "validation": {
+  "project_check": "ACCEPTED",
+  "optical_solids": "VALID",
+  "paraxial": "MATCHED",
+  "field": "NOT_CHECKED",
+  "notes": []
+ },
+ "record_hash": "59da6b658ed96f280a6d02ec8eaadf4889737bf0650eec573f53073557ae6cc4",
+ "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(..., sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline. Recompute it from the committed record.json after parsing the JSON, not from the file's bytes."
+}
