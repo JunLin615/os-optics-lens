@@ -118,10 +118,11 @@ class ContributionCheck(unittest.TestCase):
             folder.mkdir(parents=True)
             (folder / "record.json").write_text("{}", encoding="utf-8")
             (folder / "project.json").write_text("{}", encoding="utf-8")
-            orphans = folder / "orphan"
+            orphans = folder / "lens-abfffffffffe"
             orphans.mkdir()
             (orphans / "project.json").write_text("{}", encoding="utf-8")
-            codes = [item.code for item in check_intake.check_layout(root)]
+            codes = [item.code for item in load_corpus(root).errors
+                     if item.code in {"INVALID_RECORD_LAYOUT", "ORPHAN_PROJECT"}]
             self.assertCountEqual(codes, ["INVALID_RECORD_LAYOUT", "INVALID_RECORD_LAYOUT", "ORPHAN_PROJECT"])
 
 
@@ -549,7 +550,7 @@ class ShardedRun(unittest.TestCase):
             corpus.add(name, project=axial_project(radius), with_evidence=False)
         corpus.add("lens-ab0000000007", project=minimal_project(), with_evidence=False, mutate=unknown_term)
         corpus.add("lens-ab0000000008", project=minimal_project(), with_evidence=False)
-        orphan = root / "records" / "ab" / "orphan"
+        orphan = root / "records" / "ab" / "lens-abfffffffffe"
         orphan.mkdir()
         (orphan / "project.json").write_text("{}", encoding="utf-8")
         cls.serial = check_intake.run(root, None)
@@ -565,7 +566,7 @@ class ShardedRun(unittest.TestCase):
 
     def test_corpus_level_findings_appear_in_exactly_one_shard(self):
         corpus = load_corpus(self.root)
-        corpus_level = [f.to_dict() for f in [*corpus.findings, *check_intake.check_layout(self.root)]]
+        corpus_level = [f.to_dict() for f in corpus.findings]
         self.assertTrue(corpus_level)
         for item in corpus_level:
             owners = [shard["shard"]["index"] for shard in self.shards for other in shard["findings"] if other == item]
