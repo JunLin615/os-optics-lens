@@ -1,7 +1,7 @@
 # os-optics-lens
 
 <!-- BEGIN INDEX COUNTS -->
-**2,805 searchable records · 2,859 configurations**
+**2,803 searchable records · 2,857 configurations**
 <!-- END INDEX COUNTS -->
 
 Find a starting prescription from an optical brief, compare the configurations that meet the brief,
