@@ -635,9 +635,9 @@ class _Loader:
                      f"native_project.path {raw_path!r} must be a relative path inside the corpus")
             return None, None, None
         expected = file.rsplit("/", 1)[0] + "/project.json"
-        if rel_path != expected:
+        if raw_path != expected:
             self.add(ERROR, "PROJECT_PATH_MISMATCH", rid, file, "native_project.path",
-                     "Put project.json next to record.json.", expected=expected, actual=rel_path)
+                     "Put project.json next to record.json.", expected=expected, actual=raw_path)
         state = self.file_state(rel_path)
         if not state.exists:
             self.add(ERROR, "PROJECT_MISSING", rid, file, "native_project.path",
@@ -682,7 +682,7 @@ class _Loader:
             self.evidence_problem(MALFORMED, rid, file, f"{ref_field}.path", "an evidence path must be a non-empty string")
             return ref
         self.declared_evidence.add(rel_path)
-        if self.file_state(rel_path).exists and not EVIDENCE_PATH.fullmatch(rel_path):
+        if raw_path != rel_path or (self.file_state(rel_path).exists and not EVIDENCE_PATH.fullmatch(rel_path)):
             self.add(ERROR, "INVALID_RECORD_LAYOUT", rid, file, f"{ref_field}.path",
                      "Use a neutral evidence filename beside a prescription.")
             return ref

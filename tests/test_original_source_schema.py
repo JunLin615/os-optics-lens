@@ -123,6 +123,12 @@ class OriginalSourceSchema(unittest.TestCase):
             f"records/7a/{self.rid}/evidence-2.json": "ORPHAN_EVIDENCE",
         })
 
+    def test_record_paths_cannot_embed_labels_that_disappear_on_normalization(self):
+        native = self.record["native_project"]
+        native["path"] = native["path"].replace("records/", "records/old-group/../")
+        self.write_record()
+        self.assertIn(("PROJECT_PATH_MISMATCH", "native_project.path"), self.errors())
+
     def test_multiple_independently_referenced_evidence_files_are_allowed(self):
         refs = []
         for index in (1, 2):
