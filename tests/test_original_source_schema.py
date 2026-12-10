@@ -1,0 +1,111 @@
+"""The single contribution contract and its individually recorded source-type exceptions."""
+
+import hashlib
+import json
+import sqlite3
+import tempfile
+import unittest
+from contextlib import closing
+from pathlib import Path
+
+from os_optics_lens.build import build_index
+from os_optics_lens.canonical import record_hash
+from os_optics_lens.corpus import load_corpus, original_source_path
+
+
+class OriginalSourceSchema(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        self.rid = "lens-7a0000000000"
+        folder = f"records/7a/{self.rid}"
+        project = self.write(f"{folder}/project.json", {"schema": "opensci.project"})
+        self.record_path = f"{folder}/record.json"
+        self.record = {
+            "schema": "opensci.lens.record", "record_schema_version": "1.0", "record_revision": 1,
+            "record_id": self.rid, "title": "Positive singlet", "design": {"design_family_id": "fam-ab1234567890"},
+            "native_project": {"path": f"{folder}/project.json", "sha256": hashlib.sha256(project).hexdigest()},
+            "spectrum": {}, "record_hash_method": "SHA-256",
+        }
+        self.write_record()
+        self.source = original_source_path(self.rid)
+        self.write(self.source, {"type": "self_built", "reference": "Test author"})
+
+    def write(self, name, data):
+        path = self.root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        payload = json.dumps(data).encode("utf-8")
+        path.write_bytes(payload)
+        return payload
+
+    def write_record(self):
+        self.record["record_hash"] = record_hash(self.record)
+        self.write(self.record_path, self.record)
+
+    def errors(self):
+        return {(f.code, f.field) for f in load_corpus(self.root).errors}
+
+    def test_source_contract_is_closed(self):
+        for source in (
+            {"type": "paper", "reference": "Title", "mirror": "Archive"},
+            {"type": "archive", "reference": "Title"}, {"type": "textbook", "reference": " "},
+            {"type": "patent", "reference": "US1234567", "locator": 4},
+        ):
+            with self.subTest(source=source):
+                self.write(self.source, source)
+                self.assertTrue(self.errors())
+        for kind in ("paper", "patent", "self_built", "textbook"):
+            with self.subTest(kind=kind):
+                self.write(self.source, {"type": kind, "reference": "Primary reference", "locator": "Example 4"})
+                self.assertFalse(self.errors())
+        (self.root / self.source).unlink()
+        self.assertIn(("MISSING_SOURCE", ""), self.errors())
+
+    def test_individual_exception_only_waives_the_source_type(self):
+        self.write(self.source, {"type": "other"})
+        self.assertTrue(self.errors())
+        self.write("maintenance/source-exceptions.json", {"record_ids": [self.rid]})
+        self.assertFalse(self.errors())
+        self.write(self.source, {"type": "other", "mirror": "An archive"})
+        self.assertTrue(self.errors())
+        self.write(self.source, {"type": "other"})
+        self.record["design"]["provenance"] = "An archive"
+        self.write_record()
+        self.assertIn(("INVALID_FIELD", "design.provenance"), self.errors())
+        del self.record["design"]["provenance"]
+        self.write_record()
+        self.write(self.source, {"type": "self_built", "reference": "Test author"})
+        self.assertIn(("INVALID_FIELD", "record_ids"), self.errors())
+
+    def test_unknown_record_fields_and_embedded_intake_data_are_rejected(self):
+        self.record["submission_channel"] = "unrequested"
+        self.record["collection"] = {}
+        self.record["design"]["collection_id"] = "unrequested"
+        self.write_record()
+        self.assertTrue({("INVALID_FIELD", name) for name in (
+            "submission_channel", "collection", "design.collection_id",
+        )} <= self.errors())
+
+    def test_index_keeps_citation_out_of_record_and_search_projection(self):
+        target = self.root / "index.sqlite"
+        a = build_index(self.root, target)
+        b = build_index(self.root, self.root / "copy.sqlite")
+        self.assertEqual(a.snapshot_id, b.snapshot_id)
+        self.assertEqual(target.read_bytes(), (self.root / "copy.sqlite").read_bytes())
+        with closing(sqlite3.connect(target)) as connection:
+            self.assertNotIn("collection_id", {c[1] for c in connection.execute("PRAGMA table_info(records)")})
+            self.assertNotIn("Test author", connection.execute("SELECT record_json FROM records").fetchone()[0])
+            self.assertEqual(connection.execute("SELECT value FROM facets WHERE facet='collection'").fetchall(), [])
+            source = connection.execute("SELECT source_json FROM original_sources").fetchone()[0]
+            self.assertEqual(json.loads(source), {"type": "self_built", "reference": "Test author"})
+        self.write(self.source, {"type": "paper", "reference": "Primary paper"})
+        self.assertNotEqual(a.snapshot_id, build_index(self.root, target).snapshot_id)
+
+    def test_release_notice_associations_resolve_independently(self):
+        self.write("licenses/attributions.json", {self.rid: {
+            "attribution": "Attribution", "redistribution": "Terms", "notice_paths": ["licenses/notice.txt"],
+        }})
+        self.assertIn(("LICENSE_NOTICE_MISSING", f"{self.rid}.notice_paths[0]"), self.errors())
+        (self.root / "licenses/notice.txt").write_text("Notice", encoding="utf-8")
+        self.assertFalse(self.errors())

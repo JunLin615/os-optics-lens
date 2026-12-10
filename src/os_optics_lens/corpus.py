@@ -1,6 +1,6 @@
 """Corpus discovery, loading and validation (spec §2 with amendments 10.4, 10.5, 10.21).
 
-`load_corpus(root)` discovers `records/<collection_dir>/<record_dir>/record.json`, validates every
+`load_corpus(root)` discovers `records/<shard>/<record_id>/record.json`, validates every
 record, its native Project and its evidence references, normalizes valid records into configuration
 views, facets and typed facts, and returns everything the index builder writes plus every finding.
 It never raises for corpus problems: those are findings. Errors make the build fail; warnings are
@@ -30,14 +30,30 @@ from .normalize import (
     record_facets,
     system_aperture_names,
 )
-from .project_facts import PHONE_COLLECTIONS, analysis_applies, project_view
+from .project_facts import analysis_applies, project_view
 from .vocabulary import Vocabulary, load_vocabulary
 
 RECORD_SCHEMA = "opensci.lens.record"
 PROJECT_SCHEMA = "opensci.project"
 EVIDENCE_SCHEMA = "opensci.lens.evidence_extract"
 SUPPORTED_SCHEMA_VERSIONS = ("1.0", "1.1")
-RECORD_ID = re.compile(r"[a-z0-9][a-z0-9._-]{0,127}")
+RECORD_ID = re.compile(r"lens-[0-9a-f]{12}")
+FAMILY_ID = re.compile(r"fam-[0-9a-f]{12}")
+SOURCE_TYPES = {"self_built", "patent", "paper", "textbook"}
+SOURCE_EXCEPTIONS = "maintenance/source-exceptions.json"
+RECORD_FIELDS = {
+    "schema", "record_schema_version", "record_id", "record_revision", "record_hash", "record_hash_method",
+    "title", "design", "native_project", "spectrum", "image_format", "first_order", "aperture", "field",
+    "materials", "approximations", "unsupported_constructs", "validation", "object_space", "performance",
+    "configurations", "application_facts", "cost_proxy", "analysis_evidence", "evidence_extract",
+}
+INTAKE_FIELDS = {
+    "collection", "collection_id", "provenance", "source_input", "source_revision", "source_reference",
+    "source_url", "source_links", "source_locator", "source_input_sha256", "original_publication",
+    "attribution", "redistribution",
+}
+
+
 MAX_REVISION = 2**63 - 1
 """Largest record_revision (the index stores it in an SQLite INTEGER column)."""
 
@@ -47,8 +63,6 @@ HASH_MISMATCH = "HASH_MISMATCH"
 SECTION_MISSING = "SECTION_MISSING"
 MALFORMED = "MALFORMED"
 PATH_ESCAPES = "PATH_ESCAPES"
-NOTICE_MISMATCH = "NOTICE_MISMATCH"
-"""Evidence reference statuses. NOTICE_MISMATCH applies only to license notice references."""
 
 EVIDENCE_CODES = {
     FILE_MISSING: "EVIDENCE_FILE_MISSING",
@@ -64,6 +78,24 @@ TEXT_MEMBERS = ("basis", "condition", "definition", "eligible_for", "state")
 """Members of a section or fact object that are indexed as text."""
 _UNREADABLE = object()
 """`load_json` result for a file that could not be read or parsed (its finding is already made)."""
+
+
+def original_source_path(record_id: str) -> str:
+    return f"maintenance/provenance/{record_id[5:7]}/{record_id}.json"
+
+
+def intake_fields(value: Any, path: str = "") -> Iterator[str]:
+    """Find intake metadata embedded inside a record's optical sections."""
+    if isinstance(value, dict):
+        for key, child in value.items():
+            field = f"{path}.{key}" if path else key
+            if key in INTAKE_FIELDS:
+                yield field
+            else:
+                yield from intake_fields(child, field)
+    elif isinstance(value, list):
+        for index, child in enumerate(value):
+            yield from intake_fields(child, f"{path}[{index}]")
 
 
 def _is_object(value: Any) -> bool:
@@ -115,7 +147,7 @@ def non_object_sources(value: Any, path: str) -> Iterator[str]:
 
 
 def evidence_owner_problem(data: dict[str, Any], rid: str) -> str | None:
-    """Why the extract `data` cannot be the `collection.evidence_extract` of record `rid` (its
+    """Why the extract `data` cannot be the `evidence_extract` of record `rid` (its
     top-level `record_id` must be that string), else None."""
     owner = data.get("record_id")
     if isinstance(owner, str) and owner == rid:
@@ -126,7 +158,7 @@ def evidence_owner_problem(data: dict[str, Any], rid: str) -> str | None:
         found = f"it is {owner[:128]!r}"
     else:
         found = f"it is {_json_type(owner)}"
-    return f"field record_id: a record's collection.evidence_extract must name that record ({rid!r}), but {found}"
+    return f"field record_id: a record's evidence_extract must name that record ({rid!r}), but {found}"
 
 
 @dataclass
@@ -134,8 +166,8 @@ class EvidenceRef:
     """One evidence reference of a record.
 
     `field` is the location of the reference in record.json (`performance[4].source`,
-    `collection.evidence_extract`, `collection.license.notice_path`). `path` is the path as written
-    (None when not a string). `kind` is `source`, `evidence_extract` or `license_notice`.
+    `evidence_extract`). `path` is the path as written
+    (None when not a string). `kind` is `source` or `evidence_extract`.
     """
 
     field: str
@@ -156,7 +188,7 @@ class NormalizedRecord:
     revision: int
     schema_version: str
     title: str
-    collection_id: str
+    original_source: dict[str, str]
     family_id: str | None
     design_scope: str | None
     record_hash: str
@@ -279,20 +311,48 @@ class _Loader:
 
     # Discovery ----------------------------------------------------------------------------
 
-    def discover(self) -> tuple[list[Path], dict[str, list[Path]]]:
-        records_dir = self.root / "records"
-        record_files: list[Path] = []
-        manifests: dict[str, list[Path]] = {}
-        for collection_dir in sorted(p for p in records_dir.iterdir() if p.is_dir()):
-            found = sorted(p for p in collection_dir.glob("batch-*.json") if p.is_file())
-            if found:
-                manifests[collection_dir.name] = found
-            for record_dir in sorted(p for p in collection_dir.iterdir() if p.is_dir()):
-                candidate = record_dir / "record.json"
-                if candidate.is_file():
-                    record_files.append(candidate)
-        record_files.sort(key=lambda p: self.rel(p))
-        return record_files, manifests
+    def source_exceptions(self) -> set[str]:
+        path = self.root / SOURCE_EXCEPTIONS
+        if not path.exists():
+            return set()
+        data = self.load_json(path)
+        if data is _UNREADABLE:
+            return set()
+        if isinstance(data, dict) and set(data) == {"record_ids"}:
+            ids = data["record_ids"]
+            if (isinstance(ids, list) and all(isinstance(i, str) and RECORD_ID.fullmatch(i) for i in ids)
+                    and len(ids) == len(set(ids))):
+                return set(ids)
+        self.add(ERROR, "INVALID_FIELD", None, SOURCE_EXCEPTIONS, "record_ids",
+                 "The exception list must contain distinct record IDs.")
+        return set()
+
+    def original_source(self, rid: str, exceptions: set[str]) -> dict[str, str]:
+        """Validate the same closed source schema for each record, including individually waived types."""
+        file = original_source_path(rid)
+        path = self.root / file
+        if not path.is_file():
+            self.add(ERROR, "MISSING_SOURCE", rid, file, "", "An original-source record is required.")
+            return {}
+        data = self.load_json(path, rid)
+        if data is _UNREADABLE:
+            return {}
+        if rid in exceptions:
+            if data == {"type": "other"}:
+                return data
+            self.add(ERROR, "INVALID_FIELD", rid, SOURCE_EXCEPTIONS, "record_ids",
+                     "Remove this exception when the original source is identified.")
+        if not isinstance(data, dict) or set(data) - {"type", "reference", "locator"}:
+            self.add(ERROR, "INVALID_FIELD", rid, file, "",
+                     "The source must contain type, reference and optionally locator.")
+            return {}
+        self.require(data, "type", lambda v: isinstance(v, str) and v in SOURCE_TYPES,
+                     "one of self_built, patent, paper, textbook", rid, file)
+        for member in ("reference", "locator"):
+            if member == "reference" or member in data:
+                self.require(data, member, lambda v: isinstance(v, str) and v.strip(),
+                             "a nonempty string", rid, file)
+        return data
 
     # Record validation --------------------------------------------------------------------
 
@@ -340,17 +400,18 @@ class _Loader:
                      f"record_schema_version {record['record_schema_version']!r} is not supported",
                      expected=list(SUPPORTED_SCHEMA_VERSIONS), actual=record["record_schema_version"])
         valid_id = self.require(record, "record_id", lambda v: isinstance(v, str) and RECORD_ID.fullmatch(v),
-                                "a string matching ^[a-z0-9][a-z0-9._-]{0,127}$", rid, file)
+                                "lens- followed by 12 lower-case hex characters", rid, file)
         self.require(record, "record_revision",
                      lambda v: isinstance(v, int) and not isinstance(v, bool) and 1 <= v <= MAX_REVISION,
                      f"an integer from 1 to {MAX_REVISION}", rid, file)
+        for key in sorted(record.keys() - RECORD_FIELDS):
+            self.add(ERROR, "INVALID_FIELD", rid, file, key, f"{key!r} is not a prescription record field")
+        for field_path in intake_fields({k: v for k, v in record.items() if k in RECORD_FIELDS}):
+            self.add(ERROR, "INVALID_FIELD", rid, file, field_path, "Intake metadata is not a prescription field.")
         self.require(record, "title", lambda v: isinstance(v, str), "a string", rid, file)
-        self.require(record, "collection", lambda v: isinstance(v, dict), "an object", rid, file)
-        self.require(record, "collection.collection_id", lambda v: isinstance(v, str) and v, "a non-empty string",
-                     rid, file)
         if self.require(record, "design", lambda v: isinstance(v, dict), "an object", rid, file) is not None:
-            self.require(record, "design.design_family_id", lambda v: isinstance(v, str) and v,
-                         "a non-empty string", rid, file, missing_severity=WARNING, missing_code="MISSING_FAMILY")
+            self.require(record, "design.design_family_id", lambda v: isinstance(v, str) and FAMILY_ID.fullmatch(v),
+                         "fam- followed by 12 lower-case hex characters", rid, file, missing_severity=WARNING, missing_code="MISSING_FAMILY")
             design = record["design"]
             for member in ("lens_type", "design_scope", "conjugate"):
                 self.optional(design, member, _is_text, "a string or null", f"design.{member}", rid, file)
@@ -407,13 +468,6 @@ class _Loader:
         if isinstance(native, dict):
             self.optional(native, "engine_version", _is_text, "a string or null", "native_project.engine_version",
                           rid, file)
-        collection = record.get("collection")
-        if isinstance(collection, dict):
-            self.optional(collection, "license", _is_object, "an object or null", "collection.license", rid, file)
-            if isinstance(collection.get("license"), dict):
-                for member in ("copyright", "spdx"):
-                    self.optional(collection["license"], member, _is_text, "a string or null",
-                                  f"collection.license.{member}", rid, file)
         self.optional(record, "validation", _is_object, "an object or null", "validation", rid, file)
         if isinstance(record.get("validation"), dict):
             for member in ("paraxial", "field", "project_check"):
@@ -467,7 +521,7 @@ class _Loader:
     def check_source_members(self, record: dict[str, Any], rid: str | None, file: str) -> None:
         """A `source` anywhere in the fact data (every member outside `non_fact_sections`, and the
         `configurations[]` entries; any depth, lists included) is an evidence reference object or
-        null. `collection` and `materials` are not fact data: their `source` members are prose."""
+        null. Material metadata is outside these fact sections."""
         non_fact = set(self.vocab.fact_extraction.get("non_fact_sections", []))
         facts = {key: value for key, value in record.items() if key not in non_fact}
         locations = list(non_object_sources(facts, ""))
@@ -595,7 +649,7 @@ class _Loader:
             self.evidence_problem(MALFORMED, rid, file, f"{ref_field}.path",
                                   f"evidence file {rel_path} is malformed: {state.problem}")
             return ref
-        if ref_field == "collection.evidence_extract":
+        if ref_field == "evidence_extract":
             # Checked before the file is stored: the hash proves which bytes are pinned, only the
             # extract's record_id says they are this record's. Section sources may name any file.
             broken = evidence_owner_problem(state.parsed, rid)
@@ -613,62 +667,19 @@ class _Loader:
         ref.status = RESOLVED
         return ref
 
-    def resolve_notice(self, record: dict[str, Any], rid: str, file: str) -> EvidenceRef | None:
-        license_info = record.get("collection", {}).get("license") if isinstance(record.get("collection"), dict) else None
-        if not isinstance(license_info, dict) or "notice_path" not in license_info:
-            return None
-        field_path = "collection.license.notice_path"
-        raw_path = license_info["notice_path"]
-        ref = EvidenceRef(field_path, "license_notice", raw_path if isinstance(raw_path, str) else None, None, None,
-                          MALFORMED)
-        severity = WARNING if self.allow else ERROR
-        if not isinstance(raw_path, str) or not raw_path:
-            # A null, empty or mistyped notice path is a missing notice, not a path escape.
-            self.add(severity, "LICENSE_NOTICE_MISSING", rid, file, field_path,
-                     f"license notice path must be a non-empty string, got {raw_path!r}")
-            return ref
-        rel_path = corpus_relative_path(raw_path)
-        if rel_path is None or self.file_state(rel_path).escapes:
-            ref.status = PATH_ESCAPES
-            self.add(ERROR, "PROJECT_PATH_ESCAPES", rid, file, field_path,
-                     f"license notice path {raw_path!r} must be a relative path inside the corpus")
-            return ref
-        state = self.file_state(rel_path)
-        text = None
-        if state.exists:
-            try:
-                text = (state.content or b"").decode("utf-8")
-            except UnicodeDecodeError:
-                text = None
-        if text is None:
-            ref.status = FILE_MISSING
-            self.add(severity, "LICENSE_NOTICE_MISSING", rid, file, field_path,
-                     f"license notice {rel_path} does not exist or is not UTF-8 text")
-            return ref
-        self.licenses[rel_path] = text
-        copyright_line = license_info.get("copyright")
-        if isinstance(copyright_line, str) and copyright_line not in text:
-            ref.status = NOTICE_MISMATCH
-            self.add(severity, "LICENSE_NOTICE_MISMATCH", rid, file, "collection.license.copyright",
-                     f"license notice {rel_path} does not contain the stated copyright line")
-            return ref
-        ref.status = RESOLVED
-        return ref
-
     def collect_refs(self, record: dict[str, Any], rid: str, file: str) -> list[EvidenceRef]:
         refs: list[EvidenceRef] = []
         for ref_field, obj in iter_source_refs(record):
             refs.append(self.resolve_ref(ref_field, "source", obj, rid, file))
-        collection = record.get("collection") if isinstance(record.get("collection"), dict) else {}
-        extract = collection.get("evidence_extract")
-        if "evidence_extract" in collection and not isinstance(extract, dict):
-            self.evidence_problem(MALFORMED, rid, file, "collection.evidence_extract",
-                                  "collection.evidence_extract must be an object {path, sha256}")
-        if isinstance(extract, dict) and not {"path", "sha256", "section"} <= extract.keys():
-            refs.append(self.resolve_ref("collection.evidence_extract", "evidence_extract", extract, rid, file))
-        notice = self.resolve_notice(record, rid, file)
-        if notice is not None:
-            refs.append(notice)
+        extract = record.get("evidence_extract")
+        if "evidence_extract" in record and not isinstance(extract, dict):
+            self.evidence_problem(MALFORMED, rid, file, "evidence_extract",
+                                  "evidence_extract must be an object {path, sha256}")
+        if isinstance(extract, dict):
+            if set(extract) - {"path", "sha256"}:
+                self.evidence_problem(MALFORMED, rid, file, "evidence_extract",
+                                      "Only path and sha256 are accepted in evidence_extract.")
+            refs.append(self.resolve_ref("evidence_extract", "evidence_extract", extract, rid, file))
         refs.sort(key=lambda ref: ref.field)
         return refs
 
@@ -678,7 +689,7 @@ class _Loader:
         candidates = [self.root / "LICENSE"]
         licenses_dir = self.root / "licenses"
         if licenses_dir.is_dir():
-            candidates.extend(sorted(p for p in licenses_dir.glob("*.txt") if p.is_file()))
+            candidates.extend(sorted(p for p in licenses_dir.rglob("*") if p.is_file()))
         for path in candidates:
             if not path.is_file():
                 continue
@@ -687,6 +698,34 @@ class _Loader:
                 self.licenses[rel_path] = lf(path.read_bytes()).decode("utf-8")
             except UnicodeDecodeError:
                 self.add(ERROR, "LICENSE_UNREADABLE", None, rel_path, "", f"{rel_path} is not UTF-8 text")
+
+    def check_attributions(self, present: set[str]) -> None:
+        """Check release notice associations, independently of an original-source citation."""
+        file = "licenses/attributions.json"
+        if file not in self.licenses:
+            return
+        data = self.load_json(self.root / file)
+        if data is _UNREADABLE:
+            return
+        if not isinstance(data, dict):
+            self.add(ERROR, "INVALID_FIELD", None, file, "", "Expected a map of record IDs to release notices.")
+            return
+        for rid, entry in data.items():
+            if rid not in present or not isinstance(entry, dict):
+                self.add(ERROR, "INVALID_FIELD", rid, file, rid,
+                         "A notice association must name an existing record and contain an object.")
+                continue
+            for key in ("attribution", "redistribution"):
+                if not isinstance(entry.get(key), str) or not entry[key].strip():
+                    self.add(ERROR, "INVALID_FIELD", rid, file, f"{rid}.{key}", "Expected release notice text.")
+            paths = entry.get("notice_paths")
+            if not isinstance(paths, list) or not all(isinstance(path, str) for path in paths):
+                self.add(ERROR, "INVALID_FIELD", rid, file, f"{rid}.notice_paths", "Expected a list of notice paths.")
+                continue
+            for index, path in enumerate(paths):
+                if path not in self.licenses or path == file:
+                    self.add(ERROR, "LICENSE_NOTICE_MISSING", rid, file, f"{rid}.notice_paths[{index}]",
+                             f"The referenced notice {path!r} is absent from the distribution.")
 
     # Whole corpus -------------------------------------------------------------------------
 
@@ -698,10 +737,15 @@ class _Loader:
                 hint="Pass --corpus with the directory that contains records/ (the repository root).",
                 details={"corpus": str(self.root)},
             )
-        record_files, manifests = self.discover()
+        record_files = sorted((self.root / "records").rglob("record.json"))
+        exceptions = self.source_exceptions()
         loaded: list[tuple[str, dict[str, Any], str | None]] = []
         for path in record_files:
             file = self.rel(path)
+            if len(path.relative_to(self.root).parts) != 4:
+                self.add(ERROR, "INVALID_RECORD_LAYOUT", None, file, "",
+                         "Use records/<shard>/<record_id>/record.json.")
+                continue
             data = self.load_json(path)
             if data is _UNREADABLE:
                 continue
@@ -722,17 +766,26 @@ class _Loader:
                     self.add(ERROR, "DUPLICATE_RECORD_ID", rid, file, "record_id",
                              f"record_id {rid!r} is also used by {others}; neither is indexed")
 
+        expected_sources = {original_source_path(rid) for rid in by_id}
+        for source in sorted((self.root / "maintenance/provenance").rglob("*.json")):
+            if self.rel(source) not in expected_sources:
+                self.add(ERROR, "ORPHAN_SOURCE", None, self.rel(source), "", "This source has no matching record.")
+        for rid in sorted(exceptions - by_id.keys()):
+            self.add(ERROR, "INVALID_FIELD", rid, SOURCE_EXCEPTIONS, "record_ids", "No record has this ID.")
+
         normalized: list[NormalizedRecord] = []
         for file, data, rid in loaded:
             if rid is None:
                 continue
-            item = self.check_record(file, data, rid)
+            original_source = self.original_source(rid, exceptions)
+            item = self.check_record(file, data, rid, original_source)
             failed = any(f.severity == ERROR and (f.file == file or f.record_id == rid) for f in self.findings)
             if item is not None and not failed:
                 normalized.append(item)
 
-        self.check_manifests(manifests, loaded)
+        self.check_manifests(set(by_id))
         self.load_licenses()
+        self.check_attributions(set(by_id))
         normalized.sort(key=lambda rec: rec.record_id)
         evidence = dict(sorted(self.evidence_files.items()))
         return Corpus(self.root, normalized, evidence, dict(sorted(self.licenses.items())),
@@ -750,19 +803,18 @@ class _Loader:
         self.parsed_evidence(state)
         return state.parsed if isinstance(state.parsed, dict) and state.problem is None else None
 
-    def check_record(self, file: str, record: dict[str, Any], rid: str) -> NormalizedRecord | None:
+    def check_record(self, file: str, record: dict[str, Any], rid: str,
+                     original_source: dict[str, str]) -> NormalizedRecord | None:
         """Identity, hash, Project, configuration, evidence and normalization checks for one record."""
         parts = file.split("/")
-        collection_dir, record_dir = parts[1], parts[2]
+        shard, record_dir = parts[1], parts[2]
         if record_dir != rid:
             self.add(ERROR, "RECORD_DIR_MISMATCH", rid, file, "record_id",
                      f"record directory {record_dir!r} differs from record_id", expected=rid, actual=record_dir)
-        collection = record.get("collection") if isinstance(record.get("collection"), dict) else {}
-        collection_id = collection.get("collection_id")
-        if isinstance(collection_id, str) and collection_id != collection_dir:
-            self.add(WARNING, "COLLECTION_DIR_MISMATCH", rid, file, "collection.collection_id",
-                     f"collection directory {collection_dir!r} differs from collection_id",
-                     expected=collection_dir, actual=collection_id)
+        if shard != rid[5:7]:
+            self.add(ERROR, "INVALID_RECORD_LAYOUT", rid, file, "record_id",
+                     "The shard must match the first two hexadecimal digits of the record ID.",
+                     expected=rid[5:7], actual=shard)
         stated_hash = record.get("record_hash")
         if isinstance(stated_hash, str) and HEX64.fullmatch(stated_hash):
             computed = record_hash(record)
@@ -787,7 +839,7 @@ class _Loader:
         facts: dict[str, list[dict[str, Any]]] = {}
         project_digest = sha256_hex(project_bytes) if project_bytes is not None else None
         revision = record.get("record_revision")
-        extract = self.analysis_document(collection.get("evidence_extract"))
+        extract = self.analysis_document(record.get("evidence_extract"))
         for view in views:
             def applies(reference: dict[str, Any]) -> bool:
                 document = self.analysis_document(reference)
@@ -819,19 +871,14 @@ class _Loader:
         if project_path is None or project_bytes is None or project is None:
             return None
         native = record["native_project"]
-        title = record.get("title")
-        if isinstance(collection_id, str) and collection_id in PHONE_COLLECTIONS:
-            # These intake titles embed printed f-numbers and field angles.
-            role = design.get("module_role")
-            title = f"{role.replace('_', ' ').capitalize()} phone lens" if isinstance(role, str) else "Phone lens"
         return NormalizedRecord(
             file=file,
             record=record,
             record_id=rid,
             revision=record.get("record_revision"),
             schema_version=record.get("record_schema_version"),
-            title=title,
-            collection_id=collection_id,
+            title=record.get("title"),
+            original_source=original_source,
             family_id=design.get("design_family_id") if isinstance(design.get("design_family_id"), str) else None,
             design_scope=design.get("design_scope") if isinstance(design.get("design_scope"), str) else None,
             record_hash=stated_hash,
@@ -847,54 +894,40 @@ class _Loader:
             evidence_refs=refs,
         )
 
-    def check_manifests(self, manifests: dict[str, list[Path]],
-                        loaded: list[tuple[str, dict[str, Any], str | None]]) -> None:
-        """Batch manifest cross-checks (amendment 10.21)."""
-        present: dict[str, set[str]] = {}
-        for _, data, rid in loaded:
-            collection = data.get("collection") if isinstance(data.get("collection"), dict) else {}
-            if rid is not None and isinstance(collection.get("collection_id"), str):
-                present.setdefault(collection["collection_id"], set()).add(rid)
-        listed: dict[str, set[str]] = {}
-        for collection_dir, paths in sorted(manifests.items()):
-            for path in paths:
-                file = self.rel(path)
-                data = self.load_json(path)
-                if data is _UNREADABLE:
-                    continue
-                if not isinstance(data, dict):
-                    self.add(ERROR, "MALFORMED_JSON", None, file, "",
-                             f"a batch manifest must be a JSON object, not {_json_type(data)}")
-                    continue
-                if self.require(data, "collection", _is_object, "an object", None, file) is None:
-                    continue
-                collection_id = self.require(data, "collection.collection_id",
-                                             lambda v: isinstance(v, str) and v, "a non-empty string", None, file)
-                if collection_id is None:
-                    continue
-                if collection_id != collection_dir:
-                    self.add(WARNING, "BATCH_MANIFEST_MISMATCH", None, file, "collection.collection_id",
-                             f"manifest collection {collection_id!r} differs from its directory {collection_dir!r}",
-                             expected=collection_dir, actual=collection_id)
-                accepted = data.get("accepted_record_ids")
-                if not isinstance(accepted, list) or not all(isinstance(item, str) for item in accepted):
-                    self.add(ERROR, "INVALID_FIELD", None, file, "accepted_record_ids",
-                             "accepted_record_ids must be a list of record ids")
-                    continue
-                ids = listed.setdefault(collection_id, set())
-                for index, rid in enumerate(accepted):
-                    ids.add(rid)
-                    if rid not in present.get(collection_id, set()):
-                        self.add(ERROR, "BATCH_MANIFEST_MISMATCH", rid, file, f"accepted_record_ids[{index}]",
-                                 f"accepted record {rid!r} is not present in collection {collection_id!r}")
-        for file, data, rid in loaded:
-            collection = data.get("collection") if isinstance(data.get("collection"), dict) else {}
-            collection_id = collection.get("collection_id")
-            if rid is None or not isinstance(collection_id, str) or collection_id not in listed:
+    def check_manifests(self, present: set[str]) -> None:
+        for path in sorted((self.root / "maintenance/manifests").glob("*.json")):
+            file = self.rel(path)
+            if not re.fullmatch(r"intake-[0-9]{4,}\.json", path.name):
+                self.add(ERROR, "INVALID_FIELD", None, file, "", "Use a numbered intake manifest filename.")
+            data = self.load_json(path)
+            if data is _UNREADABLE:
                 continue
-            if rid not in listed[collection_id]:
-                self.add(WARNING, "BATCH_MANIFEST_MISMATCH", rid, file, "record_id",
-                         f"record {rid!r} is not listed in any batch manifest of collection {collection_id!r}")
+            if not isinstance(data, dict) or set(data) - {"accepted_record_ids", "counts", "reason_counts"}:
+                self.add(ERROR, "INVALID_FIELD", None, file, "", "Unexpected intake manifest fields.")
+                continue
+            ids = self.require(data, "accepted_record_ids",
+                               lambda v: isinstance(v, list) and all(isinstance(i, str) for i in v),
+                               "a list of record IDs", None, file)
+            if ids is None:
+                continue
+            counts = data.get("counts")
+            count_keys = {"inputs", "accepted", "deferred", "conversion_failed"}
+            if (not isinstance(counts, dict) or set(counts) != count_keys
+                    or any(type(v) is not int or v < 0 for v in counts.values())):
+                self.add(ERROR, "INVALID_FIELD", None, file, "counts", "Expected nonnegative intake outcome counts.")
+            elif (counts["accepted"] != len(ids)
+                  or counts["inputs"] != counts["accepted"] + counts["deferred"] + counts["conversion_failed"]):
+                self.add(ERROR, "BATCH_MANIFEST_MISMATCH", None, file, "counts",
+                         "Outcome counts must account for the inputs and accepted record IDs.")
+            reasons = data.get("reason_counts", {})
+            if not isinstance(reasons, dict) or any(type(v) is not int or v < 0 for v in reasons.values()):
+                self.add(ERROR, "INVALID_FIELD", None, file, "reason_counts", "Expected nonnegative reason counts.")
+            seen: set[str] = set()
+            for index, rid in enumerate(ids):
+                if rid not in present or rid in seen:
+                    self.add(ERROR, "BATCH_MANIFEST_MISMATCH", rid, file, f"accepted_record_ids[{index}]",
+                             "The record ID must name an existing record once per manifest.")
+                seen.add(rid)
 
 
 def load_corpus(root: Path | str, *, allow_unresolved_evidence: bool = False,
@@ -902,7 +935,7 @@ def load_corpus(root: Path | str, *, allow_unresolved_evidence: bool = False,
     """Discover, validate and normalize the corpus under `root` (the directory containing records/).
 
     Corpus problems are returned as findings (sorted by file, field, code); only a missing records/
-    directory raises (`INVALID_REQUEST`). With `allow_unresolved_evidence`, broken evidence and license
-    notice references become warnings and are stored with their failure status.
+    directory raises (`INVALID_REQUEST`). With `allow_unresolved_evidence`, broken evidence
+    references become warnings and are stored with their failure status.
     """
     return _Loader(Path(root), allow_unresolved_evidence, vocabulary or load_vocabulary()).run()

@@ -628,15 +628,12 @@ def _str_list(value: Any) -> list[str]:
 
 
 def record_facets(record: dict[str, Any], vocabulary: Vocabulary | None = None) -> tuple[list[FacetValue], list[Issue]]:
-    """Record-level facets (collection, family, design_scope, design_type, source_lens_type, function,
+    """Record-level facets (family, design_scope, design_type, function,
     application, structure, module_role, stop_state) and UNKNOWN_TERM warnings."""
     vocab = vocabulary or load_vocabulary()
     values: set[FacetValue] = set()
     issues: list[Issue] = []
-    collection = record.get("collection") if isinstance(record.get("collection"), dict) else {}
     design = record.get("design") if isinstance(record.get("design"), dict) else {}
-    if isinstance(collection.get("collection_id"), str):
-        values.add(FacetValue("collection", collection["collection_id"], RECORD_BASIS))
     if isinstance(design.get("design_family_id"), str):
         values.add(FacetValue("family", design["design_family_id"], RECORD_BASIS))
     scope = _lower(design.get("design_scope"))
@@ -647,13 +644,8 @@ def record_facets(record: dict[str, Any], vocabulary: Vocabulary | None = None) 
     lens_type = design.get("lens_type")
     mapped_applications: tuple[str, ...] = ()
     if isinstance(lens_type, str) and lens_type:
-        values.add(FacetValue("source_lens_type", lens_type, RECORD_BASIS))
         mapping = vocab.map_lens_type(lens_type)
-        if mapping is None:
-            issues.append(Issue("warning", "UNKNOWN_TERM", "design.lens_type",
-                                f"lens type {lens_type!r} is not in the vocabulary; it is indexed under "
-                                "source_lens_type only"))
-        else:
+        if mapping is not None:
             design_type = mapping.design_type
             mapped_applications = mapping.applications
             if design_type:
