@@ -1,0 +1,276 @@
+{
+ "schema": "opensci.lens.record",
+ "record_schema_version": "1.0",
+ "record_id": "lens-b16c147b4d01",
+ "record_revision": 1,
+ "title": "131.0 mm f/1.854 full-frame imaging lens",
+ "design": {
+  "lens_type": "camera_lens",
+  "design_family_id": "fam-0a84f29f4211",
+  "design_scope": "COMPLETE_SYSTEM",
+  "function_tags": [
+   "imaging"
+  ],
+  "application_tags": [
+   "photography"
+  ],
+  "structure_tags": [
+   "fixed_focal_length",
+   "refractive",
+   "aspheric",
+   "internal_focus"
+  ],
+  "conjugate": "INFINITE_TO_FINITE",
+  "configuration_count": 1,
+  "powered_element_count": 12,
+  "powered_group_count": 11,
+  "aspheric_element_count": 1,
+  "aperture_validity": {
+   "state": "STOP_NOT_BLOCKING",
+   "stop_blocks_light": false,
+   "basis": "the prescription states no clear or mechanical semi-diameter, so the transcription uses one uniform clear semi-diameter; the stop row is then the same size as its neighbours and does not bound the beam.",
+   "eligible_for_stop_dependent_evaluation": false,
+   "satisfies_stop_dependent_constraints": false,
+   "satisfaction_basis": "No pupil or field evidence is recorded, and the modelled stop does not bound the beam, so no stop-dependent match is claimed.",
+   "consequence": "The record supports first-order and structural queries only; a stop-dependent constraint stays unconfirmed."
+  }
+ },
+ "native_project": {
+  "path": "records/b1/lens-b16c147b4d01/project.json",
+  "sha256": "e47fbfcdef7c87e489a4b13cb456531cbfc9b1b12becba07c49b2c342daab43b",
+  "engine_version": "0.14.0",
+  "catalog_version": null,
+  "instance_id": "OPTIC",
+  "model_id": "OPTIC",
+  "opening_outcome": "ACCEPTED"
+ },
+ "spectrum": {
+  "sampling_wavelengths_nm": [
+   587.720064
+  ],
+  "sampling_wavelengths_air_nm": [
+   587.56
+  ],
+  "sampling_wavelengths_basis": "Sampling wavelengths stated in air, converted to vacuum using the Project air model.",
+  "incident_weights": [
+   1
+  ],
+  "primary_wavelength_nm": 587.720064,
+  "band_facets": [
+   "visible"
+  ],
+  "wavelength_precision": "A single sample; no rounding in the Project.",
+  "sampling_span_nm": {
+   "min_nm": 587.220064,
+   "max_nm": 588.220064,
+   "basis": "SINGLE_WAVELENGTH_BAND",
+   "eligible_for": "DISCOVERY_ONLY",
+   "note": "One sample, so the span is a 1 nm numerical window around it. It is not a second wavelength and not a measured band: sampling_wavelengths_nm holds exactly one value."
+  },
+  "continuous_coverage_nm": {
+   "state": "UNCONFIRMED",
+   "min_nm": null,
+   "max_nm": null,
+   "note": "The example states one reference wavelength only."
+  }
+ },
+ "image_format": {
+  "format_facets": [
+   "full_frame"
+  ],
+  "width_mm": 36,
+  "height_mm": 24,
+  "image_circle_diameter_mm": 43.266,
+  "basis": "SOURCE_STATED: the 36 × 24 mm dimensions describe the intended format of the cited design.",
+  "image_circle_diameter_basis": "SOURCE_STATED: twice the printed image height Y. Project coverage is unconfirmed."
+ },
+ "field": {
+  "kind": "ANGULAR",
+  "full_field_deg": 18.76,
+  "half_field_deg": 9.38,
+  "basis": "SOURCE_STATED",
+  "definition": "Object-space half angle printed for the cited example.",
+  "max_image_height_mm": 21.633,
+  "image_height_basis": "SOURCE_STATED: image height Y printed for the cited example."
+ },
+ "first_order": {
+  "effective_focal_length_mm": {
+   "value": 131.10195785870098,
+   "basis": "ENGINE_COMPUTED",
+   "definition": "Signed paraxial effective focal length of the committed Project.",
+   "conditions": {
+    "wavelength_nm": 587.720064,
+    "conjugate": "INFINITE_TO_FINITE"
+   }
+  },
+  "back_focal_length_mm": {
+   "value": 1.1173819384947181,
+   "basis": "ENGINE_COMPUTED",
+   "definition": "Signed paraxial distance from the last optical surface vertex to the rear focal point, positive downstream.",
+   "conditions": {
+    "distance_kind": "paraxial_focal_distance",
+    "from": "final_optical_surface_vertex",
+    "to": "paraxial_rear_focal_point",
+    "wavelength_nm": 587.720064
+   }
+  },
+  "total_track_mm": {
+   "value": 142.483174,
+   "basis": "DERIVED",
+   "definition": "Sum of the tabulated thicknesses from the first surface to the image plane in the committed Project."
+  },
+  "engine_check": {
+   "engine_version": "0.14.0",
+   "basis": "ENGINE_COMPUTED",
+   "method": "Thick-lens ABCD through the committed Project at the reference wavelength.",
+   "effective_focal_length_mm": 131.10195785870098,
+   "back_focal_length_mm": 1.1173819384947181,
+   "wavelength_nm": 587.720064
+  }
+ },
+ "aperture": {
+  "f_number": {
+   "value": 1.854,
+   "basis": "SOURCE_STATED",
+   "convention": "Image-space F-number as printed for the example (Fno).",
+   "system_aperture": true,
+   "definition": "image-space f-number; this is the system aperture the record declares, taken from the value the source states for the example"
+  },
+  "entrance_pupil_f_number": {
+   "value": 5.042382994565423,
+   "basis": "PROJECT_DERIVED",
+   "conditions": {
+    "method": "axial_paraxial_clear_apertures",
+    "convention": "efl_over_admitted_entrance_pupil_diameter",
+    "conjugate": "infinite_to_finite",
+    "field": "on_axis",
+    "wavelength_nm": 587.720064
+   },
+   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
+  }
+ },
+ "materials": {
+  "basis": "Each Project material uses a constant index at the reference wavelength, based on the prescription’s d-line index. The printed Abbe numbers are outside the material model.",
+  "model_glasses": [
+   {
+    "model": "CONSTANT_INDEX",
+    "index": 1.61997,
+    "valid_at_nm": 587.720064,
+    "element_index": 1,
+    "basis": "SOURCE_STATED nd, used as a constant index"
+   },
+   {
+    "model": "CONSTANT_INDEX",
+    "index": 1.437,
+    "valid_at_nm": 587.720064,
+    "element_index": 2,
+    "basis": "SOURCE_STATED nd, used as a constant index"
+   },
+   {
+    "model": "CONSTANT_INDEX",
+    "index": 1.673,
+    "valid_at_nm": 587.720064,
+    "element_index": 3,
+    "basis": "SOURCE_STATED nd, used as a constant index"
+   },
+   {
+    "model": "CONSTANT_INDEX",
+    "index": 1.61997,
+    "valid_at_nm": 587.720064,
+    "element_index": 4,
+    "basis": "SOURCE_STATED nd, used as a constant index"
+   },
+   {
+    "model": "CONSTANT_INDEX",
+    "index": 1.58313,
+    "valid_at_nm": 587.720064,
+    "element_index": 5,
+    "basis": "SOURCE_STATED nd, used as a constant index"
+   },
+   {
+    "model": "CONSTANT_INDEX",
+    "index": 1.94595,
+    "valid_at_nm": 587.720064,
+    "element_index": 6,
+    "basis": "SOURCE_STATED nd, used as a constant index"
+   },
+   {
+    "model": "CONSTANT_INDEX",
+    "index": 1.673,
+    "valid_at_nm": 587.720064,
+    "element_index": 7,
+    "basis": "SOURCE_STATED nd, used as a constant index"
+   },
+   {
+    "model": "CONSTANT_INDEX",
+    "index": 1.64769,
+    "valid_at_nm": 587.720064,
+    "element_index": 8,
+    "basis": "SOURCE_STATED nd, used as a constant index"
+   },
+   {
+    "model": "CONSTANT_INDEX",
+    "index": 1.8,
+    "valid_at_nm": 587.720064,
+    "element_index": 9,
+    "basis": "SOURCE_STATED nd, used as a constant index"
+   },
+   {
+    "model": "CONSTANT_INDEX",
+    "index": 1.72916,
+    "valid_at_nm": 587.720064,
+    "element_index": 10,
+    "basis": "SOURCE_STATED nd, used as a constant index"
+   },
+   {
+    "model": "CONSTANT_INDEX",
+    "index": 1.7495,
+    "valid_at_nm": 587.720064,
+    "element_index": 11,
+    "basis": "SOURCE_STATED nd, used as a constant index"
+   },
+   {
+    "model": "CONSTANT_INDEX",
+    "index": 1.51742,
+    "valid_at_nm": 587.720064,
+    "element_index": 12,
+    "basis": "SOURCE_STATED nd, used as a constant index"
+   },
+   {
+    "model": "CONSTANT_INDEX",
+    "index": 1.6968,
+    "valid_at_nm": 587.720064,
+    "element_index": 13,
+    "basis": "SOURCE_STATED nd, used as a constant index"
+   },
+   {
+    "model": "CONSTANT_INDEX",
+    "index": 1.5168,
+    "valid_at_nm": 587.720064,
+    "element_index": 14,
+    "basis": "SOURCE_STATED nd, used as a constant index"
+   }
+  ]
+ },
+ "approximations": [
+  {
+   "code": "CONSTANT_INDEX_FROM_ND",
+   "statement": "Each element uses its printed d-line refractive index as a constant at the reference wavelength. The printed Abbe numbers are outside the material model."
+  },
+  {
+   "code": "CLEAR_APERTURE_ASSUMED",
+   "statement": "the prescription states no semi-diameters; the Project uses one uniform 13.0 mm clear semi-diameter for every surface, which does not affect first-order properties."
+  },
+  {
+   "code": "SINGLE_FOCUS_STATE",
+   "statement": "The Project represents infinity focus. See the cited example for spacings at closer conjugates."
+  }
+ ],
+ "unsupported_constructs": [],
+ "validation": {
+  "project_check": "ACCEPTED",
+  "optical_solids": "VALID"
+ },
+ "record_hash": "fec1af72815b27296b34a854e7f37e50edc12f5ce30619fe4080bc65a86b228e",
+ "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline"
+}

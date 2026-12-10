@@ -49,11 +49,10 @@ def _load(name: str, path: Path):
 
 helpers = _load("_intake_build_helpers", ROOT / "tests/test_build_foundation.py")
 fuzz = _load("_intake_fuzz", ROOT / "tests/intake_fuzz.py")
-combined = _load("_verify_combined_intake", ROOT / "scripts/verify_combined_intake.py")
 
-P2B = "yutong-2025-mirrorless-18-p2b"
-P2B_EVIDENCE = f"records/yutong-cup/{P2B}/evidence.json"
-FIXTURE = ROOT / "acceptance/yutong-2025-mirrorless-problem-2.json"
+P2B = "lens-6d2d03b5ab3c"
+P2B_EVIDENCE = f"records/6d/{P2B}/evidence.json"
+FIXTURE = ROOT / "acceptance/mirrorless-18mm.json"
 MARKER = "TAMPERED-EVIDENCE-MARKER"
 
 _TMP: tempfile.TemporaryDirectory | None = None
@@ -234,11 +233,11 @@ class EvidenceIntegrityUnit(unittest.TestCase):
             def wrong_digest(record: dict[str, Any]) -> None:
                 record["performance"][0]["source"]["sha256"] = "0" * 64
 
-            corpus.add("rec-a", mutate=wrong_digest)
+            corpus.add("lens-ab0000000001", mutate=wrong_digest)
             out = Path(scratch) / "index.sqlite"
             build_index(root, out, allow_unresolved_evidence=True)
             with open_index(out) as index:
-                result = query.inspect(index, "rec-a", evidence=["all"])["result"]
+                result = query.inspect(index, "lens-ab0000000001", evidence=["all"])["result"]
                 self.assertEqual(result["evidence_sections"], {})
                 [ref] = [r for r in result["evidence"]["refs"] if r["section"] == "mtf"]
                 self.assertEqual(ref["status"], "HASH_MISMATCH")
@@ -272,14 +271,14 @@ class DuplicateMemberCli(IntakeCase):
     record hash, computed from the parsed record, cannot see it."""
 
     def test_repeated_member_names_are_findings_and_keep_the_previous_index(self) -> None:
-        self.corpus.add("rec-a")
+        self.corpus.add("lens-ab0000000001")
         out = self.work / "index.sqlite"
         self.ok("index", "build", "--corpus", str(self.root), "--out", str(out))
         before = out.read_bytes()
-        record = "records/synth/rec-a/record.json"
-        project = "records/synth/rec-a/project.json"
+        record = "records/ab/lens-ab0000000001/record.json"
+        project = "records/ab/lens-ab0000000001/project.json"
         cases = ((record, "MALFORMED_JSON"), (project, "PROJECT_MALFORMED"),
-                 ("records/synth/batch-dup.json", "MALFORMED_JSON"))
+                 ("maintenance/manifests/intake-0003.json", "MALFORMED_JSON"))
         for relative, code in cases:
             with self.subTest(file=relative):
                 path = self.root / relative
@@ -302,9 +301,9 @@ class DuplicateMemberCli(IntakeCase):
 
 class BadRootsCli(IntakeCase):
     def test_non_object_records_and_manifests_are_findings(self) -> None:
-        self.corpus.add("rec-a")
+        self.corpus.add("lens-ab0000000001")
         for text in ("null", "[]", '"x"', "1", "true"):
-            for relative in ("records/incoming/novel/record.json", "records/incoming/batch-new.json"):
+            for relative in ("records/ab/lens-ab1000000000/record.json", "maintenance/manifests/intake-0002.json"):
                 with self.subTest(file=relative, root=text):
                     self.write(relative, text + "\n")
                     [error] = self.validate_errors()
@@ -314,48 +313,33 @@ class BadRootsCli(IntakeCase):
         self.ok("index", "validate", "--corpus", str(self.root))
 
     def test_null_project_and_evidence_are_findings(self) -> None:
-        for record_id, name, code in (("rec-p", "project.json", "PROJECT_MALFORMED"),
-                                      ("rec-e", "evidence.json", "EVIDENCE_MALFORMED")):
+        for record_id, name, code in (("lens-ab0000000006", "project.json", "PROJECT_MALFORMED"),
+                                      ("lens-ab0000000005", "evidence.json", "EVIDENCE_MALFORMED")):
             def point(record: dict[str, Any], name: str = name) -> None:
                 digest = hashlib.sha256(b"null\n").hexdigest()
                 target = record["native_project"] if name == "project.json" else record["performance"][0]["source"]
                 target["sha256"] = digest
 
             self.corpus.add(record_id, mutate=point)
-            self.write(f"records/synth/{record_id}/{name}", "null\n")
+            self.write(f"records/ab/{record_id}/{name}", "null\n")
         found = {(f["record_id"], f["code"]) for f in self.validate_errors()}
-        self.assertEqual(found, {("rec-p", "PROJECT_MALFORMED"), ("rec-e", "EVIDENCE_MALFORMED")})
+        self.assertEqual(found, {("lens-ab0000000006", "PROJECT_MALFORMED"), ("lens-ab0000000005", "EVIDENCE_MALFORMED")})
 
 
 class MemberTypesCli(IntakeCase):
-    def test_list_collection_id_is_a_finding_not_a_crash(self) -> None:
-        self.corpus.add("rec-a", mutate=lambda r: r["collection"].__setitem__("collection_id", ["synth"]))
-        self.write("records/synth/batch-synth.json", json.dumps(
-            {"collection": {"collection_id": "synth"}, "accepted_record_ids": []}))
-        errors = self.validate_errors()
-        self.assertIn(("INVALID_FIELD", "records/synth/rec-a/record.json", "collection.collection_id"),
-                      {(f["code"], f["file"], f["field"]) for f in errors})
-        self.fails("BUILD_FAILED", 6, "index", "build", "--corpus", str(self.root), "--out",
-                   str(self.work / "x.sqlite"))
-
     def test_manifest_members(self) -> None:
-        self.corpus.add("rec-a")
+        self.corpus.add("lens-ab0000000001")
         for manifest, code, field in (
-                ({"accepted_record_ids": []}, "MISSING_FIELD", "collection"),
-                ({"collection": "synth", "accepted_record_ids": []}, "INVALID_FIELD", "collection"),
-                ({"collection": {"collection_id": ["synth"]}, "accepted_record_ids": []}, "INVALID_FIELD",
-                 "collection.collection_id"),
-                ({"collection": {"collection_id": "synth"}, "accepted_record_ids": [["rec-a"]]},
-                 "INVALID_FIELD", "accepted_record_ids")):
+                ({}, "MISSING_FIELD", "accepted_record_ids"),
+                ({"accepted_record_ids": [["lens-ab0000000001"]]}, "INVALID_FIELD", "accepted_record_ids")):
             with self.subTest(field=field, code=code):
-                self.write("records/synth/batch-synth.json", json.dumps(manifest))
-                self.assertEqual({(f["code"], f["field"]) for f in self.validate_errors()}, {(code, field)})
+                self.write("maintenance/manifests/intake-0001.json", json.dumps(manifest))
+                self.assertIn((code, field), {(f["code"], f["field"]) for f in self.validate_errors()})
 
     def test_mistyped_members_are_findings_naming_the_field(self) -> None:
         def mutate(record: dict[str, Any]) -> None:
             record["design"].update(module_role=3, aperture_validity=[], design_scope=["x"])
-            record["collection"]["license"] = "MIT"
-            record["collection"]["evidence_extract"] = "evidence.json"
+            record["evidence_extract"] = "evidence.json"
             record["native_project"]["engine_version"] = {"a": 1}
             record["validation"]["paraxial"] = 1
             record["spectrum"]["continuous_coverage_nm"]["state"] = ["x"]
@@ -365,12 +349,12 @@ class MemberTypesCli(IntakeCase):
             record["aperture"]["f_number"]["system_aperture"] = "yes"
             record["analysis_evidence"] = {"ghost": "none"}
 
-        self.corpus.add("rec-a", mutate=mutate)
+        self.corpus.add("lens-ab0000000001", mutate=mutate)
         found = {(f["code"], f["field"]) for f in self.validate_errors()}
         for expected in (
                 ("INVALID_FIELD", "design.module_role"), ("INVALID_FIELD", "design.aperture_validity"),
-                ("INVALID_FIELD", "design.design_scope"), ("INVALID_FIELD", "collection.license"),
-                ("EVIDENCE_MALFORMED", "collection.evidence_extract"),
+                ("INVALID_FIELD", "design.design_scope"),
+                ("EVIDENCE_MALFORMED", "evidence_extract"),
                 ("INVALID_FIELD", "native_project.engine_version"), ("INVALID_FIELD", "validation.paraxial"),
                 ("INVALID_FIELD", "spectrum.continuous_coverage_nm.state"), ("INVALID_FIELD", "image_format"),
                 ("INVALID_FIELD", "field.kind_basis"), ("INVALID_FIELD", "performance[0].conditions"),
@@ -382,30 +366,34 @@ class MemberTypesCli(IntakeCase):
     def test_mistyped_source_members_build_when_unresolved_evidence_is_allowed(self) -> None:
         # The fact-to-reference link keys on the source's strings; a list used to be unhashable.
         for position, member in enumerate(("path", "sha256", "section")):
-            self.corpus.add(f"rec-{position}",
-                            mutate=lambda r, m=member: r["performance"][0]["source"].__setitem__(m, ["x"]))
+            def mutate(record, key=member):
+                reference = record["performance"][0]["source"]
+                record["evidence_extract"] = {"path": reference["path"], "sha256": reference["sha256"]}
+                reference[key] = ["x"]
+
+            self.corpus.add(f"lens-bb{position:010x}", mutate=mutate)
         self.validate_errors()
         out = self.work / "allowed.sqlite"
         self.ok("index", "build", "--corpus", str(self.root), "--out", str(out), "--allow-unresolved-evidence")
         for position in range(3):
-            self.ok("inspect", f"rec-{position}", "--evidence", "all", index=out)
+            self.ok("inspect", f"lens-bb{position:010x}", "--evidence", "all", index=out)
 
     def test_project_configuration_label_must_be_text(self) -> None:
         project = helpers.minimal_project([{"configuration_id": "Main", "label": 3}])
-        self.corpus.add("rec-a", project=project)
+        self.corpus.add("lens-ab0000000001", project=project)
         self.assertEqual({(f["code"], f["field"]) for f in self.validate_errors()},
                          {("PROJECT_CONFIGURATION_INVALID", "configurations[0].label")})
 
     def test_failed_rebuild_keeps_the_previous_index_byte_identical(self) -> None:
-        self.corpus.add("rec-a")
+        self.corpus.add("lens-ab0000000001")
         out = self.work / "out" / "index.sqlite"
         self.ok("index", "build", "--corpus", str(self.root), "--out", str(out))
         before = out.read_bytes()
-        self.corpus.add("rec-b", mutate=lambda r: r["collection"].__setitem__("collection_id", ["synth"]))
-        self.corpus.add("rec-c", mutate=lambda r: r["performance"][0].__setitem__("conditions", 1))
-        self.write("records/incoming/novel/record.json", "null\n")
-        self.write("records/incoming/batch-new.json", "null\n")
-        self.write("records/synth/rec-a/evidence.json", "[]\n")
+        self.corpus.add("lens-ab0000000002", mutate=lambda r: r.__setitem__("title", ["bad"]))
+        self.corpus.add("lens-ab0000000003", mutate=lambda r: r["performance"][0].__setitem__("conditions", 1))
+        self.write("records/ab/lens-ab1000000000/record.json", "null\n")
+        self.write("maintenance/manifests/intake-0002.json", "null\n")
+        self.write("records/ab/lens-ab0000000001/evidence.json", "[]\n")
         self.fails("BUILD_FAILED", 6, "index", "build", "--corpus", str(self.root), "--out", str(out))
         self.assertEqual(out.read_bytes(), before)
         self.assertEqual([p.name for p in out.parent.iterdir()], ["index.sqlite"])
@@ -420,11 +408,11 @@ class TypeFuzzSubset(unittest.TestCase):
     RECORD = CASE.record
     PROJECT = f"{fuzz.SYNTH_DIR}/project.json"
     EVIDENCE = f"{fuzz.SYNTH_DIR}/evidence.json"
-    MANIFEST = "records/synth/batch-synth-1.json"
+    MANIFEST = "maintenance/manifests/intake-0001.json"
     ENTRY = ("configurations", 0)
     MUTATIONS = (
-        (RECORD, ("collection", "collection_id"), ["x"]),
-        (RECORD, ("collection", "evidence_extract"), "x"),
+        ("maintenance/provenance/ab/lens-ab00000000ff.json", ("type",), ["x"]),
+        (RECORD, ("evidence_extract",), "x"),
         (RECORD, ("design", "module_role"), {"a": 1}),
         (RECORD, ("design", "module_role"), "x"),
         (RECORD, ("spectrum", "continuous_coverage_nm", "state"), ["x"]),
@@ -447,7 +435,7 @@ class TypeFuzzSubset(unittest.TestCase):
         (EVIDENCE, ("sections",), ["x"]),
         (EVIDENCE, ("sections", "mtf"), None),
         (MANIFEST, (), None),
-        (MANIFEST, ("collection",), []),
+        (MANIFEST, ("counts",), []),
         (MANIFEST, ("accepted_record_ids", 0), {}),
     )
 
@@ -632,19 +620,19 @@ class SemanticsBindingUnit(unittest.TestCase):
 
 class ModuleRoleCli(IntakeCase):
     def test_facet_terms_aliases_and_verbatim_unknowns(self) -> None:
-        for record_id, role in (("rec-a", "main_camera"), ("rec-b", "Ultra-Wide"), ("rec-c", "tele"),
-                                ("rec-d", "Macro Module"), ("rec-e", "front")):
+        for record_id, role in (("lens-ab0000000001", "main_camera"), ("lens-ab0000000002", "Ultra-Wide"), ("lens-ab0000000003", "tele"),
+                                ("lens-ab0000000004", "Macro Module"), ("lens-ab0000000005", "front")):
             self.corpus.add(record_id, mutate=lambda r, role=role: r["design"].__setitem__("module_role", role))
         out = self.work / "roles.sqlite"
         built = self.ok("index", "build", "--corpus", str(self.root), "--out", str(out))
         self.assertEqual([(f["code"], f["record_id"], f["field"]) for f in built["result"]["findings"]],
-                         [("UNKNOWN_TERM", "rec-d", "design.module_role")])
+                         [("UNKNOWN_TERM", "lens-ab0000000004", "design.module_role")])
         facet = self.ok("facets", "--facet", "module_role", index=out)["result"]["facets"]["module_role"]
         self.assertEqual(facet["level"], "record")
         self.assertEqual(dict(facet["values"]), {"main_camera": 1, "ultrawide": 1, "telephoto": 1,
                                                  "front_camera": 1, "Macro Module": 1})
-        for requested, expected in (("main", "rec-a"), ("ultra_wide", "rec-b"), ("telephoto", "rec-c"),
-                                    ("Macro Module", "rec-d"), ("front_camera", "rec-e")):
+        for requested, expected in (("main", "lens-ab0000000001"), ("ultra_wide", "lens-ab0000000002"), ("telephoto", "lens-ab0000000003"),
+                                    ("Macro Module", "lens-ab0000000004"), ("front_camera", "lens-ab0000000005")):
             with self.subTest(requested=requested):
                 doc = self.ok("search", "--mode", "starting_point", "--filter", f"module_role={requested}",
                               index=out)
@@ -652,10 +640,10 @@ class ModuleRoleCli(IntakeCase):
 
     def test_non_string_module_role_is_invalid(self) -> None:
         for position, value in enumerate((None, 3, ["telephoto"], "  ")):
-            self.corpus.add(f"rec-{position}",
+            self.corpus.add(f"lens-bb{position:010x}",
                             mutate=lambda r, v=value: r["design"].__setitem__("module_role", v))
         self.assertEqual({(f["code"], f["field"], f["record_id"]) for f in self.validate_errors()},
-                         {("INVALID_FIELD", "design.module_role", f"rec-{i}") for i in range(4)})
+                         {("INVALID_FIELD", "design.module_role", f"lens-bb{i:010x}") for i in range(4)})
 
     def test_a_known_role_with_no_records_is_an_empty_result(self) -> None:
         doc = self.ok("search", "--mode", "starting_point", "--filter", "module_role=front", index=INDEX)
@@ -664,12 +652,12 @@ class ModuleRoleCli(IntakeCase):
 
 
 class EvidenceContractCli(IntakeCase):
-    GOOD = {"schema": "opensci.lens.evidence_extract", "record_id": "rec-a", "sections": {"mtf": {"rows": []}}}
+    GOOD = {"schema": "opensci.lens.evidence_extract", "record_id": "lens-ab0000000001", "sections": {"mtf": {"rows": []}}}
     BROKEN = (
         ([GOOD], "root"),
         ({k: v for k, v in GOOD.items() if k != "schema"}, "field schema"),
         ({**GOOD, "schema": "opensci.lens.evidence"}, "field schema"),
-        ({"schema": GOOD["schema"], "record_id": "rec-a", "mtf": {"rows": []}}, "field sections"),
+        ({"schema": GOOD["schema"], "record_id": "lens-ab0000000001", "mtf": {"rows": []}}, "field sections"),
         ({**GOOD, "sections": {}}, "field sections"),
         ({**GOOD, "sections": [1]}, "field sections"),
         ({**GOOD, "sections": {"mtf": 1, "stated": None}}, "field sections.stated"),
@@ -678,17 +666,17 @@ class EvidenceContractCli(IntakeCase):
     def add(self, document: Any, reference: str) -> None:
         payload = json.dumps(document).encode("utf-8")
         digest = hashlib.sha256(payload).hexdigest()
-        path = "records/synth/rec-a/extract.json"
+        path = "records/ab/lens-ab0000000001/extract.json"
 
         def mutate(record: dict[str, Any]) -> None:
             ref = {"path": path, "sha256": digest}
             if reference == "extract":
-                record["collection"]["evidence_extract"] = ref
+                record["evidence_extract"] = ref
             else:
                 record["performance"] = [{"metric": "m", "value": 1, "source": {**ref, "section": "mtf"}}]
 
         shutil.rmtree(self.root / "records", ignore_errors=True)
-        self.corpus.add("rec-a", with_evidence=False, mutate=mutate)
+        self.corpus.add("lens-ab0000000001", with_evidence=False, mutate=mutate)
         self.write(path, payload.decode("utf-8"))
 
     def test_strict_intake_enforces_the_contract(self) -> None:
@@ -698,20 +686,22 @@ class EvidenceContractCli(IntakeCase):
                     self.add(document, reference)
                     [error] = self.validate_errors()
                     self.assertEqual(error["code"], "EVIDENCE_MALFORMED")
-                    self.assertIn("records/synth/rec-a/extract.json", error["message"])
+                    self.assertIn("records/ab/lens-ab0000000001/extract.json", error["message"])
                     self.assertIn(named, error["message"])
         self.add(self.BROKEN[3][0], "extract")
         doc = self.ok("index", "validate", "--corpus", str(self.root), "--allow-unresolved-evidence")
         self.assertEqual([(f["severity"], f["code"]) for f in doc["result"]["findings"]],
                          [("warning", "EVIDENCE_MALFORMED")])
 
-    def test_top_level_metadata_is_not_addressable(self) -> None:
-        self.add({**self.GOOD, "source": {"publication": "x"}, "schema_version": "1.0"}, "extract")
+    def test_intake_metadata_is_rejected_and_extract_headers_are_not_sections(self) -> None:
+        self.add({**self.GOOD, "source": {"publication": "x"}}, "extract")
+        self.assertTrue(any(f["code"] == "EVIDENCE_MALFORMED" for f in self.validate_errors()))
+        self.add({**self.GOOD, "schema_version": "1.0"}, "extract")
         out = self.work / "index.sqlite"
         self.ok("index", "build", "--corpus", str(self.root), "--out", str(out))
-        result = self.ok("inspect", "rec-a", "--evidence", "all", index=out)["result"]
+        result = self.ok("inspect", "lens-ab0000000001", "--evidence", "all", index=out)["result"]
         self.assertEqual([sorted(e["sections"]) for e in result["evidence_sections"].values()], [["mtf"]])
-        self.fails("EVIDENCE_SECTION_NOT_FOUND", 3, "inspect", "rec-a", "--evidence", "source", index=out)
+        self.fails("EVIDENCE_SECTION_NOT_FOUND", 3, "inspect", "lens-ab0000000001", "--evidence", "schema_version", index=out)
 
     def test_committed_extracts_comply(self) -> None:
         findings = load_corpus(ROOT).findings
@@ -719,19 +709,19 @@ class EvidenceContractCli(IntakeCase):
 
 
 class EvidenceOwnerCli(IntakeCase):
-    """`collection.evidence_extract` must pin an extract whose `record_id` names this record."""
+    """`evidence_extract` must pin an extract whose `record_id` names this record."""
 
     def add_record(self, record_id: str, extract_of: str, extra: dict[str, Any] | None = None) -> None:
-        """A record whose collection.evidence_extract is the extract file written by `extract_of`."""
+        """A record whose evidence_extract is the extract file written by `extract_of`."""
         payload = (self.root / self.extract_path(extract_of)).read_bytes()
         reference = {"path": self.extract_path(extract_of), "sha256": hashlib.sha256(payload).hexdigest(),
                      **(extra or {})}
         self.corpus.add(record_id, with_evidence=False,
-                        mutate=lambda record: record["collection"].__setitem__("evidence_extract", reference))
+                        mutate=lambda record: record.__setitem__("evidence_extract", reference))
 
     @staticmethod
     def extract_path(record_id: str) -> str:
-        return f"records/synth/{record_id}/extract.json"
+        return f"records/ab/{record_id}/extract.json"
 
     def write_extract(self, directory: str, **members: Any) -> None:
         self.write(self.extract_path(directory), json.dumps(
@@ -744,70 +734,75 @@ class EvidenceOwnerCli(IntakeCase):
             for extra in (None, {"section": "prescription"}):
                 with self.subTest(members=members, extra=extra):
                     shutil.rmtree(self.root / "records", ignore_errors=True)
-                    self.write_extract("rec-a", **members)
-                    self.add_record("rec-a", "rec-a", extra)
-                    [error] = self.validate_errors()
+                    self.write_extract("lens-ab0000000001", **members)
+                    self.add_record("lens-ab0000000001", "lens-ab0000000001", extra)
+                    findings = self.validate_errors()
+                    self.assertEqual({f["field"] for f in findings},
+                                     {"evidence_extract.path", "evidence_extract"} if extra else {"evidence_extract.path"})
+                    [error] = [f for f in findings if f["field"] == "evidence_extract.path"]
                     self.assertEqual((error["code"], error["field"], error["record_id"]),
-                                     ("EVIDENCE_MALFORMED", "collection.evidence_extract.path", "rec-a"))
-                    for text in (self.extract_path("rec-a"), "field record_id", found):
+                                     ("EVIDENCE_MALFORMED", "evidence_extract.path", "lens-ab0000000001"))
+                    for text in (self.extract_path("lens-ab0000000001"), "field record_id", found):
                         self.assertIn(text, error["message"])
                     self.fails("BUILD_FAILED", 6, "index", "build", "--corpus", str(self.root), "--out",
                                str(self.work / "x.sqlite"))
 
     def test_another_records_extract_is_never_shown(self) -> None:
-        self.write_extract("rec-a", record_id="rec-a")
-        self.add_record("rec-a", "rec-a")
+        self.write_extract("lens-ab0000000001", record_id="lens-ab0000000001")
+        self.add_record("lens-ab0000000001", "lens-ab0000000001")
         for extra in (None, {"section": "prescription"}):
             with self.subTest(extra=extra):
-                shutil.rmtree(self.root / "records/synth/rec-b", ignore_errors=True)
-                self.add_record("rec-b", "rec-a", extra)
+                shutil.rmtree(self.root / "records/ab/lens-ab0000000002", ignore_errors=True)
+                self.add_record("lens-ab0000000002", "lens-ab0000000001", extra)
                 self.assertEqual({(f["code"], f["record_id"]) for f in self.validate_errors()},
-                                 {("EVIDENCE_MALFORMED", "rec-b")})
+                                 {("EVIDENCE_MALFORMED", "lens-ab0000000002")})
                 out = self.work / "allowed.sqlite"
                 doc = self.ok("index", "build", "--corpus", str(self.root), "--out", str(out),
                               "--allow-unresolved-evidence")
-                self.assertIn(("warning", "EVIDENCE_MALFORMED", "rec-b"),
+                self.assertIn(("warning", "EVIDENCE_MALFORMED", "lens-ab0000000002"),
                               {(f["severity"], f["code"], f["record_id"]) for f in doc["result"]["findings"]})
-                # rec-a stored the bytes; rec-b's rejected reference still reaches none of them.
-                own = self.ok("inspect", "rec-a", "--evidence", "prescription", index=out)["result"]
-                self.assertEqual(list(own["evidence_sections"]), [self.extract_path("rec-a")])
-                listing = self.ok("inspect", "rec-b", index=out)["result"]["evidence"]
+                # lens-ab0000000001 stored the bytes; lens-ab0000000002's rejected reference still reaches none of them.
+                own = self.ok("inspect", "lens-ab0000000001", "--evidence", "prescription", index=out)["result"]
+                self.assertEqual(list(own["evidence_sections"]), [self.extract_path("lens-ab0000000001")])
+                listing = self.ok("inspect", "lens-ab0000000002", index=out)["result"]["evidence"]
                 self.assertEqual((listing["sections"], listing["files"]), ({}, {}))
                 self.assertEqual({r["status"] for r in listing["refs"]}, {"MALFORMED"})
-                self.fails("EVIDENCE_SECTION_NOT_FOUND", 3, "inspect", "rec-b", "--evidence", "prescription",
+                self.fails("EVIDENCE_SECTION_NOT_FOUND", 3, "inspect", "lens-ab0000000002", "--evidence", "prescription",
                            index=out)
-                shown = self.ok("inspect", "rec-b", "--evidence", "all", index=out)["result"]
+                shown = self.ok("inspect", "lens-ab0000000002", "--evidence", "all", index=out)["result"]
                 self.assertEqual(shown["evidence_sections"], {})
 
     def test_section_sources_may_name_another_records_file(self) -> None:
-        self.write_extract("rec-a", record_id="rec-a")
-        self.add_record("rec-a", "rec-a")
-        digest = hashlib.sha256((self.root / self.extract_path("rec-a")).read_bytes()).hexdigest()
-        source = {"path": self.extract_path("rec-a"), "sha256": digest, "section": "prescription"}
-        self.corpus.add("rec-b", with_evidence=False, mutate=lambda record: record.__setitem__(
+        self.write_extract("lens-ab0000000001", record_id="lens-ab0000000001")
+        self.add_record("lens-ab0000000001", "lens-ab0000000001")
+        digest = hashlib.sha256((self.root / self.extract_path("lens-ab0000000001")).read_bytes()).hexdigest()
+        source = {"path": self.extract_path("lens-ab0000000001"), "sha256": digest, "section": "prescription"}
+        self.corpus.add("lens-ab0000000002", with_evidence=False, mutate=lambda record: record.__setitem__(
             "performance", [{"metric": "m", "value": 1, "source": source}]))
         doc = self.ok("index", "validate", "--corpus", str(self.root))
         self.assertEqual([f for f in doc["result"]["findings"] if f["code"].startswith("EVIDENCE_")], [])
 
     def test_owner_check(self) -> None:
-        self.assertIsNone(evidence_owner_problem({"record_id": "rec-a"}, "rec-a"))
-        for document in ({}, {"record_id": "rec-b"}, {"record_id": ["rec-a"]}, {"record_id": 1},
+        self.assertIsNone(evidence_owner_problem({"record_id": "lens-ab0000000001"}, "lens-ab0000000001"))
+        for document in ({}, {"record_id": "lens-ab0000000002"}, {"record_id": ["lens-ab0000000001"]}, {"record_id": 1},
                          {"record_id": None}, {"record_id": {"a": 1}}):
-            self.assertIn("field record_id", evidence_owner_problem(document, "rec-a"), document)
+            self.assertIn("field record_id", evidence_owner_problem(document, "lens-ab0000000001"), document)
 
 
 class SourceMemberCli(IntakeCase):
     """A `source` anywhere in the fact data is an evidence reference object or null."""
 
-    BAD = ("records/synth/rec-a/evidence.json#mtf", ["not", "a", "ref"], [{"path": "does/not/exist.json"}], 3)
+    BAD = ("records/ab/lens-ab0000000001/evidence.json#mtf", ["not", "a", "ref"], [{"path": "does/not/exist.json"}], 3)
 
-    def yutong_copy(self, mutate) -> None:
-        """The committed camera collection in the scratch corpus, with P2b mutated and rehashed."""
+    def camera_copy(self, mutate) -> None:
+        """Copy one camera prescription and its source, then apply a test mutation."""
         shutil.rmtree(self.root, ignore_errors=True)
-        shutil.copytree(ROOT / "records/yutong-cup", self.root / "records/yutong-cup")
-        shutil.copytree(ROOT / "licenses", self.root / "licenses")
-        shutil.copyfile(ROOT / "LICENSE", self.root / "LICENSE")
-        path = self.root / "records/yutong-cup" / P2B / "record.json"
+        relative = Path("records") / P2B[5:7] / P2B
+        shutil.copytree(ROOT / relative, self.root / relative)
+        source = Path("maintenance") / "provenance" / P2B[5:7] / f"{P2B}.json"
+        (self.root / source.parent).mkdir(parents=True)
+        shutil.copyfile(ROOT / source, self.root / source)
+        path = self.root / relative / "record.json"
         record = json.loads(path.read_bytes())
         mutate(record)
         record["record_hash"] = record_hash(record)
@@ -824,17 +819,17 @@ class SourceMemberCli(IntakeCase):
         def listed(record: dict[str, Any]) -> None:
             record["analysis_evidence"]["ghost"]["methods"][0]["source"] = self.BAD[2]
 
-        count = len(json.loads((ROOT / "records/yutong-cup" / P2B / "record.json").read_bytes())
+        count = len(json.loads((ROOT / "records/6d" / P2B / "record.json").read_bytes())
                     ["analysis_evidence"]["ghost"]["methods"])
         for mutate, fields in (
                 (methods, {f"analysis_evidence.ghost.methods[{i}].source" for i in range(count)}),
                 (gate, {"analysis_evidence.tolerance.mtf_gate.source"}),
                 (listed, {"analysis_evidence.ghost.methods[0].source"})):
             with self.subTest(case=mutate.__name__):
-                self.yutong_copy(mutate)
+                self.camera_copy(mutate)
                 errors = self.validate_errors()
                 self.assertEqual({(f["code"], f["file"], f["field"]) for f in errors},
-                                 {("EVIDENCE_MALFORMED", f"records/yutong-cup/{P2B}/record.json", name)
+                                 {("EVIDENCE_MALFORMED", f"records/6d/{P2B}/record.json", name)
                                   for name in fields})
                 self.fails("BUILD_FAILED", 6, "index", "build", "--corpus", str(self.root), "--out",
                            str(self.work / "x.sqlite"))
@@ -845,18 +840,17 @@ class SourceMemberCli(IntakeCase):
 
     def test_every_depth_of_the_fact_data_is_checked_and_prose_sources_are_not(self) -> None:
         def mutate(record: dict[str, Any]) -> None:
-            record["collection"]["source"] = "a publication"
-            record["materials"] = {"model_glasses": [{"source": "a table"}]}
+            record["materials"] = {"model_glasses": [{"basis": "a glass model"}]}
             record["design"]["history"] = {"steps": [[{"source": self.BAD[3]}]]}
             record["first_order"]["effective_focal_length_mm"]["detail"] = {"source": self.BAD[0]}
             record["performance"][0]["samples"] = [{"source": None}, {"source": self.BAD[1]}]
-            record["extra_section"] = {"member": {"source": self.BAD[0]}}
+            record["field"]["other_measurement"] = {"source": self.BAD[0]}
 
-        self.corpus.add("rec-a", mutate=mutate)
+        self.corpus.add("lens-ab0000000001", mutate=mutate)
         self.assertEqual({(f["code"], f["field"]) for f in self.validate_errors()}, {
             ("EVIDENCE_MALFORMED", name) for name in (
                 "design.history.steps[0][0].source", "first_order.effective_focal_length_mm.detail.source",
-                "performance[0].samples[1].source", "extra_section.member.source")})
+                "performance[0].samples[1].source", "field.other_measurement.source")})
 
     def test_walk(self) -> None:
         data = {"a": {"source": "x"}, "b": [{"source": {"path": 1}}, {"source": None}, [{"source": []}]]}
@@ -868,7 +862,7 @@ class SourceMemberCli(IntakeCase):
 class FractionOfUnitCli(IntakeCase):
     def test_a_fraction_of_something_is_dimensionless(self) -> None:
         name = "field_fraction_of_stated_half_field"
-        self.corpus.add("rec-a", mutate=lambda record: record.__setitem__(
+        self.corpus.add("lens-ab0000000001", mutate=lambda record: record.__setitem__(
             "image_format", {name: {"value": 0.8, "basis": "ENGINE_COMPUTED"}}))
         doc = self.ok("index", "validate", "--corpus", str(self.root))
         self.assertNotIn("UNIT_UNKNOWN", {f["code"] for f in doc["result"]["findings"]})
@@ -888,6 +882,22 @@ class FractionOfUnitCli(IntakeCase):
 class WheelEvidenceCheckTests(unittest.TestCase):
     """The evidence assertion of scripts/verify_wheel.py (the installed-wheel run needs a build)."""
 
+    def test_wheel_focal_length_tracks_record_value_and_basis(self):
+        wheel = _load("_verify_wheel_efl", ROOT / "scripts/verify_wheel.py")
+
+        def fact(value, basis):
+            return wheel.focal_length_fact({"effective_focal_length_mm": {"value": value, "basis": basis}})
+
+        self.assertEqual(fact(-37.5, "PROJECT_DERIVED"), (-37.5, "PROJECT_DERIVED"))
+        self.assertEqual(fact(1, "PROJECT_DECLARED"), (1, "PROJECT_DECLARED"))
+        self.assertNotEqual(fact(1, "ENGINE_COMPUTED"), fact(1, "PROJECT_DECLARED"))
+        for value in (True, False, 0, float("nan"), float("inf"), "1", None):
+            with self.subTest(value=value):
+                self.assertIsNone(fact(value, "ENGINE_COMPUTED"))
+        for basis in ("", "  ", 1, None):
+            with self.subTest(basis=basis):
+                self.assertIsNone(fact(1, basis))
+
     def test_returned_content_and_statuses_are_asserted(self) -> None:
         wheel = _load("_verify_wheel_evidence", ROOT / "scripts/verify_wheel.py")
         extract = json.loads((ROOT / P2B_EVIDENCE).read_bytes())
@@ -900,41 +910,6 @@ class WheelEvidenceCheckTests(unittest.TestCase):
         next(r for r in doc["result"]["evidence"]["refs"] if r["path"] == P2B_EVIDENCE)["status"] = "HASH_MISMATCH"
         self.assertTrue(wheel.evidence_failures(extract, doc))
         self.assertTrue(wheel.evidence_failures(extract, {"ok": False}))
-
-
-class CombinedIntakeScriptTests(unittest.TestCase):
-    """The path guard of scripts/verify_combined_intake.py (the end-to-end run needs the phone
-    refs, which are not part of this tree)."""
-
-    def test_paths_leaving_the_temporary_directory_are_refused(self) -> None:
-        with tempfile.TemporaryDirectory(dir=TMP) as scratch:
-            root = Path(scratch)
-            prefix = "records/phone-modules/"
-            good = combined.safe_target(root, prefix + "a/record.json", prefix)
-            self.assertEqual(good, root / "records" / "phone-modules" / "a" / "record.json")
-            for bad in (prefix + "../../../x", prefix + "a/../../x", "records/other/x", "/etc/passwd",
-                        prefix + "a\\..\\x", prefix + "C:/x", prefix + "a//x", prefix + "./x",
-                        prefix + "a/file:stream", prefix + "a\x00b", "../" + prefix + "x"):
-                with self.subTest(path=bad), self.assertRaises(combined.UsageProblem):
-                    combined.safe_target(root, bad, prefix)
-
-    def test_symlinks_and_submodules_are_refused_before_anything_is_written(self) -> None:
-        for mode, kind in (("120000", "blob"), ("160000", "commit")):
-            listing = (f"100644 blob {'1' * 40}\trecords/phone-modules/a/record.json\0"
-                       f"{mode} {kind} {'2' * 40}\trecords/phone-modules/a/link\0").encode()
-            with tempfile.TemporaryDirectory(dir=TMP) as scratch, \
-                    mock.patch.object(combined, "git", return_value=listing), \
-                    self.assertRaises(combined.UsageProblem):
-                try:
-                    combined.extract_collection(Path(scratch), "0" * 40, "phone-modules", Path(scratch))
-                finally:
-                    self.assertEqual(list(Path(scratch).iterdir()), [])
-
-    def test_an_unknown_ref_is_a_usage_error(self) -> None:
-        proc = subprocess.run([sys.executable, str(ROOT / "scripts/verify_combined_intake.py"), "--repo",
-                               str(TMP), "--phone-modules", "no-such-ref", "--phone-telephoto", "--bad"],
-                              capture_output=True, timeout=120)
-        self.assertEqual(proc.returncode, 2, proc.stderr)
 
 
 if __name__ == "__main__":

@@ -10,6 +10,7 @@ on:
       - 'src/os_optics_lens/**'
       - 'tests/**'
       - 'records/**'
+      - 'maintenance/**'
       - 'licenses/**'
       - 'LICENSE'
       - 'acceptance/**'
@@ -29,7 +30,9 @@ env:
 # What each job tests:
 # - Retrieval, index and CLI: the index build from the committed corpus, the query layer (search, compare,
 #   inspect, project export, pagination and output budgets), evaluation, ranking and the CLI with its help pages.
-# - Yutong retrieval acceptance: the Yutong reference cases searched against the whole corpus.
+# - Full regression suite: schema, index-builder and workflow changes run all modules except the intake-owned test.
+# - Changed regression modules: run directly edited modules and consumers of changed optical sample inputs.
+# - Mirrorless retrieval acceptance: the optical reference cases searched against the whole corpus.
 # - Documented examples: the os-optics-lens commands in README.md, docs/RETRIEVAL.md and the help pages, run
 #   against an index built from the checkout, the fact keys they name and the README links (test_docs_examples).
 #   When the suites do not run, it also runs the tests that read a changed RETRIEVAL.md request, help page or
@@ -46,6 +49,8 @@ jobs:
     timeout-minutes: 5
     outputs:
       suites: ${{ steps.plan.outputs.suites }}
+      full_suite: ${{ steps.plan.outputs.full_suite }}
+      modules: ${{ steps.plan.outputs.modules }}
       examples: ${{ steps.plan.outputs.examples }}
       help: ${{ steps.plan.outputs.help }}
     steps:
@@ -87,7 +92,8 @@ jobs:
             [[ -n "$base" ]] || echo "::notice::No record of main before $landed landed: checking everything."
           fi
 
-          suites=false docs=false help=false request=false bands=false
+          full_suite=false suites=false docs=false help=false request=false bands=false sample_inputs=false
+          modules=()
           # The copyable blocks, README links and backticked terms of a file at a commit.
           blocks() { git show "$1:$2" 2>/dev/null | awk '/^```/ { inside = !inside; print; next } inside' || true; }
           links() { git show "$1:$2" 2>/dev/null | grep -o '\]([^)[:space:]]*)' || true; }
@@ -96,24 +102,32 @@ jobs:
 
           if [[ -z "$base" ]]; then
             echo "No comparison base: running every job."
-            suites=true docs=true
+            full_suite=true suites=true docs=true
           else
             paths=$(git diff --name-only --no-renames "$base" HEAD --)  # fails the job for a bad base
             while IFS= read -r path; do
               case "$path" in
-                .github/workflows/retrieval.yml) suites=true docs=true ;;
+                .github/workflows/retrieval.yml | src/os_optics_lens/corpus.py | src/os_optics_lens/build.py)
+                  full_suite=true suites=true docs=true ;;
                 src/os_optics_lens/help/*.md)
                   help=true
                   if changed blocks "$path"; then docs=true; fi
                   ;;
-                src/os_optics_lens/* | records/* | licenses/* | LICENSE | acceptance/* | scripts/verify_wheel.py)
+                tests/corpus_samples.py | maintenance/manifests/*.json)
+                  suites=true sample_inputs=true ;;
+                src/os_optics_lens/* | records/* | maintenance/* | licenses/* | LICENSE | acceptance/* | scripts/verify_wheel.py)
                   suites=true ;;
                 tests/test_query_unit.py | tests/test_evaluate_unit.py | tests/test_build_foundation.py | \
                 tests/test_build.py | tests/test_cli.py | tests/test_sampled_grid_ranking.py | \
-                tests/test_retrieval_yutong.py | tests/test_yutong_acceptance.py)
+                tests/test_retrieval_mirrorless.py)
                   suites=true ;;
                 tests/test_docs_examples.py) docs=true ;;
-                tests/test_*.py) ;;  # a test module this workflow does not run
+                tests/test_contribution_check.py) ;;  # Lens intake owns this module.
+                tests/test_*.py)
+                  if [[ -f "$path" && "$path" =~ ^tests/(test_[a-z0-9_]+)\.py$ ]]; then
+                    modules+=("${BASH_REMATCH[1]}")
+                  fi
+                  ;;
                 tests/*) suites=true ;;  # a helper or data file the suites may load
                 README.md)
                   if changed blocks "$path" || changed links "$path"; then docs=true; fi
@@ -129,6 +143,15 @@ jobs:
             done <<< "$paths"
           fi
 
+          if [[ "$sample_inputs" == true && "$full_suite" == false ]]; then
+            while IFS= read -r path; do
+              module=${path##*/}
+              modules+=("${module%.py}")
+            done < <(git grep -lw corpus_samples -- 'tests/test_*.py' ':!tests/test_contribution_check.py')
+            # A consumer can also be selected by a direct edit in the same pull request.
+            mapfile -t modules < <(printf '%s\n' "${modules[@]}" | sort -u)
+          fi
+
           # The suites run the request, help and band-term tests themselves, and their code and corpus are
           # what the documented commands run against.
           examples=
@@ -140,6 +163,8 @@ jobs:
           [[ "$bands" == true ]] && examples+=" test_build_foundation"
           examples=${examples# }
           {
+            echo "full_suite=$full_suite"
+            echo "modules=${modules[*]}"
             echo "suites=$suites"
             echo "examples=$examples"
             echo "help=$help"
@@ -148,14 +173,76 @@ jobs:
             echo "### Lens retrieval plan"
             echo
             echo "- Base: ${base:-none (every job)}"
-            echo "- Retrieval, index and CLI and Yutong retrieval acceptance: $([[ $suites == true ]] && echo yes || echo no)"
+            echo "- Full suite: $full_suite; other changed modules: ${modules[*]:-none}"
+            echo "- Retrieval, index and CLI and Mirrorless retrieval acceptance: $([[ $suites == true ]] && echo yes || echo no)"
             echo "- Documented examples: ${examples:-none}$([[ $help == true ]] && echo ', help-page tests')"
           } >> "$GITHUB_STEP_SUMMARY"
+
+  full_suite:
+    name: Full regression suite (${{ matrix.shard }}/4)
+    needs: plan
+    if: needs.plan.outputs.full_suite == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.COMMIT }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install the engine used for intake
+        run: |
+          version=$(python -c 'from scripts.check_intake import ENGINE_VERSION; print(ENGINE_VERSION)')
+          python -m pip install "os-optics==$version"
+      - name: Run regression modules
+        env:
+          PYTHONPATH: src:tests
+          SHARD: ${{ matrix.shard }}
+        run: |
+          files=(tests/test_*.py)
+          modules=()
+          for ((i=SHARD-1; i<${#files[@]}; i+=4)); do
+            # Skip after assigning the alphabetical shard to keep the other modules in place.
+            [[ "${files[i]}" != tests/test_contribution_check.py ]] || continue
+            module=${files[i]##*/}
+            modules+=("${module%.py}")
+          done
+          python -m unittest -v "${modules[@]}"
+
+  changed_modules:
+    name: Changed regression modules
+    needs: plan
+    if: needs.plan.outputs.full_suite != 'true' && needs.plan.outputs.modules != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.COMMIT }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Run changed tests
+        env:
+          MODULES: ${{ needs.plan.outputs.modules }}
+          PYTHONPATH: src:tests
+        run: |
+          version=$(python -c 'from scripts.check_intake import ENGINE_VERSION; print(ENGINE_VERSION)')
+          python -m pip install "os-optics==$version"
+          read -r -a modules <<< "$MODULES"
+          python -m unittest -v "${modules[@]}"
 
   core:
     name: Retrieval, index and CLI
     needs: plan
-    if: needs.plan.outputs.suites == 'true'
+    if: needs.plan.outputs.suites == 'true' && needs.plan.outputs.full_suite != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -173,10 +260,10 @@ jobs:
           python -m unittest -v test_query_unit test_evaluate_unit test_build_foundation test_build test_cli
           test_sampled_grid_ranking
 
-  yutong:
-    name: Yutong retrieval acceptance
+  mirrorless:
+    name: Mirrorless retrieval acceptance
     needs: plan
-    if: needs.plan.outputs.suites == 'true'
+    if: needs.plan.outputs.suites == 'true' && needs.plan.outputs.full_suite != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -190,12 +277,12 @@ jobs:
       - name: Run the source regression suites
         env:
           PYTHONPATH: src:tests
-        run: python -m unittest -v test_retrieval_yutong
+        run: python -m unittest -v test_retrieval_mirrorless
 
   examples:
     name: Documented examples
     needs: plan
-    if: needs.plan.outputs.examples != '' || needs.plan.outputs.help == 'true'
+    if: needs.plan.outputs.full_suite != 'true' && (needs.plan.outputs.examples != '' || needs.plan.outputs.help == 'true')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:

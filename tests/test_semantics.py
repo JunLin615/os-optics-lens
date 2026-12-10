@@ -17,8 +17,8 @@ from os_optics_lens.build import build_index
 from os_optics_lens.store import open_index
 
 ROOT = Path(__file__).resolve().parents[1]
-P2B = "yutong-2025-mirrorless-18-p2b"
-SONNAR = "portrait-85-sonnar-eight"
+P2B = "lens-6d2d03b5ab3c"
+SONNAR = "lens-771b7ff7eac9"
 ALL = ["MATCH", "UNCONFIRMED", "DOES_NOT_MATCH"]
 
 _TMP: tempfile.TemporaryDirectory | None = None
@@ -55,23 +55,23 @@ def evaluate(record_id: str, constraint: dict, detail: str = "full") -> tuple[di
 class StopGates(unittest.TestCase):
     def test_source_f_number_is_unconfirmed_despite_blocking_stop(self) -> None:
         for limit in (4, 5):
-            entry, candidate = evaluate("lenslibrary-1792917", {
+            entry, candidate = evaluate("lens-2fd04ee9c066", {
                 "fact": "aperture.working_f_number", "op": "lte", "value": limit,
             })
             self.assertEqual((entry["outcome"], entry["reason"]), ("UNCONFIRMED", "FACT_MISSING"))
             self.assertEqual(candidate["shortfalls"], [])
 
     def test_paraxial_working_convention(self) -> None:
-        entry, _ = evaluate("lenslibrary-6744570a",
+        entry, _ = evaluate("lens-4b0f1b325f72",
                             {"fact": "aperture.paraxial_working_f_number", "op": "lte", "value": 4})
         self.assertEqual(entry["reason"], "FACT_MISSING")
-        entry, _ = evaluate("lenslibrary-6744570a", {"fact": "aperture.f_number", "op": "lte", "value": 5})
+        entry, _ = evaluate("lens-4b0f1b325f72", {"fact": "aperture.f_number", "op": "lte", "value": 5})
         self.assertEqual((entry["outcome"], entry["reason"]), ("UNCONFIRMED", "FACT_MISSING"))
 
     def test_nonblocking_stop(self) -> None:
         # A stop-dependent fact the indexed view carries, on a Project without a blocking stop:
         # the value exists but cannot be used, so STOP_NOT_ELIGIBLE with the stop state.
-        record_id = "optiland-48-inch-telescope-objective"
+        record_id = "lens-51e8207c50a0"
         aperture = query.inspect(INDEX, record_id, sections=["aperture"])["result"]["sections"]["aperture"]
         self.assertIn("entrance_pupil_diameter_mm", aperture)
         for constraint in ({"fact": "aperture.entrance_pupil_diameter_mm", "op": "gte", "value": 100},
@@ -86,7 +86,7 @@ class StopGates(unittest.TestCase):
         # Issue #150: 7821720c's stop does not block light, and its Project fact view carries only
         # the stop opening, so the source-stated f-numbers and pupil are absent from the view. A
         # missing fact is FACT_MISSING (the record cannot answer), never STOP_NOT_ELIGIBLE.
-        record_id = "lenslibrary-7821720c"
+        record_id = "lens-1509bddc863d"
         aperture = query.inspect(INDEX, record_id, sections=["aperture"])["result"]["sections"]["aperture"]
         for fact, op, value in (("aperture.image_space_f_number", "lte", 3),
                                 ("aperture.entrance_pupil_diameter_mm", "gte", 0.4),
@@ -104,7 +104,7 @@ class PathGuards(unittest.TestCase):
         guard = {"scope": ["spectrum"], "predicates": [
             {"path": "sampling_span_nm.min_nm", "op": "lte", "value": 490},
             {"path": "sampling_span_nm.max_nm", "op": "gte", "value": 650}]}
-        for record_id in (P2B, SONNAR, "lenslibrary-1792917"):
+        for record_id in (P2B, SONNAR, "lens-2fd04ee9c066"):
             with self.subTest(record=record_id):
                 entry, _ = evaluate(record_id, guard)
                 self.assertEqual((entry["outcome"], entry["reason"]), ("UNCONFIRMED", "DISCOVERY_ONLY"))
@@ -113,12 +113,12 @@ class PathGuards(unittest.TestCase):
         # The predicate path reaches a stop-dependent fact the view carries: gated.
         guard = {"scope": ["aperture"], "predicates": [
             {"path": "entrance_pupil_diameter_mm.value", "op": "gte", "value": 100}]}
-        entry, _ = evaluate("optiland-48-inch-telescope-objective", guard)
+        entry, _ = evaluate("lens-51e8207c50a0", guard)
         self.assertEqual((entry["outcome"], entry["reason"]), ("UNCONFIRMED", "STOP_NOT_ELIGIBLE"))
         # The path names a value the view lacks: presence comes before the stop gate, so the
         # predicate reports the absent value (issue #150).
         guard = {"scope": ["aperture"], "predicates": [{"path": "working_f_number.value", "op": "lte", "value": 3}]}
-        entry, _ = evaluate("lenslibrary-7821720c", guard)
+        entry, _ = evaluate("lens-1509bddc863d", guard)
         self.assertEqual((entry["outcome"], entry["reason"]), ("UNCONFIRMED", "VALUE_MISSING"))
 
     def test_discovery_span_cannot_satisfy_hard_coverage(self) -> None:
@@ -144,7 +144,7 @@ class PathGuards(unittest.TestCase):
 
     def test_fixture_preference_is_guarded_like_shorthand(self) -> None:
         # Amendment 10.9: the fixture form {scope, metric} never ranks by a discovery-only span.
-        base = {"mode": "starting_point", "filters": {"collections": ["yutong-cup", "opensci-design-studies"]},
+        base = {"mode": "starting_point", "filters": {"record_ids": [P2B, SONNAR]},
                 "limit": 50}
         forms = ({"scope": ["spectrum", "sampling_span_nm"], "metric": "max_nm", "direction": "descending"},
                  {"fact": "spectrum.sampling_span_nm.max_nm", "direction": "descending"})
@@ -180,33 +180,34 @@ class PathGuards(unittest.TestCase):
                 self.assertEqual((entry["outcome"], entry["reason"]), ("UNCONFIRMED", "DISCOVERY_ONLY"))
 
     def test_property_list_comparison_is_never_a_value(self) -> None:
-        # Comparison-only checks (RECORD_FORMAT.md, LENSLIBRARY_IMPORT.md) never satisfy or refute a
+        # Comparison-only checks (RECORD_FORMAT.md) never satisfy or refute a
         # constraint, whatever the stop state: 7821720c's stop is not eligible, 6016226 stores an
         # object height (1.673) under its angular field.
         cases = (
-            ("lenslibrary-7821720c", {"fact": "aperture.property_list_comparison", "op": "lte", "value": 3}),
-            ("lenslibrary-7821720c", {"fact": "aperture.property_list_comparison", "op": "gt", "value": 3}),
-            ("lenslibrary-7821720c", {"scope": ["aperture"], "predicates": [
+            ("lens-1509bddc863d", {"fact": "aperture.property_list_comparison", "op": "lte", "value": 3}),
+            ("lens-1509bddc863d", {"fact": "aperture.property_list_comparison", "op": "gt", "value": 3}),
+            ("lens-1509bddc863d", {"scope": ["aperture"], "predicates": [
                 {"path": "property_list_comparison.value", "op": "lte", "value": 3}]}),
-            ("lenslibrary-7821720c", {"fact": "field.property_list_comparison", "op": "gte", "value": 100}),
-            ("lenslibrary-6016226", {"fact": "field.property_list_comparison", "op": "lte", "value": 2}),
-            ("lenslibrary-6016226", {"scope": ["field", "property_list_comparison"],
+            ("lens-1509bddc863d", {"fact": "field.property_list_comparison", "op": "gte", "value": 100}),
+            ("lens-d04978d7dfd2", {"fact": "field.property_list_comparison", "op": "lte", "value": 2}),
+            ("lens-d04978d7dfd2", {"scope": ["field", "property_list_comparison"],
                                      "predicates": [{"path": "value", "op": "lte", "value": 2}]}),
-            ("lenslibrary-1792917", {"fact": "first_order.engine_check", "op": "ne", "value": None}),
+            ("lens-2fd04ee9c066", {"fact": "first_order.engine_check", "op": "ne", "value": None}),
         )
         for record_id, constraint in cases:
             with self.subTest(record=record_id, constraint=constraint):
                 entry, candidate = evaluate(record_id, constraint)
                 self.assertEqual((entry["outcome"], entry["reason"]), ("UNCONFIRMED", "COMPARISON_ONLY"))
                 self.assertEqual(candidate["outcome"], "UNCONFIRMED")
-        real, _ = evaluate("lenslibrary-6016226", {"fact": "field.half_field_deg", "op": "lte", "value": 2})
+        real, _ = evaluate("lens-d04978d7dfd2", {"fact": "field.half_field_deg", "op": "lte", "value": 2})
         self.assertEqual((real["outcome"], real["reason"]), ("UNCONFIRMED", "FACT_MISSING"))
 
     def test_whole_sections_compare_project_members_and_keep_guards(self) -> None:
-        record_id = "lenslibrary-7821720c"
+        record_id = "lens-1509bddc863d"
         projected = query.inspect(INDEX, record_id, sections=["aperture"])["result"]["sections"]["aperture"]
-        original = json.loads((ROOT / "records/lenslibrary" / record_id / "record.json").read_bytes())["aperture"]
-        self.assertEqual(set(projected), {"stop_opening_diameter_mm"})
+        original = json.loads((ROOT / "records" / record_id[5:7] / record_id / "record.json").read_bytes())["aperture"]
+        self.assertEqual(set(projected), {"stop_opening_diameter_mm", "entrance_pupil_f_number"})
+        self.assertEqual(projected["entrance_pupil_f_number"]["basis"], "PROJECT_DERIVED")
         for value, outcome in ((projected, "MATCH"), (original, "DOES_NOT_MATCH")):
             entry, _ = evaluate(record_id, {"scope": ["aperture"], "predicates": [
                 {"path": "", "op": "eq", "value": value}]})
@@ -235,7 +236,7 @@ class Conventions(unittest.TestCase):
     def test_incomplete_evidence(self) -> None:
         constraint = {"fact": "first_order.effective_focal_length_mm", "op": "gt", "value": 0,
                       "requires_evidence_source": True}
-        entry, _ = evaluate("lenslibrary-1792917", constraint)
+        entry, _ = evaluate("lens-2fd04ee9c066", constraint)
         self.assertEqual((entry["outcome"], entry["reason"]), ("UNCONFIRMED", "EVIDENCE_MISSING"))
         entry, _ = evaluate(P2B, {"fact": "first_order.final_powered_vertex_to_sensor_mm", "op": "gt",
                                   "value": 0, "requires_evidence_source": True})

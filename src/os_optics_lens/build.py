@@ -35,7 +35,7 @@ from .errors import LensError
 from .semantics import index_fingerprint
 from .vocabulary import Vocabulary, load_vocabulary
 
-INDEX_SCHEMA_VERSION = "2"
+INDEX_SCHEMA_VERSION = "3"
 BUILDER = f"os-optics-lens {__version__}"
 
 SCHEMA_SQL = """
@@ -46,7 +46,6 @@ CREATE TABLE records(
   revision INTEGER NOT NULL,
   record_schema_version TEXT,
   title TEXT,
-  collection_id TEXT,
   family_id TEXT,
   design_scope TEXT,
   record_hash TEXT,
@@ -121,6 +120,7 @@ CREATE TABLE projects(
   content BLOB NOT NULL,
   native_configuration_ids TEXT
 );
+CREATE TABLE original_sources(record_pk INTEGER PRIMARY KEY, source_json TEXT NOT NULL);
 CREATE TABLE licenses(path TEXT PRIMARY KEY, content TEXT NOT NULL);
 CREATE TABLE findings(severity TEXT NOT NULL, code TEXT NOT NULL, record_id TEXT, file TEXT NOT NULL,
   field TEXT NOT NULL, message TEXT NOT NULL);
@@ -132,7 +132,7 @@ FACT_COLUMNS = (
     "system_aperture", "qualifiers_json", "value_paths", "constraint_form", "sampled_field_fractions_json",
 )
 TABLES = ("meta", "records", "configurations", "facets", "facts", "evidence_files", "evidence_refs",
-          "projects", "licenses", "findings")
+          "projects", "original_sources", "licenses", "findings")
 """Every table of the index schema."""
 
 
@@ -182,16 +182,16 @@ def _corpus_digest(corpus: Corpus) -> str:
 
 
 def _record_metadata(record: dict[str, Any]) -> dict[str, Any]:
-    """Identity and direct provenance for inspection, separate from the Project fact view."""
+    """Record identity and display counts, separate from the configuration fact view."""
     result = {key: record[key] for key in ("record_id", "record_revision", "record_schema_version", "record_hash")
               if key in record}
     result["native_project"] = {key: record["native_project"][key] for key in ("path", "sha256", "engine_version")
                                 if key in record["native_project"]}
-    collection = record["collection"]
-    result["collection"] = {key: collection[key] for key in (
-        "collection_id", "source", "source_url", "source_input", "source_revision", "source_input_sha256",
-        "source_links", "contributor", "attribution", "original_publication", "redistribution", "license",
-    ) if key in collection}
+    design = record["design"]
+    counts = {key: design[key] for key in ("powered_element_count", "powered_group_count")
+              if type(design.get(key)) is int and design[key] >= 0}
+    if counts:
+        result["design"] = counts
     return result
 
 
@@ -202,9 +202,9 @@ def _insert(conn: sqlite3.Connection, corpus: Corpus) -> tuple[int, int]:
     ref_pk = 0
     for record_pk, record in enumerate(corpus.records, start=1):
         conn.execute(
-            "INSERT INTO records VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            "INSERT INTO records VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (record_pk, record.record_id, record.revision, record.schema_version, record.title,
-             record.collection_id, record.family_id, record.design_scope, record.record_hash, record.file,
+             record.family_id, record.design_scope, record.record_hash, record.file,
              record.project_path, record.project_sha256, record.engine_version, len(record.views),
              canonical_json(_record_metadata(record.record))),
         )
@@ -213,6 +213,8 @@ def _insert(conn: sqlite3.Connection, corpus: Corpus) -> tuple[int, int]:
             (record_pk, record.project_sha256, record.project_bytes,
              canonical_json([native.configuration_id for native in record.natives])),
         )
+        conn.execute("INSERT INTO original_sources VALUES (?,?)",
+                     (record_pk, canonical_json(record.original_source)))
         ref_by_triple: dict[tuple[Any, Any, Any], int] = {}
         ref_by_field: dict[str, int] = {}
         for ref in record.evidence_refs:
@@ -341,7 +343,7 @@ def _write_index(path: Path, corpus: Corpus, allow_unresolved_evidence: bool, vo
 def _fail(corpus: Corpus) -> LensError:
     findings = [item.to_dict() for item in corpus.findings]
     errors = len(corpus.errors)
-    evidence_related = any(item["code"].startswith(("EVIDENCE_", "LICENSE_NOTICE_")) and item["severity"] == "error"
+    evidence_related = any(item["code"].startswith("EVIDENCE_") and item["severity"] == "error"
                            for item in findings)
     hint = "Fix the findings listed in details.findings (each names the file and field)."
     if evidence_related:

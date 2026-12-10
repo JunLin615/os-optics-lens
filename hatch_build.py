@@ -6,8 +6,8 @@ For a standard wheel build only (target ``wheel``, version ``standard``) the hoo
 2. loads and validates the source corpus at the project root strictly; any error finding fails the
    wheel build with the findings listed;
 3. writes a bundled corpus into a temporary directory: an LF-normalized, hash-verified copy of every
-   indexed ``record.json`` and ``project.json``, every verified evidence extract, every batch manifest
-   (``records/*/batch-*.json``), ``LICENSE``, ``licenses/*`` and ``acceptance/*.json``, each at its
+   indexed ``record.json`` and ``project.json``, every verified evidence extract, maintenance manifests and original
+   source records, distribution notices and acceptance cases, each at its
    repository-relative path;
 4. builds ``index.sqlite`` from that bundled corpus with ``os_optics_lens.build.build_index`` and
    checks that its snapshot_id equals the snapshot_id of an index built from the source tree, so the
@@ -181,13 +181,11 @@ def _collect(project_root: Path, builder: _Builder) -> dict[str, bytes]:
         files[path] = text.encode("utf-8")
 
     extra: list[Path] = []
-    extra.extend(sorted((project_root / "records").glob("*/batch-*.json")))
-    licenses_dir = project_root / "licenses"
-    if licenses_dir.is_dir():
-        extra.extend(sorted(p for p in licenses_dir.iterdir() if p.is_file()))
-    acceptance_dir = project_root / "acceptance"
-    if acceptance_dir.is_dir():
-        extra.extend(sorted(acceptance_dir.glob("*.json")))
+    extra.extend((project_root / "maintenance" / "manifests").glob("*.json"))
+    extra.extend((project_root / "maintenance" / "provenance").glob("*/*.json"))
+    extra.append(project_root / "LICENSE")
+    extra.extend((project_root / "licenses").rglob("*"))
+    extra.extend((project_root / "acceptance").glob("*.json"))
     for path in extra:
         if not path.is_file():
             continue

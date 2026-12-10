@@ -1,0 +1,784 @@
+{
+ "schema": "opensci.lens.record",
+ "record_schema_version": "1.0",
+ "record_id": "lens-fa816bbdb0ff",
+ "record_revision": 1,
+ "title": "505 mm f/5.8 full-frame telephoto",
+ "design": {
+  "lens_type": "camera_lens",
+  "design_family_id": "fam-4aa908e4fde7",
+  "design_scope": "COMPLETE_SYSTEM",
+  "function_tags": [
+   "imaging"
+  ],
+  "application_tags": [
+   "photography"
+  ],
+  "structure_tags": [
+   "fixed_focal_length",
+   "refractive"
+  ],
+  "lens_role": "telephoto_prime",
+  "conjugate": "INFINITE_TO_FINITE",
+  "configuration_count": 1,
+  "configuration_note": "the prescription's infinite-conjugate column; its other columns are focus states, not zoom positions",
+  "powered_element_count": 14,
+  "aspheric_element_count": null,
+  "aperture_validity": {
+   "state": "STOP_BLOCKING",
+   "stop_blocks_light": true,
+   "basis": "the stop plate reaches 14.9142 mm against an opening of 10.0535 mm",
+   "eligible_for_stop_dependent_evaluation": true,
+   "satisfies_stop_dependent_constraints": false,
+   "satisfaction_basis": "no field-dependent MTF, relative-illumination or pupil measurement is recorded, so a stop-dependent match is not claimed",
+   "consequence": "the record may be evaluated against a stop-dependent constraint but cannot satisfy one until pupil or field evidence is added"
+  }
+ },
+ "native_project": {
+  "path": "records/fa/lens-fa816bbdb0ff/project.json",
+  "sha256": "54d640ec56ad2c193df0b20a89b2420c0cae41aaafc9c5f6654081c892c55a0c",
+  "engine_version": "0.14.0",
+  "catalog_version": null,
+  "instance_id": "LENS",
+  "model_id": "LENS",
+  "opening_outcome": "ACCEPTED"
+ },
+ "spectrum": {
+  "sampling_wavelengths_nm": [
+   486.26347536895526,
+   587.7218645194316,
+   656.4481862902226
+  ],
+  "sampling_wavelengths_air_nm": [
+   486.13,
+   587.5618,
+   656.27
+  ],
+  "sampling_wavelengths_basis": "Sampling wavelengths stated in air, converted to vacuum using the Project air model.",
+  "primary_wavelength_nm": 587.7218645194316,
+  "band_facets": [
+   "visible"
+  ],
+  "wavelength_precision": "computational values at full precision; a reviewer may pass them to the engine unchanged",
+  "sampling_span_nm": {
+   "min_nm": 486.26347536895526,
+   "max_nm": 656.4481862902226,
+   "basis": "SPAN_OF_STATED_SAMPLING_WAVELENGTHS",
+   "eligible_for": "DISCOVERY_ONLY"
+  },
+  "continuous_coverage_nm": {
+   "state": "UNCONFIRMED",
+   "min_nm": null,
+   "max_nm": null,
+   "note": "the prescription states three sampling wavelengths, not a specified operating band"
+  }
+ },
+ "image_format": {
+  "format_facets": [
+   "full_frame"
+  ],
+  "width_mm": 36.0,
+  "height_mm": 24.0,
+  "image_circle_diameter_mm": 43.26,
+  "basis": "SOURCE_STATED",
+  "image_height_mm": 21.63,
+  "image_height_kind": "REAL_IMAGE_HEIGHT"
+ },
+ "first_order": {
+  "effective_focal_length_mm": {
+   "value": 504.95694305260946,
+   "basis": "ENGINE_COMPUTED",
+   "definition": "Signed paraxial effective focal length of the committed Project.",
+   "conditions": {
+    "wavelength_nm": 587.721865,
+    "conjugate": "INFINITE_TO_FINITE"
+   }
+  },
+  "back_focal_length_mm": {
+   "value": 50.110231710077166,
+   "basis": "ENGINE_COMPUTED",
+   "definition": "Signed paraxial distance from the last optical surface vertex to the rear focal point, positive downstream.",
+   "conditions": {
+    "distance_kind": "paraxial_focal_distance",
+    "from": "final_optical_surface_vertex",
+    "to": "paraxial_rear_focal_point",
+    "wavelength_nm": 587.721865
+   }
+  },
+  "total_track_mm": {
+   "value": 261.95,
+   "basis": "SOURCE_STATED",
+   "definition": "the printed total lens length: first surface vertex to the image plane",
+   "engine_value_mm": "261.9501"
+  },
+  "engine_check": {
+   "engine_version": "0.14.0",
+   "basis": "ENGINE_COMPUTED",
+   "method": "thick-lens paraxial ABCD through the committed Project's COMPOUND unit",
+   "effective_focal_length_mm": 504.95694305260946,
+   "back_focal_length_mm": 50.110231710077166,
+   "wavelength_nm": 587.7218645194316
+  }
+ },
+ "aperture": {
+  "f_number": {
+   "value": 5.8,
+   "basis": "SOURCE_STATED",
+   "definition": "image-space f-number as printed for the example",
+   "system_aperture": true
+  },
+  "entrance_pupil_diameter_mm": {
+   "value": 87.06154190179105,
+   "basis": "DERIVED",
+   "definition": "2 * EFL / f-number at the infinite conjugate"
+  },
+  "entrance_pupil_position_mm": {
+   "value": -725.7402475541285,
+   "basis": "ENGINE_COMPUTED",
+   "definition": "the paraxial image of the stop through the front group, from the first surface vertex; negative lies on the object side"
+  },
+  "stop_opening_diameter_mm": {
+   "value": 20.107027785046142,
+   "basis": "DERIVED",
+   "definition": "diameter of the modelled stop opening that reproduces the stated f-number",
+   "system_aperture": false
+  },
+  "entrance_pupil_f_number": {
+   "value": 6.017654611355731,
+   "basis": "PROJECT_DERIVED",
+   "conditions": {
+    "method": "axial_paraxial_clear_apertures",
+    "convention": "efl_over_admitted_entrance_pupil_diameter",
+    "conjugate": "infinite_to_finite",
+    "field": "on_axis",
+    "wavelength_nm": 587.721865
+   },
+   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
+  }
+ },
+ "field": {
+  "kind": "IMAGE_HEIGHT",
+  "definition": "image-space field size; the prescription prints the image height Y",
+  "max_image_height_mm": 21.63,
+  "image_height_kind": "REAL_IMAGE_HEIGHT",
+  "basis": "SOURCE_STATED ([Various Data], Image Height Y)",
+  "stated_full_field_deg": 4.87,
+  "stated_full_field_basis": "SOURCE_STATED ([Various Data], full angle of view); kept beside the image height, never converted into it",
+  "field_points_deg": null,
+  "field_points_basis": "the prescription prints one field value per example",
+  "verification": {
+   "state": "NOT_CHECKED",
+   "basis": "one on-axis configuration per record; no chief-ray sweep is recorded in this record"
+  }
+ },
+ "materials": {
+  "basis": "each glass is modelled from the printed nd and vd: a three-term Sellmeier at fixed poles, sampled from a published catalog glass of the same (nd, vd) region and corrected to reproduce nd and vd exactly",
+  "model_glasses": [
+   {
+    "model_id": "SIG-1.49700-81.61",
+    "dispersion": {
+     "kind": "SELLMEIER",
+     "b": [
+      0.754926547596292,
+      0.46405045822229823,
+      0.49269389771474503
+     ],
+     "c_um2": [
+      0.0035,
+      0.0125,
+      90.0
+     ]
+    },
+    "valid_band_nm": {
+     "min_nm": 400.0,
+     "max_nm": 700.0
+    },
+    "printed": {
+     "index_nd": 1.497,
+     "abbe_vd": 81.61
+    },
+    "shape_donor": {
+     "material_id": "HIKARI_Q-FK01S",
+     "nd": 1.496918016,
+     "vd": 81.62774105839608
+    },
+    "samples_vacuum_nm": [
+     656.4481862902226,
+     587.7218645194316,
+     486.26347536895526
+    ],
+    "indices_absolute": [
+     1.4955438587313885,
+     1.4974078151193446,
+     1.501640036253494
+    ],
+    "basis": "three-term Sellmeier at fixed poles, sampled from the shape donor HIKARI_Q-FK01S corrected to the printed nd and vd (max residual 0.00e+00)"
+   },
+   {
+    "model_id": "SIG-1.43700-95.10",
+    "dispersion": {
+     "kind": "SELLMEIER",
+     "b": [
+      0.7767992167673666,
+      0.27261587120714065,
+      0.39150187594796376
+     ],
+     "c_um2": [
+      0.0035,
+      0.0125,
+      90.0
+     ]
+    },
+    "valid_band_nm": {
+     "min_nm": 400.0,
+     "max_nm": 700.0
+    },
+    "printed": {
+     "index_nd": 1.437,
+     "abbe_vd": 95.1
+    },
+    "shape_donor": {
+     "material_id": "HOYA_FCD100",
+     "nd": 1.437395853,
+     "vd": 95.01947939519444
+    },
+    "samples_vacuum_nm": [
+     656.4481862902226,
+     587.7218645194316,
+     486.26347536895526
+    ],
+    "indices_absolute": [
+     1.4359793001547017,
+     1.43739146982398,
+     1.4405801084545344
+    ],
+    "basis": "three-term Sellmeier at fixed poles, sampled from the shape donor HOYA_FCD100 corrected to the printed nd and vd (max residual 2.22e-16)"
+   },
+   {
+    "model_id": "SIG-1.77250-49.63",
+    "dispersion": {
+     "kind": "SELLMEIER",
+     "b": [
+      0.016008547235575134,
+      2.0536231096078454,
+      0.8914287192341268
+     ],
+     "c_um2": [
+      0.0035,
+      0.0125,
+      90.0
+     ]
+    },
+    "valid_band_nm": {
+     "min_nm": 400.0,
+     "max_nm": 700.0
+    },
+    "printed": {
+     "index_nd": 1.7725,
+     "abbe_vd": 49.63
+    },
+    "shape_donor": {
+     "material_id": "HIKARI_J-LASF016",
+     "nd": 1.772981265,
+     "vd": 49.6015013127711
+    },
+    "samples_vacuum_nm": [
+     656.4481862902226,
+     587.7218645194316,
+     486.26347536895526
+    ],
+    "indices_absolute": [
+     1.7682827597238333,
+     1.7729828672672265,
+     1.783857613821591
+    ],
+    "basis": "three-term Sellmeier at fixed poles, sampled from the shape donor HIKARI_J-LASF016 corrected to the printed nd and vd (max residual 2.22e-16)"
+   },
+   {
+    "model_id": "SIG-1.56732-42.84",
+    "dispersion": {
+     "kind": "SELLMEIER",
+     "b": [
+      -0.2759545599233827,
+      1.6739069635446295,
+      0.03817184235956998
+     ],
+     "c_um2": [
+      0.0035,
+      0.0125,
+      90.0
+     ]
+    },
+    "valid_band_nm": {
+     "min_nm": 400.0,
+     "max_nm": 700.0
+    },
+    "printed": {
+     "index_nd": 1.56732,
+     "abbe_vd": 42.84
+    },
+    "shape_donor": {
+     "material_id": "HOYA_E-FL6",
+     "nd": 1.567757436,
+     "vd": 42.82108119645531
+    },
+    "samples_vacuum_nm": [
+     656.4481862902226,
+     587.7218645194316,
+     486.26347536895526
+    ],
+    "indices_absolute": [
+     1.5638143604549635,
+     1.567746971805512,
+     1.5770655341321793
+    ],
+    "basis": "three-term Sellmeier at fixed poles, sampled from the shape donor HOYA_E-FL6 corrected to the printed nd and vd (max residual 0.00e+00)"
+   },
+   {
+    "model_id": "SIG-1.67270-32.17",
+    "dispersion": {
+     "kind": "SELLMEIER",
+     "b": [
+      -1.5216651055218435,
+      3.2113182023544495,
+      -1.2453882555229223
+     ],
+     "c_um2": [
+      0.0035,
+      0.0125,
+      90.0
+     ]
+    },
+    "valid_band_nm": {
+     "min_nm": 400.0,
+     "max_nm": 700.0
+    },
+    "printed": {
+     "index_nd": 1.6727,
+     "abbe_vd": 32.17
+    },
+    "shape_donor": {
+     "material_id": "HIKARI_J-SF5",
+     "nd": 1.673167178,
+     "vd": 32.17717438225972
+    },
+    "samples_vacuum_nm": [
+     656.4481862902226,
+     587.7218645194316,
+     486.26347536895526
+    ],
+    "indices_absolute": [
+     1.667069091897731,
+     1.6731556795926037,
+     1.6879907088445747
+    ],
+    "basis": "three-term Sellmeier at fixed poles, sampled from the shape donor HIKARI_J-SF5 corrected to the printed nd and vd (max residual 2.22e-16)"
+   },
+   {
+    "model_id": "SIG-1.64769-33.84",
+    "dispersion": {
+     "kind": "SELLMEIER",
+     "b": [
+      -1.2103452246988753,
+      2.8295747444483887,
+      -0.8513475397463396
+     ],
+     "c_um2": [
+      0.0035,
+      0.0125,
+      90.0
+     ]
+    },
+    "valid_band_nm": {
+     "min_nm": 400.0,
+     "max_nm": 700.0
+    },
+    "printed": {
+     "index_nd": 1.64769,
+     "abbe_vd": 33.84
+    },
+    "shape_donor": {
+     "material_id": "SF2",
+     "nd": 1.648153467,
+     "vd": 33.83203765908742
+    },
+    "samples_vacuum_nm": [
+     656.4481862902226,
+     587.7218645194316,
+     486.26347536895526
+    ],
+    "indices_absolute": [
+     1.642542263669779,
+     1.6481388663286527,
+     1.661692308448374
+    ],
+    "basis": "three-term Sellmeier at fixed poles, sampled from the shape donor SF2 corrected to the printed nd and vd (max residual 2.22e-16)"
+   },
+   {
+    "model_id": "SIG-1.59410-60.47",
+    "dispersion": {
+     "kind": "SELLMEIER",
+     "b": [
+      0.4684683137811379,
+      1.0329599632678161,
+      0.6407416383903234
+     ],
+     "c_um2": [
+      0.0035,
+      0.0125,
+      90.0
+     ]
+    },
+    "valid_band_nm": {
+     "min_nm": 400.0,
+     "max_nm": 700.0
+    },
+    "printed": {
+     "index_nd": 1.5941,
+     "abbe_vd": 60.47
+    },
+    "shape_donor": {
+     "material_id": "SUMITA_K-PSK100",
+     "nd": 1.592136811,
+     "vd": 60.58509128483225
+    },
+    "samples_vacuum_nm": [
+     656.4481862902226,
+     587.7218645194316,
+     486.26347536895526
+    ],
+    "indices_absolute": [
+     1.591552808525867,
+     1.5945342672556762,
+     1.601385071087901
+    ],
+    "basis": "three-term Sellmeier at fixed poles, sampled from the shape donor SUMITA_K-PSK100 corrected to the printed nd and vd (max residual 0.00e+00)"
+   },
+   {
+    "model_id": "SIG-1.88300-40.81",
+    "dispersion": {
+     "kind": "SELLMEIER",
+     "b": [
+      -0.9764088513752041,
+      3.406225702189663,
+      0.024407292951515926
+     ],
+     "c_um2": [
+      0.0035,
+      0.0125,
+      90.0
+     ]
+    },
+    "valid_band_nm": {
+     "min_nm": 400.0,
+     "max_nm": 700.0
+    },
+    "printed": {
+     "index_nd": 1.883,
+     "abbe_vd": 40.81
+    },
+    "shape_donor": {
+     "material_id": "CDGM_H-ZLAF68C",
+     "nd": 1.883530738,
+     "vd": 40.824802263043104
+    },
+    "samples_vacuum_nm": [
+     656.4481862902226,
+     587.7218645194316,
+     486.26347536895526
+    ],
+    "indices_absolute": [
+     1.8770885865759879,
+     1.8835129698528563,
+     1.8987371112716256
+    ],
+    "basis": "three-term Sellmeier at fixed poles, sampled from the shape donor CDGM_H-ZLAF68C corrected to the printed nd and vd (max residual 0.00e+00)"
+   },
+   {
+    "model_id": "SIG-1.69895-30.05",
+    "dispersion": {
+     "kind": "SELLMEIER",
+     "b": [
+      -1.9567764572080648,
+      3.7185273911571533,
+      -1.729729541711903
+     ],
+     "c_um2": [
+      0.0035,
+      0.0125,
+      90.0
+     ]
+    },
+    "valid_band_nm": {
+     "min_nm": 400.0,
+     "max_nm": 700.0
+    },
+    "printed": {
+     "index_nd": 1.69895,
+     "abbe_vd": 30.05
+    },
+    "shape_donor": {
+     "material_id": "CDGM_H-ZF11",
+     "nd": 1.699421587,
+     "vd": 30.035649893386296
+    },
+    "samples_vacuum_nm": [
+     656.4481862902226,
+     587.7218645194316,
+     486.26347536895526
+    ],
+    "indices_absolute": [
+     1.6926715022409182,
+     1.6994128306593257,
+     1.715942623183537
+    ],
+    "basis": "three-term Sellmeier at fixed poles, sampled from the shape donor CDGM_H-ZF11 corrected to the printed nd and vd (max residual 2.22e-16)"
+   },
+   {
+    "model_id": "SIG-1.92286-20.88",
+    "dispersion": {
+     "kind": "SELLMEIER",
+     "b": [
+      -6.533934157390305,
+      8.936012676114053,
+      -7.446951067662828
+     ],
+     "c_um2": [
+      0.0035,
+      0.0125,
+      90.0
+     ]
+    },
+    "valid_band_nm": {
+     "min_nm": 400.0,
+     "max_nm": 700.0
+    },
+    "printed": {
+     "index_nd": 1.92286,
+     "abbe_vd": 20.88
+    },
+    "shape_donor": {
+     "material_id": "SCHOTT_SF66",
+     "nd": 1.92341802,
+     "vd": 20.873216243973072
+    },
+    "samples_vacuum_nm": [
+     656.4481862902226,
+     587.7218645194316,
+     486.26347536895526
+    ],
+    "indices_absolute": [
+     1.910852444705977,
+     1.92338382857741,
+     1.9550686892499693
+    ],
+    "basis": "three-term Sellmeier at fixed poles, sampled from the shape donor SCHOTT_SF66 corrected to the printed nd and vd (max residual 4.44e-16)"
+   },
+   {
+    "model_id": "SIG-1.72047-34.71",
+    "dispersion": {
+     "kind": "SELLMEIER",
+     "b": [
+      -1.3008647932125137,
+      3.155054227254976,
+      -0.5954782458599828
+     ],
+     "c_um2": [
+      0.0035,
+      0.0125,
+      90.0
+     ]
+    },
+    "valid_band_nm": {
+     "min_nm": 400.0,
+     "max_nm": 700.0
+    },
+    "printed": {
+     "index_nd": 1.72047,
+     "abbe_vd": 34.71
+    },
+    "shape_donor": {
+     "material_id": "OHARA_S-NBH8",
+     "nd": 1.720935069,
+     "vd": 34.702921007208786
+    },
+    "samples_vacuum_nm": [
+     656.4481862902226,
+     587.7218645194316,
+     486.26347536895526
+    ],
+    "indices_absolute": [
+     1.714834142618724,
+     1.7209386931719297,
+     1.7356019190720857
+    ],
+    "basis": "three-term Sellmeier at fixed poles, sampled from the shape donor OHARA_S-NBH8 corrected to the printed nd and vd (max residual 2.22e-16)"
+   },
+   {
+    "model_id": "SIG-1.77047-29.74",
+    "dispersion": {
+     "kind": "SELLMEIER",
+     "b": [
+      -2.302678772366993,
+      4.294906832356951,
+      -1.6494077804146388
+     ],
+     "c_um2": [
+      0.0035,
+      0.0125,
+      90.0
+     ]
+    },
+    "valid_band_nm": {
+     "min_nm": 400.0,
+     "max_nm": 700.0
+    },
+    "printed": {
+     "index_nd": 1.77047,
+     "abbe_vd": 29.74
+    },
+    "shape_donor": {
+     "material_id": "CDGM_H-TF29",
+     "nd": 1.770973196,
+     "vd": 29.791066403465646
+    },
+    "samples_vacuum_nm": [
+     656.4481862902226,
+     587.7218645194316,
+     486.26347536895526
+    ],
+    "indices_absolute": [
+     1.7634097105703772,
+     1.7709523142514,
+     1.7893290663769492
+    ],
+    "basis": "three-term Sellmeier at fixed poles, sampled from the shape donor CDGM_H-TF29 corrected to the printed nd and vd (max residual 2.22e-16)"
+   },
+   {
+    "model_id": "SIG-1.88100-40.14",
+    "dispersion": {
+     "kind": "SELLMEIER",
+     "b": [
+      -1.0541939255061683,
+      3.4744527003023715,
+      -0.04320698673017003
+     ],
+     "c_um2": [
+      0.0035,
+      0.0125,
+      90.0
+     ]
+    },
+    "valid_band_nm": {
+     "min_nm": 400.0,
+     "max_nm": 700.0
+    },
+    "printed": {
+     "index_nd": 1.881,
+     "abbe_vd": 40.14
+    },
+    "shape_donor": {
+     "material_id": "CDGM_H-ZLAF73",
+     "nd": 1.88153038,
+     "vd": 40.13914758863089
+    },
+    "samples_vacuum_nm": [
+     656.4481862902226,
+     587.7218645194316,
+     486.26347536895526
+    ],
+    "indices_absolute": [
+     1.8750013457182921,
+     1.8815124250096775,
+     1.8969612771754514
+    ],
+    "basis": "three-term Sellmeier at fixed poles, sampled from the shape donor CDGM_H-ZLAF73 corrected to the printed nd and vd (max residual 2.22e-16)"
+   },
+   {
+    "model_id": "SIG-1.91082-35.25",
+    "dispersion": {
+     "kind": "SELLMEIER",
+     "b": [
+      -1.9037718704252857,
+      4.4070924707771795,
+      -1.016732640214844
+     ],
+     "c_um2": [
+      0.0035,
+      0.0125,
+      90.0
+     ]
+    },
+    "valid_band_nm": {
+     "min_nm": 400.0,
+     "max_nm": 700.0
+    },
+    "printed": {
+     "index_nd": 1.91082,
+     "abbe_vd": 35.25
+    },
+    "shape_donor": {
+     "material_id": "CDGM_H-ZLAF4LB",
+     "nd": 1.911361577,
+     "vd": 35.26288096418666
+    },
+    "samples_vacuum_nm": [
+     656.4481862902226,
+     587.7218645194316,
+     486.26347536895526
+    ],
+    "indices_absolute": [
+     1.9037542938077725,
+     1.9113405486214736,
+     1.9296060651767364
+    ],
+    "basis": "three-term Sellmeier at fixed poles, sampled from the shape donor CDGM_H-ZLAF4LB corrected to the printed nd and vd (max residual 0.00e+00)"
+   }
+  ],
+  "named_glasses": []
+ },
+ "approximations": [
+  {
+   "code": "GLASS_MODEL_FROM_ND_VD",
+   "description": "the prescription states nd and vd only; those two numbers do not define a dispersion curve. Each glass is a three-term Sellmeier at the fixed poles (0.0035, 0.0125, 90) um^2 solved to a published catalog glass of the same (nd, vd) region, corrected with an affine term so it reproduces the printed nd and vd exactly. The index at the d line is the source's; the dispersion between the F, d and C lines is a model and the partial dispersion PgF is not reproduced."
+  },
+  {
+   "code": "INDEX_ABSOLUTE_FROM_AIR_REFERENCE",
+   "description": "The printed nd is a refractive index relative to air. The Project stores absolute indices (the printed value times the engine's air index at the d line), so the engine's air-referenced paraxial trace recovers the printed nd and the printed focal length."
+  },
+  {
+   "code": "CLEAR_APERTURES_DERIVED",
+   "description": "the prescription states no clear apertures. Each semi-diameter is the envelope of the axial marginal ray at the stated f-number and the chief ray at the stated field, plus 4 percent and 0.20 mm."
+  },
+  {
+   "code": "ELEMENT_OUTLINE_FROM_EDGE_THICKNESS",
+   "description": "Each element is given one cylindrical outline radius: the largest that keeps 0.40 mm of glass at its edge, and that keeps consecutive surfaces 0.15 mm apart (0.40 mm across a glass)."
+  },
+  {
+   "code": "STOP_PLATE_OUTER_RADIUS",
+   "description": "the prescription states no stop-plate outer radius; the plate reaches the largest clear semi-diameter beside the stop."
+  },
+  {
+   "code": "NO_MECHANICAL_DATA",
+   "description": "No flange, barrel, filter or mounting geometry is stated or claimed."
+  },
+  {
+   "code": "SURFACE_FIGURE_NOMINAL",
+   "description": "Nominal prescription surfaces; no figure, centring or roughness error is modelled."
+  },
+  {
+   "code": "APERTURE_CLIPPED_BY_OUTLINE",
+   "description": "The beam envelope exceeds the element outline on 20 surface(s), so the clear aperture is set to the outline and the extreme field is vignetted there: surface 1 (beam 45.47 mm, outline 44.48 mm), surface 3 (beam 44.26 mm, outline 41.36 mm), surface 5 (beam 40.11 mm, outline 39.14 mm), surface 7 (beam 38.60 mm, outline 35.59 mm), surface 9 (beam 28.89 mm, outline 28.56 mm), surface 11 (beam 28.32 mm, outline 26.82 mm), surface 13 (beam 18.37 mm, outline 16.96 mm), surface 14 (beam 18.07 mm, outline 16.96 mm), surface 16 (beam 15.77 mm, outline 14.91 mm), surface 17 (beam 15.22 mm, outline 14.91 mm), surface 20 (beam 9.38 mm, outline 8.63 mm), surface 21 (beam 8.80 mm, outline 8.63 mm), surface 23 (beam 8.24 mm, outline 8.18 mm), surface 25 (beam 8.23 mm, outline 7.74 mm), surface 27 (beam 6.78 mm, outline 6.43 mm), surface 28 (beam 6.70 mm, outline 6.43 mm), surface 31 (beam 8.31 mm, outline 7.62 mm), surface 32 (beam 8.41 mm, outline 7.62 mm), surface 33 (beam 9.10 mm, outline 7.62 mm), surface 35 (beam 9.65 mm, outline 9.47 mm)"
+  }
+ ],
+ "unsupported_constructs": [],
+ "validation": {
+  "project_check": "ACCEPTED",
+  "optical_solids": "VALID",
+  "engine_version": "0.14.0",
+  "solids_findings": [],
+  "evidence_notes": []
+ },
+ "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline.",
+ "record_hash": "3505b419c12a3b4caa7766e46e8a2aca1e7c794e7f1688c6d58ff6a51f620508"
+}

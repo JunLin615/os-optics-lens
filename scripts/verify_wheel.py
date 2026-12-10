@@ -9,7 +9,7 @@ Steps (each one is a check in the JSON report printed on stdout):
 
 1. ``wheel_contents``: the wheel holds ``os_optics_lens/_data/index.sqlite``, the bundled corpus under
    ``os_optics_lens/_data/corpus/`` (every bundled ``project.json`` matches its record's
-   ``native_project.sha256``; no CRLF), the acceptance fixture and both license files in
+   ``native_project.sha256``; no CRLF), the acceptance fixture, source records and distribution notices in
    ``*.dist-info/licenses/``.
 2. ``venv`` / ``install``: a fresh virtual environment in a new directory under ``--scratch`` (which
    must be outside this checkout), created with ``uv venv`` when uv is available, else
@@ -23,9 +23,8 @@ Steps (each one is a check in the JSON report printed on stdout):
    ``network_blocked`` (probe), ``import_location`` (the package imports from the venv, not the
    checkout), ``info`` (console script), ``python_m_info`` (``python -m os_optics_lens``, same
    snapshot), ``facets``, ``search`` (a starting-point request read from a file),
-   ``inspect`` (``yutong-2025-mirrorless-18-p2b``, ASCII JSON on the piped stdout),
-   ``inspect_without_provenance`` (LensLibrary Project first-order facts) and ``inspect_provenance``
-   (the same record's direct source, attribution and redistribution terms), ``project_out``
+   ``inspect`` (ASCII JSON on piped stdout), ``inspect_without_provenance`` (Project first-order facts)
+   and ``inspect_provenance`` (the same record's original source), ``project_out``
    (``project --out``; the file's SHA-256 equals the record's ``native_project.sha256``),
    ``inspect_evidence`` (``inspect --evidence back_focus`` of the same record returns that section
    of its bundled evidence extract, with every evidence reference RESOLVED),
@@ -47,12 +46,14 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import os
 import shutil
 import subprocess
 import sys
 import tempfile
 import zipfile
+from email.parser import BytesParser
 from pathlib import Path
 from typing import Any, Iterator
 
@@ -60,17 +61,17 @@ CHECKOUT = Path(__file__).resolve().parents[1]
 PACKAGE = "os_optics_lens"
 DATA = f"{PACKAGE}/_data"
 CORPUS = f"{DATA}/corpus"
-INSPECT_RECORD = "yutong-2025-mirrorless-18-p2b"
-PROVENANCE_RECORD = "lenslibrary-528155"
-FIXTURE = "acceptance/yutong-2025-mirrorless-problem-2.json"
-EVIDENCE_PATH = f"records/yutong-cup/{INSPECT_RECORD}/evidence.json"
+INSPECT_RECORD = "lens-6d2d03b5ab3c"
+PROVENANCE_RECORD = "lens-7e9f65398c44"
+PATENT_RECORD = "lens-00219ae7141e"
+FIXTURE = "acceptance/mirrorless-18mm.json"
+EVIDENCE_PATH = f"records/6d/{INSPECT_RECORD}/evidence.json"
 EVIDENCE_SECTION = "back_focus"
 RESOLVED_EVIDENCE_CONSTRAINTS = ("mtf_0_to_0p8", "corner_relative_illumination")
 """Acceptance item (1): constraints whose fact evidence must resolve (source.status RESOLVED)."""
 SAMPLED_GRID_CONSTRAINT = "mtf_0_to_0p8"
 SAMPLED_GRID_FACT = "performance.mtf_field_minimum"
 SAMPLED_GRID_SIZE = 11
-LICENSE_FILES = ("LICENSE", "licenses/LensLibrary-MIT.txt")
 COMMAND_TIMEOUT_S = 600
 REMOVED_ENV = ("PYTHONIOENCODING", "PYTHONUTF8", "OS_OPTICS_LENS_INDEX", "PYTHONHOME", "VIRTUAL_ENV",
                "PYTHONSTARTUP", "PYTHONSAFEPATH", "PYTHONNOUSERSITE")
@@ -171,6 +172,43 @@ def walk(doc: Any) -> Iterator[tuple[str, Any]]:
     elif isinstance(doc, list):
         for item in doc:
             yield from walk(item)
+
+
+def focal_length_fact(first_order: Any) -> tuple[int | float, str] | None:
+    """The signed effective focal length and its stated basis, when both are meaningful."""
+    fact = first_order.get("effective_focal_length_mm") if isinstance(first_order, dict) else None
+    if not isinstance(fact, dict):
+        return None
+    value, basis = fact.get("value"), fact.get("basis")
+    if type(value) not in (int, float) or value == 0 or (isinstance(value, float) and not math.isfinite(value)):
+        return None
+    if not isinstance(basis, str) or not basis.strip():
+        return None
+    return value, basis
+
+
+def check_optical_output(check: Check, doc: Any) -> None:
+    """Routine results, including their next steps, must stay within the optical task."""
+    forbidden = {"collection", "collection_id", "collections", "provenance", "license", "attribution",
+                 "redistribution", "source_input", "source_revision", "source_links", "source_reference",
+                 "original_publication"}
+    for key, value in walk(doc):
+        if key in forbidden or (isinstance(value, str) and (value in forbidden or "--provenance" in value)):
+            check.fail(f"routine output includes a source field or source instruction at {key!r}")
+
+
+def check_reference(check: Check, row: dict[str, Any], sources: dict[str, Any]) -> None:
+    """Compare the displayed original citation with the installed record's source metadata."""
+    source = sources.get(row.get("record_id"))
+    if source is None:
+        check.fail(f"missing source metadata for {row.get('record_id')!r}")
+        return
+    if source["type"] in {"patent", "paper", "textbook"}:
+        citation = {key: source[key] for key in ("type", "reference", "locator") if key in source}
+        if row.get("original_reference") != citation:
+            check.fail("primary reference differs from the bundled citation")
+    elif "original_reference" in row:
+        check.fail("a record without a primary citation exposes an original_reference")
 
 
 def first(doc: Any, key: str) -> Any:
@@ -352,7 +390,18 @@ def check_wheel_contents(report: Report) -> dict[str, Any]:
             groups[top] = groups.get(top, 0) + 1
             if b"\r\n" in archive.read(name):
                 check.fail(f"{name} contains CRLF line endings")
+        manifests = {p.relative_to(CHECKOUT).as_posix(): p for p in (CHECKOUT / "maintenance/manifests").glob("*.json")}
+        bundled_manifests = {n.removeprefix(CORPUS + "/") for n in corpus
+                             if n.startswith(f"{CORPUS}/maintenance/manifests/")}
+        if manifests.keys() != bundled_manifests:
+            check.fail("the bundled intake manifests differ from the build checkout's manifest inventory")
+        for path in manifests.keys() & bundled_manifests:
+            if archive.read(f"{CORPUS}/{path}") != manifests[path].read_bytes().replace(b"\r\n", b"\n"):
+                check.fail(f"{path} differs from the intake manifest in the build checkout")
         records = [n for n in corpus if n.endswith("/record.json")]
+        facts["sources"] = {}
+        source_files = set()
+        source_type_counts: dict[str, int] = {}
         for name in records:
             record = json.loads(archive.read(name))
             project_name = f"{CORPUS}/{record['native_project']['path']}"
@@ -363,26 +412,50 @@ def check_wheel_contents(report: Report) -> dict[str, Any]:
             if record.get("record_id") == INSPECT_RECORD:
                 facts["inspect_project_sha256"] = record["native_project"]["sha256"]
                 facts["inspect_revision"] = record.get("record_revision")
-            if record.get("record_id") == PROVENANCE_RECORD:
-                collection = record["collection"]
-                facts["direct_source"] = {
-                    key: collection[key]
-                    for key in ("source", "source_input", "source_revision", "attribution")
-                }
-                facts["redistribution"] = collection["redistribution"]
-                facts["paraxial_efl_mm"] = record["first_order"]["engine_check"]["effective_focal_length_mm"]
+            record_id = record["record_id"]
+            if record_id == PROVENANCE_RECORD:
+                facts["expected_efl"] = focal_length_fact(record.get("first_order"))
+                if facts["expected_efl"] is None:
+                    check.fail(f"{record_id} lacks a finite, nonzero effective focal length with a stated basis")
+            source_path = f"{CORPUS}/maintenance/provenance/{record_id[5:7]}/{record_id}.json"
+            source_files.add(source_path.removeprefix(CORPUS + "/"))
+            if source_path not in names:
+                check.fail(f"{source_path} is missing")
+            else:
+                source = json.loads(archive.read(source_path))
+                facts["sources"][record_id] = source
+                kind = source.get("type") if isinstance(source, dict) else None
+                if kind not in ("patent", "paper", "textbook", "self_built"):
+                    check.fail(f"{source_path} has an unsupported source type")
+                else:
+                    source_type_counts[kind] = source_type_counts.get(kind, 0) + 1
+        maintenance = {n.removeprefix(CORPUS + "/") for n in corpus if n.startswith(f"{CORPUS}/maintenance/")}
+        if maintenance != bundled_manifests | source_files:
+            check.fail("the bundled maintenance data must consist of intake manifests and one source per record")
         fixture = f"{CORPUS}/{FIXTURE}"
         if fixture not in names:
             check.fail(f"{fixture} is missing")
         else:
             facts["fixture"] = json.loads(archive.read(fixture))
-        dist_info = sorted({n.split("/", 1)[0] for n in names if n.split("/", 1)[0].endswith(".dist-info")})
-        for license_file in LICENSE_FILES:
-            if not any(f"{d}/licenses/{license_file}" in names for d in dist_info):
-                check.fail(f"*.dist-info/licenses/{license_file} is missing")
+        metadata = [n for n in names if n.endswith(".dist-info/METADATA")]
+        if len(metadata) != 1:
+            check.fail("the wheel must contain one distribution METADATA file")
+        else:
+            license_root = metadata[0].rsplit("/", 1)[0] + "/licenses/"
+            declared = set(BytesParser().parsebytes(archive.read(metadata[0])).get_all("License-File", []))
+            bundled = {n.removeprefix(CORPUS + "/") for n in corpus
+                       if n.startswith(f"{CORPUS}/licenses/") or n == f"{CORPUS}/LICENSE"}
+            if not {"LICENSE", "licenses/attributions.json"} <= bundled or declared != bundled:
+                check.fail("the corpus and distribution metadata must include the same set of notices and attributions")
+            for path in sorted(bundled):
+                name = license_root + path
+                if name not in names:
+                    check.fail(f"{name} is missing")
+                elif archive.read(name).replace(b"\r\n", b"\n") != archive.read(f"{CORPUS}/{path}"):
+                    check.fail(f"{name} differs from its bundled notice")
         if "inspect_project_sha256" not in facts:
             check.fail(f"record {INSPECT_RECORD} is not bundled")
-        if "direct_source" not in facts:
+        if PROVENANCE_RECORD not in facts["sources"]:
             check.fail(f"record {PROVENANCE_RECORD} is not bundled")
         check.info.update({
             "wheel_bytes": report.wheel.stat().st_size,
@@ -391,6 +464,7 @@ def check_wheel_contents(report: Report) -> dict[str, Any]:
             "corpus_files": len(corpus),
             "corpus_files_by_top_level": dict(sorted(groups.items())),
             "records": len(records),
+            "source_type_counts": dict(sorted(source_type_counts.items())),
         })
     check.ok = True
     return facts
@@ -499,6 +573,7 @@ def run_installed_checks(report: Report, run_dir: Path, venv: Path, facts: dict[
     check = report.start("facets")
     doc = runner.json_command(check, [cli, "facets"])
     result = doc.get("result") if isinstance(doc, dict) else None
+    check_optical_output(check, doc)
     if not result:
         check.fail("facets returned no result")
     check.ok = True
@@ -507,7 +582,10 @@ def run_installed_checks(report: Report, run_dir: Path, venv: Path, facts: dict[
     request_file = run_dir / "search-request.json"
     request_file.write_text(json.dumps(SEARCH_REQUEST), encoding="utf-8")
     doc = runner.json_command(check, [cli, "search", "--request", str(request_file)])
+    check_optical_output(check, doc)
     found = candidates(doc)
+    for candidate in found:
+        check_reference(check, candidate, facts["sources"])
     check.info["candidates"] = len(found)
     if not found:
         check.fail("search returned no candidates")
@@ -515,6 +593,7 @@ def run_installed_checks(report: Report, run_dir: Path, venv: Path, facts: dict[
 
     check = report.start("inspect")
     doc = runner.json_command(check, [cli, "inspect", INSPECT_RECORD])
+    check_optical_output(check, doc)
     if first(doc, "record_id") != INSPECT_RECORD:
         check.fail(f"inspect does not report record_id {INSPECT_RECORD}")
     revision = first(doc, "revision")
@@ -530,18 +609,13 @@ def run_installed_checks(report: Report, run_dir: Path, venv: Path, facts: dict[
     if not isinstance(result, dict) or result.get("record_id") != PROVENANCE_RECORD:
         check.fail(f"inspect does not report record_id {PROVENANCE_RECORD}")
     else:
-        collection = result.get("collection")
-        if collection != {"collection_id": "lenslibrary"}:
-            check.fail("ordinary inspect must report only the collection ID in collection")
-        first_order = (result.get("sections") or {}).get("first_order") or {}
-        efl = first_order.get("effective_focal_length_mm") or {}
-        if efl.get("basis") != "ENGINE_COMPUTED" or efl.get("value") != facts["paraxial_efl_mm"]:
-            check.fail("ordinary inspect does not report the Project's engine-computed focal length")
-        hidden = {"provenance", "license", "attribution", "redistribution", "conversion", "validation",
-                  "source_input", "source_revision", "source_links", "source_reference", "original_publication",
-                  "checks", "engine_check", "property_list_comparison", "prescription_dump_check"}
-        payload = {key: value for key, value in result.items() if key != "next"}
-        leaked = sorted({key for key, _ in walk(payload)} & hidden)
+        check_optical_output(check, result)
+        check_reference(check, result, facts["sources"])
+        first_order = (result.get("sections") or {}).get("first_order")
+        if focal_length_fact(first_order) != facts["expected_efl"]:
+            check.fail("ordinary inspection's focal length or basis differs from the bundled record")
+        hidden = {"conversion", "validation", "checks", "engine_check", "property_list_comparison", "prescription_dump_check"}
+        leaked = sorted({key for key, _ in walk(result)} & hidden)
         if leaked:
             check.fail(f"ordinary inspect exposes provenance or intake keys: {leaked}")
     check.ok = True
@@ -551,25 +625,33 @@ def run_installed_checks(report: Report, run_dir: Path, venv: Path, facts: dict[
     result = doc.get("result") if isinstance(doc, dict) else None
     if not isinstance(result, dict) or result.get("record_id") != PROVENANCE_RECORD:
         check.fail(f"inspect --provenance does not report record_id {PROVENANCE_RECORD}")
+    elif result.get("provenance") != facts["sources"][PROVENANCE_RECORD]:
+        check.fail("explicit source inspection differs from the bundled original source record")
+    check.ok = True
+
+    check = report.start("patent_reference")
+    patent = facts["sources"].get(PATENT_RECORD)
+    if not patent or not patent.get("assignee") or not patent.get("title"):
+        check.fail("the expanded patent reference is missing its title or assignee")
     else:
-        provenance = result.get("provenance")
-        if not isinstance(provenance, dict):
-            check.fail("inspect --provenance returns no provenance object")
-        else:
-            for key, expected in facts["direct_source"].items():
-                if provenance.get(key) != expected:
-                    check.fail(f"inspect --provenance {key} does not match the bundled record")
-            license_info = provenance.get("license")
-            if not isinstance(license_info, dict) or license_info.get("redistribution") != facts["redistribution"]:
-                check.fail("inspect --provenance license.redistribution does not match the bundled record")
+        for options in ([], ["--provenance"]):
+            doc = runner.json_command(check, [cli, "inspect", PATENT_RECORD, *options])
+            result = doc.get("result") if isinstance(doc, dict) else None
+            if not isinstance(result, dict):
+                check.fail("inspect returned no patent record")
+                continue
+            if options:
+                if result.get("provenance") != patent:
+                    check.fail("expanded patent details differ from the bundled source")
+            else:
+                check_optical_output(check, result)
+                check_reference(check, result, facts["sources"])
     check.ok = True
 
     check = report.start("project_out")
     target = run_dir / "handoff" / f"{INSPECT_RECORD}.project.json"
     doc = runner.json_command(check, [cli, "project", INSPECT_RECORD, "--out", str(target)])
-    result = doc.get("result") if isinstance(doc, dict) else None
-    if isinstance(result, dict) and {"provenance", "license", "attribution"} & result.keys():
-        check.fail("project handoff exposes provenance")
+    check_optical_output(check, doc)
     expected = facts.get("inspect_project_sha256")
     if not target.is_file():
         check.fail(f"project --out did not write {target}")
@@ -587,6 +669,7 @@ def run_installed_checks(report: Report, run_dir: Path, venv: Path, facts: dict[
     check = report.start("inspect_evidence")
     doc = runner.json_command(check, [cli, "inspect", INSPECT_RECORD, "--evidence", EVIDENCE_SECTION,
                                       "--max-output-bytes", "262144"])
+    check_optical_output(check, doc)
     try:
         extract = json.loads((package_dir / "_data" / "corpus" / EVIDENCE_PATH).read_bytes())
     except (OSError, ValueError) as exc:
@@ -683,7 +766,7 @@ def main(argv: list[str] | None = None) -> int:
             f"create {scratch}/verify-*/venv with {'uv venv' if uv else 'python -m venv'} ({args.python})",
             "install the wheel with --no-index --no-deps",
             "run network_blocked, import_location, info, python_m_info, facets, search, inspect, "
-            "inspect_without_provenance, inspect_provenance, project_out, inspect_evidence, search_fixture, "
+            "inspect_without_provenance, inspect_provenance, patent_reference, project_out, inspect_evidence, search_fixture, "
             "index_rebuild from an empty directory with sockets disabled",
         ]
     elif report.ok:

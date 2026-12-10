@@ -1,4 +1,4 @@
-"""Refresh the README's collection counts from a rebuilt Lens index."""
+"""Refresh the README's index counts from a rebuilt Lens index."""
 
 import sys
 from pathlib import Path

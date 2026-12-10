@@ -1,0 +1,408 @@
+{
+ "schema": "opensci.lens.record",
+ "record_schema_version": "1.0",
+ "record_id": "lens-80aaea27fdbf",
+ "record_revision": 1,
+ "title": "Microscope objective 1.622 mm f/0.6",
+ "design": {
+  "lens_type": "microscope_objective",
+  "design_family_id": "fam-80aaea27fdbf",
+  "design_scope": "COMPLETE_SYSTEM",
+  "aperture_validity": {
+   "state": "STOP_BLOCKING",
+   "stop_blocks_light": true,
+   "basis": "the aperture stop's plate extends beyond its opening",
+   "eligible_for_stop_dependent_evaluation": true,
+   "satisfies_stop_dependent_constraints": false,
+   "satisfaction_basis": "Stop-dependent matching requires a field point or pupil sample."
+  },
+  "structure_tags": [
+   "fixed_focal_length"
+  ],
+  "application_tags": [
+   "microscopy"
+  ],
+  "conjugate": "FINITE_TO_FINITE",
+  "configuration_count": 1
+ },
+ "native_project": {
+  "path": "records/80/lens-80aaea27fdbf/project.json",
+  "sha256": "3aaf905454c8425502c60f9082db17d26813bf6fe82e278a162c7f0b50f8e7a3",
+  "engine_version": "0.14.0",
+  "catalog_version": null,
+  "model_id": "LENS",
+  "opening_outcome": "ACCEPTED",
+  "optical_validation": "PARAXIAL_MATCH"
+ },
+ "spectrum": {
+  "sampling_wavelengths_nm": [
+   486.26647615134164,
+   587.7220645720764,
+   656.4511870828724
+  ],
+  "sampling_wavelengths_basis": "SOURCE_STATED air wavelengths at 20 C and 101325 Pa, converted once to vacuum with the engine's own air model (6432.8 / 2949810 / 25540, material_physics.air_index_exact)",
+  "sampling_wavelengths_air_nm": [
+   486.133,
+   587.562,
+   656.273
+  ],
+  "wavelength_precision": "full precision as used by the Project and its material models; a reviewer may pass these values to the engine unchanged. Rounded values in this document or in prose are for display only",
+  "primary_wavelength_nm": 587.7220645720764,
+  "sampling_span_nm": {
+   "min_nm": 486.26647615134164,
+   "max_nm": 656.4511870828724,
+   "eligible_for": "DISCOVERY_ONLY",
+   "basis": "SPAN_OF_STATED_SAMPLING_WAVELENGTHS",
+   "note": "the span of the stated sampling wavelengths; the source states no separate operating range"
+  },
+  "continuous_coverage_nm": {
+   "min_nm": null,
+   "max_nm": null,
+   "state": "UNCONFIRMED",
+   "note": "a set of enabled wavelengths is sampling evidence; nothing in the source establishes continuous coverage between them, so no range is claimed"
+  },
+  "band_facets": [
+   "visible"
+  ]
+ },
+ "first_order": {
+  "effective_focal_length_mm": {
+   "value": 1.6217883588714428,
+   "basis": "ENGINE_COMPUTED",
+   "definition": "Paraxial effective focal length of the native Project.",
+   "conditions": {
+    "wavelength_nm": 587.7220645720764
+   }
+  },
+  "back_focal_length_mm": {
+   "value": 0.5834572529386616,
+   "basis": "ENGINE_COMPUTED",
+   "definition": "Distance from the last optical surface vertex to the paraxial rear focal point.",
+   "conditions": {
+    "wavelength_nm": 587.7220645720764
+   }
+  },
+  "total_track_mm": {
+   "value": 26.89806,
+   "basis": "SOURCE_STATED",
+   "definition": "first surface vertex to the image plane along the axis"
+  },
+  "engine_check": {
+   "engine_version": "0.14.0",
+   "method": "thick-lens paraxial ABCD through the committed Project's COMPOUND unit",
+   "wavelength_nm": 587.7220645720764,
+   "effective_focal_length_mm": 1.6217883588714428,
+   "back_focal_length_mm": 0.5834572529386616,
+   "basis": "ENGINE_COMPUTED"
+  }
+ },
+ "aperture": {
+  "f_number": {
+   "value": 0.6,
+   "definition": "Nominal image-space f-number.",
+   "basis": "SOURCE_STATED",
+   "system_aperture": true
+  },
+  "image_space_f_number": {
+   "value": 0.6,
+   "basis": "SOURCE_STATED",
+   "system_aperture": false
+  },
+  "paraxial_working_f_number_from_dump": {
+   "value": 0.6,
+   "basis": "SOURCE_STATED",
+   "system_aperture": false
+  },
+  "working_f_number": {
+   "value": 0.5996588,
+   "basis": "SOURCE_STATED",
+   "system_aperture": false
+  }
+ },
+ "field": {
+  "kind": "IMAGE_HEIGHT",
+  "definition": "image-space field height, the largest stated field point; an image quantity, not an object-space field and not an angle",
+  "image_height_kind": "REAL_IMAGE_HEIGHT",
+  "max_image_height_mm": 0.12592,
+  "field_points_mm": [
+   0.0,
+   0.06288,
+   0.12592
+  ],
+  "basis": "SOURCE_STATED"
+ },
+ "materials": {
+  "model_glasses": [
+   {
+    "name": "LL-MODEL-1.61700-62.80",
+    "basis": "3-term Sellmeier with fixed poles [0.0035, 0.0125, 90.0] um^2, solved to the tabulated indices at [486.266476, 587.722065, 656.451187] nm (max residual 6.66e-16)",
+    "samples_vacuum_nm": [
+     486.26648,
+     587.72206,
+     656.45119
+    ],
+    "indices_absolute": [
+     1.624256527,
+     1.617442466,
+     1.614427975
+    ],
+    "kind": "SELLMEIER",
+    "b": [
+     0.5877853060477769,
+     0.9890029404675491,
+     0.9912082954928954
+    ],
+    "c_um2": [
+     0.0035,
+     0.0125,
+     90.0
+    ],
+    "min_nm": 486.26647615134164,
+    "max_nm": 656.4511870828724
+   },
+   {
+    "name": "LL-MODEL-1.65400-39.60",
+    "basis": "3-term Sellmeier with fixed poles [0.0035, 0.0125, 90.0] um^2, solved to the tabulated indices at [486.266476, 587.722065, 656.451187] nm (max residual 2.66e-15)",
+    "samples_vacuum_nm": [
+     486.26648,
+     587.72206,
+     656.45119
+    ],
+    "indices_absolute": [
+     1.666095361,
+     1.654453813,
+     1.649577369
+    ],
+    "kind": "SELLMEIER",
+    "b": [
+     -0.6432573052039084,
+     2.2998324616642267,
+     -0.2272105758823682
+    ],
+    "c_um2": [
+     0.0035,
+     0.0125,
+     90.0
+    ],
+    "min_nm": 486.26647615134164,
+    "max_nm": 656.4511870828724
+   }
+  ],
+  "named_glasses": [
+   {
+    "name": "BK10",
+    "basis": "3-term Sellmeier with fixed poles [0.0035, 0.0125, 90.0] um^2, solved to the tabulated indices at [486.266476, 587.722065, 656.451187] nm (max residual 2.22e-16)",
+    "samples_vacuum_nm": [
+     486.26648,
+     587.72206,
+     656.45119
+    ],
+    "indices_absolute": [
+     1.503369273,
+     1.498229048,
+     1.495927448
+    ],
+    "kind": "SELLMEIER",
+    "b": [
+     0.5852112003760273,
+     0.6330762188973498,
+     0.8714863595162428
+    ],
+    "c_um2": [
+     0.0035,
+     0.0125,
+     90.0
+    ],
+    "min_nm": 486.26647615134164,
+    "max_nm": 656.4511870828724
+   },
+   {
+    "name": "CAF2",
+    "basis": "3-term Sellmeier with fixed poles [0.0035, 0.0125, 90.0] um^2, solved to the tabulated indices at [486.266476, 587.722065, 656.451187] nm (max residual 4.44e-16)",
+    "samples_vacuum_nm": [
+     486.26648,
+     587.72206,
+     656.45119
+    ],
+    "indices_absolute": [
+     1.43741961,
+     1.43423989,
+     1.432846948
+    ],
+    "kind": "SELLMEIER",
+    "b": [
+     0.7581958010679267,
+     0.28163781714373387,
+     0.2920938143805439
+    ],
+    "c_um2": [
+     0.0035,
+     0.0125,
+     90.0
+    ],
+    "min_nm": 486.26647615134164,
+    "max_nm": 656.4511870828724
+   },
+   {
+    "name": "FDS9",
+    "basis": "3-term Sellmeier with fixed poles [0.0035, 0.0125, 90.0] um^2, solved to the tabulated indices at [486.266476, 587.722065, 656.451187] nm (max residual 7.99e-15)",
+    "samples_vacuum_nm": [
+     486.26648,
+     587.72206,
+     656.45119
+    ],
+    "indices_absolute": [
+     1.872557812,
+     1.847160784,
+     1.837007928
+    ],
+    "kind": "SELLMEIER",
+    "b": [
+     -4.4683979119977515,
+     6.657937904559914,
+     -4.728699948616636
+    ],
+    "c_um2": [
+     0.0035,
+     0.0125,
+     90.0
+    ],
+    "min_nm": 486.26647615134164,
+    "max_nm": 656.4511870828724
+   },
+   {
+    "name": "KZFS4",
+    "basis": "3-term Sellmeier with fixed poles [0.0035, 0.0125, 90.0] um^2, solved to the tabulated indices at [486.266476, 587.722065, 656.451187] nm (max residual 2.22e-15)",
+    "samples_vacuum_nm": [
+     486.26648,
+     587.72206,
+     656.45119
+    ],
+    "indices_absolute": [
+     1.623645003,
+     1.613839468,
+     1.609632874
+    ],
+    "kind": "SELLMEIER",
+    "b": [
+     -0.21711788035088553,
+     1.7597609251157593,
+     0.5233209659933111
+    ],
+    "c_um2": [
+     0.0035,
+     0.0125,
+     90.0
+    ],
+    "min_nm": 486.26647615134164,
+    "max_nm": 656.4511870828724
+   },
+   {
+    "name": "LAK14",
+    "basis": "3-term Sellmeier with fixed poles [0.0035, 0.0125, 90.0] um^2, solved to the tabulated indices at [486.266476, 587.722065, 656.451187] nm (max residual 1.11e-15)",
+    "samples_vacuum_nm": [
+     486.26648,
+     587.72206,
+     656.45119
+    ],
+    "indices_absolute": [
+     1.705980849,
+     1.697265211,
+     1.693452724
+    ],
+    "kind": "SELLMEIER",
+    "b": [
+     0.36631989071870136,
+     1.4597537673763503,
+     1.0183474833880206
+    ],
+    "c_um2": [
+     0.0035,
+     0.0125,
+     90.0
+    ],
+    "min_nm": 486.26647615134164,
+    "max_nm": 656.4511870828724
+   },
+   {
+    "name": "NBFD5",
+    "basis": "3-term Sellmeier with fixed poles [0.0035, 0.0125, 90.0] um^2, solved to the tabulated indices at [486.266476, 587.722065, 656.451187] nm (max residual 3.33e-15)",
+    "samples_vacuum_nm": [
+     486.26648,
+     587.72206,
+     656.45119
+    ],
+    "indices_absolute": [
+     1.775830272,
+     1.762481232,
+     1.756894217
+    ],
+    "kind": "SELLMEIER",
+    "b": [
+     -0.8131509623792157,
+     2.820641381194623,
+     -0.32889500764909213
+    ],
+    "c_um2": [
+     0.0035,
+     0.0125,
+     90.0
+    ],
+    "min_nm": 486.26647615134164,
+    "max_nm": 656.4511870828724
+   },
+   {
+    "name": "SK14",
+    "basis": "3-term Sellmeier with fixed poles [0.0035, 0.0125, 90.0] um^2, solved to the tabulated indices at [486.266476, 587.722065, 656.451187] nm (max residual 6.66e-16)",
+    "samples_vacuum_nm": [
+     486.26648,
+     587.72206,
+     656.45119
+    ],
+    "indices_absolute": [
+     1.610470376,
+     1.603547156,
+     1.600509918
+    ],
+    "kind": "SELLMEIER",
+    "b": [
+     0.49788800462418575,
+     1.0327666832191655,
+     0.8214751580032028
+    ],
+    "c_um2": [
+     0.0035,
+     0.0125,
+     90.0
+    ],
+    "min_nm": 486.26647615134164,
+    "max_nm": 656.4511870828724
+   }
+  ],
+  "policy": "Every glass is defined from the source's own per-surface index table in the nominal prescription: a 3-term Sellmeier with fixed poles solved to those samples, or a constant index when the source states one wavelength. Published catalog glasses are compared, never substituted."
+ },
+ "approximations": [
+  {
+   "code": "STOP_PLATE_OUTER_RADIUS",
+   "detail": "the source gives no stop-plate outer radius; the plate reaches the largest clear semi-diameter beside the stop"
+  },
+  {
+   "code": "NO_MECHANICAL_EDGE_DATA",
+   "detail": "the source gives clear semi-diameters only, so each surface is edged at its own clear semi-diameter"
+  },
+  {
+   "code": "SURFACE_FIGURE_NOMINAL",
+   "detail": "nominal prescription surfaces; no figure, centring or surface-roughness error is modelled"
+  }
+ ],
+ "unsupported_constructs": [],
+ "validation": {
+  "project_check": "ACCEPTED",
+  "optical_solids": "VALID",
+  "paraxial": "MATCHED",
+  "field": "NOT_CHECKED",
+  "notes": []
+ },
+ "record_hash": "a2f971b2b3cd29976955c2f1d4ecd6bbd48ea0f70fe25a29de57ecb97881c55c",
+ "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(..., sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline. Recompute it from the committed record.json after parsing the JSON, not from the file's bytes."
+}

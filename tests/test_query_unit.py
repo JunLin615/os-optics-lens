@@ -22,9 +22,9 @@ from os_optics_lens.store import open_index
 from os_optics_lens.vocabulary import load_vocabulary, normalize_term
 
 ROOT = Path(__file__).resolve().parents[1]
-CASE = json.loads((ROOT / "acceptance/yutong-2025-mirrorless-problem-2.json").read_text(encoding="utf-8"))
+CASE = json.loads((ROOT / "acceptance/mirrorless-18mm.json").read_text(encoding="utf-8"))
 P2B = CASE["record"]["id"]
-SONNAR = "portrait-85-sonnar-eight"
+SONNAR = "lens-771b7ff7eac9"
 
 _TMP: tempfile.TemporaryDirectory | None = None
 INDEX = None
@@ -222,7 +222,7 @@ class Fields(unittest.TestCase):
 
 
 class Specification(unittest.TestCase):
-    def test_yutong_fixture(self) -> None:
+    def test_mirrorless_fixture(self) -> None:
         request = query.fixture_to_request(CASE)
         response = query.run_request(INDEX, request)
         check_bounds(self, response)
@@ -257,10 +257,9 @@ class Specification(unittest.TestCase):
                 p2b_matches += [c for c in response["result"]["candidates"] if constraints and c["record_id"] == P2B
                                 and c["outcome"] == "MATCH" and c["counts"]["MATCH"] == constraints]
                 # Empty filter lists are rejected (documented: non-empty when present), never "no filter".
-                for member in ("record_ids", "collections"):
-                    error = raises(self, "INVALID_REQUEST", query.run_request, INDEX,
-                                   dict(request, filters=dict(request.get("filters", {}), **{member: []})))
-                    self.assertEqual(error.details["pointer"], f"/filters/{member}")
+                error = raises(self, "INVALID_REQUEST", query.run_request, INDEX,
+                               dict(request, filters=dict(request.get("filters", {}), record_ids=[])))
+                self.assertEqual(error.details["pointer"], "/filters/record_ids")
         self.assertTrue(p2b_matches, "no documented single-query request lists P2b as MATCH on every constraint")
 
     def test_ordering_and_include(self) -> None:
@@ -292,11 +291,27 @@ class Specification(unittest.TestCase):
         self.assertEqual(compact["outcome"], "MATCH")
         self.assertIn("field_end", compact["unpinned"])
         focal_length = query.run_request(INDEX, {
-            "mode": "specification", "filters": {"record_ids": ["lenslibrary-1792917"]},
+            "mode": "specification", "filters": {"record_ids": ["lens-2fd04ee9c066"]},
             "constraints": [{"fact": "first_order.effective_focal_length_mm", "op": "gt", "value": 1}],
         })
         self.assertEqual(focal_length["result"]["candidates"][0]["constraints"]["c0"]["unpinned"],
                          {"wavelength_nm": 587.7220645720764})
+
+    def test_candidate_facts_follow_only_the_requested_optical_dimensions(self) -> None:
+        efl = "first_order.effective_focal_length_mm"
+        base = {"mode": "starting_point", "filters": {"record_ids": [P2B]}}
+        def facts(**request):
+            [candidate] = query.search(INDEX, {**base, **request})["result"]["candidates"]
+            return candidate["facts"]
+
+        self.assertEqual(set(facts(targets=[{"fact": efl, "target": 18}])), {efl})
+        dimensions = {"scope": ["image_format"], "predicates": [
+            {"path": "width_mm", "op": "gte", "value": 36}, {"path": "height_mm", "op": "gte", "value": 24}]}
+        self.assertEqual(set(facts(constraints=[dimensions])), {"image_format.width_mm", "image_format.height_mm"})
+        self.assertEqual(set(facts(constraints=[dimensions], fields=[efl])), {efl})
+        filters = {**base["filters"], "ranges": [{"fact": efl, "min": 10}], "spectral_span": [500, 600]}
+        self.assertEqual(set(facts(filters=filters)), {efl, "spectrum.sampling_span_nm"})
+        self.assertLessEqual(len(facts()), 2)
 
     def test_ranges_and_spectral_span(self) -> None:
         response = query.run_request(INDEX, {
@@ -324,6 +339,7 @@ class Specification(unittest.TestCase):
                                              "constraints": [{"fact": "first_order.effective_focal_lenght_mm",
                                                               "op": "lte", "value": 30}]})
         warning = response["warnings"][0]
+        self.assertFalse(response["result"]["candidates"][0]["facts"])
         self.assertEqual((warning["code"], warning["pointer"]), ("UNKNOWN_FIELD", "/constraints/0/fact"))
         self.assertIn("first_order.effective_focal_length_mm", warning["did_you_mean"])
         self.assertEqual(response["result"]["candidates"][0]["constraints"]["c0"],
@@ -420,13 +436,90 @@ class StartingPoint(unittest.TestCase):
         self.assertEqual(error.details["pointer"], "/targets")
 
 
+class SameTitleCandidates(unittest.TestCase):
+    # Four 50 mm f/1.8 prescriptions, with (elements, groups) of (6, 5), (6, 4), (5, 4) and (5, 4).
+    SIX_FIVE = "lens-2803564f1701"
+    SIX_FOUR = "lens-8c66532c4318"
+    FIVE_FOUR = "lens-85a7ef3b2b08"
+    ALSO_FIVE_FOUR = "lens-eeade2996cb5"
+    EFL = "first_order.effective_focal_length_mm"
+
+    def request(self, *ids, **options):
+        return {"mode": "starting_point", "filters": {"record_ids": list(ids)},
+                "targets": [{"fact": self.EFL, "target": 50}], **options}
+
+    def test_only_differing_record_counts_appear_with_the_returned_title(self):
+        inspected = query.inspect(INDEX, self.SIX_FIVE)["result"]
+        self.assertNotIn("structure", inspected)
+        self.assertNotIn("powered_element_count", inspected["design"])
+        self.assertNotIn("powered_group_count", inspected["design"])
+        req = self.request(self.SIX_FIVE, self.SIX_FOUR, P2B)
+        decorated = query.search(INDEX, req)
+        check_bounds(self, decorated)
+        ordinary = decorated["result"]["candidates"]
+        chosen = query.search(INDEX, dict(req, fields=[self.EFL]))["result"]["candidates"]
+        self.assertEqual([{k: v for k, v in row.items() if k != "structure"} for row in ordinary], chosen)
+        structures = {row["record_id"]: row.get("structure") for row in ordinary}
+        self.assertEqual(structures, {self.SIX_FIVE: {"powered_group_count": 5},
+                                     self.SIX_FOUR: {"powered_group_count": 4}, P2B: None})
+        req = self.request(self.SIX_FIVE, self.FIVE_FOUR)
+        rows = query.search(INDEX, req)["result"]["candidates"]
+        self.assertEqual({row["record_id"]: row["structure"] for row in rows},
+                         {self.SIX_FIVE: {"powered_element_count": 6, "powered_group_count": 5},
+                          self.FIVE_FOUR: {"powered_element_count": 5, "powered_group_count": 4}})
+        same = query.search(INDEX, self.request(self.FIVE_FOUR, self.ALSO_FIVE_FOUR))
+        self.assertTrue(all("structure" not in row for row in same["result"]["candidates"]))
+
+    def test_missing_counts_and_independent_pages(self):
+        # The first and third of these three 100 mm f/3.5 designs have counts; the second has none.
+        first, missing, last = "lens-0470c6be6531", "lens-94e2e194a03a", "lens-9abdc8f1cf75"
+        req = self.request(first, missing, last)
+        response = query.search(INDEX, req)
+        rows = {row["record_id"]: row for row in response["result"]["candidates"]}
+        self.assertNotIn("structure", rows[missing])
+        self.assertEqual(rows[first]["structure"]["powered_element_count"], 5)
+        self.assertEqual(rows[last]["structure"]["powered_element_count"], 4)
+        split = [self.request(first, missing), self.request(last)]
+        batched = query.run_request(INDEX, {"queries": split})
+        check_bounds(self, batched)
+        for entry in batched["results"]:
+            self.assertTrue(all("structure" not in row for row in entry["result"]["candidates"]))
+        seen = []
+        cursor = None
+        while True:
+            page = query.search(INDEX, dict(req, limit=1, **({"cursor": cursor} if cursor else {})))["result"]
+            [row] = page["candidates"]
+            self.assertNotIn("structure", row)
+            seen.append(row["record_id"])
+            cursor = page["page"]["next_cursor"]
+            if cursor is None:
+                break
+        self.assertEqual(seen, list(rows))
+
+    def test_structural_details_yield_to_the_byte_budget(self):
+        req = self.request(self.SIX_FIVE, self.FIVE_FOUR, self.SIX_FOUR, self.ALSO_FIVE_FOUR)
+        full = query.search(INDEX, req, max_output_bytes=9999)
+        self.assertTrue(all("structure" in row for row in full["result"]["candidates"]))
+        # A single byte below the decorated length still fits every optical candidate.
+        budget = full["bounds"]["output_bytes"] - 1
+        limited = query.search(INDEX, req, max_output_bytes=budget)
+        check_bounds(self, limited)
+        self.assertEqual(full["result"]["page"], limited["result"]["page"])
+        self.assertEqual([{k: v for k, v in row.items() if k != "structure"}
+                          for row in full["result"]["candidates"]], limited["result"]["candidates"])
+        tight = query.search(INDEX, req, max_output_bytes=2048)
+        check_bounds(self, tight)
+        [only] = tight["result"]["candidates"]
+        self.assertNotIn("structure", only)
+
+
 class Compare(unittest.TestCase):
     def test_compare_rows(self) -> None:
-        response = query.compare(INDEX, [P2B, SONNAR, "lenslibrary-1792917"])
+        response = query.compare(INDEX, [P2B, SONNAR, "lens-2fd04ee9c066"])
         check_bounds(self, response)
         rows = {row["fact"]: row for row in response["result"]["rows"]}
         self.assertEqual([c["record_id"] for c in response["result"]["candidates"]],
-                         [P2B, SONNAR, "lenslibrary-1792917"])
+                         [P2B, SONNAR, "lens-2fd04ee9c066"])
         efl = rows["first_order.effective_focal_length_mm"]
         self.assertTrue(all(cell is not None for cell in efl["values"]))
         self.assertFalse(efl["comparable"])
@@ -448,7 +541,7 @@ class Compare(unittest.TestCase):
         raises(self, "INVALID_REQUEST", query.compare, INDEX, [f"r{i}" for i in range(11)])
         error = raises(self, "CONFIGURATION_NOT_FOUND", query.compare, INDEX, [P2B, f"{SONNAR}@Wide"])
         self.assertEqual(error.details["pointer"], "/refs/1")
-        error = raises(self, "RECORD_NOT_FOUND", query.compare, INDEX, ["yutong-2025-mirrorless-18-p2", SONNAR])
+        error = raises(self, "RECORD_NOT_FOUND", query.compare, INDEX, ["lens-6d2d03b5ab3", SONNAR])
         self.assertIn(P2B, error.details["did_you_mean"])
 
 
@@ -460,12 +553,12 @@ class Inspect(unittest.TestCase):
         self.assertEqual(result["revision"], CASE["record"]["revision"])
         self.assertIn("performance.mtf_field_minimum", result["fact_keys"])
         self.assertIn("field_performance", result["evidence"]["sections"][
-            f"records/yutong-cup/{P2B}/evidence.json"])
+            f"records/{P2B[5:7]}/{P2B}/evidence.json"])
         self.assertEqual(result["configuration"]["configuration_id"], None)
         self.assertNotIn("fields", result)
         self.assertNotIn("license", result)
         self.assertNotIn("provenance", result)
-        self.assertEqual(query.inspect(INDEX, P2B, provenance=True)["result"]["provenance"]["license"]["spdx"], "MIT")
+        self.assertEqual(query.inspect(INDEX, P2B, provenance=True)["result"]["provenance"]["type"], "self_built")
 
     def test_fields_evidence_prescription(self) -> None:
         result = query.inspect(INDEX, P2B, fields=["first_order", "aperture.stop_opening_diameter_mm"])["result"]
@@ -482,8 +575,8 @@ class Inspect(unittest.TestCase):
         self.assertTrue(summary["optical_models"])
         self.assertTrue(summary["materials"])
         error = raises(self, "OUTPUT_LIMIT_EXCEEDED", query.inspect, INDEX, P2B, prescription="full",
-                       evidence=["all"])
-        self.assertGreater(error.details["required_bytes"], 32768)
+                       evidence=["all"], max_output_bytes=2048)
+        self.assertGreater(error.details["required_bytes"], 2048)
         full = query.inspect(INDEX, P2B, prescription="full", evidence=["all"], max_output_bytes=262144)
         check_bounds(self, full)
         self.assertIn("optical_models", full["result"]["prescription"])
@@ -538,15 +631,18 @@ class Pagination(unittest.TestCase):
                 return candidates, pages, response["result"]["total"]["listed"]
 
     def test_pages_concatenate_to_the_full_list(self) -> None:
-        # Pages of the largest size give the reference list. Pages of 49 under the default byte budget end
-        # elsewhere and must give the same list; each page is evaluated afresh.
+        # Only the optional same-title comparison depends on which candidates share a page.
+        def stable_candidates(rows):
+            return [{key: value for key, value in row.items() if key != "structure"} for row in rows]
+
         full, _, listed = self.walk(dict(self.REQUEST, limit=50, max_output_bytes=262144))
         self.assertEqual([c["rank"]["position"] for c in full], list(range(1, listed + 1)))
-        self.assertEqual(self.walk(dict(self.REQUEST, limit=49))[0], full)
+        other_pages, _, _ = self.walk(dict(self.REQUEST, limit=49))
+        self.assertEqual(stable_candidates(other_pages), stable_candidates(full))
         first = query.run_request(INDEX, self.REQUEST)
         cursor = first["result"]["page"]["next_cursor"]
         other_limit = query.run_request(INDEX, dict(self.REQUEST, limit=3, cursor=cursor))
-        self.assertEqual(other_limit["result"]["candidates"], full[7:10])
+        self.assertEqual(stable_candidates(other_limit["result"]["candidates"]), stable_candidates(full[7:10]))
 
     def test_cursor_errors(self) -> None:
         cursor = query.run_request(INDEX, self.REQUEST)["result"]["page"]["next_cursor"]

@@ -28,7 +28,7 @@ def normalize_term(term: str) -> str:
 
 @dataclass(frozen=True)
 class LensTypeMapping:
-    """What a source lens type contributes: a design type (or None) and added applications."""
+    """What a lens type contributes: a design type (or None) and added applications."""
 
     design_type: str | None
     applications: tuple[str, ...]
@@ -98,7 +98,7 @@ class Vocabulary:
         Returns `(term, via_alias)`. The value is normalized first; an alias maps to its canonical
         term; anything else is returned normalized (the caller decides whether it exists). An
         ambiguous phrase raises `AMBIGUOUS_TERM` listing the specific terms to use instead.
-        Uncontrolled facets (collection, family, source_lens_type, ...) are matched verbatim.
+        Uncontrolled facets (family, system_aperture, evidence) are matched verbatim.
         """
         if not self.is_controlled(facet) and facet not in self._aliases:
             return value, False
@@ -124,7 +124,7 @@ class Vocabulary:
     # Record mapping ---------------------------------------------------------------------------
 
     def map_lens_type(self, lens_type: str) -> LensTypeMapping | None:
-        """The mapping for a source lens type (matched after normalization), or None if unknown."""
+        """The mapping for a lens type (matched after normalization), or None if unknown."""
         entry = self._lens_types.get(lens_type)
         if entry is None:
             entry = self._lens_types.get(normalize_term(lens_type))

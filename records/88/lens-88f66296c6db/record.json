@@ -1,0 +1,404 @@
+{
+ "schema": "opensci.lens.record",
+ "record_schema_version": "1.0",
+ "record_id": "lens-88f66296c6db",
+ "record_revision": 1,
+ "title": "Camera zoom lens position at 79.77 mm f/2.8",
+ "design": {
+  "lens_type": "camera_lens",
+  "design_family_id": "fam-18337f1ef01b",
+  "design_scope": "COMPLETE_SYSTEM",
+  "function_tags": [
+   "imaging"
+  ],
+  "application_tags": [
+   "photography"
+  ],
+  "structure_tags": [
+   "cemented_group",
+   "refractive",
+   "zoom"
+  ],
+  "conjugate": "INFINITE_TO_FINITE",
+  "configuration_count": 1,
+  "nominal_focal_length_mm": 80.0,
+  "nominal_f_number": 2.8,
+  "powered_element_count": 11,
+  "powered_group_count": 6,
+  "aspheric_element_count": 0,
+  "aperture_validity": {
+   "state": "STOP_BLOCKING",
+   "stop_blocks_light": true,
+   "basis": "The imported stop plate reaches the clear aperture of the glass beside it, so it blocks light outside its opening.",
+   "consequence": "The record may be evaluated against stop-dependent constraints, but no field-resolved pupil or illumination evidence is claimed.",
+   "eligible_for_stop_dependent_evaluation": true,
+   "satisfies_stop_dependent_constraints": false,
+   "satisfaction_basis": "No pupil sample or illumination measurement is recorded, so a stop-dependent match is not claimed."
+  }
+ },
+ "native_project": {
+  "path": "records/88/lens-88f66296c6db/project.json",
+  "sha256": "7a2f3d34cd700b9bcf5ec5eb6064f6cc6af7e17c76faf561296c36c96bc804a1",
+  "engine_version": "0.14.0",
+  "catalog_version": "2026-11-25.1",
+  "instance_id": "LENS",
+  "model_id": "LENS",
+  "opening_outcome": "ACCEPTED",
+  "optical_validation": "PARAXIAL_MATCH"
+ },
+ "spectrum": {
+  "sampling_wavelengths_nm": [
+   486.1327,
+   587.5618,
+   656.2725
+  ],
+  "sampling_wavelengths_basis": "DERIVED: the prescription states its glasses by nd and vd, which define the helium d line and the hydrogen F and C lines; those three vacuum wavelengths are the Project's sampling set",
+  "incident_weights": [
+   1,
+   2,
+   1
+  ],
+  "primary_wavelength_nm": 587.5618,
+  "band_facets": [
+   "visible"
+  ],
+  "wavelength_precision": "Vacuum nanometres, full precision, as the engine evaluates them.",
+  "sampling_span_nm": {
+   "min_nm": 486.1327,
+   "max_nm": 656.2725,
+   "basis": "SPAN_OF_STATED_SAMPLING_WAVELENGTHS",
+   "eligible_for": "DISCOVERY_ONLY"
+  },
+  "continuous_coverage_nm": {
+   "state": "UNCONFIRMED",
+   "min_nm": null,
+   "max_nm": null,
+   "note": "the prescription states no operating band; only the three sampling wavelengths exist."
+  }
+ },
+ "image_format": {
+  "format_facets": [
+   "full_frame"
+  ],
+  "width_mm": 36,
+  "height_mm": 24,
+  "image_circle_diameter_mm": {
+   "value": 43.1438,
+   "basis": "ESTIMATED",
+   "eligible_for": "DISCOVERY_ONLY",
+   "definition": "Twice the paraxial image height at the outer modeled angle. Geometric coverage remains unconfirmed."
+  },
+  "basis": "SOURCE_STATED: Nominal FX format dimensions used for discovery and comparison to the estimate.",
+  "format_basis": "Nominal FX format classification used for discovery. Coverage remains unconfirmed.",
+  "fx_diagonal_mm": 43.2666,
+  "fx_diagonal_coverage_ratio": 0.9972
+ },
+ "first_order": {
+  "effective_focal_length_mm": {
+   "value": 79.77293866915332,
+   "basis": "ENGINE_COMPUTED",
+   "definition": "Paraxial EFL at 587.5618 nm",
+   "conditions": "Primary wavelength 587.5618 nm (vacuum), object at infinity."
+  },
+  "back_focal_length_mm": {
+   "value": 65.82770042803487,
+   "basis": "ENGINE_COMPUTED",
+   "definition": "Paraxial distance from the final surface vertex to the rear focal point",
+   "conditions": {
+    "distance_kind": "paraxial_focal_distance",
+    "from": "final_optical_surface_vertex",
+    "to": "paraxial_rear_focal_point",
+    "wavelength_nm": 587.5618
+   }
+  },
+  "total_track_mm": {
+   "value": 216.9027004280349,
+   "basis": "DERIVED",
+   "definition": "First surface vertex to the image plane along the axis",
+   "conditions": {
+    "from": "first_optical_surface_vertex",
+    "to": "image_plane"
+   }
+  },
+  "scale_factor_to_nominal": 1.0,
+  "engine_check": {
+   "engine_version": "0.14.0",
+   "basis": "ENGINE_COMPUTED",
+   "method": "Thick-lens ABCD at the primary wavelength through the committed Project, composed from the members' poses",
+   "effective_focal_length_mm": 79.77293866915332,
+   "back_focal_length_mm": 65.82770042803487,
+   "wavelength_nm": 587.5618
+  }
+ },
+ "aperture": {
+  "f_number": {
+   "value": 2.8,
+   "basis": "SOURCE_STATED",
+   "definition": "Image-space f-number, the aperture ratio the product is sold at",
+   "system_aperture": true
+  },
+  "stop_opening_diameter_mm": {
+   "value": 27.06476,
+   "basis": "DERIVED",
+   "definition": "Diameter of the declared iris opening in the native Project",
+   "source_model_id": "LENS-STOP",
+   "system_aperture": false
+  },
+  "entrance_pupil_f_number": {
+   "value": 2.871826756677708,
+   "basis": "PROJECT_DERIVED",
+   "conditions": {
+    "method": "axial_paraxial_clear_apertures",
+    "convention": "efl_over_admitted_entrance_pupil_diameter",
+    "conjugate": "infinite_to_finite",
+    "field": "on_axis",
+    "wavelength_nm": 587.5618
+   },
+   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
+  }
+ },
+ "field": {
+  "kind": "ANGULAR",
+  "full_field_deg": 30.2636,
+  "half_field_deg": 15.1318,
+  "field_points_deg": [
+   0.0,
+   10.5923,
+   15.1318
+  ],
+  "definition": "Object-space field angles at infinity",
+  "basis": "DERIVED",
+  "basis_note": "DERIVED: the FX diagonal (43.27 mm) at the design focal length",
+  "projection": "RECTILINEAR",
+  "verification": {
+   "state": "MATCHED",
+   "basis": "MATCHED when the chief ray of every declared field reaches the image plane at some sampling wavelength; the difference from the paraxial height is the lens's distortion, not a mismatch",
+   "wavelength_aggregation": "every sampling wavelength traced separately; each field's measured height is the mean of its chief-ray arrivals",
+   "wavelength_nm": [
+    486.1327,
+    587.5618,
+    656.2725
+   ],
+   "paraxial_reference": "image height = EFL * tan(theta) for a rectilinear projection, EFL * theta for an equidistant fish eye",
+   "maximum_absolute_distortion_percent": 1.8632,
+   "fields": [
+    {
+     "field_deg": 0.0,
+     "paraxial_image_height_mm": 0.0,
+     "measured_image_heights_mm": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "distortion_percent": 0.0
+    },
+    {
+     "field_deg": 10.5923,
+     "paraxial_image_height_mm": 14.918004,
+     "measured_image_heights_mm": [
+      14.76263,
+      14.76263,
+      14.796196,
+      14.796196,
+      14.810595,
+      14.810595
+     ],
+     "distortion_percent": -0.8593
+    },
+    {
+     "field_deg": 15.1318,
+     "paraxial_image_height_mm": 21.571896,
+     "measured_image_heights_mm": [
+      21.132318,
+      21.132318,
+      21.178897,
+      21.178897,
+      21.198715,
+      21.198715
+     ],
+     "distortion_percent": -1.8632
+    }
+   ]
+  }
+ },
+ "materials": {
+  "basis": "The Project uses named catalog glasses as approximations to the source nd and vd values.",
+  "model_glasses": [
+   {
+    "material_id": "HIKARI_Q-SF6S",
+    "written_as": "ID:HIKARI_Q-SF6S",
+    "stated_nd": 1.80458,
+    "stated_vd": 25.5,
+    "catalog_nd": 1.803524,
+    "catalog_vd": 25.5253,
+    "index_difference": 0.001056,
+    "abbe_difference": 0.0253,
+    "basis": "SOURCE_STATED (nd, vd). The Project substitutes the nearest named catalog glass and uses its catalog dispersion curve."
+   },
+   {
+    "material_id": "HIKARI_J-FKH1",
+    "written_as": "ID:HIKARI_J-FKH1",
+    "stated_nd": 1.49782,
+    "stated_vd": 82.6,
+    "catalog_nd": 1.498251,
+    "catalog_vd": 82.5275,
+    "index_difference": 0.000431,
+    "abbe_difference": 0.0725,
+    "basis": "SOURCE_STATED (nd, vd). The Project substitutes the nearest named catalog glass and uses its catalog dispersion curve."
+   },
+   {
+    "material_id": "CDGM_H-F6",
+    "written_as": "ID:CDGM_H-F6",
+    "stated_nd": 1.62588,
+    "stated_vd": 35.6,
+    "catalog_nd": 1.625407,
+    "catalog_vd": 35.5687,
+    "index_difference": 0.000473,
+    "abbe_difference": 0.0313,
+    "basis": "SOURCE_STATED (nd, vd). The Project substitutes the nearest named catalog glass and uses its catalog dispersion curve."
+   },
+   {
+    "material_id": "HOYA_BACD11",
+    "written_as": "ID:HOYA_BACD11",
+    "stated_nd": 1.56384,
+    "stated_vd": 60.8,
+    "catalog_nd": 1.564274,
+    "catalog_vd": 60.7967,
+    "index_difference": 0.000434,
+    "abbe_difference": 0.0033,
+    "basis": "SOURCE_STATED (nd, vd). The Project substitutes the nearest named catalog glass and uses its catalog dispersion curve."
+   },
+   {
+    "material_id": "OHARA_S-BSL7",
+    "written_as": "ID:OHARA_S-BSL7",
+    "stated_nd": 1.5168,
+    "stated_vd": 64.1,
+    "catalog_nd": 1.516736,
+    "catalog_vd": 64.1251,
+    "index_difference": 6.4e-05,
+    "abbe_difference": 0.0251,
+    "basis": "SOURCE_STATED (nd, vd). The Project substitutes the nearest named catalog glass and uses its catalog dispersion curve."
+   },
+   {
+    "material_id": "HIKARI_J-LAK8",
+    "written_as": "ID:HIKARI_J-LAK8",
+    "stated_nd": 1.713,
+    "stated_vd": 54.0,
+    "catalog_nd": 1.713464,
+    "catalog_vd": 53.9385,
+    "index_difference": 0.000464,
+    "abbe_difference": 0.0615,
+    "basis": "SOURCE_STATED (nd, vd). The Project substitutes the nearest named catalog glass and uses its catalog dispersion curve."
+   },
+   {
+    "material_id": "CDGM_H-K10",
+    "written_as": "ID:CDGM_H-K10",
+    "stated_nd": 1.51835,
+    "stated_vd": 60.3,
+    "catalog_nd": 1.518601,
+    "catalog_vd": 58.9182,
+    "index_difference": 0.000251,
+    "abbe_difference": 1.3818,
+    "basis": "SOURCE_STATED (nd, vd). The Project substitutes the nearest named catalog glass and uses its catalog dispersion curve."
+   },
+   {
+    "material_id": "SCHOTT_SF4",
+    "written_as": "ID:SCHOTT_SF4",
+    "stated_nd": 1.75692,
+    "stated_vd": 31.7,
+    "catalog_nd": 1.755701,
+    "catalog_vd": 27.5662,
+    "index_difference": 0.001219,
+    "abbe_difference": 4.1338,
+    "basis": "SOURCE_STATED (nd, vd). The Project substitutes the nearest named catalog glass and uses its catalog dispersion curve."
+   },
+   {
+    "material_id": "OHARA_S-FSL5",
+    "written_as": "ID:OHARA_S-FSL5",
+    "stated_nd": 1.48749,
+    "stated_vd": 70.2,
+    "catalog_nd": 1.487905,
+    "catalog_vd": 70.2158,
+    "index_difference": 0.000415,
+    "abbe_difference": 0.0158,
+    "basis": "SOURCE_STATED (nd, vd). The Project substitutes the nearest named catalog glass and uses its catalog dispersion curve."
+   },
+   {
+    "material_id": "H-LAF3B",
+    "written_as": "ID:H-LAF3B",
+    "stated_nd": 1.744,
+    "stated_vd": 45.1,
+    "catalog_nd": 1.744492,
+    "catalog_vd": 44.8805,
+    "index_difference": 0.000492,
+    "abbe_difference": 0.2195,
+    "basis": "SOURCE_STATED (nd, vd). The Project substitutes the nearest named catalog glass and uses its catalog dispersion curve."
+   },
+   {
+    "material_id": "CDGM_ZBAF17",
+    "written_as": "ID:CDGM_ZBAF17",
+    "stated_nd": 1.66755,
+    "stated_vd": 42.0,
+    "catalog_nd": 1.668021,
+    "catalog_vd": 41.9361,
+    "index_difference": 0.000471,
+    "abbe_difference": 0.0639,
+    "basis": "SOURCE_STATED (nd, vd). The Project substitutes the nearest named catalog glass and uses its catalog dispersion curve."
+   }
+  ]
+ },
+ "approximations": [
+  {
+   "code": "APERTURES_DERIVED",
+   "description": "the prescription file states one outline per element and no clear aperture. the stop is sized for the stated f-number; every surface of one element shares one clear semi-diameter, the smaller of (the unvignetted aperture for the axial marginal ray plus the chief ray of the stated half field) and (the radius at which the steepest surface of that element has a sag of half the adjacent glass thickness), never below 1.02 x the marginal ray height"
+  },
+  {
+   "code": "GLASS_MATCHED_BY_ND_VD",
+   "description": "The Project substitutes the nearest named glass for each source nd/vd pair and uses its catalog dispersion curve. The differences are recorded in materials.model_glasses."
+  },
+  {
+   "code": "FIELD_FROM_FORMAT",
+   "description": "The modeled field comes from the angle subtended by the nominal FX diagonal at the design focal length. Actual coverage remains unconfirmed."
+  },
+  {
+   "code": "SINGLE_ZOOM_POSITION",
+   "description": "The Project represents the single optical position supplied by the prescription. The zoom range identifies the design family."
+  }
+ ],
+ "unsupported_constructs": [],
+ "validation": {
+  "project_check": "ACCEPTED",
+  "optical_solids": "VALID",
+  "paraxial": "MATCHED",
+  "engine_version": "0.14.0",
+  "solids_findings": [],
+  "evidence_notes": []
+ },
+ "performance": [
+  {
+   "metric": "distortion",
+   "basis": "ENGINE_COMPUTED",
+   "field_deg": 10.5923,
+   "value_percent": -0.8593,
+   "definition": "signed radial distortion at the stated field angle: the chief ray's measured image height against the paraxial reference, positive outward",
+   "reference_projection": "RECTILINEAR",
+   "wavelength_aggregation": "mean over the three sampling wavelengths",
+   "condition": "nominal configuration, object at infinity, at the image plane the Project places"
+  },
+  {
+   "metric": "distortion",
+   "basis": "ENGINE_COMPUTED",
+   "field_deg": 15.1318,
+   "value_percent": -1.8632,
+   "definition": "signed radial distortion at the stated field angle: the chief ray's measured image height against the paraxial reference, positive outward",
+   "reference_projection": "RECTILINEAR",
+   "wavelength_aggregation": "mean over the three sampling wavelengths",
+   "condition": "nominal configuration, object at infinity, at the image plane the Project places"
+  }
+ ],
+ "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline.",
+ "record_hash": "ca0ad1deaccdc245ebb3925a325eede805037030af0f19bf51949b9727ad8f2f"
+}

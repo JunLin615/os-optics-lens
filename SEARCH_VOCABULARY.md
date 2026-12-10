@@ -1,6 +1,6 @@
 # Optical search vocabulary
 
-Use controlled English terms as optional facets on the same native records. The terms below are for mapping and review. A released index advertises terms represented by accepted records. Candidate terms stay in this reference until use in the collection warrants them.
+Use controlled English terms as optional facets on the same native records. The terms below are for mapping and review. A released index advertises terms represented by accepted records. Candidate terms stay in this reference until accepted records support them.
 
 ## First-pass terms
 
@@ -11,7 +11,7 @@ Use controlled English terms as optional facets on the same native records. The 
 | Application | Photography, mobile imaging, microscopy, endoscopy, projection display, machine vision, spectroscopy, astronomy | Where the source or contributor documents using the design. |
 | Structure | Fixed focal length, zoom, refractive, reflective, catadioptric, folded, cemented group, aspheric, object-space telecentric, image-space telecentric | An optical layout or property supported by the source or native Project. |
 
-Design scope, spectral band and image format remain separate facets. Give each published term one canonical spelling. Resolve synonyms at query intake. For example, `cell phone` and `smartphone` can resolve to `mobile imaging`. An ambiguous phrase such as `objective` needs a more specific facet value. Keep a source's terminology and classification basis in provenance when they explain the mapping.
+Design scope, spectral band and image format remain separate facets. Give each published term one canonical spelling. Resolve synonyms at query intake. For example, `cell phone` and `smartphone` can resolve to `mobile imaging`. An ambiguous phrase such as `objective` needs a more specific facet value. Assign each term from the optical design, its documented application or evidence about its performance.
 
 ## Terms to consider as coverage grows
 
@@ -28,7 +28,7 @@ These terms describe possible search tasks. Use them when records provide a mean
 
 ## Search facts by task
 
-Shared fields such as wavelength and clear aperture can be used across tasks. Index the values of the committed Project, including analyses of that Project, with their configuration, units and relevant conditions. A source's printed values and transcription comparisons belong to intake. Classification may use the contributor's direct-source description.
+Shared fields such as wavelength and clear aperture can be used across tasks. Index the values of the committed Project, including analyses of that Project, with their configuration, units and relevant conditions. A published specification can establish intended use. Numerical performance claims require independent support from the native Project or a calculation on it.
 
 | Agent task | Useful search facts |
 | --- | --- |
@@ -40,19 +40,3 @@ Shared fields such as wavelength and clear aperture can be used across tasks. In
 | Viewing or display | Field of view and eye relief where applicable. For a head-up or near-eye display, use eyebox dimensions and virtual image distance where defined. |
 
 A label helps find a candidate. A hard numerical filter requires a comparable value under the requested conditions. For example, `microscopy` can retrieve both an objective and a condenser. Adding `microscope objective` selects the imaging group, and an object-side NA filter can then test the requested aperture. If the record has only an object-space field diameter, report that fact in its original units and meaning.
-
-## LensLibrary mapping examples
-
-- `camera_cooke` and `camera_tessar` map to the imaging function and camera-lens type. The source supplies an architecture hint. Use family IDs for documented relationships between specific designs or variants.
-- `microscope_objective` maps to imaging, microscope objective and microscopy. Keep object-side NA and object-space field in millimeters as distinct Project facts when established.
-- `projection_lens_zoom` maps to imaging, projection lens and zoom. Add the projection-display application if the source establishes it. A complete projector that also contains its illuminator can carry both imaging and illumination.
-- `spectrometer_CZT` maps to spectral dispersion and spectrometer. Preserve the source's Czerny–Turner designation for finer retrieval when that term is enabled.
-
-The mapping applies to accepted native Projects. A source label alone neither establishes conversion fidelity nor provides a numerical result. [Pinned LensLibrary property list](https://github.com/nzhagen/LensLibrary/blob/86b2c0cac5a67e2112d58518230c4d8728154f4e/lens_properties_list.txt)
-
-## References used to curate the vocabulary
-
-- Patent classification supplies names for optical layouts and instruments. The library's facets are organized around retrieval tasks. [USPTO Cooperative Patent Classification G02B](https://www.uspto.gov/web/patents/classification/cpc/html/cpc-G02B.html)
-- Objective markings and microscope alignment explain why objective conditions differ from condenser conditions. [Nikon objective specifications](https://www.microscopyu.com/microscopy-basics/microscope-objective-specifications) · [Nikon Köhler illumination](https://www.microscopyu.com/tutorials/kohler)
-- Application references show which inputs make illumination, spectrometer and display performance comparable. [Ansys illumination systems](https://optics.ansys.com/hc/en-us/articles/42661742770579-Introduction-to-illumination-systems) · [Ansys spectrometer design](https://optics.ansys.com/hc/en-us/articles/42661659061779-How-to-build-a-spectrometer-theory) · [Ansys head-up display](https://optics.ansys.com/hc/en-us/articles/10072384186899-Head-Up-Display-HUD)
-- Optical design notes cover telecentric layouts and beam-expansion systems. [Edmund Optics telecentric design](https://www.edmundoptics.com/knowledge-center/application-notes/imaging/telecentric-design-topics) · [Edmund Optics beam expanders](https://www.edmundoptics.com/knowledge-center/application-notes/lasers/beam-expanders/)

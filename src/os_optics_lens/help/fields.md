@@ -58,4 +58,3 @@ Interval facts (min_/max_ members, e.g. `performance.distortion_range`) need `pa
 `conditions` are comparison keys. Prose conditions (`conditions_text`) describe the value. `compare` marks rows whose units,
 conditions, qualifiers or sampling grids differ as `comparable: false` with `differs_by`.
 Field discovery uses the Project's own optical values and applicable analysis results.
-Use `inspect ID --provenance` for the record's direct source and attribution.

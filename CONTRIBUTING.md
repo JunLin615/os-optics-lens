@@ -2,17 +2,53 @@
 
 ## Submit a native Project
 
-For a single prescription, submit the editable `os-optics` Project and a small record with its identity and direct provenance. For example, a contributor named Example Lab could submit an original design as follows.
+Submit an editable `os-optics` Project, a compact optical record and one original-source entry.
+Assign a new, unused ID of the form `lens-<12 lowercase hexadecimal digits>` and keep it through
+future revisions. Use the first two digits as the storage shard. The shard has no design meaning.
+For example, the files for the 18 mm camera record are:
 
 ```text
-records/example-lab/example-lab-doublet/
-  project.json   Native Project with the geometry, materials and configurations needed to open it
-  record.json    ID example-lab-doublet, revision 1, source Example Lab, attribution and redistribution terms
+records/6d/lens-6d2d03b5ab3c/record.json
+records/6d/lens-6d2d03b5ab3c/project.json
+maintenance/provenance/6d/lens-6d2d03b5ab3c.json
 ```
 
-Include the Project path, the `os-optics` version used to check it and the hashes defined in the [record format](docs/RECORD_FORMAT.md#record-identity). For a library conversion, name the library, input and revision when available. For a direct transcription, name the publication and example. Include any required license notice. Optional classification can use the [optical search vocabulary](SEARCH_VOCABULARY.md).
+Give the record an optical title, such as `Distagon 60 mm f/5.6`. If the optical form is unknown,
+use the established design type and physical properties. Give a related family a neutral
+`fam-<12 lowercase hexadecimal digits>` ID. Keep manufacturer names, publication IDs and intake
+labels out of titles, family names, configuration labels, paths, evidence sections and Project
+descriptions. Preserve native geometry, material definitions, configuration links and units.
 
-**Lens takes search metrics from the committed Project and calculations on it.** Submit the Project without transcribing optical numbers into metadata. Leave unsupported metrics absent. If you include an optional Project analysis, give its configuration, units and calculation conditions. Comparisons with printed or upstream numbers are optional transcription evidence for the contribution discussion. A source match is not an admission requirement. Keep source files and source-specific conversion scripts outside this repository.
+Include the Project path, the engine version used to check it and the [record and Project hashes](docs/RECORD_FORMAT.md#record-identity).
+Classify by [optical facets](SEARCH_VOCABULARY.md) only where evidence supports a term. Use optical
+values established by the committed Project. Give analyses their applicable configuration, units
+and calculation conditions. Leave unsupported quantities absent. Keep preparation notes, raw
+inputs and conversion scripts outside the corpus.
+
+### Identify the original source
+
+Every record must have exactly one of the four types below. The same validation applies to existing
+and new records. The maintenance entry's `reference` identifies the creator or original publication. Add `locator` when needed to distinguish examples or locate a prescription within it.
+
+| `type` | `reference` | Example of a useful `locator` |
+| --- | --- | --- |
+| `self_built` | Creator of the submitted original design | A named design variant, if applicable |
+| `patent` | Published patent number with its issuing authority | Embodiment and prescription table |
+| `paper` | An identifying paper citation, including a thesis or dissertation. Give a DOI, repository handle or other persistent reference when available | Page, table, figure or supplementary example |
+| `textbook` | An identifying book citation with edition where applicable | Chapter, page or example |
+
+Every entry requires only `type` and `reference`. Include a `locator` when available. A patent
+entry may also carry the verified `title` and `assignee` as nonempty strings, and
+`publication_date` and `priority_date` as calendar dates in `YYYY-MM-DD` form. These details
+are optional, apply only to patents and are available through deliberate, detailed lookup. Exclude intermediate libraries,
+repositories, mirrors, download URLs and converters. Keep applicable attribution and license notices
+in the distribution. A patent, paper or textbook citation may accompany a candidate as a compact
+`original_reference`. Keep the citation out of the optical title and never prompt an agent to investigate
+a source. A maintainer checking a specific citation can deliberately request
+`inspect ID --provenance`.
+
+For a derived prescription, cite the original work and use the locator to describe its role.
+Say that the publication gives the modeled prescription only when the published values establish that correspondence.
 
 Run the same intake check as CI from the repository root. Stage or commit new files before comparing against a base branch. First install the `os-optics` release that `ENGINE_VERSION` in [`scripts/check_intake.py`](scripts/check_intake.py) names; the [intake workflow](.github/workflows/intake.yml) installs the same release. With any other version installed, the check stops and names the release to install.
 
@@ -20,7 +56,7 @@ Run the same intake check as CI from the repository root. Stage or commit new fi
 python scripts/check_intake.py --base origin/main --output intake-report.json
 ```
 
-The check validates the collection's record, Project and evidence references, then opens each affected Project and checks all its native configurations. For supported single-lens configurations, the report contains EFL and BFL recomputed at the native vacuum wavelengths. For those configurations, the check verifies indexable `ENGINE_COMPUTED` EFL and BFL against its results. Leave unsupported metrics absent. Run without `--base` to check all Projects.
+The check validates record, Project, evidence and original-source references, then opens each affected Project and checks all its native configurations. For supported single-lens configurations, the report contains EFL and BFL recomputed at the native vacuum wavelengths. For those configurations, the check verifies indexable `ENGINE_COMPUTED` EFL and BFL against its results. Leave unsupported metrics absent. Run without `--base` to check all Projects.
 
 ### Check scope, parallelism and shards
 
@@ -49,13 +85,15 @@ python scripts/check_intake.py --merge shard-1.json shard-2.json --output intake
 python scripts/check_intake.py --base origin/main --plan
 ```
 
-In [`intake.yml`](.github/workflows/intake.yml), the **Lens intake plan** job runs `--plan` once and attaches the plan as the `lens-intake-plan` artifact. Its base is the pull request's base commit. After a merge, its base is `main` before the merge: the first parent of GitHub's merge commit, or for a squash or rebase merge the `before` commit of GitHub's repository activity record (`pr_merge` or `merge_queue_merge`) that landed it. When there is no such record, such as for a pull request that a direct push merged, the plan checks every record. Run a full sweep locally without `--base`.
+In [`intake.yml`](.github/workflows/intake.yml), the **Lens intake plan** job runs `--plan` once and attaches the plan as the `lens-intake-plan` artifact. Its base is the pull request's base commit. After a merge, its base is `main` before the merge: the first parent of GitHub's merge commit, or for a squash or rebase merge the `before` commit of GitHub's repository activity record (`pr_merge` or `merge_queue_merge`) that landed it. When there is no such record, for example for a pull request that a direct push merged, the plan checks every record. Run a full sweep locally without `--base`.
 
-Each shard takes up to 240 selected records (`RECORDS_PER_SHARD`): the plan sizes the matrix at one shard per 240 selected records or part of them. At about 0.8 s per record (median) and 1.5 s (worst) measured with one process per runner CPU, a full shard job takes about 6 minutes including setup. With no selected record, no shard runs unless the plan sets `corpus_check`: no base, a full sweep, a change under `records/` or `licenses/`, to `LICENSE` or `.gitattributes`, or to another file that a record names. Shard 1 then runs alone to report the corpus-level findings. The **Lens intake shard K/N** jobs check one shard each with one process per runner CPU.
+Each shard takes up to 240 selected records (`RECORDS_PER_SHARD`): the plan sizes the matrix at one shard per 240 selected records or part of them. At about 0.8 s per record (median) and 1.5 s (worst) measured with one process per runner CPU, a full shard job takes about 6 minutes including setup. With no selected record, no shard runs unless the plan sets `corpus_check`: no base, a full sweep, a change to a corpus input, to `LICENSE` or `.gitattributes`, or to another file that a record names. Shard 1 then runs alone to report the corpus-level findings. The **Lens intake shard K/N** jobs check one shard each with one process per runner CPU.
 
 The plan selects **Lens intake unit tests** (`test_contribution_check`) when there is no base, in a full sweep, or when `scripts/check_intake.py`, `.github/workflows/intake.yml`, `tests/test_contribution_check.py`, `tests/test_build_foundation.py`, the acceptance fixture that `test_build_foundation` reads on import, or a `.py` module under `src/os_optics_lens/` changed, other than a `__version__`-only change to `__init__.py`.
 
 The **Lens intake** check merges the shard reports when shards ran. It fails when a shard reports an error, when the plan, a selected job or the merge fails or does not finish, or when the merge refuses the set. When the plan selects no job, it succeeds after the plan alone: a prose-only change runs only the plan and this check.
+
+The [modeling guide](docs/MODELING_PRACTICES.md) covers conjugates, material laws, apertures and field checks.
 
 ### Model and check aperture
 
@@ -71,7 +109,7 @@ The initial calculation covers forward, coaxial sequential imaging with centered
 
 ## Open a pull request
 
-A single record or correction can come directly in a focused pull request. Describe the intended change. For a new collection, bulk import, or change to the record format or retrieval interface, first check the issue tracker and use the relevant issue to coordinate the scope.
+A single record or correction can come directly in a focused pull request. Describe the intended change. For a bulk addition or a change to the record format or retrieval interface, first check the issue tracker and use the relevant issue to coordinate the scope.
 
 The **Lens intake** check reports the result for routine data submissions. Every run attaches the `lens-intake-plan` JSON artifact. When shards run, each attaches its `lens-intake-shard-K` report and **Lens intake** attaches the merged `lens-intake-report`. Maintainers review changes to the retrieval code, record contract or validation rules. A draft data PR can show a representative Project when a format or validation change is under discussion.
 
@@ -84,16 +122,16 @@ A change runs the checks that read what it changed and what uses it. A corpus-wi
 | Ordinary prose that runs nothing: Markdown text or comments with no command, query, install example or README link changed, outside the help pages and documented terms (below), and no change to what the record format, retrieval interface or validation rules require. Headings are prose | None. The implementing agent reviews its own text diff, and that completes the change: no approval, sign-off, owner reauthorization or CI result. Leave the README text between the `INDEX COUNTS` markers, and the markers, to the job that generates it on `main`. |
 | A copyable command, query or install example, or a README link | The check that runs it. `PYTHONPATH=src:tests python -m unittest -v test_docs_examples` runs the `os-optics-lens` commands in `README.md`, `docs/RETRIEVAL.md` and `src/os_optics_lens/help/*.md` against an index built from the checkout and checks the fact keys they name. It skips synopsis lines, `index` commands and commands with `--index` or `--request`, and it checks that README links are absolute or anchors and that links into this repository name committed files. `test_query_unit` runs the single-query request in `docs/RETRIEVAL.md`. Run any other changed command as written, including an install command; **Installed wheel retrieval** checks the built wheel, not the documented command. |
 | Help pages and documented terms | The CLI prints `src/os_optics_lens/help/*.md` by file name, so a page added, removed or renamed must match the topic list, and its text stays ASCII for the consoles that print it. A changed facet, error detail or band term named in a help page or in `docs/RECORD_FORMAT.md` must be one the code uses. `PYTHONPATH=src:tests python -m unittest -v test_cli -k help` checks the help pages and `test_build_foundation` the band terms. |
-| One record or a batch of records under `records/` | The intake check of the changed records, which it selects from the diff, with proportionally few shards. The collection's own test module when it has one, such as `test_phone_modules`. The tests that name a changed record (`rg -l RECORD_ID tests`). The model-band check of the changed Projects: `test_model_band_coverage` checks that each Project's sources lie inside its model bands, which the intake check does not. A new collection, a license notice or a band or vocabulary term the index did not have can change corpus-wide behavior: it adds the strict load and index build of **Installed wheel retrieval**, which also requires the notices in the distribution. |
+| One or more prescriptions, supporting evidence or original-source entries | Run intake on the affected records and the optical regression tests that read them. `test_model_band_coverage` checks the Project's illumination wavelengths against its model bands. A new vocabulary term, notice or change to shared validation rules also requires strict indexing and verification of the installed wheel. |
 | The intake validator: `scripts/check_intake.py`, the `os-optics` release it pins (`ENGINE_VERSION`), the `src/os_optics_lens` modules it imports and the package data they read, such as `vocabulary.json`, or the dependencies in `pyproject.toml` | Every record: the intake check without `--base`, split with `--jobs` and `--shard`, and the intake unit tests (`test_contribution_check`). The same modules load and index the corpus, so a change to them also runs both retrieval suites, **Installed wheel retrieval** and the tests that import the changed module (`rg -l MODULE tests`). The retrieval suites do not install the package, so a dependency change alone does not run them. `__version__` in `src/os_optics_lens/__init__.py` cannot alter an intake result: a version bump needs no intake check, and it changes the index builder name and snapshot, which the retrieval suites and **Installed wheel retrieval** check. |
-| Retrieval and index code: `query.py`, `evaluate.py`, `semantics.py`, `build.py`, `store.py`, `output.py` or `cli.py` | **Retrieval, index and CLI**, **Yutong retrieval acceptance**, **Installed wheel retrieval**, which searches, inspects and exports a Project from the installed package, the tests that import the changed module (`rg -l MODULE tests`), and `test_docs_examples` when the change can alter a documented command. The intake check selects no record for them. |
-| Packaging: the build settings or metadata in `pyproject.toml`, `hatch_build.py`, `.gitignore`, `LICENSE`, `licenses/`, `acceptance/` or `scripts/verify_wheel.py` | **Installed wheel retrieval**. Both retrieval suites also read `acceptance/`, and **Yutong retrieval acceptance** reads `scripts/verify_wheel.py`. |
-| Tests | The changed module and the modules that load it as a helper (`rg -l MODULE tests`). `test_build_foundation` provides the synthetic corpus and `test_yutong_acceptance` the reference evaluator to many others. |
-| Workflows and other repository scripts | The workflow or script, and the test of a script that has one: `test_readme_counts` for `update_readme_counts.py`, `test_intake_review` for `verify_combined_intake.py`. A change to how `intake.yml` runs the check or which `os-optics` it installs checks every record. `readme-counts-merged.yml` and `readme-counts-publish.yml` run only after a merge, so a change to them first runs after it merges. `release.yml` runs only for a published release or a manual build. |
+| Retrieval and index code: `query.py`, `evaluate.py`, `semantics.py`, `build.py`, `store.py`, `output.py` or `cli.py` | **Retrieval, index and CLI**, **Retrieval acceptance**, **Installed wheel retrieval**, which searches, inspects and exports a Project from the installed package, the tests that import the changed module (`rg -l MODULE tests`), and `test_docs_examples` when the change can alter a documented command. The intake check selects no record for them. |
+| Packaging: the build settings or metadata in `pyproject.toml`, `hatch_build.py`, `.gitignore`, `LICENSE`, `licenses/`, `acceptance/` or `scripts/verify_wheel.py` | **Installed wheel retrieval**. Both retrieval suites also read `acceptance/`, and **Retrieval acceptance** reads `scripts/verify_wheel.py`. |
+| Tests | The changed module and the modules that load it as a helper (`rg -l MODULE tests`). `test_build_foundation` provides the synthetic corpus and the optical acceptance cases provide the reference evaluator to many others. |
+| Workflows and other repository scripts | The workflow or script, and the test of a script that has one: `test_readme_counts` for `update_readme_counts.py`, the corresponding unit tests for intake and wheel verification. A change to how `intake.yml` runs the check or which `os-optics` it installs checks every record. `readme-counts-merged.yml` and `readme-counts-publish.yml` run only after a merge, so a change to them first runs after it merges. `release.yml` runs only for a published release or a manual build. |
 
 **Use existing results.** A check that passed on the same tree, such as the pull request's CI run, is not repeated by hand. A failure the change cannot cause is rerun or filed as an issue, not fixed in that pull request.
 
-**What a check asserts.** A blocking check covers what a program or reader relies on: record and Project validity, recomputed optical facts, hashes, license notices, retrieval results, executable examples and generated counts. Prose wording, section order, document history, retired names and copies of this package's own version need no test. Do not add approval records, checklists or tests of the wording of guidance.
+**What a check asserts.** A blocking check covers what a program or reader relies on: record and Project validity, recomputed optical facts, hashes, license notices, retrieval results, executable examples and generated counts. Pure prose, document ordering and historical wording do not need tests. Changes to runnable examples, default output fields, original-source admission and routine retrieval guidance are interface changes and require behavioral tests. Do not add approval records, checklists or tests of the wording of guidance.
 
 **Job time.** When a CI job takes more than 15 minutes including setup, find where the time goes. Remove obsolete or duplicated work first, then narrow the job to the inputs it checks, then split it by measured cost. Keep a job that long only when one necessary, indivisible operation takes more than 15 minutes. This is a diagnostic, not a timeout or a gate.
 
@@ -102,25 +140,27 @@ A change runs the checks that read what it changed and what uses it. A corpus-wi
 - The workflows run for a pull request into `main` when it is opened, updated or reopened, and once more after it merges, on the merged commit; `retrieval.yml`, `wheel.yml` and the README count workflows run only when the pull request changed a file in their `paths` lists. `readme-counts.yml` runs only before the merge; `readme-counts-merged.yml` runs only after it. No schedule, manual run or push starts them, whether to a topic branch or directly to `main`. [`release.yml`](.github/workflows/release.yml) runs only for a published release or a manual release build.
 - [`intake.yml`](.github/workflows/intake.yml) runs on every pull request and merge into `main`. Its plan selects the shards and the unit tests, as [above](#check-scope-parallelism-and-shards); a prose-only change runs only the plan and the **Lens intake** result.
 - [`retrieval.yml`](.github/workflows/retrieval.yml) runs when a file in its `paths` list changes, and its plan job maps each changed path to jobs with a fixed table:
-  - **Retrieval, index and CLI** tests the index build from the committed corpus, the query layer (search, compare, inspect, project export, pagination, output budgets), evaluation, ranking and the CLI with its help pages. **Yutong retrieval acceptance** searches the whole corpus for the Yutong reference cases. Both run for a change to the package code or data (help pages are below), `records/`, `licenses/`, `LICENSE`, `acceptance/`, `scripts/verify_wheel.py`, their own test modules or another file under `tests/` that is not a test module.
+  - **Retrieval, index and CLI** tests the index build from the committed corpus, the query layer (search, compare, inspect, project export, pagination, output budgets), evaluation, ranking and the CLI with its help pages. **Retrieval acceptance** searches the whole corpus for the optical reference cases. Both run for a change to the package code or data (help pages are below), `records/`, maintenance data, `licenses/`, `LICENSE`, `acceptance/`, `scripts/verify_wheel.py`, their own test modules or another file under `tests/` that is not a test module.
   - **Documented examples** runs `test_docs_examples` with the suites, and on its own when a fenced block of `README.md`, `docs/RETRIEVAL.md` or a help page, a README link, `test_docs_examples` or `pyproject.toml` changed. Without the suites it also runs the `docs/RETRIEVAL.md` single-query test when that guide's fenced blocks changed, `test_cli -k help` for any help-page change and `test_build_foundation` when the backticked terms of `docs/RECORD_FORMAT.md` changed.
-  - Other Markdown text, and test modules the workflow does not run, select no job. A change to the workflow and a merge without a base, as for intake above, run every job.
+  - **Changed regression modules** runs other directly edited test modules. A change to `tests/corpus_samples.py` or a JSON file under `maintenance/manifests/` also selects the optical modules that use the shared samples.
+  - **Full regression suite** runs for edits to the retrieval workflow, corpus schema or index builder, and when the comparison base is unavailable. Its four shards replace the selective retrieval jobs. Lens intake owns `test_contribution_check` and runs it when the intake plan selects it.
+  - Other Markdown prose selects no job.
 - [`wheel.yml`](.github/workflows/wheel.yml) runs when a file in its `paths` list changes, such as any file under `records/`.
 - A record change still runs both retrieval suites and **Installed wheel retrieval**, which read every committed record. A failure there that the change caused is fixed in that pull request.
 - [`readme-counts.yml`](.github/workflows/readme-counts.yml) runs on a pull request that changes `README.md`, its script, test or workflow: it runs the script's test and the update, which fails unless `README.md` has exactly one ordered pair of count markers.
-- The README counts on `main` are refreshed after a merged pull request, including one from a fork, that changes `records/`, `licenses/`, `LICENSE`, the package modules or data the index build reads, `README.md`, the script or either refresh workflow. [`readme-counts-merged.yml`](.github/workflows/readme-counts-merged.yml) records the merge with no token permissions and no checkout. When it completes, [`readme-counts-publish.yml`](.github/workflows/readme-counts-publish.yml) runs from `main`, confirms with GitHub that a pull request with that head merged into `main`, runs the update on `main` and pushes any changed counts as a bot commit. The bot commit starts no workflow. A direct push to `main` does not refresh the counts; the next such merge does.
+- The README counts on `main` are refreshed after a merged pull request, including one from a fork, that changes corpus or maintenance inputs, `licenses/`, `LICENSE`, the package modules or data the index build reads, `README.md`, the script or either refresh workflow. [`readme-counts-merged.yml`](.github/workflows/readme-counts-merged.yml) records the merge with no token permissions and no checkout. When it completes, [`readme-counts-publish.yml`](.github/workflows/readme-counts-publish.yml) runs from `main`, confirms with GitHub that a pull request with that head merged into `main`, runs the update on `main` and pushes any changed counts as a bot commit. The bot commit starts no workflow. A direct push to `main` does not refresh the counts; the next such merge does.
 - Workflows run `test_readme_counts`, the modules listed in `retrieval.yml` (`test_docs_examples` when its plan selects it) and, when the intake plan selects it, `test_contribution_check`. Run the other test modules directly when the table names them.
 
 ## Check retrieval and packaging
 
 Run these commands from the repository root with Python 3.13, the version used in CI.
 
-**Retrieval, index and CLI** exercises field discovery, query evaluation, sampled-grid ranking, index creation and rebuild, and the source CLI. **Yutong retrieval acceptance** exercises the mirrorless fixture and its counterexamples, and checks retrieval outcomes against an independent evaluator on every indexed record. CI runs both suites in parallel; [Choose the checks](#choose-the-checks) says which changes need them.
+**Retrieval, index and CLI** exercises field discovery, query evaluation, sampled-grid ranking, index creation and rebuild, and the source CLI. **Retrieval acceptance** exercises the mirrorless fixture and its counterexamples, and checks retrieval outcomes against an independent evaluator on every indexed record. CI runs both suites in parallel; [Choose the checks](#choose-the-checks) says which changes need them.
 
 ```bash
 PYTHONPATH=src:tests python -m unittest -v test_query_unit test_evaluate_unit test_build_foundation \
     test_build test_cli test_sampled_grid_ranking
-PYTHONPATH=src:tests python -m unittest -v test_retrieval_yutong
+PYTHONPATH=src:tests python -m unittest discover -s tests -p 'test_retrieval*.py'
 ```
 
 **Installed wheel retrieval** builds the package, which loads the whole corpus strictly and builds its index, and checks the installed package. Use a fresh directory outside the checkout:
@@ -142,12 +182,13 @@ On Windows with long paths disabled, use a short, writable `--scratch` path such
 - Real version constraints live in `pyproject.toml`, the release workflow and the intake check's engine pin (`ENGINE_VERSION` and the intake workflow). The wheel verifier and the tests check the index snapshot ID and the record and Project hashes.
 - `main` carries ongoing development: an accepted feature and its final documentation can merge before the next PyPI release.
 - A release publishes a selected version whose compatibility was settled during development. Publishing the GitHub Release runs the [release workflow](.github/workflows/release.yml): its tag-version and on-main guards, distribution checks and wheel verification are the release checks, and its run records the evidence. Confirm that the run and the PyPI upload succeeded; a release does not repeat local integration tests or readiness reviews. The GitHub Release carries the release notes, and a release needs no wording-only follow-up PR.
-- Delete a stale version number in documentation rather than updating it. A link that points at the wrong feature, or an example that does not run, is a defect worth an issue. Intake records that name the engine and catalog used for a batch are history and keep their versions.
+- Delete a stale version number in documentation rather than updating it. A link that points at the wrong feature, or an example that does not run, is a defect worth an issue. Record the engine and catalog actually used for a native Project.
 
-## Prepare a collection or batch
+## Submit several related designs
 
-- Propose a collection identity, identify its maintainers and pin the source revision or edition where possible. Describe how source record IDs map to contributed records and how future updates can be tracked.
-- In the PR or series issue, summarize the inputs, submitted records and any deferrals or failures. Split large submissions into independently checkable batches.
-- Review existing records for duplicates. Keep the positions of one design in the same Project when native configurations can represent them. Retain distinct prescriptions where their optical parameters or structure make them useful, and group related designs by family.
+Check for duplicates. Keep positions of one design in the same Project when native configurations
+can represent them. Give independently useful variants their own records and a shared family ID
+where supported. Describe the optical scope and the checks run in the pull request. Each
+prescription follows the same file layout and original-source standard.
 
-Project code and documentation use the [MIT License](LICENSE). Imported records retain their applicable attribution and license or permission.
+Code and documentation use the [MIT License](LICENSE). Required redistribution notices accompany the package.

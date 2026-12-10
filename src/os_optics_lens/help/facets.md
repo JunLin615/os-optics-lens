@@ -1,17 +1,15 @@
 # Facets
 
-Facets narrow the collection for discovery; they never decide a constraint outcome. Values are
+Facets narrow the set of candidate prescriptions; they never decide a constraint outcome. Values are
 canonical lower_snake_case terms. `os-optics-lens facets` lists the values present with record
 counts; `--describe` adds these descriptions. Filters match terms case-insensitively after
 replacing spaces and hyphens with underscores, and accept aliases.
 
-| facet | level | source and meaning |
+| facet | level | meaning |
 |---|---|---|
-| `collection` | record | collection.collection_id |
 | `family` | record | design.design_family_id: meaningful variants of one design |
 | `design_scope` | record | complete_system, lens_group or singlet |
 | `design_type` | record | kind of prescription, mapped from design.lens_type (camera_lens, microscope_objective, endoscope_objective, ...) |
-| `source_lens_type` | record | the source's own lens type label, verbatim |
 | `function` | record | what the prescription does to light (imaging, illumination, collimation, ...) |
 | `application` | record | documented use (photography, microscopy, endoscopy, mobile_imaging, ...) |
 | `structure` | record | layout or property (aspheric, cemented_group, double_gauss, refractive, ...) |
@@ -42,7 +40,7 @@ configuration of the record.
 
 A vocabulary term with no records in the index is not an error: the result is empty with warning
 `FACET_VALUE_EMPTY`. A value that is neither a term nor present is `UNKNOWN_FACET_VALUE` with
-close suggestions. Uncontrolled facets (collection, family, source_lens_type, system_aperture,
+close suggestions. Uncontrolled facets (family, system_aperture,
 evidence) match the indexed values verbatim.
 
 ## Band boundaries (vacuum nm)

@@ -18,13 +18,14 @@ import copy
 import hashlib
 import json
 import os
-import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 from typing import Any
+
+from test_build_foundation import copy_optical_fixture
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src"
@@ -33,10 +34,10 @@ if str(SRC) not in sys.path:
 
 from os_optics_lens.canonical import record_hash  # noqa: E402
 
-LIBRARY = "lenslibrary-528155"
-P2B = "yutong-2025-mirrorless-18-p2b"
-LIBRARY_DIR = Path("records/lenslibrary") / LIBRARY
-P2B_DIR = Path("records/yutong-cup") / P2B
+PRIME = "lens-7e9f65398c44"
+P2B = "lens-6d2d03b5ab3c"
+PRIME_DIR = Path("records") / PRIME[5:7] / PRIME
+P2B_DIR = Path("records") / P2B[5:7] / P2B
 ALL = ["MATCH", "UNCONFIRMED", "DOES_NOT_MATCH"]
 SENSOR = {"id": "sensor", "scope": ["image_format"],
           "predicates": [{"path": "width_mm", "op": "eq", "value": 36},
@@ -67,9 +68,7 @@ class ScratchCorpus:
 
     def __init__(self, parent: Path, name: str) -> None:
         self.root = parent / name
-        for part in ("records", "licenses", "acceptance"):
-            shutil.copytree(ROOT / part, self.root / part)
-        shutil.copy(ROOT / "LICENSE", self.root / "LICENSE")
+        copy_optical_fixture(self.root, PRIME, P2B)
         self.index = parent / f"{name}.sqlite"
 
     def edit_record(self, record_dir: Path, mutate) -> None:
@@ -137,38 +136,38 @@ class ImageReceiverRole(CliCase):
                 if component["instance_id"] in (components or {}):
                     component["nominal_pose"] = components[component["instance_id"]]
 
-        corpus.edit_project(LIBRARY_DIR, replace)
+        corpus.edit_project(PRIME_DIR, replace)
         return self.build(corpus)
 
     def assert_no_receiver(self, index: Path) -> None:
-        result = self.evaluate(index, LIBRARY, SENSOR, TRACK, BFD)
+        result = self.evaluate(index, PRIME, SENSOR, TRACK, BFD)
         for name in ("sensor", "track", "bfd"):
             self.assertEqual((result[name]["outcome"], result[name].get("reason")), ("UNCONFIRMED", "FACT_MISSING"), name)
-        inspected = self.ok(index, "inspect", LIBRARY)
+        inspected = self.ok(index, "inspect", PRIME)
         for key in RECEIVER_KEYS:
             self.assertNotIn(key, inspected["fact_keys"])
 
     def image_pose(self) -> dict[str, Any]:
-        return copy.deepcopy(read_json(ROOT / LIBRARY_DIR / "project.json")["observations"][0]["pose"])
+        return copy.deepcopy(read_json(ROOT / PRIME_DIR / "project.json")["observations"][0]["pose"])
 
     def test_object_side_monitor_supplies_no_image_format(self) -> None:
         pose = self.image_pose()
         pose["position_mm"] = [-25, 0, 0]
         index = self.monitor_corpus("object-side", pose)
         track = {"id": "track", "fact": "first_order.total_track_mm", "op": "gt", "value": 0}
-        result = self.evaluate(index, LIBRARY, SENSOR, track)
+        result = self.evaluate(index, PRIME, SENSOR, track)
         for name in ("sensor", "track"):
             self.assertEqual((result[name]["outcome"], result[name].get("reason")), ("UNCONFIRMED", "FACT_MISSING"), name)
-        inspected = self.ok(index, "inspect", LIBRARY)
+        inspected = self.ok(index, "inspect", PRIME)
         for key in ("image_format.width_mm", "image_format.height_mm", "first_order.total_track_mm",
                     "first_order.final_powered_vertex_to_sensor_mm"):
             self.assertNotIn(key, inspected["fact_keys"])
-        facts = self.ok(index, "fields", "--filter", f"family={LIBRARY}", "--prefix", "image_format")
+        facts = self.ok(index, "fields", "--filter", "family=fam-7e9f65398c44", "--prefix", "image_format")
         self.assertNotIn("image_format.width_mm", facts["fields"])
 
     def test_same_monitor_behind_the_lens_is_the_receiver(self) -> None:
         index = self.monitor_corpus("image-side", self.image_pose())
-        result = self.evaluate(index, LIBRARY, SENSOR)
+        result = self.evaluate(index, PRIME, SENSOR)
         self.assertEqual(result["sensor"]["outcome"], "MATCH")
 
     def test_monitor_before_a_reversed_source_is_not_the_receiver(self) -> None:
@@ -195,7 +194,7 @@ class ImageReceiverRole(CliCase):
         # The converse: the true image plane expressed in the lens frame is the receiver.
         lens_local = {"position_mm": [0.0, 0.0, 261.417804], "quaternion_wxyz": [1.0, 0.0, 0.0, 0.0]}
         result = self.evaluate(self.monitor_corpus("attached-lens-local", lens_local, device="LENS"),
-                               LIBRARY, SENSOR, TRACK, BFD)
+                               PRIME, SENSOR, TRACK, BFD)
         self.assertEqual({name: entry["outcome"] for name, entry in result.items()},
                          {"sensor": "MATCH", "track": "MATCH", "bfd": "MATCH"})
         self.assertAlmostEqual(result["track"]["fact"]["value"], 261.417804)
@@ -252,7 +251,7 @@ class SourceMarkedValues(CliCase):
                                     "vendor_price_usd_from_catalog": 120, "vendor_price_usd_basis": "SOURCE_STATED"}
 
         corpus.edit_record(P2B_DIR, mark)
-        corpus.edit_record(LIBRARY_DIR, price)
+        corpus.edit_record(PRIME_DIR, price)
         cls.index = SourceMarkedValues.build(cls(), corpus)
 
     def full_form(self, cid: str, path: str, op: str, value: Any) -> dict[str, Any]:
@@ -295,10 +294,10 @@ class SourceMarkedValues(CliCase):
         self.assertEqual(self.evaluate(self.index, P2B, self.full_form("derived", "derived.value", "gte", 0.9))
                          ["derived"]["outcome"], "MATCH")
         price = {"id": "price", "fact": "cost_proxy.vendor_price_usd_from_catalog", "op": "lte", "value": 200}
-        self.assertEqual(self.evaluate(self.index, LIBRARY, price)["price"]["outcome"], "UNCONFIRMED")
+        self.assertEqual(self.evaluate(self.index, PRIME, price)["price"]["outcome"], "UNCONFIRMED")
         listed = self.ok(self.index, "fields", "--prefix", "cost_proxy.vendor")
         self.assertNotIn("cost_proxy.vendor_price_usd_from_catalog", listed["fields"])
-        inspected = json.dumps(self.ok(self.index, "inspect", LIBRARY, "--sections", "cost_proxy"))
+        inspected = json.dumps(self.ok(self.index, "inspect", PRIME, "--sections", "cost_proxy"))
         self.assertNotIn("vendor_price", inspected)
 
     def test_project_values_stay_available(self) -> None:
@@ -339,9 +338,9 @@ class ProjectionEdges(CliCase):
             observation = project["observations"][0]
             observation["aperture"] = dict(MONITOR_APERTURE, center_offset_mm=[30, 0])
 
-        corpus.edit_project(LIBRARY_DIR, offset)
+        corpus.edit_project(PRIME_DIR, offset)
         index = self.build(corpus)
-        result = self.evaluate(index, LIBRARY, SENSOR, TRACK)
+        result = self.evaluate(index, PRIME, SENSOR, TRACK)
         self.assertEqual((result["sensor"]["outcome"], result["sensor"]["reason"]), ("UNCONFIRMED", "FACT_MISSING"))
         self.assertEqual(result["track"]["outcome"], "MATCH")
 
@@ -369,7 +368,7 @@ class ProjectionEdges(CliCase):
                                       "derived_mtf": 0.9, "derived_mtf_basis": "DERIVED from the brief"}]
 
         corpus.edit_record(P2B_DIR, p2b)
-        corpus.edit_record(LIBRARY_DIR, library)
+        corpus.edit_record(PRIME_DIR, library)
         index = self.build(corpus)
 
         def entry_path(cid: str, path: str, op: str, value: Any) -> dict[str, Any]:
@@ -392,7 +391,7 @@ class ProjectionEdges(CliCase):
         self.assertEqual(result["derived"]["outcome"], "MATCH")
         self.assertEqual(result["coverage"]["outcome"], "UNCONFIRMED")
 
-        result = self.evaluate(index, LIBRARY, entry_path("nested", "derived_mtf", "gte", 0.85))
+        result = self.evaluate(index, PRIME, entry_path("nested", "derived_mtf", "gte", 0.85))
         self.assertEqual((result["nested"]["outcome"], result["nested"]["reason"]), ("UNCONFIRMED", "VALUE_MISSING"))
 
 

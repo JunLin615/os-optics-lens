@@ -1,0 +1,277 @@
+{
+ "schema": "opensci.lens.record",
+ "record_schema_version": "1.0",
+ "record_id": "lens-db48695e58da",
+ "record_revision": 1,
+ "title": "Endoscope objective optical system",
+ "design": {
+  "lens_type": "endoscope_objective",
+  "design_family_id": "fam-c7b99d311695",
+  "design_scope": "COMPLETE_SYSTEM",
+  "aperture_validity": {
+   "state": "STOP_BLOCKING",
+   "stop_blocks_light": true,
+   "basis": "the source's surface 10 is a plane with air on both sides and a variable spacing, printed with the '(Stop)' label on the line after it; the record reads that label as naming surface 10 and models the aperture stop at that plane as a separate member. The import gave the plate a radius of 1.1436 mm and the opening is 0.1236 mm, smaller than the clear semi-diameters beside it (0.1484 mm on surface 9, 0.1820 mm on surface 11), so the plate blocks light outside its opening",
+   "consequence": "the Project's stop limits the beam at the stated plane, so a pupil sample would be meaningful; no stop-dependent quantity is asserted here",
+   "eligible_for_stop_dependent_evaluation": true,
+   "satisfies_stop_dependent_constraints": false,
+   "satisfaction_basis": "Stop-dependent matching requires a field point or pupil sample."
+  },
+  "structure_tags": [
+   "variable_focus",
+   "refractive",
+   "cemented_group"
+  ],
+  "application_tags": [
+   "endoscopy",
+   "medical_imaging",
+   "wide_field"
+  ],
+  "conjugate": "FINITE_TO_FINITE",
+  "configuration_count": 1
+ },
+ "native_project": {
+  "path": "records/db/lens-db48695e58da/project.json",
+  "sha256": "204dd136a7700dda90407d2069d4f20dcaa79a4b6d4439fe57341d206fd76471",
+  "engine_version": "0.14.0",
+  "catalog_version": null,
+  "model_id": "LENS",
+  "opening_outcome": "ACCEPTED",
+  "optical_validation": "NOT_CHECKED"
+ },
+ "spectrum": {
+  "sampling_wavelengths_nm": [
+   546.2191590714472
+  ],
+  "sampling_wavelengths_basis": "Sampling wavelengths stated in air, converted to vacuum using the Project air model.",
+  "sampling_wavelengths_air_nm": [
+   546.07
+  ],
+  "wavelength_precision": "full precision as used by the Project; rounded values in this document are for display only",
+  "primary_wavelength_nm": 546.2191590714472,
+  "sampling_span_nm": {
+   "min_nm": 545.7191590714472,
+   "max_nm": 546.7191590714472,
+   "eligible_for": "DISCOVERY_ONLY",
+   "basis": "SINGLE_WAVELENGTH_BAND",
+   "note": "the source states indices at the e line only. A zero-width interval cannot be filtered, so the span is a +/-0.5 nm window around that one sample; it is a numerical convenience, not a second wavelength and not a measured band"
+  },
+  "continuous_coverage_nm": {
+   "min_nm": null,
+   "max_nm": null,
+   "state": "UNCONFIRMED",
+   "note": "the source states no operating wavelength range; one e-line index pair per glass does not establish continuous coverage"
+  },
+  "band_facets": [
+   "visible"
+  ]
+ },
+ "first_order": {
+  "effective_focal_length_mm": {
+   "value": 1.038932964213066,
+   "basis": "ENGINE_COMPUTED",
+   "conditions": {
+    "wavelength_nm": 546.2191590714472
+   },
+   "definition": "Signed paraxial effective focal length of the native Project."
+  },
+  "back_focal_length_mm": {
+   "value": -0.03633150478300361,
+   "basis": "ENGINE_COMPUTED",
+   "conditions": {
+    "wavelength_nm": 546.2191590714472,
+    "from": "final_optical_surface_vertex",
+    "to": "paraxial_rear_focal_point",
+    "distance_kind": "paraxial_focal_distance",
+    "conjugate": "infinite_to_finite"
+   },
+   "definition": "Signed paraxial distance from the last optical surface vertex to the rear focal point for collimated input."
+  },
+  "total_track_mm": {
+   "value": 14.253499999999999,
+   "basis": "PROJECT_DERIVED",
+   "conditions": {
+    "from": "first_optical_surface_vertex",
+    "to": "fixed_image_plane"
+   },
+   "definition": "Axial distance from the first optical surface to the image plane."
+  },
+  "engine_check": {
+   "engine_version": "0.14.0",
+   "method": "thick-lens paraxial ABCD through the committed Project's COMPOUND unit",
+   "wavelength_nm": 546.2191590714472,
+   "effective_focal_length_mm": 1.038932964213066,
+   "back_focal_length_mm": -0.03633150478300361,
+   "basis": "ENGINE_COMPUTED"
+  },
+  "nominal_effective_focal_length_mm": {
+   "value": 1.038,
+   "basis": "SOURCE_STATED",
+   "conditions": "the prescription's various data table, normal observation state: f = 1.038 (unit mm) at the e line, with the object at 26.3 mm and the spacings d7/d9/d10/d13 of that state"
+  },
+  "nominal_back_focal_length_mm": {
+   "value": null,
+   "basis": "SOURCE_STATED",
+   "definition": "from the last surface vertex to the paraxial image point, positive downstream",
+   "note": "the prescription states no back focal length"
+  }
+ },
+ "aperture": {
+  "f_number": {
+   "value": 4.2,
+   "definition": "image-space f-number as the prescription states it for the normal observation state",
+   "basis": "SOURCE_STATED",
+   "system_aperture": true
+  },
+  "paraxial_working_f_number": {
+   "value": 12.859008458316772,
+   "basis": "PROJECT_DERIVED",
+   "conditions": {
+    "method": "axial_paraxial_clear_apertures",
+    "convention": "paraxial_image_space_marginal_ray",
+    "conjugate": "finite_to_finite",
+    "field": "on_axis",
+    "wavelength_nm": 546.2191590714472,
+    "object_distance_mm": 26.3
+   },
+   "definition": "Reciprocal of twice the admitted axial marginal ray's reduced image angle."
+  }
+ },
+ "field": {
+  "kind": "ANGULAR",
+  "definition": "field angle; the full field is twice the largest stated half field",
+  "full_field_deg": 160.5,
+  "half_field_deg": 80.25,
+  "field_points_deg": [
+   80.25
+  ],
+  "basis": "SOURCE_STATED",
+  "convention_note": "the stated image height is 1.0 mm and the engine's focal length is 1.0389 mm; f*sin(80.25 deg) = 1.023 mm, within 2.3 % of the stated image height, so the half field, the image height and the focal length agree under the sine (fisheye) mapping. The half field is recorded as stated and is not converted"
+ },
+ "materials": {
+  "model_glasses": [
+   {
+    "name": "G188815",
+    "kind": "CONSTANT_INDEX",
+    "index": 1.88815,
+    "min_nm": 480,
+    "max_nm": 660,
+    "basis": "the source states nd 1.88815 and vd 40.76 only; two numbers do not define a dispersion curve, so the material is a constant index at the stated nd and no dispersion is claimed"
+   },
+   {
+    "name": "G149557",
+    "kind": "CONSTANT_INDEX",
+    "index": 1.49557,
+    "min_nm": 480,
+    "max_nm": 660,
+    "basis": "the source states nd 1.49557 and vd 75.0 only; two numbers do not define a dispersion curve, so the material is a constant index at the stated nd and no dispersion is claimed"
+   },
+   {
+    "name": "G177621",
+    "kind": "CONSTANT_INDEX",
+    "index": 1.77621,
+    "min_nm": 480,
+    "max_nm": 660,
+    "basis": "the source states nd 1.77621 and vd 49.6 only; two numbers do not define a dispersion curve, so the material is a constant index at the stated nd and no dispersion is claimed"
+   },
+   {
+    "name": "G159911",
+    "kind": "CONSTANT_INDEX",
+    "index": 1.59911,
+    "min_nm": 480,
+    "max_nm": 660,
+    "basis": "the source states nd 1.59911 and vd 39.24 only; two numbers do not define a dispersion curve, so the material is a constant index at the stated nd and no dispersion is claimed"
+   },
+   {
+    "name": "G159667",
+    "kind": "CONSTANT_INDEX",
+    "index": 1.59667,
+    "min_nm": 480,
+    "max_nm": 660,
+    "basis": "the source states nd 1.59667 and vd 35.31 only; two numbers do not define a dispersion curve, so the material is a constant index at the stated nd and no dispersion is claimed"
+   },
+   {
+    "name": "G170442",
+    "kind": "CONSTANT_INDEX",
+    "index": 1.70442,
+    "min_nm": 480,
+    "max_nm": 660,
+    "basis": "the source states nd 1.70442 and vd 30.13 only; two numbers do not define a dispersion curve, so the material is a constant index at the stated nd and no dispersion is claimed"
+   },
+   {
+    "name": "G148915",
+    "kind": "CONSTANT_INDEX",
+    "index": 1.48915,
+    "min_nm": 480,
+    "max_nm": 660,
+    "basis": "the source states nd 1.48915 and vd 70.23 only; two numbers do not define a dispersion curve, so the material is a constant index at the stated nd and no dispersion is claimed"
+   },
+   {
+    "name": "G169979",
+    "kind": "CONSTANT_INDEX",
+    "index": 1.69979,
+    "min_nm": 480,
+    "max_nm": 660,
+    "basis": "the source states nd 1.69979 and vd 55.53 only; two numbers do not define a dispersion curve, so the material is a constant index at the stated nd and no dispersion is claimed"
+   },
+   {
+    "name": "G193429",
+    "kind": "CONSTANT_INDEX",
+    "index": 1.93429,
+    "min_nm": 480,
+    "max_nm": 660,
+    "basis": "the source states nd 1.93429 and vd 18.9 only; two numbers do not define a dispersion curve, so the material is a constant index at the stated nd and no dispersion is claimed"
+   },
+   {
+    "name": "G151825",
+    "kind": "CONSTANT_INDEX",
+    "index": 1.51825,
+    "min_nm": 480,
+    "max_nm": 660,
+    "basis": "the source states nd 1.51825 and vd 64.14 only; two numbers do not define a dispersion curve, so the material is a constant index at the stated nd and no dispersion is claimed"
+   }
+  ],
+  "named_glasses": [],
+  "policy": "Every glass is a constant index at the source's stated nd. the prescription gives nd and vd only, which cannot define a dispersion curve; fitting one would invent a material. Published catalog glasses were compared as a cross-check and are recorded under catalog_comparisons, never substituted."
+ },
+ "approximations": [
+  {
+   "code": "CONSTANT_INDEX_NO_DISPERSION",
+   "detail": "every glass is a constant index at the source's stated nd; the source's vd is recorded but no dispersion curve is modelled, so axial colour and chromatic focal shift are not represented"
+  },
+  {
+   "code": "SINGLE_WAVELENGTH",
+   "detail": "the Project is evaluated at the e line only"
+  },
+  {
+   "code": "ONE_OF_TWO_STATED_STATES",
+   "detail": "the prescription states two focusing states (normal and close observation) for this prescription and leaves d7, d9, d10 and d13 variable. This record transcribes the normal observation state: d7 = 0.4436, d9 = 0.1905, d10 = 0.4492, d13 = 0.6767 and the object distance OBJ = 26.3 mm, all from the prescription's various data table for that state, which is the column whose f = 1.038, Fno = 4.2 and 2omega = 160.5 deg this record states. The close observation state (d7 = 0.1823, d9 = 0.4518, d10 = 0.7865, d13 = 0.3394, OBJ = 4.35 mm) is not modelled"
+  },
+  {
+   "code": "STOP_AT_PLANE_SURFACE",
+   "detail": "the source prints surface 10 as a plane (r = infinity) with air on both sides and a variable spacing, and prints '(Stop)' on the line after it, the same way it prints '(Image pickup surface)' after surface 21. The record reads that label as naming surface 10, so the aperture stop is modelled at that plane and the row carries the stated d10. The plane has no power, so the choice changes no first-order value: placing the stop at surface 11's plane instead would move it 0.4492 mm downstream inside the same air gap"
+  },
+  {
+   "code": "SEMI_DIAMETER_DERIVED",
+   "detail": "the source states no clear aperture. Semi-diameters were derived as an axial beam radius of EFL/(2*F#) = 1.038/(2*4.2) = 0.1236 mm at the stop, growing linearly to the stated image height IH = 1.0 mm at the image plane and back toward the object at the same rate, so the envelope is 0.978 mm at surface 1 and 1.124 mm at the image plane; each clear radius is edged 0.02 mm inside its mechanical radius. They set the stop plate and the solid checks, not the first-order values, and they are not a ray-envelope claim: the field is far outside paraxial validity"
+  },
+  {
+   "code": "STOP_PLATE_OUTER_RADIUS",
+   "detail": "the source gives no stop-plate outer radius; the import derived one (1.1436 mm) from the unit's largest outline, reduced to clear the neighbouring elements"
+  },
+  {
+   "code": "SURFACE_FIGURE_NOMINAL",
+   "detail": "nominal prescription surfaces; no figure, centring or surface-roughness error is modelled"
+  }
+ ],
+ "unsupported_constructs": [],
+ "validation": {
+  "project_check": "ACCEPTED",
+  "optical_solids": "VALID",
+  "paraxial": "MATCHED",
+  "field": "NOT_CHECKED",
+  "notes": []
+ },
+ "record_hash": "05703fafeccad62d6ec040407ff3ac0806c0dc750027967f76fd4a82a0ebb047",
+ "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(..., sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline. Recompute it from the committed record.json after parsing the JSON, not from the file's bytes."
+}

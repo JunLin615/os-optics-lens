@@ -12,6 +12,19 @@ from os_optics_lens import query
 from os_optics_lens.build import build_index
 from os_optics_lens.store import open_index
 
+LOW_ID = "lens-ab0000000001"
+OFF_GRID_ID = "lens-ab0000000002"
+HIGH_ID = "lens-ab0000000003"
+UNSAMPLED_ID = "lens-ab0000000004"
+OTHER_CONDITIONS_ID = "lens-ab0000000005"
+OTHER_ORIENTATION_ID = "lens-ab0000000006"
+TWO_GRIDS_ID = "lens-ab0000000007"
+MISSING_ID = "lens-ab0000000008"
+INTERVAL_AND_SCALAR_ID = "lens-ab0000000009"
+ZOOM_COMPARABLE_ID = "lens-ab000000000a"
+ZOOM_MIXED_ID = "lens-ab000000000b"
+
+
 MTF = "performance.mtf_field_minimum"
 GRID = [0, 0.4, 0.8]
 OTHER_GRID = [0, 0.5, 0.8]
@@ -46,19 +59,19 @@ class SampledGridRanking(unittest.TestCase):
         def control(value: float) -> dict[str, Any]:
             return {"metric": "ranking_control", "value": value, "basis": "ENGINE_COMPUTED"}
 
-        lens("a-low", mtf(0.4), control(2))
-        lens("b-off-grid", mtf(0.95, OTHER_GRID), control(3))
-        lens("c-high", mtf(0.7, [0.0, 0.4, 0.8], weights=[3, 6]), control(1))
-        lens("d-unsampled", mtf(0.9, None))
-        lens("e-other-conditions", mtf(0.9, frequency=80))
-        lens("f-other-orientation", mtf(0.9, orientation="tangential"))
-        lens("g-two-grids", mtf(0.99, OTHER_GRID), mtf(0.8))
-        lens("h-missing")
+        lens(LOW_ID, mtf(0.4), control(2))
+        lens(OFF_GRID_ID, mtf(0.95, OTHER_GRID), control(3))
+        lens(HIGH_ID, mtf(0.7, [0.0, 0.4, 0.8], weights=[3, 6]), control(1))
+        lens(UNSAMPLED_ID, mtf(0.9, None))
+        lens(OTHER_CONDITIONS_ID, mtf(0.9, frequency=80))
+        lens(OTHER_ORIENTATION_ID, mtf(0.9, orientation="tangential"))
+        lens(TWO_GRIDS_ID, mtf(0.99, OTHER_GRID), mtf(0.8))
+        lens(MISSING_ID)
         interval = mtf(0.99, OTHER_GRID)
         interval.pop("value")
         interval.update(metric="ranking_interval_or_value", min_mtf=0.4, max_mtf=0.99)
         scalar = {**mtf(0.6), "metric": "ranking_interval_or_value"}
-        lens("i-interval-and-scalar", interval, scalar)
+        lens(INTERVAL_AND_SCALAR_ID, interval, scalar)
 
         def zoom(record_id: str, grid: list[float]) -> None:
             def mutate(record: dict[str, Any]) -> None:
@@ -75,8 +88,8 @@ class SampledGridRanking(unittest.TestCase):
             project = helpers.minimal_project([{"configuration_id": "Wide"}, {"configuration_id": "Tele"}])
             corpus.add(record_id, project=project, with_evidence=False, mutate=mutate)
 
-        zoom("zoom-comparable", GRID)
-        zoom("zoom-mixed", OTHER_GRID)
+        zoom(ZOOM_COMPARABLE_ID, GRID)
+        zoom(ZOOM_MIXED_ID, OTHER_GRID)
         path = directory / "index.sqlite"
         build_index(corpus.root, path)
         cls.index = open_index(path)
@@ -93,14 +106,14 @@ class SampledGridRanking(unittest.TestCase):
     def test_common_grid_and_proportional_weights_rank_implicitly(self) -> None:
         for request in self.ranking_requests():
             with self.subTest(request=request):
-                candidates = self.search(["a-low", "c-high", "h-missing"], **request)
-                self.assertEqual([c["record_id"] for c in candidates], ["c-high", "a-low", "h-missing"])
+                candidates = self.search([LOW_ID, HIGH_ID, MISSING_ID], **request)
+                self.assertEqual([c["record_id"] for c in candidates], [HIGH_ID, LOW_ID, MISSING_ID])
                 self.assertEqual([c["unknowns"] for c in candidates[:2]], [[], []])
                 self.assertEqual(candidates[2]["unknowns"][0]["reason"], "FACT_MISSING")
 
     def test_mixed_grids_surface_as_unknown_for_each_participant(self) -> None:
-        cases = [(["a-low", "b-off-grid", "c-high"], [GRID, OTHER_GRID, GRID]),
-                 (["a-low", "d-unsampled"], [GRID, None])]
+        cases = [([LOW_ID, OFF_GRID_ID, HIGH_ID], [GRID, OTHER_GRID, GRID]),
+                 ([LOW_ID, UNSAMPLED_ID], [GRID, None])]
         for record_ids, grids in cases:
             for request in self.ranking_requests():
                 with self.subTest(record_ids=record_ids, request=request):
@@ -119,12 +132,12 @@ class SampledGridRanking(unittest.TestCase):
                             self.assertEqual(key[4], [1, None])
 
     def test_shared_grid_still_requires_comparable_conditions_and_qualifiers(self) -> None:
-        cases = [("e-other-conditions", "conditions"), ("f-other-orientation", "qualifiers")]
+        cases = [(OTHER_CONDITIONS_ID, "conditions"), (OTHER_ORIENTATION_ID, "qualifiers")]
         for record_id, differs in cases:
             for request in self.ranking_requests():
                 with self.subTest(record_id=record_id, request=request):
-                    candidates = self.search(["a-low", record_id], detail="full", **request)
-                    self.assertEqual([c["record_id"] for c in candidates], ["a-low", record_id])
+                    candidates = self.search([LOW_ID, record_id], detail="full", **request)
+                    self.assertEqual([c["record_id"] for c in candidates], [LOW_ID, record_id])
                     for candidate in candidates:
                         [unknown] = candidate["unknowns"]
                         self.assertEqual(unknown["reason"], "CONDITIONS_DIFFER")
@@ -134,21 +147,21 @@ class SampledGridRanking(unittest.TestCase):
     def test_pin_to_common_grid_preserves_other_condition_checks(self) -> None:
         for request in self.ranking_requests(required_sampled_field_fractions=GRID):
             with self.subTest(request=request):
-                candidates = self.search(["a-low", "c-high", "e-other-conditions"], **request)
+                candidates = self.search([LOW_ID, HIGH_ID, OTHER_CONDITIONS_ID], **request)
                 self.assertTrue(all(c["unknowns"][0]["reason"] == "CONDITIONS_DIFFER" for c in candidates))
                 for item in request.values():
                     item[0]["conditions"] = {"frequency_lp_mm": 40}
-                ranked = self.search(["a-low", "c-high", "e-other-conditions"], **request)
-                self.assertEqual([c["record_id"] for c in ranked], ["c-high", "a-low", "e-other-conditions"])
+                ranked = self.search([LOW_ID, HIGH_ID, OTHER_CONDITIONS_ID], **request)
+                self.assertEqual([c["record_id"] for c in ranked], [HIGH_ID, LOW_ID, OTHER_CONDITIONS_ID])
                 self.assertEqual([c["unknowns"] for c in ranked[:2]], [[], []])
 
     def test_grid_pin_selects_entry_before_ambiguity_check(self) -> None:
-        record_ids = ["a-low", "b-off-grid", "c-high", "d-unsampled", "g-two-grids"]
+        record_ids = [LOW_ID, OFF_GRID_ID, HIGH_ID, UNSAMPLED_ID, TWO_GRIDS_ID]
         for request in self.ranking_requests(required_sampled_field_fractions=GRID):
             with self.subTest(request=request):
                 candidates = self.search(record_ids, **request)
                 self.assertEqual([c["record_id"] for c in candidates],
-                                 ["g-two-grids", "c-high", "a-low", "b-off-grid", "d-unsampled"])
+                                 [TWO_GRIDS_ID, HIGH_ID, LOW_ID, OFF_GRID_ID, UNSAMPLED_ID])
                 self.assertEqual([c["unknowns"] for c in candidates[:3]], [[], [], []])
                 self.assertEqual([c["unknowns"][0]["reason"] for c in candidates[3:]],
                                  ["SAMPLING_DIFFERS", "SAMPLING_DIFFERS"])
@@ -157,26 +170,26 @@ class SampledGridRanking(unittest.TestCase):
         for request in self.ranking_requests(fact="performance.ranking_interval_or_value",
                                              required_sampled_field_fractions=GRID):
             with self.subTest(request=request):
-                [candidate] = self.search(["i-interval-and-scalar"], **request)
+                [candidate] = self.search([INTERVAL_AND_SCALAR_ID], **request)
                 self.assertEqual(candidate["unknowns"], [])
 
     def test_mixed_grid_decision_precedes_configuration_choice(self) -> None:
         for request in self.ranking_requests():
             with self.subTest(request=request):
-                [comparable] = self.search(["zoom-comparable"], **request)
-                [mixed] = self.search(["zoom-mixed"], **request)
+                [comparable] = self.search([ZOOM_COMPARABLE_ID], **request)
+                [mixed] = self.search([ZOOM_MIXED_ID], **request)
                 self.assertEqual(comparable["configuration_id"], "Tele")
                 self.assertEqual(mixed["configuration_id"], "Wide")
                 self.assertEqual(mixed["unknowns"][0]["reason"], "SAMPLING_UNSPECIFIED")
 
     def test_mixed_grid_uses_other_preference_across_pages(self) -> None:
         request = {"mode": "starting_point", "limit": 1,
-                   "filters": {"record_ids": ["a-low", "b-off-grid", "c-high"]},
+                   "filters": {"record_ids": [LOW_ID, OFF_GRID_ID, HIGH_ID]},
                    "preferences": [{"fact": MTF, "direction": "descending"},
                                    {"fact": "performance.ranking_control", "direction": "ascending"}]}
         first = query.search(self.index, request)["result"]
         second = query.search(self.index, {**request, "cursor": first["page"]["next_cursor"]})["result"]
-        self.assertEqual([page["candidates"][0]["record_id"] for page in (first, second)], ["c-high", "a-low"])
+        self.assertEqual([page["candidates"][0]["record_id"] for page in (first, second)], [HIGH_ID, LOW_ID])
         for page, control in ((first, 1), (second, 2)):
             [candidate] = page["candidates"]
             self.assertEqual(candidate["rank"]["key"][4:6], [[1, None], [0, control]])
@@ -185,7 +198,7 @@ class SampledGridRanking(unittest.TestCase):
         constraints = [{"fact": MTF, "op": "lte", "value": 0.7}]
         for request in self.ranking_requests():
             with self.subTest(request=request):
-                candidates = self.search(["a-low", "c-high", "zoom-mixed"], constraints=constraints, **request)
-                self.assertEqual([c["record_id"] for c in candidates], ["c-high", "a-low", "zoom-mixed"])
+                candidates = self.search([LOW_ID, HIGH_ID, ZOOM_MIXED_ID], constraints=constraints, **request)
+                self.assertEqual([c["record_id"] for c in candidates], [HIGH_ID, LOW_ID, ZOOM_MIXED_ID])
                 self.assertEqual(candidates[-1]["configuration_id"], "Wide")
                 self.assertTrue(all(not c["unknowns"] for c in candidates))

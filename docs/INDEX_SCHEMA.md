@@ -2,9 +2,9 @@
 
 The retrieval index is a single SQLite file **derived** from the committed records. The records
 and their native Projects remain the source of truth; an index file is never committed. This
-document describes index schema version `2` as `os_optics_lens.build` writes it and
+document describes index schema version `3` as `os_optics_lens.build` writes it and
 `os_optics_lens.store` reads it, the findings a build reports, the reproducibility rules, and how
-to validate an incoming batch. [RECORD_FORMAT.md](RECORD_FORMAT.md) defines the records the index
+to validate a contribution. [RECORD_FORMAT.md](RECORD_FORMAT.md) defines the records the index
 reads; [RETRIEVAL.md](RETRIEVAL.md) describes the CLI and the query semantics.
 
 ## Building and locating an index
@@ -58,13 +58,13 @@ to records by `record_id` and to configurations by `configuration_id`.
 
 | key | value |
 |---|---|
-| `index_schema_version` | `"2"`; readers refuse any other value (version 1 lacked `facts.sampled_field_fractions_json`) |
+| `index_schema_version` | `"3"`; readers require a matching schema version |
 | `builder` | `"os-optics-lens <version>"` |
 | `builder_version` | package version, e.g. `"0.1.0"` |
 | `snapshot_id` | 16 hex characters (see [Snapshot identity](#snapshot-identity)) |
 | `record_count`, `configuration_count`, `fact_count` | decimal counts |
 | `content_digest` | SHA-256 of the canonical dump of every table except `meta` |
-| `corpus_digest` | SHA-256 of the canonical JSON of the sorted rows `[record_id, revision, record_hash, project_sha256, [[evidence path, sha256], ...]]` |
+| `corpus_digest` | SHA-256 of the canonical corpus inputs in record-ID order |
 | `allow_unresolved_evidence` | `"0"` or `"1"` |
 | `vocabulary_digest` | SHA-256 of the canonical JSON of the packaged `vocabulary.json` |
 | `index_semantics` | fingerprint of the index-producing sources (see [Reader compatibility](#reader-compatibility)) |
@@ -79,13 +79,13 @@ One row per indexed record, ordered by `record_id`.
 | `record_id TEXT UNIQUE NOT NULL` | the record's stable identity |
 | `revision INTEGER NOT NULL` | `record_revision`. The index holds exactly one revision per record |
 | `record_schema_version TEXT` | `"1.0"` or `"1.1"` |
-| `title`, `collection_id`, `family_id`, `design_scope` | copied from the record. `family_id` is null when `design.design_family_id` is absent |
+| `title`, `family_id`, `design_scope` | copied from the record. `family_id` is null when `design.design_family_id` is absent |
 | `record_hash TEXT` | the stated `record_hash`, verified at build time |
 | `record_path TEXT` | corpus-relative POSIX path of `record.json` |
 | `project_path TEXT`, `project_sha256 TEXT` | the normalized `native_project.path` and the SHA-256 of the Project's LF bytes (equal to `native_project.sha256`) |
 | `engine_version TEXT` | `native_project.engine_version` |
 | `configuration_count INTEGER` | number of indexed configurations |
-| `record_json TEXT NOT NULL` | Canonical JSON of the record and native Project identity plus allowlisted direct-source metadata for `inspect --provenance`. Configuration facts live in `view_json`. |
+| `record_json TEXT NOT NULL` | Canonical JSON of the record and native Project identity, plus available `design.powered_element_count` and `design.powered_group_count` for distinguishing same-title results. Configuration facts live in `view_json`. |
 
 ### `configurations`
 
@@ -119,12 +119,12 @@ A record without `configurations` has exactly one row:
 `facets(record_pk INTEGER NOT NULL, config_pk INTEGER, facet TEXT NOT NULL, value TEXT NOT NULL,
 basis TEXT NOT NULL)`, indexed on `(facet, value)` and `(record_pk, config_pk)`.
 
-- **Record-level** facets have `config_pk` NULL: `collection`, `family`, `design_scope`,
-  `design_type`, `source_lens_type`, `function`, `application`, `structure`, `module_role`,
+- **Record-level** facets have `config_pk` NULL: `family`, `design_scope`,
+  `design_type`, `function`, `application`, `structure`, `module_role`,
   `stop_state`.
 - **Configuration-level** facets have `config_pk` set: `band`, `image_format`, `conjugate`,
   `field_kind`, `system_aperture`, `evidence`.
-- `value` is the canonical lower_snake_case term. `source_lens_type` is kept verbatim. An
+- `value` is the canonical lower_snake_case term. An
   unknown tag is indexed normalized and an unknown `module_role` verbatim, both with an
   `UNKNOWN_TERM` warning.
 - `basis` is `RECORD` when the value is copied from the record and `VOCABULARY_MAPPING` when it is
@@ -163,9 +163,7 @@ table.** Both come from the same view, so they cannot disagree.
 | `sampled_field_fractions_json TEXT` | canonical JSON of the sampling grid (`sampled_field_fractions`) of the object the fact resolves to (a performance entry, member object, section or study), else NULL; a comparison condition for `fields` and `compare` |
 | `source_ref_pk INTEGER` | the `evidence_refs` row of the fact's own `source`, else NULL |
 
-Historical comparisons such as `engine_check`, `property_list_comparison`,
-`prescription_dump_check`, `catalog_comparisons` and `catalog_comparison` are omitted from the
-configuration view. An eligible engine result can be promoted to its ordinary Project fact key.
+Only verified Project facts enter search views. A confirmed engine result can be indexed under its ordinary optical fact key.
 
 ### `evidence_files(path TEXT PRIMARY KEY, sha256 TEXT NOT NULL, content BLOB NOT NULL)`
 
@@ -191,14 +189,9 @@ TEXT, sha256 TEXT, section TEXT, status TEXT NOT NULL)`, indexed on `record_pk` 
 | `field` | reference |
 |---|---|
 | any location of an object with `path` + `sha256` + `section`, and every object that is the value of a member named `source` (a reference missing one of the three keys is validated and reported, not skipped), e.g. `performance[4].source` (`configurations[i].` prefix inside configuration entries) | a fact source |
-| `collection.evidence_extract` | the record's evidence extract (`path` + `sha256`, no section) |
-| `collection.license.notice_path` | the license notice (`path` only) |
+| `evidence_extract` | the record's evidence extract (`path` + `sha256`, no section) |
 
-`status` is one of:
-
-- `RESOLVED`;
-- `FILE_MISSING`, `HASH_MISMATCH`, `SECTION_MISSING`, `MALFORMED` or `PATH_ESCAPES`;
-- `NOTICE_MISMATCH`, which applies only to license notices.
+`status` can be `RESOLVED`, `FILE_MISSING`, `HASH_MISMATCH`, `SECTION_MISSING`, `MALFORMED` or `PATH_ESCAPES`.
 
 A status other than `RESOLVED` can occur only in an index built with `--allow-unresolved-evidence`.
 The exception is `PATH_ESCAPES`, which is always an error.
@@ -206,8 +199,7 @@ The exception is `PATH_ESCAPES`, which is always an error.
 The column is the status **at build**. Every status a query reports is **live**
 (`Index.evidence_refs`, which keeps the column as `build_status`): a reference that reached a
 stored file at build (`RESOLVED`, `SECTION_MISSING`) is resolved again from the verified bytes of
-`evidence_files` (amendment 10.4). A reference the build rejected keeps its status, and so does a
-license notice reference, which names no `sha256`.
+`evidence_files` (amendment 10.4). A reference the build rejected keeps its status.
 
 ### `projects(record_pk INTEGER PRIMARY KEY, sha256 TEXT NOT NULL, content BLOB NOT NULL, native_configuration_ids TEXT)`
 
@@ -220,8 +212,13 @@ damaged index) is `INDEX_UNAVAILABLE` with no output written.
 
 ### `licenses(path TEXT PRIMARY KEY, content TEXT NOT NULL)`
 
-This table holds the LF text of `LICENSE`, of `licenses/*.txt` and of every license notice a
-record references.
+This table holds the distribution notices.
+
+### `original_sources`
+
+One `source_json` entry per `record_pk` holds the independently validated original-source object.
+The query layer can display a compact literature or patent citation and its locator beside a candidate.
+Explicit source inspection reads the original-source object. Optical facts, facets and ranking are independent of these entries.
 
 ### `findings(severity TEXT NOT NULL, code TEXT NOT NULL, record_id TEXT, file TEXT NOT NULL, field TEXT NOT NULL, message TEXT NOT NULL)`
 
@@ -278,7 +275,7 @@ fingerprint, so an index built from a modified checkout is rebuilt, not reused.
   `snapshot_id` and `os-optics-lens index dump` are identical. Comparing them is the supported way
   to check that two indexes hold the same content.
 - **The wheel bundles the index.** `hatch_build.py` copies every indexed `record.json`,
-  `project.json` and evidence extract, every batch manifest, `LICENSE`, `licenses/*` and
+  `project.json` and evidence extract, the maintenance data needed to validate those records, `LICENSE`, `licenses/*` and
   `acceptance/*.json`. The copies are LF-normalized, hash-verified and placed at their
   repository-relative paths under `os_optics_lens/_data/corpus/`. The hook then builds
   `os_optics_lens/_data/index.sqlite` **from that bundled copy** and fails the wheel build unless
@@ -319,17 +316,11 @@ unresolved; the flag is recorded in `meta` and in the snapshot.
 
 ### Record and file structure
 
-| code | severity | meaning |
-|---|---|---|
-| `MALFORMED_JSON` | error | Not parseable, not UTF-8, has a BOM, contains `NaN`/`Infinity`/an overflowing number (a float or an integer beyond the double range), a string or member name with a lone surrogate escape, a member name repeated within one object, or nesting deeper than 128 levels (field = JSON pointer location), or the top level is not an object (the literal `null` included; no discovered file is skipped). Applies to records and batch manifests; the same defects in a Project or an evidence file are `PROJECT_MALFORMED` and `EVIDENCE_MALFORMED`. |
-| `MISSING_FIELD` | error | A required field is absent: `schema`, `record_schema_version`, `record_id`, `record_revision`, `title`, `collection`, `collection.collection_id`, `design`, `native_project`, `native_project.path`, `native_project.sha256`, `spectrum`, `record_hash`, `record_hash_method`; a performance entry's `metric`; a configuration entry's `configuration_id`; a batch manifest's `collection` and `collection.collection_id`. |
-| `INVALID_FIELD` | error | The wrong type or value. Includes: `schema` ≠ `opensci.lens.record`; a `record_id` not matching `^[a-z0-9][a-z0-9._-]{0,127}$`; `record_revision` not an int from 1 to 2^63-1; a tag list that is not a list of strings; a numeric fact `value` (also performance `value*`/`min_*`/`max_*` and spectrum `min_nm`/`max_nm`) that is not a finite number or null; `performance` not a list; a 1.0 record carrying `configurations`; malformed or unknown configuration-entry keys; a top-level section that some configuration would inherit; any member of [RECORD_FORMAT.md, Member types](RECORD_FORMAT.md#member-types) with another type, at the top level or in a configuration entry. |
-| `UNSUPPORTED_SCHEMA_VERSION` | error | `record_schema_version` is not `1.0` or `1.1`. |
-| `RECORD_DIR_MISMATCH` | error | The record directory name differs from `record_id`. |
-| `COLLECTION_DIR_MISMATCH` | warning | The collection directory differs from `collection.collection_id`. |
-| `DUPLICATE_RECORD_ID` | error | The same `record_id` appears in two files. Reported on every occurrence, and neither record is indexed. |
-| `RECORD_HASH_MISMATCH` | error | The recomputed `record_hash` differs (`expected` = recomputed, `actual` = stated). |
-| `MISSING_FAMILY` | warning | `design.design_family_id` is absent. |
+The builder validates the JSON object, schema version, required member types, unique ID, storage
+layout and canonical record hash. Malformed JSON is reported with the file and location. It
+requires one original-source object of type `self_built`, `patent`, `paper` or `textbook` under the
+same validation contract for every record. A duplicate ID or a Project,
+record or evidence hash mismatch blocks a strict build.
 
 ### Native Project and configurations
 
@@ -338,7 +329,7 @@ unresolved; the flag is recorded in `meta` and in the snapshot.
 | `PROJECT_MISSING` | error | `native_project.path` names no file. |
 | `PROJECT_HASH_MISMATCH` | error | The SHA-256 of the Project's LF bytes differs from `native_project.sha256`. |
 | `PROJECT_MALFORMED` | error | The Project is not a JSON object with `schema == "opensci.project"`. |
-| `PROJECT_PATH_ESCAPES` | error (never downgraded) | A Project, evidence or notice path is absolute or resolves outside the corpus root. |
+| `PROJECT_PATH_ESCAPES` | error (never downgraded) | A Project or evidence path is absolute or resolves outside the corpus root. |
 | `PROJECT_CONFIGURATION_INVALID` | error | A native `configurations[].configuration_id` is not a string matching `^[A-Za-z][A-Za-z0-9_-]{0,63}$`, duplicates another id case-insensitively, or is a reserved device name (`con`, `prn`, `aux`, `nul`, `com1`–`com9`, `lpt1`–`lpt9`). Reported against `project.json`. |
 | `CONFIGURATION_UNKNOWN` | error | A record `configurations[].configuration_id` is not declared by the native Project. Ids must match exactly. |
 | `DUPLICATE_CONFIGURATION_ID` | error | Two record configuration entries share an id (compared case-insensitively). |
@@ -352,67 +343,21 @@ unresolved; the flag is recorded in `meta` and in the snapshot.
 | `EVIDENCE_FILE_MISSING` † | error | A referenced evidence file does not exist. |
 | `EVIDENCE_HASH_MISMATCH` † | error | The SHA-256 of the file's LF bytes differs from the reference's `sha256`. |
 | `EVIDENCE_SECTION_MISSING` † | error | The file has no `sections.<section>`. |
-| `EVIDENCE_MALFORMED` † | error | The reference has an empty or missing `path`/`section` or a non-hex `sha256`; a `source` member at any depth of the fact data (lists and `configurations[]` entries included) or `collection.evidence_extract` is not an object; or the file breaks the [evidence extract contract](RECORD_FORMAT.md#evidence-extracts) (the message names the file and the field: root, `schema`, `sections`, `sections.<name>`, or, for the file named by `collection.evidence_extract`, a `record_id` that is not the string naming that record). |
-| `LICENSE_NOTICE_MISSING` † | error | `collection.license.notice_path` is null, empty or not a string, or names no UTF-8 text file. |
-| `LICENSE_NOTICE_MISMATCH` † | error | The notice does not contain `collection.license.copyright`. |
+| `EVIDENCE_MALFORMED` † | error | The reference has an empty or missing `path`/`section` or a non-hex `sha256`; a `source` member at any depth of the fact data (lists and `configurations[]` entries included) or `evidence_extract` is not an object; or the file breaks the [evidence extract contract](RECORD_FORMAT.md#evidence-extracts) (the message names the file and the field: root, `schema`, `sections`, `sections.<name>`, or, for the file named by `evidence_extract`, a `record_id` that is not the string naming that record). |
 | `LICENSE_UNREADABLE` | error | `LICENSE` or `licenses/*.txt` is not UTF-8 text. |
 
-### Batch manifests, vocabulary and facts
+### Manifests and optical terms
 
-| code | severity | meaning |
-|---|---|---|
-| `BATCH_MANIFEST_MISMATCH` | error | A manifest's `accepted_record_ids` names a record that is not present in its collection. |
-| `BATCH_MANIFEST_MISMATCH` | warning | A manifest's `collection.collection_id` differs from its directory; or an indexed record is absent from every manifest of its collection (only when the collection has at least one manifest). |
-| `UNKNOWN_TERM` | warning | A `lens_type`, tag or `module_role` is not in the vocabulary. The value is still indexed (lens type under `source_lens_type` only, a tag normalized, a module role verbatim), so new series work before the vocabulary catches up. |
-| `NO_SYSTEM_APERTURE` | warning | The configuration has neither a declared aperture in the record nor a system aperture in the Project projection. A legacy declaration suppresses this intake warning without making its value searchable. |
-| `UNIT_UNKNOWN` | warning | A numeric fact outside `design.*` has no unit inferable from its name. |
+A maintenance manifest must reference existing records. Directory names cannot establish membership
+or assign optical facets. An unknown optical term, a missing system aperture or an unrecognized
+unit can produce a warning. Review the specific record, field and meaning before assigning a term
+or claiming a comparable value.
 
 Build-level errors that are not findings: `INVALID_REQUEST` (exit code 2) when `--corpus` has no
 `records/` directory or `--out` is a directory or a read-only file; `INDEX_IN_USE` (5); `INTERNAL` (1) if the new file fails its integrity check.
 
-## Validating an incoming batch
+## Validate a contribution
 
-A new series (one collection directory, or records added to an existing one) is ready when a
-**strict** build of the whole corpus has no errors and its warnings are understood.
-
-1. Lay the files out as [RECORD_FORMAT.md](RECORD_FORMAT.md) requires:
-   - `records/<collection_id>/<record_id>/record.json` and `project.json`;
-   - evidence extracts, referenced by path and SHA-256 from the record;
-   - a batch manifest `records/<collection_id>/batch-*.json` whose `accepted_record_ids` lists every
-     accepted record;
-   - any license notice under `licenses/`, with the record's `collection.license.notice_path`
-     pointing to it.
-
-   Compute `native_project.sha256` and every evidence `sha256` over LF bytes, and compute
-   `record_hash` over the parsed record (the `os_optics_lens.canonical` helpers `sha256_lf` and
-   `record_hash` implement both).
-2. Validate the whole corpus strictly from the repository root:
-
-   ```
-   os-optics-lens index validate --corpus .
-   # from a checkout without installing:  PYTHONPATH=src python -m os_optics_lens index validate --corpus .
-   ```
-
-   Each finding names the `file` and `field` to fix. Do not use `--allow-unresolved-evidence` to
-   pass a batch; a reference that cannot be resolved should be fixed or removed.
-3. Review the warnings:
-   - `UNKNOWN_TERM`: add the term (or an alias) to `src/os_optics_lens/vocabulary.json` if it is a
-     real new category.
-   - `NO_SYSTEM_APERTURE` and `UNIT_UNKNOWN`: name the aperture or rename the member with a unit
-     suffix if the value is meant to be filtered.
-   - `BATCH_MANIFEST_MISMATCH`: list the record in its manifest.
-4. Build an index and query the new records:
-
-   ```
-   os-optics-lens index build --corpus . --out build/os-optics-lens-index.sqlite
-   os-optics-lens --index build/os-optics-lens-index.sqlite facets --facet collection
-   os-optics-lens --index build/os-optics-lens-index.sqlite inspect <record_id>
-   ```
-
-   The snapshot changes, and the records of the batch are counted under their collection.
-5. Run the checks that [Choose the checks](../CONTRIBUTING.md#choose-the-checks) gives for a batch of
-   records, including the collection's own test module when it has one. To check the packaged
-   wheel, build it (`uv build --wheel`) and run `python scripts/verify_wheel.py <wheel> --scratch
-   <dir outside the checkout>`. The script installs the wheel into a clean venv, uses no network,
-   and checks the bundled index, the hand-off and the rebuild snapshot. The wheel and release
-   workflows run the same check.
+Run `os-optics-lens index validate --corpus .` for strict corpus and reference validation.
+Run `python scripts/check_intake.py` to open all native Projects and check their optical values.
+For reproducible build and installed-wheel checks, follow [the contribution guide](../CONTRIBUTING.md#check-retrieval-and-packaging).

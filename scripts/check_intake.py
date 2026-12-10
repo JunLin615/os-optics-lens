@@ -20,7 +20,7 @@ CHECKOUT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(CHECKOUT / "src"))
 
 from os_optics_lens.canonical import is_number  # noqa: E402
-from os_optics_lens.corpus import NormalizedRecord, load_corpus  # noqa: E402
+from os_optics_lens.corpus import NormalizedRecord, load_corpus, original_source_path  # noqa: E402
 from os_optics_lens.errors import ERROR, Finding, finding  # noqa: E402
 from os_optics_lens.normalize import configuration_views  # noqa: E402
 from os_optics_lens.paraxial_aperture import calculate  # noqa: E402
@@ -45,15 +45,15 @@ PACKAGE_DIR = f"src/{PACKAGE}/"
 PACKAGE_INIT = f"{PACKAGE_DIR}__init__.py"
 CORPUS_SHARD = 1
 """The shard that reports corpus-level findings (corpus loading and record layout)."""
-CORPUS_INPUTS = ("records/", "licenses/")
+CORPUS_INPUTS = ("records/", "licenses/", "maintenance/")
 CORPUS_FILES = {"LICENSE", ".gitattributes"}
 """Paths whose change makes shard `CORPUS_SHARD` report the corpus-level findings even without selected records.
 
-So does any other changed file that a record names, such as a notice or evidence file elsewhere.
+So does any other changed file that a record names, such as an evidence file elsewhere.
 """
 UNIT_INPUTS = CHECKER_FILES | {
     "tests/test_contribution_check.py", "tests/test_build_foundation.py",
-    "acceptance/yutong-2025-mirrorless-problem-2.json",  # read when test_build_foundation is imported
+    "acceptance/mirrorless-18mm.json",  # read when test_build_foundation is imported
 }
 """A change to one of these files runs the intake unit tests."""
 RECORDS_PER_SHARD = 240
@@ -306,6 +306,7 @@ def changed_records(records: list[NormalizedRecord], paths: set[str]) -> list[No
     changed_directories = {PurePosixPath(path).parent.as_posix() for path in paths}
     return [record for record in records if (
         PurePosixPath(record.file).parent.as_posix() in changed_directories
+        or original_source_path(record.record_id) in paths
         or record.project_path in paths
         or any(ref.path in paths for ref in record.evidence_refs)
     )]
@@ -315,7 +316,7 @@ def corpus_check(paths: set[str] | None, full_sweep: str | None, root: Path = CH
     """Whether shard `CORPUS_SHARD` must run to report corpus-level findings for this change.
 
     Besides `CORPUS_INPUTS` and `CORPUS_FILES`, a changed file that a record names counts: a record whose
-    notice or evidence file broke fails to load, so `changed_records` cannot select it.
+    evidence file broke fails to load, so `changed_records` cannot select it.
     """
     if paths is None or full_sweep is not None:
         return True
@@ -401,34 +402,6 @@ def shard_records(records: list[NormalizedRecord], index: int, count: int) -> li
     """
     ordered = sorted(records, key=lambda record: record.record_id)
     return ordered[index - 1::count]
-
-
-def text_present(value: Any) -> bool:
-    return isinstance(value, str) and bool(value.strip())
-
-
-def intake_metadata(record: NormalizedRecord) -> list[Finding]:
-    collection = record.record["collection"]
-    problems = [
-        finding(ERROR, "PROVENANCE_REQUIRED", record.record_id, record.file, f"collection.{key}", message)
-        for key, message in {
-            "source": "Name the direct source or the original contributor.",
-            "attribution": "Provide attribution for the submitted design.",
-        }.items()
-        if not text_present(collection.get(key))
-    ]
-    expected_project = PurePosixPath(record.file).with_name("project.json").as_posix()
-    if record.project_path != expected_project:
-        problems.append(finding(ERROR, "PROJECT_PATH_MISMATCH", record.record_id, record.file, "native_project.path",
-                                "Put project.json next to record.json.",
-                                expected=expected_project, actual=record.project_path))
-    license_info = collection.get("license")
-    licensed = (isinstance(license_info, dict) and text_present(license_info.get("spdx"))
-                and text_present(license_info.get("notice_path")))
-    if not licensed and not text_present(collection.get("redistribution")):
-        problems.append(finding(ERROR, "REDISTRIBUTION_REQUIRED", record.record_id, record.file,
-                                "collection.redistribution", "Provide redistribution terms or a license and notice."))
-    return problems
 
 
 def duplicate_projects(records: list[NormalizedRecord], selected: set[str]) -> list[Finding]:
@@ -578,7 +551,7 @@ def same_aperture_conditions(expected: dict, actual: dict) -> bool:
     return True
 
 
-def check_native(record: NormalizedRecord, *, require_aperture_fact: bool = False) -> tuple[dict[str, Any], list[Finding]]:
+def check_native(record: NormalizedRecord, require_aperture_fact: bool = False) -> tuple[dict[str, Any], list[Finding]]:
     from os_optics.local import load_project
     from os_optics.local.json_api import check_project, paraxial_analysis
 
@@ -617,26 +590,6 @@ def check_native(record: NormalizedRecord, *, require_aperture_fact: bool = Fals
     return report, problems
 
 
-def check_layout(root: Path) -> list[Finding]:
-    problems = []
-    for path in sorted(p for name in ("record.json", "project.json") for p in (root / "records").rglob(name)):
-        relative = path.relative_to(root)
-        if len(relative.parts) != 4 or not path.is_file():
-            problems.append(finding(ERROR, "INVALID_RECORD_LAYOUT", None, relative.as_posix(), "",
-                                    "Use records/<collection>/<record>/ for each record and Project."))
-        elif path.name == "project.json" and not path.with_name("record.json").is_file():
-            problems.append(finding(ERROR, "ORPHAN_PROJECT", None, relative.as_posix(), "",
-                                    "Add record.json next to this Project."))
-    return problems
-
-
-def check_record(record: NormalizedRecord, require_aperture_fact: bool) -> tuple[dict[str, Any], list[Finding]]:
-    """The metadata and native checks of one selected record."""
-    problems = intake_metadata(record)
-    report, native = check_native(record, require_aperture_fact=require_aperture_fact)
-    return report, problems + native
-
-
 def _limit_worker_threads() -> None:
     # Each worker process gets one core; keep numerical libraries from oversubscribing it.
     for name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
@@ -659,14 +612,14 @@ def run(root: Path, paths: set[str] | None, *, base: str | None = None, jobs: in
     checked = selected if shard is None else shard_records(selected, *shard)
     findings: list[Finding] = []
     if shard is None or shard[0] == CORPUS_SHARD:
-        findings.extend([*corpus.findings, *check_layout(root)])
+        findings.extend(corpus.findings)
     findings.extend(duplicate_projects(corpus.records, {record.record_id for record in checked}))
     requires = [paths is not None and record.project_path in paths for record in checked]
     if jobs > 1 and len(checked) > 1:
         with ProcessPoolExecutor(max_workers=min(jobs, len(checked)), initializer=_limit_worker_threads) as pool:
-            results = list(pool.map(check_record, checked, requires))
+            results = list(pool.map(check_native, checked, requires))
     else:
-        results = [check_record(record, require) for record, require in zip(checked, requires)]
+        results = [check_native(record, require) for record, require in zip(checked, requires)]
     reports = []
     for report, problems in results:
         reports.append(report)

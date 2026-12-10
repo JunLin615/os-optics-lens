@@ -1,6 +1,6 @@
 # Quickstart: from a design brief to an editable Project
 
-`os-optics-lens` searches an indexed collection of optical prescriptions locally and hands off
+`os-optics-lens` searches optical prescriptions locally and hands off
 the native `os-optics` Project of the record you choose. Every command prints one JSON document
 (`{"ok": true, ...}` or `{"ok": false, "error": {...}}` with a non-zero exit code). Output is
 compact and bounded; ask for details explicitly.
@@ -8,7 +8,7 @@ compact and bounded; ask for details explicitly.
 The index is the wheel's bundled index unless `--index FILE` or `OS_OPTICS_LENS_INDEX` names
 another. `os-optics-lens info` shows which index answers and its `snapshot.id`.
 
-## 1. See what the collection holds: facets
+## 1. Explore optical designs with facets
 
 ```
 os-optics-lens facets
@@ -61,7 +61,7 @@ null, repeat the same request with `--cursor <next_cursor>` for the next page.
 ## 4. Compare a short list
 
 ```
-os-optics-lens compare lenslibrary-528155 yutong-2025-mirrorless-18-p2b \
+os-optics-lens compare lens-7e9f65398c44 lens-6d2d03b5ab3c \
   --fields first_order.effective_focal_length_mm,aperture.entrance_pupil_f_number
 ```
 
@@ -71,22 +71,20 @@ sampled_field_fractions).
 ## 5. Inspect one record
 
 ```
-os-optics-lens inspect yutong-2025-mirrorless-18-p2b
-os-optics-lens inspect yutong-2025-mirrorless-18-p2b --fields performance.mtf_field_minimum
-os-optics-lens inspect yutong-2025-mirrorless-18-p2b --evidence all --max-output-bytes 65536
-os-optics-lens inspect lenslibrary-528155 --prescription summary
-os-optics-lens inspect lenslibrary-528155 --provenance
+os-optics-lens inspect lens-6d2d03b5ab3c
+os-optics-lens inspect lens-6d2d03b5ab3c --fields performance.mtf_field_minimum
+os-optics-lens inspect lens-6d2d03b5ab3c --evidence all --max-output-bytes 65536
+os-optics-lens inspect lens-7e9f65398c44 --prescription summary
 ```
 
 Ordinary inspection shows Project identity, configuration, available fact keys and supporting
-evidence section names. Use `--evidence SECTION` to read an analysis or `--provenance` to read
-the record's direct source, attribution and redistribution terms.
+evidence section names. Use `--evidence SECTION` to read a supporting calculation.
 
 ## 6. Hand off the native Project
 
 ```
-os-optics-lens project yutong-2025-mirrorless-18-p2b
-os-optics-lens project yutong-2025-mirrorless-18-p2b --out work/p2b.project.json
+os-optics-lens project lens-6d2d03b5ab3c
+os-optics-lens project lens-6d2d03b5ab3c --out work/p2b.project.json
 ```
 
 `--out` writes the exact bytes (its `written_sha256` equals the record's `native_project.sha256`)

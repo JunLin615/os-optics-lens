@@ -1,6 +1,6 @@
 # Retrieval: installing, querying and rebuilding the index
 
-`os-optics-lens` is a local retriever with a bundled index. An agent narrows the collection
+`os-optics-lens` is a local retriever with a bundled index. An agent narrows the design space
 with facets, learns which typed quantities it can constrain, runs a specification or
 starting-point search, compares and inspects a short list, and writes the chosen native
 `os-optics` Project to a file. Queries run offline from the installed package. Every command
@@ -15,7 +15,6 @@ prints one bounded JSON document.
 - [Errors](#errors)
 - [Building and validating the index from a checkout](#building-and-validating-the-index-from-a-checkout)
 - [Windows and PowerShell](#windows-and-powershell)
-- [Baseline timings](#baseline-timings)
 
 The same reference ships with the package: `os-optics-lens help quickstart | request | response
 | semantics | errors | facets | fields`.
@@ -26,9 +25,7 @@ The runtime uses only the Python standard library (Python 3.10 or newer). The wh
 retriever, a prebuilt SQLite index and the corpus it was built from (records, native Projects,
 evidence extracts, license notices and acceptance fixtures).
 
-Install the released wheel from PyPI, or build one from a checkout (below). The wheel is large
-because it carries the index and the corpus: at 2,796 records, about 30 MB to download and about
-215 MB in about 5,700 files once installed.
+Install the wheel from PyPI or build one from a checkout.
 
 ```
 pip install os-optics-lens
@@ -54,25 +51,16 @@ the bundled `os_optics_lens/_data/index.sqlite`.
 
 ## Quickstart: from brief to editable Project
 
-The example brief is a full-frame mirrorless camera lens with an 18 mm focal length, f/2 or
-faster, and an image circle covering 36 x 24 mm.
+The example brief is a full-frame mirrorless camera lens with an 18 mm focal length and
+an image circle covering 36 × 24 mm.
 
-**1. Facets: what is in the collection.**
+**1. Facets: what is in the design space.**
 
 ```
 os-optics-lens facets --facet design_type --facet image_format --facet band
 ```
 
-```
-{"ok":true,"snapshot":{"id":"0262201eaf2c8e3c","records":41,"configurations":41},
- "result":{"records":41,"configurations":41,"facets":{
-   "design_type":{"level":"record","values":[["camera_lens",22],["microscope_objective",10],["endoscope_objective",8]],"more":0},
-   "image_format":{"level":"configuration","values":[["full_frame",2]],"more":0},
-   "band":{"level":"configuration","values":[["visible",41]],"more":0}}},
- "bounds":{"max_output_bytes":32768,"output_bytes":...,"truncated":false}}
-```
-
-Counts are distinct records. Filters accept aliases (`--filter image_format=ff`).
+Each facet value counts distinct records. Filters accept aliases (`--filter image_format=ff`).
 
 **2. Fields: what can be constrained.**
 
@@ -107,7 +95,7 @@ os-optics-lens search --mode starting_point --filter design_type=camera_lens \
 **4. Compare** the short list under matching conditions:
 
 ```
-os-optics-lens compare lenslibrary-528155 yutong-2025-mirrorless-18-p2b \
+os-optics-lens compare lens-7e9f65398c44 lens-6d2d03b5ab3c \
   --fields first_order.effective_focal_length_mm,aperture.entrance_pupil_f_number,aperture.paraxial_working_f_number
 ```
 
@@ -116,28 +104,19 @@ qualifiers or sampling grids differ are `comparable: false` with `differs_by`.
 
 **5. Inspect** one candidate. Start with its Project identity, configuration, available fact keys
 and evidence section names. Request the Project facts, prescription or supporting analysis you
-need. Use `--provenance` for the record's direct source, attribution and redistribution terms.
+need.
 
 ```
-os-optics-lens inspect yutong-2025-mirrorless-18-p2b
-os-optics-lens inspect yutong-2025-mirrorless-18-p2b --fields performance.mtf_field_minimum,first_order
-os-optics-lens inspect yutong-2025-mirrorless-18-p2b --evidence field_performance
-os-optics-lens inspect yutong-2025-mirrorless-18-p2b --prescription summary
-os-optics-lens inspect lenslibrary-528155 --provenance
+os-optics-lens inspect lens-6d2d03b5ab3c
+os-optics-lens inspect lens-6d2d03b5ab3c --fields performance.mtf_field_minimum,first_order
+os-optics-lens inspect lens-6d2d03b5ab3c --evidence field_performance
+os-optics-lens inspect lens-6d2d03b5ab3c --prescription summary
 ```
 
 **6. Project hand-off.**
 
 ```
-os-optics-lens project yutong-2025-mirrorless-18-p2b --out work/p2b.project.json
-```
-
-```
-{"ok":true,"snapshot":{...},"result":{"record_id":"yutong-2025-mirrorless-18-p2b","revision":5,
- "sha256":"14090b01fe27afcd61f8a3e111b4e8a9bdf5e726237a2f822a07a88d1176cbe2","size_bytes":75650,
- "native_configuration_ids":[],"configurations":[...],"engine_version":"0.14.0",
- "next":"...","path":"/abs/path/work/p2b.project.json",
- "written_sha256":"14090b01fe27afcd61f8a3e111b4e8a9bdf5e726237a2f822a07a88d1176cbe2"},"bounds":{...}}
+os-optics-lens project lens-6d2d03b5ab3c --out work/camera.project.json
 ```
 
 The file holds the exact Project bytes; `written_sha256` equals the record's
@@ -158,7 +137,6 @@ os-optics-lens search  [REQUEST_JSON | - | --request FILE | --fixture FILE] [--e
 os-optics-lens compare REF REF ... [--fields K1,K2]          REF = record_id[@configuration_id]
 os-optics-lens inspect RECORD_ID [--revision N] [--configuration ID] [--fields K1,K2]
                        [--sections S1,S2] [--evidence S|PATH#S|all] [--prescription summary|full]
-                       [--provenance]
 os-optics-lens project RECORD_ID [--revision N] [--out FILE [--force] | --stdout]
 os-optics-lens index build    [--corpus DIR] [--out FILE] [--allow-unresolved-evidence]
 os-optics-lens index validate [--corpus DIR] [--allow-unresolved-evidence]
@@ -226,14 +204,14 @@ is `INVALID_REQUEST` with the pointer of the repeated member (it never silently 
 | member | meaning |
 |---|---|
 | `mode` | required: `specification` (hard constraints decide the outcome) or `starting_point` (targets rank near matches) |
-| `filters` | discovery narrowing: `facets` (OR within, AND across; aliases), `ranges` (`min` and/or `max` over a numeric fact; a record without the fact is excluded), `spectral_span` (sampling span overlaps; discovery only), `record_ids`, `collections` (both non-empty lists of strings when present; omit them for no restriction) |
+| `filters` | discovery narrowing: `facets` (OR within, AND across; aliases), `ranges` (`min` and/or `max` over a numeric fact; a record without the fact is excluded), `spectral_span` (sampling span overlaps; discovery only), `record_ids` (a nonempty list of current IDs when present) |
 | `constraints` | hard constraints; required (non-empty) in specification mode |
 | `targets` | starting_point only: `{id?, fact, target, op?: "near", tolerance? \| relative_tolerance?, conditions?, select?, path?, required_sampled_field_fractions?, weight?: 1}`; the scale (`tolerance`, else `relative_tolerance * \|target\|`, else `\|target\|`) must be a normal positive number, and a normalized deviation or weighted score that is not finite is `INVALID_REQUEST` |
 | `preferences` | list, applied in order: `{fact, direction: ascending\|descending, conditions?, select?, path?, required_sampled_field_fractions?}` or the fixture's cost form |
 | `include` | outcomes listed: default `MATCH`, `UNCONFIRMED` (specification), all three (starting_point) |
 | `hard_shortfall` | starting_point: `exclude` (default) drops configurations with a hard DOES_NOT_MATCH; `allow` keeps and ranks them |
 | `evaluation_scope` | only `one_nominal_configuration` (default) |
-| `fields` | summary facts per candidate (at most 12; default EFL, system aperture, field, image circle, total track, sampling span plus every fact the query names) |
+| `fields` | up to 12 summary facts per candidate. By default, show the optical facts used by the constraints, targets, preferences and range or spectral-span filters. If discovery names no quantity, show at most two available optical descriptors. Explicit `fields` selects the summary keys |
 | `detail` | `compact` (default) or `full` (per-constraint fact, conditions, source and resolution status) |
 | `limit` | candidates per page, 1..50 (default 10) |
 | `cursor` | `page.next_cursor` of the previous page |
@@ -321,9 +299,9 @@ echoes the decoded `options.cursor_offset`. It is bounded like the search: by
 `--max-output-bytes`, else the request's `max_output_bytes` (single or batch), else 32768; an
 explanation that does not fit is `OUTPUT_LIMIT_EXCEEDED` (`details.required_bytes`). `--fixture FILE` runs an
 acceptance fixture as `{mode: specification, filters: {record_ids: [record.id]}, constraints,
-preferences: [ranking_preference], evaluation_scope, detail: full}`. The Yutong fixture's sensor
-constraint checks geometric coverage. The native P2b Project uses a continuous receiver, so a
-separate constraint for the competition brief's pixel pitch is `UNCONFIRMED`.
+preferences: [ranking_preference], evaluation_scope, detail: full}`. The camera fixture's sensor
+constraint checks geometric coverage. The native 18 mm Project uses a continuous receiver, so a
+separate constraint for the requested pixel pitch is `UNCONFIRMED`.
 
 Image-format, total-track and vertex-to-sensor facts come only from the configuration's image
 receiver: the single observation on the lens axis behind the last optical surface, in the
@@ -375,8 +353,9 @@ os-optics-lens search --request brief.json --limit 15 --cursor eyJvIjoxNSwicSI6I
 In a batch, put each sub-query's cursor into that sub-query. A cursor binds to the reader's query
 code and vocabulary, to the index snapshot and to the query's mode, filters, constraints, targets, preferences, include,
 hard_shortfall and evaluation scope. `limit`, `fields` and `detail` may change between pages.
-For the same snapshot and query, the pages are identical, and concatenating them gives the
-full ordered list. After an upgrade that changes the query code or the vocabulary, an older cursor
+Following the cursors returns the same ordered list of candidates across page sizes. Optional
+structure counts depend on which equal titles share the returned page and its available bytes.
+After an upgrade that changes the query code or the vocabulary, an older cursor
 is `CURSOR_SEMANTICS_MISMATCH` (a version 1 cursor is `CURSOR_INVALID`): restart the search without
 a cursor. See [Reader compatibility](INDEX_SCHEMA.md#reader-compatibility).
 
@@ -400,25 +379,12 @@ a cursor. See [Reader compatibility](INDEX_SCHEMA.md#reader-compatibility).
 
 ### Search result (single query, compact)
 
-```json
-{"mode": "specification",
- "total": {"evaluated": 22, "MATCH": 1, "UNCONFIRMED": 0, "DOES_NOT_MATCH": 21, "listed": 1,
-           "excluded": {"filters": 19, "missing_fact": 0, "out_of_range": 0, "hard_shortfall": 0, "outcome": 21}},
- "candidates": [
-  {"record_id": "yutong-2025-mirrorless-18-p2b", "revision": 5,
-   "title": "18 mm f/2 full-frame mirrorless P2b", "collection": "yutong-cup",
-   "family": "yutong-2025-mirrorless-18", "configuration_id": null, "outcome": "MATCH",
-   "counts": {"MATCH": 2, "UNCONFIRMED": 0, "DOES_NOT_MATCH": 0},
-   "constraints": {"c0": {"outcome": "MATCH", "unpinned": {"_text": "Primary wavelength 587.0 nm (vacuum)."}},
-                   "c1": "MATCH"},
-   "shortfalls": [], "unknowns": [],
-   "facts": {"first_order.effective_focal_length_mm": {"value": 18.726068736671145, "unit": "mm", "basis": "ENGINE_COMPUTED"},
-             "image_format.image_circle_diameter_mm": {"value": 43.27, "unit": "mm", "basis": null},
-             "spectrum.sampling_span_nm": {"value": [486, 656], "unit": "nm", "basis": "OTHER", "eligible_for": "DISCOVERY_ONLY"}},
-   "rank": {"position": 1, "key": ["MATCH", "yutong-2025-mirrorless-18-p2b", 0],
-            "explanation": "MATCH: 2 of 2 constraints match, 0 unconfirmed, 0 do not match."}}],
- "page": {"limit": 10, "offset": 0, "returned": 1, "next_cursor": null}}
-```
+A candidate identifies its record, revision and configuration. The `constraints` map gives
+each requested outcome. For a patent, paper or textbook, `original_reference` gives the citation as
+`{type, reference, locator?}`. The locator identifies the relevant part of the publication, such as a table or page. A self-built design omits the citation in routine output. A candidate compacted to
+meet the byte budget may omit it as well. The citation
+never affects matching or rank. `facts` gives the relevant optical values, `rank` its position,
+and `shortfalls` and `unknowns` identify the requirements that remain unmet or unconfirmed.
 
 **`total`** counts records:
 
@@ -430,6 +396,11 @@ a cursor. See [Reader compatibility](INDEX_SCHEMA.md#reader-compatibility).
 
 **Candidate members:**
 
+- **`structure`** can distinguish candidates with identical titles on the returned page. It uses
+  the record's declared `powered_element_count` or `powered_group_count` only when at least two
+  known values differ for that count. Missing counts stay absent. Explicit `fields` suppresses
+  this addition. These record-level counts are independent of configuration matching and ranking.
+  If a group's details exceed the remaining response budget, that group omits them.
 - **`constraints`** in compact detail:
   - `"MATCH"`: the constraint pinned every structured condition of the matched fact, and the
     fact has no prose conditions.
@@ -486,7 +457,7 @@ a cursor. See [Reader compatibility](INDEX_SCHEMA.md#reader-compatibility).
 | `fields` | `{records, fields: {key: {records, unit, value_type, bases, condition_variants, conditions_keys, min, max, stop_dependent}}, returned, more}` |
 | `fields --fact` | the key's summary plus `value_paths`, `applicable_ops`, `eligible_for`, `constraint_form`, `variants` (at most 10, `more_variants`), `example_constraint` or `example_filter` |
 | `compare` | `{candidates: [{ref, record_id, revision, configuration_id, title}], rows: [{fact, values: [cell \| null], comparable, differs_by?, missing?, notes?}]}`; `differs_by` may name `sampled_field_fractions`, and then each cell shows its grid (`null` without one); refs must name distinct configurations (`ID` and `ID@<its default configuration>` are the same), and an empty id after `@` is `INVALID_REQUEST` |
-| `inspect` | Identity, `collection {collection_id}`, `design`, `native_project`, `configuration`, `configurations`, `facets`, `fact_keys`, supporting `evidence {refs, sections, files}` and `next`. Request Project details with `--fields`, `--sections` or `--prescription`. `--evidence` adds `evidence_sections {path: {sha256, sections}}`. `--provenance` adds `provenance` with the direct source, attribution and license terms. |
+| `inspect` | Identity, optional `original_reference`, `design`, `native_project`, `configuration`, `configurations`, `facets`, `fact_keys`, supporting `evidence {refs, sections, files}` and `next`. Request Project details with `--fields`, `--sections` or `--prescription`. `--evidence` adds `evidence_sections {path: {sha256, sections}}`. |
 | `project` | `{record_id, revision, sha256, size_bytes, native_configuration_ids, configurations, engine_version, next}`. `--out` adds `path` (absolute) and `written_sha256`. The CLI checks the stored bytes against `sha256` before writing. It writes a temporary file and replaces the target only after the file hashes correctly. An unwritable path returns `INVALID_REQUEST`. `--max-output-bytes` is validated before any write and is rejected with `--stdout`. |
 | `index build` / `validate` | `{out, snapshot_id, records, configurations, facts, warnings, findings, findings_omitted, use}`; `out` and `use` are null for validate |
 | `index dump` | `{index_schema_version, tables: {name: {columns, rows}}}`; not budgeted |
@@ -522,7 +493,7 @@ flexible targets, shortfalls and unknowns apart.
 | `CONDITIONS_DIFFER` | no entry has the requested conditions. `details` shows `expected` vs `actual` for the nearest entry, or `present: false` for a member it does not state (spectrum members as `spectrum.<member>`) |
 | `AMBIGUOUS_FACTS` | several entries match. Pin more conditions or use `select` |
 | `DISCOVERY_ONLY` | the requested fact is discovery-only by definition (`spectrum.sampling_span_nm`), whether or not the configuration has it, or a present object along or under the compared path is marked `eligible_for: DISCOVERY_ONLY` |
-| `COMPARISON_ONLY` | the request explicitly names a [historical source comparison](#provenance-checks) |
+| `COMPARISON_ONLY` | the request explicitly names an intake comparison outside the set of Project facts |
 | `COVERAGE_UNCONFIRMED` | `spectrum.continuous_coverage_nm` is not CONFIRMED or SOURCE_STATED |
 | `SAMPLING_DIFFERS` | `required_sampled_field_fractions` differs from the fact's `sampled_field_fractions`, or the fact states none |
 | `SAMPLING_UNSPECIFIED` | eligible values for an unpinned target or preference have different grids |
@@ -593,19 +564,6 @@ the same eligibility check.
   sampled wavelengths `[532, 1064]`, says nothing about the gap between them and is UNCONFIRMED
   `VALUE_TYPE`.
 
-### Provenance checks
-
-`inspect ID --provenance` returns the direct source in `result.provenance`. Depending on the
-record, this includes the source name, input identifier, pinned source revision, source links,
-contributor, attribution and license terms. Use `inspect ID --evidence SECTION` to read the
-supporting calculations and analyses for the Project.
-
-Historical comparisons such as `first_order.engine_check`, `field.prescription_dump_check` and
-`materials.catalog_comparisons` remain contribution review data. A constraint explicitly naming
-one returns `UNCONFIRMED` with `COMPARISON_ONLY`. A target, preference, range or field naming one
-returns `UNKNOWN_FIELD` with `details.provenance_check`. Whole-section requests use the projected
-Project facts. See the [historical check fields](RECORD_FORMAT.md#provenance-checks).
-
 ### Aperture conventions
 
 Use the Project fact for the aperture convention in your brief.
@@ -658,7 +616,7 @@ bounds, spectrum, image plane, orientation and so on.
   `sampling_wavelengths_nm` is `INVALID_REQUEST`.
 - The same presence rule applies to `select`, target and preference `conditions`, and the cost
   pins of the fixture preference form.
-- The reference evaluator in `tests/test_yutong_acceptance.py` treats an absent condition like
+- The independent acceptance evaluator treats an absent condition like
   `null` and compares only a spectrum's wavelengths and weights. The retriever is deliberately
   stricter in both cases; the reference file is kept unchanged.
 - Keys it does not pin are reported as `unpinned` on a MATCH, including the unrequested members
@@ -694,8 +652,8 @@ A fact's `source {path, sha256, section}` resolves when the index holds that fil
 SHA-256 over LF bytes and `sections[section]` exists. Resolution reads only the index and never
 the file system, so an installed package answers the same as a checkout. The files follow one
 [evidence extract contract](RECORD_FORMAT.md#evidence-extracts): only members of `sections` are
-addressable, and a record's `collection.evidence_extract` must carry that record's `record_id`.
-In an index built with `--allow-unresolved-evidence`, a rejected `collection.evidence_extract`
+addressable, and a record's `evidence_extract` must carry that record's `record_id`.
+In an index built with `--allow-unresolved-evidence`, a rejected `evidence_extract`
 contributes no file or section to `inspect`, even if another record's reference stored the file.
 
 Every use of evidence **verifies the bytes**: the stored content is hashed again and must match
@@ -716,7 +674,7 @@ in its view names it.
 
 - A pair referenced only by configurations outside the scope does not apply.
 - The other sections of the files that the scope references, and of the record-level
-  `collection.evidence_extract` unless only outside configurations reference that file, apply. A
+  `evidence_extract` unless only outside configurations reference that file, apply. A
   record with only an `evidence_extract` therefore resolves its sections.
 - The default output lists `evidence.refs`, `evidence.sections {path: [names]}` and
   `evidence.files {path: {configurations, status?}}` (the configurations referencing each file;
@@ -759,7 +717,7 @@ A failure prints `{"ok": false, "error": {"code", "message", "hint", "details"}}
 | `UNKNOWN_FACET` | 2 | no such facet |
 | `UNKNOWN_FACET_VALUE` | 2 | a value that is neither a vocabulary term nor in the index (close values suggested) |
 | `AMBIGUOUS_TERM` | 2 | an alias with several meanings (`details.candidates`) |
-| `UNKNOWN_FIELD` | 2 | a fact key not in the index, used in ranges, targets, preferences, `fields --fact` or compare/inspect fields (`did_you_mean`), or a provenance check name (`provenance_check`) |
+| `UNKNOWN_FIELD` | 2 | a fact key not in the index, used in ranges, targets, preferences, `fields --fact` or compare/inspect fields (`did_you_mean`) |
 | `UNSUPPORTED_OPERATOR` | 2 | unknown `op` (`supported` lists the operators) |
 | `CURSOR_INVALID` | 2 | not a cursor, or a version 1 cursor (restart without it) |
 | `CURSOR_MISMATCH` | 2 | cursor of another query |
@@ -805,17 +763,7 @@ os-optics-lens index dump --index build/os-optics-lens-index.sqlite > dump.json
   `snapshot_id` and dump hold the same content, across platforms and Python versions.
 - A reader opens only an index built by the same vocabulary and index-producing code
   ([Reader compatibility](INDEX_SCHEMA.md#reader-compatibility)); rebuild after upgrading.
-- Before merging an intake batch whose records live on other branches, verify the combined corpus
-  through the CLI:
 
-  ```
-  python scripts/verify_combined_intake.py --repo <clone> --phone-modules <ref> --phone-telephoto <ref>
-  ```
-
-  It assembles this tree's records with the two phone collections taken byte-exactly from the refs,
-  runs a strict validate and build, checks the `module_role` facet counts and role searches,
-  evidence inspection of every phone record and the Yutong fixture, and prints a JSON report with
-  the exact commits (exit 1 on a failed check).
 - An installed wheel can rebuild its own index from the bundled corpus and gets the same
   snapshot id:
   `os-optics-lens index build --corpus <site-packages>/os_optics_lens/_data/corpus --out rebuilt.sqlite`.
@@ -836,27 +784,3 @@ os-optics-lens index dump --index build/os-optics-lens-index.sqlite > dump.json
 - **Rebuilding.** `index build` cannot replace an index file another process still has open.
   The result is `INDEX_IN_USE` and the old file is kept. Close the reader or choose another
   `--out`.
-
-## Baseline timings
-
-Measured on 2026-11-26 on the development machine (Windows 10, CPython 3.13.5, SQLite 3.45.3) with
-the 41-record corpus (41 configurations, 1103 facts, index 2.1 MB, snapshot `0262201eaf2c8e3c`).
-Library figures are the median of repeated in-process calls on a freshly opened index; command
-figures are the median wall time of a whole `os-optics-lens` process, most of which is interpreter
-start-up and module import.
-
-| Operation | In-process | Whole command |
-|---|---|---|
-| `index build` (41 records) | 0.20 s | 0.42 s |
-| `facets` | 3 ms | 0.18-0.25 s |
-| `fields` | 12 ms | 0.25 s |
-| `search --fixture` (specification, 16 constraints, `detail: full`, 11 KB out) | 4 ms | 0.19-0.25 s |
-| starting-point search over all records (EFL target, image-circle constraint, 15 KB out) | 12 ms | 0.26 s |
-| batch of 4 queries over all records (64 KB budget) | 25 ms | - |
-| `inspect` (P2b) | 3 ms | 0.19-0.25 s |
-| `compare` (3 records) | 2 ms | - |
-| `project --out` | - | 0.25 s |
-
-The ranges in the last column are an installed wheel with cached bytecode (lower) and a source
-checkout run with `PYTHONDONTWRITEBYTECODE=1` (upper). Search time grows linearly with the number
-of configurations that pass the discovery filters; narrow with `filters` first on a large corpus.

@@ -10,6 +10,10 @@ from os_optics_lens.errors import LensError
 from scripts.update_readme_counts import update_readme
 
 
+ZOOM_ID = "lens-ab0000000001"
+PRIME_ID = "lens-ab0000000002"
+
+
 class ReadmeCountsTest(unittest.TestCase):
     def test_refresh_after_corpus_change(self):
         with TemporaryDirectory() as scratch:
@@ -29,18 +33,18 @@ class ReadmeCountsTest(unittest.TestCase):
                 shared["conjugate"] = record["design"].pop("conjugate")
                 record["configurations"] = [{**configuration, **shared} for configuration in configurations]
 
-            corpus.add("zoom", project=minimal_project(configurations), mutate=add_configurations)
+            corpus.add(ZOOM_ID, project=minimal_project(configurations), mutate=add_configurations)
             self.assertEqual(update_readme(root), "1 searchable record · 2 configurations")
             self.assertEqual(readme.read_bytes(), before + "**1 searchable record · 2 configurations**".encode() + after)
 
-            corpus.add("prime")
+            corpus.add(PRIME_ID)
             self.assertEqual(update_readme(root), "2 searchable records · 3 configurations")
             expected = before + "**2 searchable records · 3 configurations**".encode() + after
             self.assertEqual(readme.read_bytes(), expected)
             update_readme(root)
             self.assertEqual(readme.read_bytes(), expected)
 
-            (corpus.record_dir("synth", "prime") / "project.json").write_bytes(b"invalid JSON")
+            (corpus.record_dir(PRIME_ID) / "project.json").write_bytes(b"invalid JSON")
             with self.assertRaises(LensError):
                 update_readme(root)
             self.assertEqual(readme.read_bytes(), expected)

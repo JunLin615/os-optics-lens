@@ -34,7 +34,7 @@ verify.
 | `CONDITIONS_DIFFER` | no entry has the requested conditions (`details` shows `expected` vs `actual`, or `present: false` for a member the fact does not state) | relax or change `conditions`, or inspect the record |
 | `AMBIGUOUS_FACTS` | more than one entry matches the conditions | pin more conditions or use `select` |
 | `DISCOVERY_ONLY` | the fact is a discovery label (`spectrum.sampling_span_nm`, whether or not the record has it, or a present object marked `eligible_for: DISCOVERY_ONLY`) | constrain a confirmed fact instead |
-| `COMPARISON_ONLY` | the request explicitly names a historical source comparison such as `property_list_comparison` or `engine_check` | constrain a Project fact |
+| `COMPARISON_ONLY` | the request explicitly names a comparison field rather than an optical value | constrain a Project fact |
 | `COVERAGE_UNCONFIRMED` | continuous spectral coverage is not established | treat coverage as open |
 | `SAMPLING_DIFFERS` | the sampled field fractions differ from `required_sampled_field_fractions` (or the fact states none) | inspect the samples |
 | `SAMPLING_UNSPECIFIED` | eligible values for an unpinned target or preference have different grids | pin `required_sampled_field_fractions` or narrow the search |
@@ -81,15 +81,13 @@ apertures. They can match through a limiting lens rim. An explicit
   weights with `proportional_weights` (same ordered wavelengths, weights compared by ratio).
   `covers_interval` on a list of samples is UNCONFIRMED `VALUE_TYPE`: it needs an interval object.
 
-## Project facts and provenance
+## Project facts
 
 Search uses optical values declared in or derived from the native Project and analysis results
-that apply to that Project. A constraint that explicitly names a historical source comparison
-such as `engine_check` or `field.prescription_dump_check` is `UNCONFIRMED` with `COMPARISON_ONLY`.
+that apply to that Project. A constraint that explicitly names a comparison field is `UNCONFIRMED` with `COMPARISON_ONLY`.
 A target, preference, range or field naming one returns `UNKNOWN_FIELD`. Whole-section requests
 use the projected Project facts.
 
-Use `inspect ID --provenance` to read the direct source, attribution and redistribution terms.
 Use `inspect ID --evidence SECTION` to read a supporting calculation or analysis for the Project.
 
 ## Aperture conventions
@@ -149,7 +147,7 @@ system. An index built with `--allow-unresolved-evidence` keeps unresolvable ref
 unresolved, which leaves the constraints that need them UNCONFIRMED. Evidence files are JSON
 objects with `schema: "opensci.lens.evidence_extract"` and a `sections` object; only members of
 `sections` can be referenced or inspected (other top-level members are metadata). The file named
-by a record's `collection.evidence_extract` must carry that record's id as `record_id`, else the
+by a record's `evidence_extract` must carry that record's id as `record_id`, else the
 build fails (`EVIDENCE_MALFORMED`); under `--allow-unresolved-evidence` that reference stays
 unresolved and `inspect` shows nothing through it.
 
@@ -161,7 +159,7 @@ UNCONFIRMED (`EVIDENCE_UNRESOLVED`), `inspect` marks the file in `evidence.files
 `inspect` scopes evidence to configurations. The scope is the `--configuration` named, else every
 configuration of the record. A (file, section) pair referenced only by configurations outside the
 scope does not apply; the other sections of the files the scope references, and of the record's
-`collection.evidence_extract` unless only outside configurations reference that file, do.
+`evidence_extract` unless only outside configurations reference that file, do.
 `--evidence NAME` needs exactly one applicable file with that section; several are
 `EVIDENCE_AMBIGUOUS` (choose `path#section` or `--configuration`). `--evidence all` returns every
 applicable section, keyed by file path.

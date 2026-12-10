@@ -1,0 +1,258 @@
+{
+ "schema": "opensci.lens.record",
+ "record_schema_version": "1.0",
+ "record_id": "lens-b5b531d198a7",
+ "record_revision": 1,
+ "title": "Tessar 52.03 mm f/3.5",
+ "design": {
+  "lens_type": "camera_tessar",
+  "design_family_id": "fam-3b1fc84e19ad",
+  "design_scope": "COMPLETE_SYSTEM",
+  "aperture_validity": {
+   "state": "STOP_BLOCKING",
+   "stop_blocks_light": true,
+   "basis": "the aperture stop's plate extends beyond its opening",
+   "eligible_for_stop_dependent_evaluation": true,
+   "satisfies_stop_dependent_constraints": false,
+   "satisfaction_basis": "Stop-dependent matching requires a field point or pupil sample."
+  },
+  "structure_tags": [
+   "fixed_focal_length",
+   "tessar"
+  ],
+  "application_tags": [
+   "photography"
+  ],
+  "conjugate": "INFINITE_TO_FINITE",
+  "configuration_count": 1
+ },
+ "native_project": {
+  "path": "records/b5/lens-b5b531d198a7/project.json",
+  "sha256": "bc7650866d43fc17dd58313f0d13eef8cb345563351bb94cd2573cbec1041ebc",
+  "engine_version": "0.14.0",
+  "catalog_version": null,
+  "model_id": "LENS",
+  "opening_outcome": "ACCEPTED",
+  "optical_validation": "PARAXIAL_MATCH"
+ },
+ "spectrum": {
+  "sampling_wavelengths_nm": [
+   486.26647615134164,
+   587.7220645720764,
+   656.4511870828724
+  ],
+  "sampling_wavelengths_basis": "SOURCE_STATED air wavelengths at 20 C and 101325 Pa, converted once to vacuum with the engine's own air model (6432.8 / 2949810 / 25540, material_physics.air_index_exact)",
+  "sampling_wavelengths_air_nm": [
+   486.133,
+   587.562,
+   656.273
+  ],
+  "wavelength_precision": "full precision as used by the Project and its material models; a reviewer may pass these values to the engine unchanged. Rounded values in this document or in prose are for display only",
+  "primary_wavelength_nm": 587.7220645720764,
+  "sampling_span_nm": {
+   "min_nm": 486.26647615134164,
+   "max_nm": 656.4511870828724,
+   "eligible_for": "DISCOVERY_ONLY",
+   "basis": "SPAN_OF_STATED_SAMPLING_WAVELENGTHS",
+   "note": "the span of the stated sampling wavelengths; the source states no separate operating range"
+  },
+  "continuous_coverage_nm": {
+   "min_nm": null,
+   "max_nm": null,
+   "state": "UNCONFIRMED",
+   "note": "a set of enabled wavelengths is sampling evidence; nothing in the source establishes continuous coverage between them, so no range is claimed"
+  },
+  "band_facets": [
+   "visible"
+  ]
+ },
+ "first_order": {
+  "effective_focal_length_mm": {
+   "value": 52.03203057167908,
+   "basis": "ENGINE_COMPUTED",
+   "definition": "Paraxial effective focal length of the native Project.",
+   "conditions": {
+    "wavelength_nm": 587.7220645720764
+   }
+  },
+  "back_focal_length_mm": {
+   "value": 42.613222840884575,
+   "basis": "ENGINE_COMPUTED",
+   "definition": "Distance from the last optical surface vertex to the paraxial rear focal point.",
+   "conditions": {
+    "wavelength_nm": 587.7220645720764
+   }
+  },
+  "total_track_mm": {
+   "value": 66.651,
+   "basis": "SOURCE_STATED",
+   "definition": "first surface vertex to the image plane along the axis"
+  },
+  "engine_check": {
+   "engine_version": "0.14.0",
+   "method": "thick-lens paraxial ABCD through the committed Project's COMPOUND unit",
+   "wavelength_nm": 587.7220645720764,
+   "effective_focal_length_mm": 52.03203057167908,
+   "back_focal_length_mm": 42.613222840884575,
+   "basis": "ENGINE_COMPUTED"
+  }
+ },
+ "aperture": {
+  "f_number": {
+   "value": 3.5,
+   "definition": "Nominal image-space f-number.",
+   "basis": "SOURCE_STATED",
+   "system_aperture": true
+  },
+  "image_space_f_number": {
+   "value": 3.5,
+   "basis": "SOURCE_STATED",
+   "system_aperture": false
+  },
+  "paraxial_working_f_number_from_dump": {
+   "value": 3.5,
+   "basis": "SOURCE_STATED",
+   "system_aperture": false
+  },
+  "working_f_number": {
+   "value": 3.510444,
+   "basis": "SOURCE_STATED",
+   "system_aperture": false
+  },
+  "entrance_pupil_f_number": {
+   "value": 3.3964685852126926,
+   "basis": "PROJECT_DERIVED",
+   "conditions": {
+    "method": "axial_paraxial_clear_apertures",
+    "convention": "efl_over_admitted_entrance_pupil_diameter",
+    "conjugate": "infinite_to_finite",
+    "field": "on_axis",
+    "wavelength_nm": 587.722065
+   },
+   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
+  }
+ },
+ "field": {
+  "kind": "ANGULAR",
+  "definition": "field angle; the full field is twice the largest stated half field",
+  "full_field_deg": 45.2,
+  "half_field_deg": 22.6,
+  "field_points_deg": [
+   0.0,
+   11.3,
+   22.6
+  ],
+  "basis": "SOURCE_STATED"
+ },
+ "materials": {
+  "model_glasses": [],
+  "named_glasses": [
+   {
+    "name": "F5",
+    "basis": "3-term Sellmeier with fixed poles [0.0035, 0.0125, 90.0] um^2, solved to the tabulated indices at [486.266476, 587.722065, 656.451187] nm (max residual 2.89e-15)",
+    "samples_vacuum_nm": [
+     486.26648,
+     587.72206,
+     656.45119
+    ],
+    "indices_absolute": [
+     1.615055581,
+     1.603857064,
+     1.599179355
+    ],
+    "kind": "SELLMEIER",
+    "b": [
+     -0.6729106894078394,
+     2.1695454970363373,
+     -0.29880145783114814
+    ],
+    "c_um2": [
+     0.0035,
+     0.0125,
+     90.0
+    ],
+    "min_nm": 486.26647615134164,
+    "max_nm": 656.4511870828724
+   },
+   {
+    "name": "LAFN21",
+    "basis": "3-term Sellmeier with fixed poles [0.0035, 0.0125, 90.0] um^2, solved to the tabulated indices at [486.266476, 587.722065, 656.451187] nm (max residual 2.44e-15)",
+    "samples_vacuum_nm": [
+     486.26648,
+     587.72206,
+     656.45119
+    ],
+    "indices_absolute": [
+     1.80041404,
+     1.788796112,
+     1.783797709
+    ],
+    "kind": "SELLMEIER",
+    "b": [
+     -0.1512603001841278,
+     2.2703553334951154,
+     0.7786323712832167
+    ],
+    "c_um2": [
+     0.0035,
+     0.0125,
+     90.0
+    ],
+    "min_nm": 486.26647615134164,
+    "max_nm": 656.4511870828724
+   },
+   {
+    "name": "SF15",
+    "basis": "3-term Sellmeier with fixed poles [0.0035, 0.0125, 90.0] um^2, solved to the tabulated indices at [486.266476, 587.722065, 656.451187] nm (max residual 5.55e-15)",
+    "samples_vacuum_nm": [
+     486.26648,
+     587.72206,
+     656.45119
+    ],
+    "indices_absolute": [
+     1.715931179,
+     1.699414169,
+     1.692674043
+    ],
+    "kind": "SELLMEIER",
+    "b": [
+     -1.9508049610366545,
+     3.7128212216251906,
+     -1.7018074987233034
+    ],
+    "c_um2": [
+     0.0035,
+     0.0125,
+     90.0
+    ],
+    "min_nm": 486.26647615134164,
+    "max_nm": 656.4511870828724
+   }
+  ],
+  "policy": "Every glass is defined from the source's own per-surface index table in the nominal prescription: a 3-term Sellmeier with fixed poles solved to those samples, or a constant index when the source states one wavelength. Published catalog glasses are compared, never substituted."
+ },
+ "approximations": [
+  {
+   "code": "STOP_PLATE_OUTER_RADIUS",
+   "detail": "the source gives no stop-plate outer radius; the plate reaches the largest clear semi-diameter beside the stop"
+  },
+  {
+   "code": "NO_MECHANICAL_EDGE_DATA",
+   "detail": "the source gives clear semi-diameters only, so each surface is edged at its own clear semi-diameter"
+  },
+  {
+   "code": "SURFACE_FIGURE_NOMINAL",
+   "detail": "nominal prescription surfaces; no figure, centring or surface-roughness error is modelled"
+  }
+ ],
+ "unsupported_constructs": [],
+ "validation": {
+  "project_check": "ACCEPTED",
+  "optical_solids": "VALID",
+  "paraxial": "MATCHED",
+  "field": "NOT_CHECKED",
+  "notes": []
+ },
+ "record_hash": "5ef2c6a3c0c67a992f5117ca3a66b5005b7f91b1db861c5ea9d4f0ce2dff2dd3",
+ "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(..., sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline. Recompute it from the committed record.json after parsing the JSON, not from the file's bytes."
+}

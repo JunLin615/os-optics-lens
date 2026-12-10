@@ -1,17 +1,4 @@
-"""Check the telescope and observation batch against the record contract.
-
-The checks fall into three groups:
-
-* the batch manifest and the record directories agree, one outcome per candidate;
-* every record is internally consistent: hashes, value bases, spectrum, field, aperture, the four
-  validation outcomes and the arithmetic behind the paraxial comparison;
-* the committed Project matches what the record says about it: one clear diameter per element, a
-  closed body with positive edge thickness, and — where the engine is installed — the same opening,
-  solid and paraxial results.
-
-The engine checks are skipped when no ``os-optics`` executable is available, so the file runs in a
-bare checkout and verifies the optics where the engine is present.
-"""
+"""Verify the spectra, aperture, geometry, family membership and native evaluation of observation optics."""
 
 import hashlib
 import json
@@ -21,12 +8,10 @@ import shutil
 import subprocess
 import unittest
 from pathlib import Path
+from corpus_samples import record_dir, samples
 
 ROOT = Path(__file__).resolve().parents[1]
-COLLECTION = ROOT / "records/telescope-observation"
-MANIFEST = json.loads((COLLECTION / "batch-telescope-observation-1.json").read_text(encoding="utf-8"))
-RECORD_DIRS = sorted(p for p in COLLECTION.iterdir() if (p / "record.json").is_file())
-RECORDS = {p.name: json.loads((p / "record.json").read_text(encoding="utf-8")) for p in RECORD_DIRS}
+RECORDS = {folder.name: record for folder, record in samples(38)}
 
 BASES = {"SOURCE_STATED", "DERIVED", "ENGINE_COMPUTED", "PROJECT_DERIVED"}
 OUTCOMES = {"ACCEPTED", "DEFERRED", "CONVERSION_FAILED"}
@@ -77,43 +62,6 @@ def run_engine(*args):
     return json.loads(result.stdout)
 
 
-class ManifestTest(unittest.TestCase):
-    def test_one_row_per_candidate_and_counts_agree(self):
-        rows = MANIFEST["outcomes"]
-        self.assertEqual(MANIFEST["input_inventory"]["count"], len(rows))
-        counts = MANIFEST["counts"]
-        self.assertEqual(counts["inputs"], len(rows))
-        self.assertEqual(counts["accepted"], sum(1 for r in rows if r["outcome"] == "ACCEPTED"))
-        self.assertEqual(counts["deferred"], sum(1 for r in rows if r["outcome"] == "DEFERRED"))
-        self.assertEqual(counts["conversion_failed"],
-                         sum(1 for r in rows if r["outcome"] == "CONVERSION_FAILED"))
-        self.assertEqual(counts["accepted"], len(MANIFEST["accepted_record_ids"]))
-
-    def test_manifest_and_record_directories_are_the_same_set(self):
-        self.assertEqual(sorted(MANIFEST["accepted_record_ids"]), [p.name for p in RECORD_DIRS])
-
-    def test_every_row_has_one_outcome_and_a_reason_when_not_accepted(self):
-        for row in MANIFEST["outcomes"]:
-            self.assertIn(row["outcome"], OUTCOMES, row["source_input"])
-            self.assertTrue(row["source_input"])
-            if row["outcome"] == "ACCEPTED":
-                self.assertIn(row["record_id"], MANIFEST["accepted_record_ids"])
-                self.assertEqual(row["record_revision"], 1)
-                self.assertRegex(row["source_input_sha256"] or "", r"^[0-9a-f]{64}$")
-            else:
-                self.assertIsNone(row["record_id"])
-                self.assertTrue(row["reason_code"], row["source_input"])
-                self.assertTrue(row["reason"], row["source_input"])
-
-    def test_accepted_row_source_input_matches_its_record(self):
-        for row in MANIFEST["outcomes"]:
-            if row["outcome"] != "ACCEPTED":
-                continue
-            record = RECORDS[row["record_id"]]
-            self.assertEqual(row["source_input"], record["collection"]["source_input"])
-            self.assertEqual(row["record_revision"], record["record_revision"])
-
-
 class RecordIntegrityTest(unittest.TestCase):
     def test_record_hash_recomputes(self):
         for name, record in RECORDS.items():
@@ -122,29 +70,17 @@ class RecordIntegrityTest(unittest.TestCase):
     def test_committed_files_match_their_recorded_hashes(self):
         for name, record in RECORDS.items():
             project = ROOT / record["native_project"]["path"]
-            self.assertEqual(project, RECORD_DIRS[[p.name for p in RECORD_DIRS].index(name)] / "project.json")
+            self.assertEqual(project, record_dir(name) / "project.json")
             self.assertEqual(sha256(project), record["native_project"]["sha256"], name)
-            evidence = ROOT / record["collection"]["evidence_extract"]["path"]
-            self.assertEqual(sha256(evidence), record["collection"]["evidence_extract"]["sha256"], name)
-            # the transcription is the input: the record's source input hash is the evidence's
-            self.assertEqual(record["collection"]["source_input_sha256"],
-                             record["collection"]["evidence_extract"]["sha256"], name)
+            evidence = ROOT / record["evidence_extract"]["path"]
+            self.assertEqual(sha256(evidence), record["evidence_extract"]["sha256"], name)
 
-    def test_identity_and_provenance_are_complete(self):
+    def test_native_project_identity(self):
         for name, record in RECORDS.items():
             self.assertEqual(record["schema"], "opensci.lens.record")
-            self.assertEqual(record["record_schema_version"], "1.0")
             self.assertEqual(record["record_id"], name)
             self.assertIsInstance(record["record_revision"], int)
             self.assertTrue(record["title"])
-            collection = record["collection"]
-            self.assertEqual(collection["collection_id"], "telescope-observation")
-            self.assertTrue(collection["attribution"])
-            self.assertTrue(collection["redistribution"])
-            self.assertEqual(collection["license"]["spdx"], "MIT")
-            self.assertTrue(collection["original_publication"]["id"])
-            self.assertEqual(collection["series_issue_url"],
-                             "https://github.com/JunLin615/os-optics-lens/issues/36")
             self.assertEqual(record["native_project"]["engine_version"], "0.14.0")
             self.assertEqual(record["native_project"]["opening_outcome"], "ACCEPTED")
 
@@ -241,10 +177,35 @@ class FieldAndApertureTest(unittest.TestCase):
 
 
 class ValidationTest(unittest.TestCase):
+    def test_native_first_order_matches_the_design(self):
+        # Nominal effective focal and back focal lengths in mm, in the design configuration.
+        expected = {
+            "lens-05004c16e7b0": (None, 47.3562),
+            "lens-1876620c3706": (25.4, 6.733),
+            "lens-21cd1e71eb33": (None, 32.685),
+            "lens-23948afff1ba": (25.4, -7.18),
+            "lens-2db290b07ed3": (25.4, 18.81),
+            "lens-3969e2cc9571": (25.4, 7.61),
+            "lens-4a4a8d04205e": (25.79, None),
+            "lens-51e8207c50a0": (None, 1126.49508),
+            "lens-9158e4f26476": (25.4, 24.58),
+            "lens-949886a438c4": (25.4, 7.062),
+            "lens-aa05d8c2909b": (25.4, 5.251),
+            "lens-b5ea1b328a0a": (25.4, 9.973),
+            "lens-b64405b34c75": (None, 75.132),
+            "lens-de8ac3ac2a55": (25.4, 12.58),
+        }
+        self.assertEqual(set(RECORDS), set(expected))
+        for name, (focal, back_focus) in expected.items():
+            check = RECORDS[name]["first_order"]["engine_check"]
+            for target, key in ((focal, "effective_focal_length_mm"), (back_focus, "back_focal_length_mm")):
+                if target is not None:
+                    scale = focal if key == "effective_focal_length_mm" else check["effective_focal_length_mm"]
+                    self.assertAlmostEqual(check[key], target, delta=ATOL_MM + RTOL * abs(scale), msg=name)
+
     def test_the_four_outcomes_use_the_documented_vocabulary(self):
         for name, record in RECORDS.items():
             validation = record["validation"]
-            self.assertEqual(validation["conversion"], "PASSED", name)
             self.assertEqual(validation["project_check"], "ACCEPTED", name)
             self.assertEqual(validation["optical_solids"], "VALID", name)
             self.assertIn(validation["paraxial"], PARAXIAL_STATES, name)
@@ -257,41 +218,6 @@ class ValidationTest(unittest.TestCase):
         for name, record in RECORDS.items():
             errors = [f for f in record["validation"]["solids_findings"] if f["severity"] == "ERROR"]
             self.assertEqual(errors, [], name)
-
-    def test_paraxial_match_implies_every_comparable_quantity_is_within_tolerance(self):
-        """`MATCHED` means every quantity the source states was reproduced; an unstated one stays
-        UNCONFIRMED and does not block the state, which is why the patent record can be MATCHED on
-        its focal length while its back focus has no source value."""
-
-        for name, record in RECORDS.items():
-            comparison = record["first_order"]["engine_check"]["comparison"]
-            if record["validation"]["paraxial"] != "MATCHED":
-                continue
-            compared = [q for q in ("effective_focal_length", "back_focal_length")
-                        if "source_mm" in comparison[q]]
-            self.assertTrue(compared, f"{name}: MATCHED with nothing compared")
-            for quantity in compared:
-                self.assertTrue(comparison[quantity].get("within_tolerance"), f"{name}: {quantity}")
-
-    def test_the_comparison_arithmetic_recomputes(self):
-        for name, record in RECORDS.items():
-            comparison = record["first_order"]["engine_check"]["comparison"]
-            self.assertAlmostEqual(comparison["atol_mm"], ATOL_MM, places=12, msg=name)
-            self.assertAlmostEqual(comparison["rtol"], RTOL, places=12, msg=name)
-            for quantity in ("effective_focal_length", "back_focal_length"):
-                fact = comparison[quantity]
-                if "state" in fact and fact["state"] == "UNCONFIRMED":
-                    self.assertIsNotNone(fact["engine_mm"], name)
-                    self.assertNotIn("source_mm", fact, name)
-                    continue
-                difference = abs(fact["engine_mm"] - fact["source_mm"])
-                self.assertAlmostEqual(fact["absolute_difference_mm"], difference, places=9, msg=name)
-                tolerance = comparison["atol_mm"] + comparison["rtol"] * fact["scale_mm"]
-                self.assertAlmostEqual(fact["tolerance_mm"], tolerance, places=9, msg=name)
-                self.assertEqual(fact["within_tolerance"], difference <= tolerance, f"{name}: {quantity}")
-                self.assertAlmostEqual(fact["fraction_of_tolerance"], difference / tolerance, places=9,
-                                       msg=name)
-                self.assertLessEqual(difference, tolerance, f"{name}: {quantity} outside tolerance")
 
     def test_engine_check_repeats_the_first_order_values(self):
         for name, record in RECORDS.items():
@@ -360,13 +286,11 @@ class ProjectGeometryTest(unittest.TestCase):
 
 
 class FamilyTest(unittest.TestCase):
-    def test_the_handbook_eyepieces_share_one_scale_and_one_pupil(self):
-        handbook = {k: v for k, v in RECORDS.items() if k.startswith("mil-hdbk-141-")}
-        self.assertEqual(sorted(handbook),
-                         sorted(rid for rid in MANIFEST["accepted_record_ids"] if rid.startswith("mil-hdbk-141-")))
-        self.assertGreater(len(handbook), 1)
+    def test_the_eyepieces_share_one_scale_and_one_pupil(self):
+        eyepieces = ('lens-23948afff1ba', 'lens-1876620c3706', 'lens-aa05d8c2909b', 'lens-de8ac3ac2a55', 'lens-2db290b07ed3', 'lens-9158e4f26476', 'lens-949886a438c4', 'lens-b5ea1b328a0a', 'lens-3969e2cc9571')
         fields = []
-        for name, record in handbook.items():
+        for name in eyepieces:
+            record = RECORDS[name]
             self.assertEqual(record["first_order"]["nominal_effective_focal_length_mm"]["value"], 25.4, name)
             self.assertEqual(record["aperture"]["entrance_pupil_diameter_mm"]["value"], 5.0, name)
             self.assertEqual(record["design"]["design_type"], "eyepiece", name)

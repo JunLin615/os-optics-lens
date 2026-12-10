@@ -139,7 +139,7 @@ def build_parser() -> JsonArgumentParser:
     parser = JsonArgumentParser(
         prog=PROG, parents=[common], formatter_class=_Formatter, allow_abbrev=False,
         description=(
-            "Search a bundled, indexed collection of optical prescriptions and hand off native os-optics\n"
+            "Search the bundled optical prescription index and hand off native os-optics\n"
             "Projects. Every command prints one JSON document; failures are {\"ok\": false, \"error\": ...}\n"
             "with a non-zero exit code."),
         epilog=(
@@ -199,7 +199,7 @@ def build_parser() -> JsonArgumentParser:
          "--where 'image_format.image_circle_diameter_mm gte 43.27'",
          f"{PROG} search --mode starting_point --filter design_type=camera_lens "
          "--target first_order.effective_focal_length_mm=24~3 --prefer design.powered_element_count:asc",
-         f"{PROG} search --fixture acceptance/yutong-2025-mirrorless-problem-2.json",
+         f"{PROG} search --fixture acceptance/mirrorless-18mm.json",
          f"{PROG} search --request brief.json --cursor <next_cursor>"])
     p.add_argument("request_json", nargs="?", metavar="REQUEST_JSON",
                    help="request JSON text, or - to read it from stdin")
@@ -231,8 +231,8 @@ def build_parser() -> JsonArgumentParser:
         subparsers, common, "compare", "Compare up to 10 records or configurations side by side.",
         "REF is record_id or record_id@configuration_id. Rows flag values that are not comparable\n"
         "(different unit, conditions or qualifiers) with differs_by.",
-        [f"{PROG} compare lenslibrary-528155 yutong-2025-mirrorless-18-p2b",
-         f"{PROG} compare lenslibrary-528155 lenslibrary-1843519 "
+        [f"{PROG} compare lens-7e9f65398c44 lens-6d2d03b5ab3c",
+         f"{PROG} compare lens-7e9f65398c44 lens-bad4afbebf82 "
          "--fields first_order.effective_focal_length_mm,aperture.f_number"])
     p.add_argument("refs", nargs="+", metavar="REF", help="record_id or record_id@configuration_id")
     p.add_argument("--fields", action="append", metavar="K1,K2", help="fact keys to compare (comma list)")
@@ -242,12 +242,11 @@ def build_parser() -> JsonArgumentParser:
     p = _add_command(
         subparsers, common, "inspect", "Inspect a record's configurations and Project facts.",
         "The default summary lists available fact keys and supporting calculations. Select facts, view\n"
-        "sections, evidence sections, the prescription or direct provenance with the options below.",
-        [f"{PROG} inspect yutong-2025-mirrorless-18-p2b",
-         f"{PROG} inspect yutong-2025-mirrorless-18-p2b --fields performance.mtf_field_minimum",
-         f"{PROG} inspect yutong-2025-mirrorless-18-p2b --evidence all --max-output-bytes 65536",
-         f"{PROG} inspect lenslibrary-528155 --prescription summary",
-         f"{PROG} inspect lenslibrary-528155 --provenance"])
+        "sections, evidence sections or the prescription with the options below.",
+        [f"{PROG} inspect lens-6d2d03b5ab3c",
+         f"{PROG} inspect lens-6d2d03b5ab3c --fields performance.mtf_field_minimum",
+         f"{PROG} inspect lens-6d2d03b5ab3c --evidence all --max-output-bytes 65536",
+         f"{PROG} inspect lens-7e9f65398c44 --prescription summary"])
     p.add_argument("record_id", metavar="RECORD_ID")
     p.add_argument("--revision", type=int, metavar="N", help="fail unless the index holds this revision")
     p.add_argument("--configuration", metavar="ID",
@@ -257,7 +256,7 @@ def build_parser() -> JsonArgumentParser:
     p.add_argument("--evidence", action="append", metavar="S|PATH#S|all",
                    help="evidence sections by name, path#section, or all")
     p.add_argument("--prescription", choices=query.PRESCRIPTION_LEVELS, help="native Project optical model")
-    p.add_argument("--provenance", action="store_true", help="direct source, attribution and license terms")
+    p.add_argument("--provenance", action="store_true", help=argparse.SUPPRESS)
     _budget_option(p)
     p.set_defaults(handler=_cmd_inspect)
 
@@ -267,9 +266,9 @@ def build_parser() -> JsonArgumentParser:
         "exact bytes (sha256 == the record's native_project.sha256), creating parent directories and\n"
         "refusing to overwrite unless --force. --stdout writes the raw bytes and nothing else. On Windows\n"
         "PowerShell 5.1 use --out: '>' redirection re-encodes the bytes.",
-        [f"{PROG} project yutong-2025-mirrorless-18-p2b",
-         f"{PROG} project yutong-2025-mirrorless-18-p2b --out work/p2b.project.json",
-         f"{PROG} project lenslibrary-528155 --revision 1 --stdout > lens.json"])
+        [f"{PROG} project lens-6d2d03b5ab3c",
+         f"{PROG} project lens-6d2d03b5ab3c --out work/p2b.project.json",
+         f"{PROG} project lens-7e9f65398c44 --revision 1 --stdout > lens.json"])
     p.add_argument("record_id", metavar="RECORD_ID")
     p.add_argument("--revision", type=int, metavar="N", help="fail unless the index holds this revision")
     target = p.add_mutually_exclusive_group()
@@ -563,7 +562,7 @@ def _cmd_info(args: argparse.Namespace) -> dict[str, Any]:
             "meta": meta,
             "build_warnings": len(index.findings()),
             "commands": ["facets", "fields", "search", "compare", "inspect", "project", "index", "help"],
-            "next": f"Run `{PROG} help quickstart`, then `{PROG} facets` to see what the collection holds.",
+            "next": f"Run `{PROG} help quickstart`, then `{PROG} facets` to explore available optical designs.",
         }
         response = {"ok": True, "snapshot": output.snapshot_info(index), "result": result}
     return output.finalize(response, budget)
