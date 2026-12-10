@@ -1,29 +1,11 @@
-"""Check the sigma-ff records: manifest, hashes, and that each Project images an axial point.
-
-Issue #129 found 21 Projects without the aspheric surfaces their publications print and one
-Project whose image plane sat 23.06 mm behind the paraxial focus. The record facts stayed
-consistent in both cases. Only the Project's own imaging shows the defect.
-
-The static tests compare the image plane with the record's engine-computed back focus. The
-engine test traces each Project and bounds its on-axis spot at the image plane.
-
-Every check runs on the records that batch sigma-ff-1 accepted, selected by its manifest. Later
-batches in the same collection carry their own manifests and are not bound by this batch's
-assumptions, such as its lens orientation or its image-plane tolerance.
-"""
+"""Compare the native image plane with paraxial back focus and trace the on-axis RMS spot."""
 
 import importlib.util
 import json
 import unittest
-from collections import Counter
-from pathlib import Path
 
+from corpus_samples import samples
 from os_optics_lens.canonical import record_hash, sha256_lf
-
-ROOT = Path(__file__).resolve().parents[1]
-COLLECTION = ROOT / "records/sigma-ff"
-MANIFEST = COLLECTION / "batch-sigma-ff-1.json"
-BATCH_ID = "sigma-ff-1"
 
 # The paraxial focus of every healthy record lies within 0.012 mm of its image plane. The defect
 # in #129 put one image plane 23.06 mm past the focus.
@@ -31,17 +13,6 @@ IMAGE_PLANE_TO_FOCUS_TOLERANCE_MM = 0.05
 # Before the fix, on-axis RMS spots were 239 to 4470 um. After it they are 0.15 to 6.2 um.
 # The bound is below a full-frame circle of confusion of about 30 um.
 ON_AXIS_RMS_SPOT_LIMIT_MM = 0.020
-
-
-def manifest():
-    return json.loads(MANIFEST.read_text(encoding="utf-8"))
-
-
-def records():
-    """(folder, record) for each record this batch accepted, in record ID order."""
-    for record_id in sorted(manifest()["accepted_record_ids"]):
-        folder = COLLECTION / record_id
-        yield folder, json.loads((folder / "record.json").read_text(encoding="utf-8"))
 
 
 def project_of(folder):
@@ -76,34 +47,16 @@ def image_plane_z(project):
     return at[0] - origin[0]
 
 
-class SigmaFullFrameBatchTest(unittest.TestCase):
-    def test_manifest_accounts_for_each_accepted_record_once(self):
-        batch = manifest()
-        self.assertEqual(batch["batch_id"], BATCH_ID)
-        rows = batch["outcomes"]
-        self.assertEqual(batch["counts"]["inputs"], len(rows))
-        counts = Counter(row["outcome"] for row in rows)
-        for outcome in ("ACCEPTED", "DEFERRED", "CONVERSION_FAILED"):
-            self.assertEqual(batch["counts"][outcome.lower()], counts[outcome])
-        accepted = [row["record_id"] for row in rows if row["outcome"] == "ACCEPTED"]
-        self.assertTrue(accepted, "batch sigma-ff-1 must accept records for its checks to run")
-        self.assertEqual(len(accepted), len(set(accepted)))
-        self.assertCountEqual(accepted, batch["accepted_record_ids"])
-        for record_id in accepted:
-            with self.subTest(record=record_id):
-                self.assertTrue((COLLECTION / record_id / "record.json").is_file())
-                record = json.loads((COLLECTION / record_id / "record.json").read_text(encoding="utf-8"))
-                self.assertEqual(record["record_id"], record_id)
-
+class ImagePlanePosition(unittest.TestCase):
     def test_record_and_project_hashes_recompute(self):
-        for folder, record in records():
+        for folder, record in samples(35):
             with self.subTest(record=folder.name):
                 self.assertEqual(record["record_hash"], record_hash(record))
                 self.assertEqual(record["native_project"]["sha256"],
                                  sha256_lf((folder / "project.json").read_bytes()))
 
     def test_image_plane_is_at_the_paraxial_back_focus(self):
-        for folder, record in records():
+        for folder, record in samples(35):
             with self.subTest(record=folder.name):
                 project = project_of(folder)
                 bfl = record["first_order"]["back_focal_length_mm"]
@@ -111,32 +64,24 @@ class SigmaFullFrameBatchTest(unittest.TestCase):
                 last_vertex = max(z for z, _ in optical_surfaces(project))
                 focus = last_vertex + bfl["value"]
                 self.assertLessEqual(abs(image_plane_z(project) - focus), IMAGE_PLANE_TO_FOCUS_TOLERANCE_MM)
-                self.assertEqual(record["conversion"]["image_plane_z_mm"],
-                                 record["first_order"]["total_track_mm"]["engine_value_mm"])
-                self.assertAlmostEqual(float(record["conversion"]["image_plane_z_mm"]), image_plane_z(project),
-                                       places=9)
+                self.assertAlmostEqual(image_plane_z(project),
+                                       record["first_order"]["total_track_mm"]["engine_value_mm"], places=9)
 
     def test_aspheric_tag_matches_the_project(self):
-        for folder, record in records():
+        for folder, record in samples(35):
             with self.subTest(record=folder.name):
                 aspheric = any(surface.get("aspheric_coefficients")
                                for _, surface in optical_surfaces(project_of(folder)))
                 self.assertEqual("aspheric" in record["design"]["structure_tags"], aspheric)
 
-    def test_unit_display_name_carries_the_imported_table_digest(self):
-        for folder, record in records():
-            with self.subTest(record=folder.name):
-                (unit,) = [m for m in project_of(folder)["optical_models"] if m["model_id"] == "LENS"]
-                self.assertIn(f"source SHA-256 {record['conversion']['source_sha256']}", unit["display_name"])
-
 
 @unittest.skipUnless(importlib.util.find_spec("os_optics"), "the on-axis trace requires os-optics")
-class SigmaFullFrameImagingTest(unittest.TestCase):
+class OnAxisImaging(unittest.TestCase):
     def test_every_project_images_an_axial_point(self):
         from os_optics.local import EvaluationSession
 
         session = EvaluationSession()
-        for folder, _ in records():
+        for folder, _ in samples(35):
             with self.subTest(record=folder.name):
                 evaluation = session.evaluate(project_of(folder), outputs=["readings"])
                 reading = evaluation.results().monitor("image_plane")

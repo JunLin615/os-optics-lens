@@ -1,51 +1,23 @@
-"""Check Canon batch membership, Project identity and the retrieval projection."""
+"""Verify first-order properties, field evidence and native prescription identity."""
 
 import json
 import unittest
-from pathlib import Path
+
+from corpus_samples import ROOT, samples
 
 from os_optics_lens.canonical import record_hash, sha256_hex
 from os_optics_lens.corpus import load_corpus
 from os_optics_lens.project_facts import _native_spectrum
-
-ROOT = Path(__file__).resolve().parents[1]
-COLLECTION = ROOT / "records/canon-full-frame"
-MANIFEST = COLLECTION / "batch-canon-full-frame-1.json"
 
 
 def load(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-class CanonFullFrameBatch(unittest.TestCase):
+class FullFrameFieldTrace(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.manifest = load(MANIFEST)
-        cls.dirs = sorted(path for path in COLLECTION.iterdir() if path.is_dir())
-        cls.records = {path.name: load(path / "record.json") for path in cls.dirs}
-
-    def test_every_manifest_row_has_an_outcome(self):
-        rows = self.manifest["outcomes"]
-        counts = self.manifest["counts"]
-        self.assertEqual(counts["inputs"], len(rows))
-        self.assertEqual(self.manifest["input_inventory"]["count"], len(rows))
-        accepted = [row for row in rows if row["outcome"] == "ACCEPTED"]
-        deferred = [row for row in rows if row["outcome"] == "DEFERRED"]
-        failed = [row for row in rows if row["outcome"] == "CONVERSION_FAILED"]
-        self.assertEqual(counts["accepted"], len(accepted))
-        self.assertEqual(counts["deferred"], len(deferred))
-        self.assertEqual(counts["conversion_failed"], len(failed))
-        self.assertEqual(sorted(self.manifest["accepted_record_ids"]), sorted(self.records))
-        self.assertEqual(sorted(row["record_id"] for row in accepted), sorted(self.records))
-        for row in rows:
-            self.assertIn(row["outcome"], {"ACCEPTED", "DEFERRED", "CONVERSION_FAILED"})
-            if row["outcome"] == "ACCEPTED":
-                self.assertEqual(row["source_input"],
-                                 self.records[row["record_id"]]["collection"]["source_input"])
-            else:
-                self.assertIsNone(row["record_id"])
-                self.assertTrue(row["reason_code"])
-                self.assertTrue(row["reason"])
+        cls.records = {folder.name: body for folder, body in samples(1)}
 
     def test_record_and_native_project_identity(self):
         for name, record in self.records.items():
@@ -53,20 +25,12 @@ class CanonFullFrameBatch(unittest.TestCase):
                 self.assertEqual(record["record_hash"], record_hash(record))
                 self.assertEqual(record["record_id"], name)
                 self.assertEqual(record["schema"], "opensci.lens.record")
-                provenance = record["collection"]
-                self.assertEqual(provenance["collection_id"], "canon-full-frame")
-                self.assertTrue(provenance["original_publication"]["url"])
-                self.assertEqual(provenance["license"]["notice_path"], "LICENSE")
-                self.assertNotIn("evidence_extract", provenance)
                 project_path = ROOT / record["native_project"]["path"]
-                self.assertEqual(project_path, COLLECTION / name / "project.json")
+                self.assertEqual(project_path, ROOT / "records" / name[5:7] / name / "project.json")
                 self.assertCountEqual((path.name for path in project_path.parent.iterdir()),
                                       ["record.json", "project.json"])
                 project_bytes = project_path.read_bytes().replace(b"\r\n", b"\n")
                 self.assertEqual(sha256_hex(project_bytes), record["native_project"]["sha256"])
-                project = json.loads(project_bytes)
-                unit = next(model for model in project["optical_models"] if model["model_id"] == "LENS")
-                self.assertIn(record["conversion"]["source_sha256"], unit["display_name"])
 
     def test_first_order_matches_the_native_wavelength(self):
         for name, record in self.records.items():
@@ -113,7 +77,6 @@ class CanonFullFrameBatch(unittest.TestCase):
                 self.assertIn("imaging", record["design"]["function_tags"])
                 self.assertIn("photography", record["design"]["application_tags"])
                 self.assertEqual(record["validation"]["optical_solids"], "VALID")
-                self.assertEqual(record["validation"]["conversion"], "PASSED")
                 self.assertEqual(record["validation"]["project_check"], "ACCEPTED")
                 self.assertEqual(record["spectrum"]["continuous_coverage_nm"]["state"], "UNCONFIRMED")
                 self.assertFalse(record["design"]["aperture_validity"]["satisfies_stop_dependent_constraints"])

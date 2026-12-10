@@ -36,15 +36,14 @@ class ContributionCheck(unittest.TestCase):
         corpus = SynthCorpus(root)
 
         def prepare(record):
-            record["collection"].update(source="Example Lab", attribution="Example Lab", redistribution="MIT")
             record["first_order"]["back_focal_length_mm"] = {
                 "value": 8.0, "basis": "ENGINE_COMPUTED", "conditions": {"wavelength_nm": WAVELENGTH_NM},
             }
 
-        corpus.add("intake-sample", with_evidence=False, mutate=prepare)
-        corpus.add("unrelated", with_evidence=False)
+        corpus.add("lens-ab0000000001", with_evidence=False, mutate=prepare)
+        corpus.add("lens-ab0000000002", with_evidence=False)
         cls.records = load_corpus(root).records
-        cls.seed = next(record for record in cls.records if record.record_id == "intake-sample")
+        cls.seed = next(record for record in cls.records if record.record_id == "lens-ab0000000001")
 
     def test_change_selects_record_and_detection_changes_select_all(self):
         select = check_intake.selected_records
@@ -115,7 +114,7 @@ class ContributionCheck(unittest.TestCase):
     def test_projects_outside_the_record_layout_are_detected(self):
         with tempfile.TemporaryDirectory() as scratch:
             root = Path(scratch)
-            folder = root / "records" / "collection"
+            folder = root / "records" / "ab"
             folder.mkdir(parents=True)
             (folder / "record.json").write_text("{}", encoding="utf-8")
             (folder / "project.json").write_text("{}", encoding="utf-8")
@@ -125,12 +124,65 @@ class ContributionCheck(unittest.TestCase):
             codes = [item.code for item in check_intake.check_layout(root)]
             self.assertCountEqual(codes, ["INVALID_RECORD_LAYOUT", "INVALID_RECORD_LAYOUT", "ORPHAN_PROJECT"])
 
-    def test_provenance_and_redistribution_required(self):
-        record = copy.deepcopy(self.seed)
-        self.assertEqual(check_intake.intake_metadata(record), [])
-        record.record["collection"] = {"collection_id": "lenslibrary"}
-        codes = [item.code for item in check_intake.intake_metadata(record)]
-        self.assertCountEqual(codes, ["PROVENANCE_REQUIRED", "PROVENANCE_REQUIRED", "REDISTRIBUTION_REQUIRED"])
+
+class OriginalSourceValidation(unittest.TestCase):
+    record_id = "lens-ab0000000001"
+
+    def setUp(self):
+        scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(scratch.cleanup)
+        self.root = Path(scratch.name)
+        self.corpus = SynthCorpus(self.root)
+        self.corpus.add(self.record_id)
+        self.sidecar = self.root / "maintenance" / "provenance" / "ab" / f"{self.record_id}.json"
+        self.waivers = self.root / "maintenance" / "source-exceptions.json"
+
+    def set_source(self, **members):
+        self.sidecar.write_text(json.dumps(members), encoding="utf-8")
+
+    def errors(self):
+        return [f for f in load_corpus(self.root).findings if f.severity == "error"]
+
+    def test_only_the_four_original_sources_are_accepted(self):
+        for source_type, reference in (("self_built", "Optical designer"),
+                                       ("patent", "US11067782B2"),
+                                       ("paper", "Paper title"),
+                                       ("textbook", "Textbook title")):
+            with self.subTest(source_type=source_type):
+                self.set_source(type=source_type, reference=reference)
+                self.assertEqual(self.errors(), [])
+        for members in ({"type": "archive", "reference": "Mirror"},
+                        {"type": "paper", "reference": "Paper", "download_site": "Mirror"},
+                        {"type": "patent", "reference": ""},
+                        {"type": "other"}):
+            with self.subTest(members=members):
+                self.set_source(**members)
+                self.assertTrue(any(f.file.endswith(self.sidecar.name) for f in self.errors()))
+
+    def test_waiver_is_limited_to_one_record_and_one_field(self):
+        self.set_source(type="other")
+        self.assertTrue(self.errors())
+        self.waivers.write_text(json.dumps({"record_ids": [self.record_id]}), encoding="utf-8")
+        self.assertEqual(self.errors(), [])
+        self.set_source(type="other", intermediary="Archive")
+        self.assertTrue(self.errors())
+        self.set_source(type="other")
+        second = "lens-ab0000000002"
+        self.corpus.add(second)
+        self.sidecar.with_name(f"{second}.json").write_text('{"type":"other"}', encoding="utf-8")
+        self.assertEqual({f.record_id for f in self.errors()}, {second})
+        self.corpus.add(self.record_id, mutate=lambda r: r.update(collection={"collection_id": "archive"}))
+        self.set_source(type="other")
+        self.assertTrue(any(f.record_id == self.record_id and f.field == "collection" for f in self.errors()))
+
+    def test_missing_and_recovered_sources(self):
+        self.sidecar.unlink()
+        self.assertTrue(any(f.code == "MISSING_SOURCE" for f in self.errors()))
+        self.waivers.write_text(json.dumps({"record_ids": [self.record_id]}), encoding="utf-8")
+        self.set_source(type="textbook", reference="Textbook", locator="Table 2")
+        self.assertTrue(any(f.file.endswith("source-exceptions.json") for f in self.errors()))
+        self.waivers.unlink()
+        self.assertEqual(self.errors(), [])
 
 
 def axial_project(clear_radius: str = "10") -> dict:
@@ -186,13 +238,12 @@ class ParaxialApertureCheck(unittest.TestCase):
 
     def add(self, project, mutate=None):
         def prepare(record):
-            record["collection"].update(source="Example Lab", attribution="Example Lab", redistribution="MIT")
             record["aperture"] = {"nominal_f_number": {"value": 4, "basis": "SOURCE_STATED"}}
             record["design"].pop("aperture_validity")
             if mutate is not None:
                 mutate(record)
 
-        return self.corpus.add("axial", project=project, with_evidence=False, mutate=prepare)
+        return self.corpus.add("lens-ab000000000e", project=project, with_evidence=False, mutate=prepare)
 
     def search(self, fact, value, **conditions):
         index_path = self.root / "search.sqlite"
@@ -222,7 +273,7 @@ class ParaxialApertureCheck(unittest.TestCase):
         record["aperture"]["nominal_f_number"]["conditions"] = {
             key: value for key, value in sample["data"]["conditions"].items() if key != "method"
         }
-        self.corpus.rewrite("synth", "axial", record)
+        self.corpus.rewrite("lens-ab000000000e", record)
         checked = check_intake.run(self.root, {project_path})
         self.assertTrue(checked["ok"], checked["findings"])
         [comparison] = checked["projects"][0]["configurations"][0]["paraxial_aperture"]["nominal_comparisons"]
@@ -231,7 +282,7 @@ class ParaxialApertureCheck(unittest.TestCase):
         self.assertEqual(self.search(sample["fact"], 6)["outcome"], "DOES_NOT_MATCH")
 
         record["aperture"][sample["fact"]]["value"] = 4
-        self.corpus.rewrite("synth", "axial", record)
+        self.corpus.rewrite("lens-ab000000000e", record)
         findings = check_intake.run(self.root, {project_path})["findings"]
         self.assertIn("PARAXIAL_F_NUMBER_MISMATCH", {f["code"] for f in findings})
 
@@ -246,7 +297,7 @@ class ParaxialApertureCheck(unittest.TestCase):
         self.assertEqual(sample["limiting_aperture"], "LENS/S1")
         self.assertAlmostEqual(sample["data"]["value"], 50 / 4)
         record["aperture"][sample["fact"]] = sample["data"]
-        self.corpus.rewrite("synth", "axial", record)
+        self.corpus.rewrite("lens-ab000000000e", record)
         self.assertEqual(self.search(sample["fact"], 13)["outcome"], "MATCH")
         self.assertEqual(self.search(sample["fact"], 13, requires_blocking_stop=True)["outcome"], "UNCONFIRMED")
 
@@ -285,7 +336,7 @@ class ParaxialApertureCheck(unittest.TestCase):
             self.assertEqual(sample["data"]["conditions"]["object_distance_mm"], distance)
             entry["aperture"][name] = sample["data"]
         self.assertEqual(configurations["Unknown"]["state"], "UNCONFIRMED")
-        self.corpus.rewrite("synth", "axial", record)
+        self.corpus.rewrite("lens-ab000000000e", record)
         self.assertTrue(check_intake.run(self.root, {record["native_project"]["path"]})["ok"])
         result = self.search(name, 15)
         self.assertEqual((result["configuration_id"], result["outcome"]), ("Far", "MATCH"))
@@ -293,7 +344,7 @@ class ParaxialApertureCheck(unittest.TestCase):
                          {"Near": "DOES_NOT_MATCH", "Unknown": "UNCONFIRMED"})
 
         record["configurations"][0]["aperture"][name]["conditions"]["object_distance_mm"] = 100
-        self.corpus.rewrite("synth", "axial", record)
+        self.corpus.rewrite("lens-ab000000000e", record)
         findings = check_intake.run(self.root, None)["findings"]
         self.assertIn("PARAXIAL_F_NUMBER_UNCONFIRMED", {f["code"] for f in findings})
 
@@ -416,7 +467,7 @@ class ImportClosure(unittest.TestCase):
     def test_closure_contains_every_module_a_native_check_loads(self):
         with tempfile.TemporaryDirectory() as scratch:
             root = Path(scratch)
-            SynthCorpus(root).add("axial", project=axial_project(), with_evidence=False)
+            SynthCorpus(root).add("lens-ab000000000e", project=axial_project(), with_evidence=False)
             probe = ("import json, sys\n"
                      f"sys.path[:0] = [{str(REPOSITORY)!r}, {str(REPOSITORY / 'src')!r}]\n"
                      "from scripts import check_intake\n"
@@ -491,18 +542,14 @@ class ShardedRun(unittest.TestCase):
         cls.root = root = Path(scratch.name)
         corpus = SynthCorpus(root)
 
-        def prepare(record):
-            record["collection"].update(source="Example Lab", attribution="Example Lab", redistribution="MIT")
-
         def unknown_term(record):
-            prepare(record)
             record["design"]["structure_tags"] = ["not-a-vocabulary-term"]
 
-        for name, radius in (("axial-a", "10"), ("axial-b", "9"), ("axial-c", "8"), ("axial-d", "7")):
-            corpus.add(name, project=axial_project(radius), with_evidence=False, mutate=prepare)
-        corpus.add("copy-1", project=minimal_project(), with_evidence=False, mutate=unknown_term)
-        corpus.add("copy-2", project=minimal_project(), with_evidence=False)
-        orphan = root / "records" / "synth" / "orphan"
+        for name, radius in (("lens-ab0000000003", "10"), ("lens-ab0000000004", "9"), ("lens-ab0000000005", "8"), ("lens-ab0000000006", "7")):
+            corpus.add(name, project=axial_project(radius), with_evidence=False)
+        corpus.add("lens-ab0000000007", project=minimal_project(), with_evidence=False, mutate=unknown_term)
+        corpus.add("lens-ab0000000008", project=minimal_project(), with_evidence=False)
+        orphan = root / "records" / "ab" / "orphan"
         orphan.mkdir()
         (orphan / "project.json").write_text("{}", encoding="utf-8")
         cls.serial = check_intake.run(root, None)
@@ -580,14 +627,14 @@ class IntakePlan(unittest.TestCase):
         self.addCleanup(scratch.cleanup)
         self.root = root = Path(scratch.name)
         self.corpus = SynthCorpus(root)
-        for name in ("plan-a", "plan-b", "plan-c"):
+        for name in ("lens-ab0000000009", "lens-ab000000000a", "lens-ab000000000b"):
             self.corpus.add(name, with_evidence=False)
         for name, text in {
             "AGENTS.md": "# Agents\n", "docs/GUIDE.md": "Guide.\n", "licenses/Example-MIT.txt": "MIT\n",
             check_intake.PACKAGE_INIT: INIT_TEXT, "src/os_optics_lens/query.py": "",
             "scripts/check_intake.py": "", ".github/workflows/intake.yml": "",
             "tests/test_contribution_check.py": "", "tests/test_build_foundation.py": "",
-            "acceptance/yutong-2025-mirrorless-problem-2.json": "{}\n", "docs/notices/Example.txt": "MIT\n",
+            "acceptance/mirrorless-18mm.json": "{}\n", "docs/notices/Example.txt": "MIT\n",
         }.items():
             (root / name).parent.mkdir(parents=True, exist_ok=True)
             (root / name).write_text(text, encoding="utf-8")
@@ -627,25 +674,25 @@ class IntakePlan(unittest.TestCase):
                         corpus_check=False, shards=0, matrix=[], unit=False, unit_reason=None)
 
     def test_record_changes_select_their_records_across_commits(self):
-        record = json.loads((self.root / "records/synth/plan-a/record.json").read_text(encoding="utf-8"))
-        record["collection"]["source"] = "Edited source"
-        self.corpus.rewrite("synth", "plan-a", record)
+        record = json.loads((self.root / "records/ab/lens-ab0000000009/record.json").read_text(encoding="utf-8"))
+        record["title"] = "Revised prescription"
+        self.corpus.rewrite("lens-ab0000000009", record)
         self.assertPlan(self.plan(), records=1, corpus_check=True, shards=1, matrix=[1], unit=False)
         self.commit("modify plan-a")
-        self.corpus.add("plan-d", with_evidence=False)
+        self.corpus.add("lens-ab000000000c", with_evidence=False)
         self.commit("add plan-d")
         self.assertPlan(self.plan("HEAD~1"), corpus_records=4, records=1, shards=1)
         self.assertPlan(self.plan("HEAD~2"), records=2, shards=1, full_sweep=None)
 
     def test_deleted_record_runs_the_corpus_level_shard(self):
-        self.git("rm", "-q", "-r", "records/synth/plan-b")
+        self.git("rm", "-q", "-r", "records/ab/lens-ab000000000a")
         self.assertPlan(self.plan(), corpus_records=2, records=0, corpus_check=True, shards=1, matrix=[1], unit=False)
 
     def test_renamed_record_selects_the_new_directory(self):
-        self.git("mv", "records/synth/plan-c", "records/synth/plan-e")
-        self.corpus.add("plan-e", with_evidence=False)  # the record ID follows its directory
+        self.git("mv", "records/ab/lens-ab000000000b", "records/ab/lens-ab000000000d")
+        self.corpus.add("lens-ab000000000d", with_evidence=False)  # the record ID follows its directory
         self.commit("rename plan-c")
-        self.assertIn("records/synth/plan-e/project.json", check_intake.changed_paths(self.root, "HEAD~1"))
+        self.assertIn("records/ab/lens-ab000000000d/project.json", check_intake.changed_paths(self.root, "HEAD~1"))
         self.assertPlan(self.plan("HEAD~1"), corpus_records=3, records=1, corpus_check=True, shards=1)
 
     def test_license_changes_run_the_corpus_level_shard(self):
@@ -655,18 +702,10 @@ class IntakePlan(unittest.TestCase):
             self.git("add", "--", path)  # a new file is compared once staged
             self.assertPlan(self.plan(), records=0, corpus_check=True, shards=1, unit=False)
 
-    def test_a_file_a_record_names_runs_the_corpus_level_shard(self):
-        # A notice outside licenses/ that breaks drops its record from the corpus, so only shard 1 reports it.
-        path = self.root / "records/synth/plan-a/record.json"
-        record = json.loads(path.read_text(encoding="utf-8"))
-        record["collection"]["license"] = {"notice_path": "docs/notices/Example.txt"}
-        path.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
-        self.commit("name a notice outside licenses/")
-        self.append("docs/notices/Example.txt")
-        self.assertPlan(self.plan(), records=0, corpus_check=True, shards=1, unit=False)
-        self.git("checkout", "-q", "--", ".")
-        self.append("docs/GUIDE.md")
-        self.assertPlan(self.plan(), corpus_check=False, shards=0)
+    def test_source_edits_run_validation(self):
+        path = self.root / "maintenance/provenance/ab/lens-ab0000000009.json"
+        path.write_text('{"type":"paper","reference":"Example optics paper"}', encoding="utf-8")
+        self.assertTrue(self.plan()["corpus_check"])
 
     def test_checker_changes_sweep_and_run_unit_tests(self):
         for path in ("scripts/check_intake.py", ".github/workflows/intake.yml"):
@@ -678,7 +717,7 @@ class IntakePlan(unittest.TestCase):
 
     def test_unit_tests_follow_their_inputs(self):
         for path in ("tests/test_contribution_check.py", "tests/test_build_foundation.py",
-                     "acceptance/yutong-2025-mirrorless-problem-2.json", "src/os_optics_lens/query.py"):
+                     "acceptance/mirrorless-18mm.json", "src/os_optics_lens/query.py"):
             self.git("checkout", "-q", "--", ".")
             self.append(path, "# changed\n")
             self.assertPlan(self.plan(), full_sweep=None, shards=0, unit=True, unit_reason=f"{path} changed")
@@ -709,7 +748,7 @@ class IntakePlan(unittest.TestCase):
 
     @unittest.skipUnless(importlib.util.find_spec("os_optics"), "the intake command requires os-optics")
     def test_command_line_plan(self):
-        self.append("records/synth/plan-a/record.json", "\n")
+        self.append("records/ab/lens-ab0000000009/record.json", "\n")
         output = self.root.parent / f"{self.root.name}-plan.json"
         self.addCleanup(output.unlink, missing_ok=True)
         env = {**os.environ, "PYTHONPATH": str(REPOSITORY / "src")}

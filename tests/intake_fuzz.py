@@ -222,7 +222,7 @@ def content_digest(index_path: Path) -> str:
 
 # A synthetic two-configuration 1.1 record --------------------------------------------------------
 
-SYNTH_DIR = "records/synth/zoom"
+SYNTH_DIR = "records/ab/lens-ab00000000ff"
 
 
 def two_configuration_case() -> FuzzCase:
@@ -230,8 +230,7 @@ def two_configuration_case() -> FuzzCase:
     its Project (with the members the prescription summary reads), a batch manifest and an
     evidence extract."""
     evidence_path = f"{SYNTH_DIR}/evidence.json"
-    evidence = {"schema": "opensci.lens.evidence_extract", "record_id": "zoom", "schema_version": "1.0",
-                "source": {"publication": "synthetic"},
+    evidence = {"schema": "opensci.lens.evidence_extract", "record_id": "lens-ab00000000ff", "schema_version": "1.0",
                 "sections": {"mtf": {"rows": [[0.0, 0.7]]}, "prescription": {"surfaces": [1, 2]}}}
     evidence_sha = hashlib.sha256(_encode(evidence)).hexdigest()
     project_path = f"{SYNTH_DIR}/project.json"
@@ -271,14 +270,10 @@ def two_configuration_case() -> FuzzCase:
                              "conditions": "at the full field"}],
         })
     record = {
-        "schema": "opensci.lens.record", "record_schema_version": "1.1", "record_id": "zoom",
+        "schema": "opensci.lens.record", "record_schema_version": "1.1", "record_id": "lens-ab00000000ff",
         "record_revision": 1, "title": "Synthetic zoom",
-        "collection": {"collection_id": "synth", "source": "synthetic", "attribution": "nobody",
-                       "redistribution": "MIT, see LICENSE",
-                       "license": {"spdx": "MIT", "notice_path": "LICENSE",
-                                   "copyright": "Copyright (c) 2026 JunLin615"},
-                       "evidence_extract": {"path": evidence_path, "sha256": evidence_sha}},
-        "design": {"lens_type": "camera", "design_family_id": "family-zoom", "design_scope": "COMPLETE_SYSTEM",
+        "evidence_extract": {"path": evidence_path, "sha256": evidence_sha},
+        "design": {"lens_type": "camera", "design_family_id": "fam-0000000000ff", "design_scope": "COMPLETE_SYSTEM",
                    "configuration_count": 2, "module_role": "main_camera", "powered_element_count": 5,
                    "function_tags": ["imaging"], "application_tags": ["photography"], "structure_tags": ["zoom"],
                    "aperture_validity": {"state": "STOP_BLOCKING", "stop_blocks_light": True,
@@ -300,11 +295,10 @@ def two_configuration_case() -> FuzzCase:
         "configurations": entries,
     }
     record["record_hash"] = record_hash(record)
-    manifest = {"schema": "opensci.lens.batch", "batch_schema_version": "1.0", "batch_id": "synth-1",
-                "collection": {"collection_id": "synth", "source": "synthetic"},
-                "counts": {"inputs": 1, "accepted": 1}, "accepted_record_ids": ["zoom"],
-                "inputs": [{"record_id": "zoom", "outcome": "ACCEPTED"}]}
+    manifest = {"counts": {"inputs": 1, "accepted": 1, "deferred": 0, "conversion_failed": 0},
+                "accepted_record_ids": ["lens-ab00000000ff"]}
     record_path = f"{SYNTH_DIR}/record.json"
     return FuzzCase("synthetic-zoom", record_path, {
         record_path: record, project_path: project, evidence_path: evidence,
-        "records/synth/batch-synth-1.json": manifest})
+        "maintenance/manifests/intake-0001.json": manifest,
+        "maintenance/provenance/ab/lens-ab00000000ff.json": {"type": "self_built", "reference": "Test author"}})
