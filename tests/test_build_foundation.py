@@ -584,13 +584,11 @@ class SyntheticFindingTests(unittest.TestCase):
         self.assert_finding(findings, "error", "PROJECT_MALFORMED", "native_project.path", REC_C_ID)
 
     def test_broken_evidence_references_and_allow_mode(self):
-        def missing_file(record):
-            record["performance"][0]["source"]["path"] = "records/ab/lens-ab0000000001/missing.json"
-
         def missing_section(record):
             record["performance"][0]["source"]["section"] = "nope"
 
-        self.corpus.add(REC_A_ID, mutate=missing_file)
+        self.corpus.add(REC_A_ID)
+        (self.corpus.record_dir(REC_A_ID) / "evidence.json").unlink()
         record_b = self.corpus.add(REC_B_ID, mutate=missing_section)
         self.corpus.add(REC_C_ID)
         malformed = self.corpus.record_dir(REC_C_ID) / "evidence.json"

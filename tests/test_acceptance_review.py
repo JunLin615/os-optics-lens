@@ -556,7 +556,8 @@ class EvidenceScopeCli(CliTestCase):
         cls.paths: dict[tuple[str, str], str] = {}
 
         def evidence(record_id: str, name: str, sections: dict[str, Any]) -> dict[str, str]:
-            path = f"records/{record_id[5:7]}/{record_id}/{name}.json"
+            suffix = {"wide": 1, "tele": 2, "shared": 3, "extract": 4, "evidence": 5}[name]
+            path = f"records/{record_id[5:7]}/{record_id}/evidence-{suffix}.json"
             payload = helpers._write_json(root / path, {"schema": "opensci.lens.evidence_extract",
                                                         "record_id": record_id, "sections": sections})
             cls.paths[(record_id, name)] = path
@@ -627,8 +628,8 @@ class EvidenceScopeCli(CliTestCase):
         error = self.cli_error("EVIDENCE_AMBIGUOUS", 2, "inspect", ZOOM_ID, "--evidence", "mtf")
         self.assertEqual(error["details"]["section"], "mtf")
         self.assertEqual(error["details"]["candidates"], [
-            {"path": self.path("tele"), "configurations": ["Tele"]},
-            {"path": self.path("wide"), "configurations": ["Wide"]}])
+            {"path": self.path("wide"), "configurations": ["Wide"]},
+            {"path": self.path("tele"), "configurations": ["Tele"]}])
         self.assertIn("path#section", error["hint"])
         self.assertIn("--configuration", error["hint"])
         result = self.inspect(ZOOM_ID, "--evidence", f"{self.path('wide')}#mtf")
