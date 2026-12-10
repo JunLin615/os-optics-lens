@@ -33,11 +33,14 @@ original work. Add `locator` when needed to distinguish examples or locate a pre
 | `type` | `reference` | Example of a useful `locator` |
 | --- | --- | --- |
 | `self_built` | Creator of the submitted original design | A named design variant, if applicable |
-| `patent` | Published patent number, including its jurisdiction | Embodiment and prescription table |
+| `patent` | Published patent number with its issuing authority | Embodiment and prescription table |
 | `paper` | An identifying paper citation or DOI | Table, figure or supplementary example |
 | `textbook` | An identifying book citation with edition where applicable | Chapter, page or example |
 
-Use an object with only `type`, `reference` and an optional `locator`. Exclude intermediate libraries,
+Every entry requires only `type` and `reference`. Include a `locator` when available. A patent
+entry may also carry the verified `title` and `assignee` as nonempty strings for a deliberate,
+detailed lookup.
+These two details are optional and apply only to patents. Exclude intermediate libraries,
 repositories, mirrors, download URLs and converters. Keep applicable attribution and license notices
 in the distribution. A verified patent, paper or textbook citation may accompany a candidate as a compact
 `original_reference`. Keep the citation out of the optical title and never prompt an agent to investigate

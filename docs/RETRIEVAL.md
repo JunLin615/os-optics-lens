@@ -382,7 +382,8 @@ A candidate identifies its record, revision and configuration. The `constraints`
 each requested outcome. Where available, `original_reference` gives the verified patent, paper or
 textbook citation as `{type, reference, locator?}`. A candidate with an original design or an
 unconfirmed origin omits this member. A candidate compacted to meet the byte budget may omit it
-as well. The citation never affects matching or rank. `facts` gives the relevant optical values, `rank` its position,
+as well. The compact citation contains only the type, reference and any locator. The citation
+never affects matching or rank. `facts` gives the relevant optical values, `rank` its position,
 and `shortfalls` and `unknowns` identify the requirements that remain unmet or unconfirmed.
 
 **`total`** counts records:
