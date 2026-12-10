@@ -366,8 +366,12 @@ class MemberTypesCli(IntakeCase):
     def test_mistyped_source_members_build_when_unresolved_evidence_is_allowed(self) -> None:
         # The fact-to-reference link keys on the source's strings; a list used to be unhashable.
         for position, member in enumerate(("path", "sha256", "section")):
-            self.corpus.add(f"lens-bb{position:010x}",
-                            mutate=lambda r, m=member: r["performance"][0]["source"].__setitem__(m, ["x"]))
+            def mutate(record, key=member):
+                reference = record["performance"][0]["source"]
+                record["evidence_extract"] = {"path": reference["path"], "sha256": reference["sha256"]}
+                reference[key] = ["x"]
+
+            self.corpus.add(f"lens-bb{position:010x}", mutate=mutate)
         self.validate_errors()
         out = self.work / "allowed.sqlite"
         self.ok("index", "build", "--corpus", str(self.root), "--out", str(out), "--allow-unresolved-evidence")
