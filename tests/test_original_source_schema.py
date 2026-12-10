@@ -138,16 +138,23 @@ class OriginalSourceSchema(unittest.TestCase):
         self.write_record()
         self.assertFalse(self.errors())
 
-    def test_title_describes_the_optics(self):
-        for title in (" ", "From https://example.org/prescription", "Triplet US1234567B1",
-                      "Objective JP2020-12345", "Design from table.csv", "Fast objective sample.zmx"):
+    def test_title_rejects_empty_values_and_intake_artifacts(self):
+        for title in (" ", "From https://example.org/prescription", "Design from table.csv",
+                      "Fast objective sample.zmx"):
             with self.subTest(title=title):
                 self.record["title"] = title
                 self.write_record()
                 self.assertIn(("INVALID_FIELD", "title"), self.errors())
-        self.record["title"] = "Distagon 60 mm f/5.6"
-        self.write_record()
-        self.assertFalse(self.errors())
+
+    def test_title_validation_accepts_optical_and_publication_numbers(self):
+        self.write(self.source, {"type": "patent", "reference": "US1234567B1"})
+        for title in ("Distagon 60 mm f/5.6", "IR 10600 nm f/4", "Triplet US1234567B1"):
+            with self.subTest(title=title):
+                self.record["title"] = title
+                self.write_record()
+                corpus = load_corpus(self.root)
+                self.assertFalse(corpus.errors)
+                self.assertFalse([f for f in corpus.findings if f.field == "title"])
 
     def test_index_keeps_citation_out_of_record_and_search_projection(self):
         target = self.root / "index.sqlite"

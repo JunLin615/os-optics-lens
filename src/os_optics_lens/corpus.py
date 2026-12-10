@@ -56,9 +56,7 @@ INTAKE_REFERENCE = re.compile(
     re.ASCII | re.IGNORECASE,
 )
 TITLE_INTAKE_LABEL = re.compile(
-    r"(?i:(?:https?|ftp)://|\bwww\.|\.(?:csv|json|pdf|txt|xlsx?)(?=$|[^a-z0-9]))"
-    r"|(?<![A-Za-z0-9])(?:[A-Z]{2}\s*(?:[A-Z]{1,2})?(?:[0-9]{5,}|[0-9]{4}[-/][0-9]{3,})"
-    r"(?:[-/][0-9]+)?(?:[A-Z][0-9]{0,2})?)(?![A-Za-z0-9])"
+    r"(?:https?|ftp)://|\bwww\.|\.(?:csv|json|pdf|txt|xlsx?)(?=$|[^a-z0-9])", re.IGNORECASE
 )
 RECORD_FIELDS = {
     "schema", "record_schema_version", "record_id", "record_revision", "record_hash", "record_hash_method",
@@ -438,7 +436,7 @@ class _Loader:
                              rid, file)
         if title and (TITLE_INTAKE_LABEL.search(title) or INTAKE_REFERENCE.search(title)):
             self.add(ERROR, "INVALID_FIELD", rid, file, "title",
-                     "Use an optical display name without a publication identifier, URL or intake filename.")
+                     "Use an optical display name without a URL, intake filename or intake label.")
         if self.require(record, "design", lambda v: isinstance(v, dict), "an object", rid, file) is not None:
             self.require(record, "design.design_family_id", lambda v: isinstance(v, str) and FAMILY_ID.fullmatch(v),
                          "fam- followed by 12 lower-case hex characters", rid, file, missing_severity=WARNING, missing_code="MISSING_FAMILY")
