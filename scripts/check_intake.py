@@ -404,14 +404,6 @@ def shard_records(records: list[NormalizedRecord], index: int, count: int) -> li
     return ordered[index - 1::count]
 
 
-def intake_metadata(record: NormalizedRecord) -> list[Finding]:
-    expected_project = PurePosixPath(record.file).with_name("project.json").as_posix()
-    if record.project_path == expected_project:
-        return []
-    return [finding(ERROR, "PROJECT_PATH_MISMATCH", record.record_id, record.file, "native_project.path",
-                    "Put project.json next to record.json.", expected=expected_project, actual=record.project_path)]
-
-
 def duplicate_projects(records: list[NormalizedRecord], selected: set[str]) -> list[Finding]:
     by_digest: dict[str, list[NormalizedRecord]] = defaultdict(list)
     for record in records:
@@ -559,7 +551,7 @@ def same_aperture_conditions(expected: dict, actual: dict) -> bool:
     return True
 
 
-def check_native(record: NormalizedRecord, *, require_aperture_fact: bool = False) -> tuple[dict[str, Any], list[Finding]]:
+def check_native(record: NormalizedRecord, require_aperture_fact: bool = False) -> tuple[dict[str, Any], list[Finding]]:
     from os_optics.local import load_project
     from os_optics.local.json_api import check_project, paraxial_analysis
 
@@ -598,26 +590,6 @@ def check_native(record: NormalizedRecord, *, require_aperture_fact: bool = Fals
     return report, problems
 
 
-def check_layout(root: Path) -> list[Finding]:
-    problems = []
-    for path in sorted(p for name in ("record.json", "project.json") for p in (root / "records").rglob(name)):
-        relative = path.relative_to(root)
-        if len(relative.parts) != 4 or not path.is_file():
-            problems.append(finding(ERROR, "INVALID_RECORD_LAYOUT", None, relative.as_posix(), "",
-                                    "Use records/<shard>/<record_id>/ for each record and Project."))
-        elif path.name == "project.json" and not path.with_name("record.json").is_file():
-            problems.append(finding(ERROR, "ORPHAN_PROJECT", None, relative.as_posix(), "",
-                                    "Add record.json next to this Project."))
-    return problems
-
-
-def check_record(record: NormalizedRecord, require_aperture_fact: bool) -> tuple[dict[str, Any], list[Finding]]:
-    """The metadata and native checks of one selected record."""
-    problems = intake_metadata(record)
-    report, native = check_native(record, require_aperture_fact=require_aperture_fact)
-    return report, problems + native
-
-
 def _limit_worker_threads() -> None:
     # Each worker process gets one core; keep numerical libraries from oversubscribing it.
     for name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
@@ -640,14 +612,14 @@ def run(root: Path, paths: set[str] | None, *, base: str | None = None, jobs: in
     checked = selected if shard is None else shard_records(selected, *shard)
     findings: list[Finding] = []
     if shard is None or shard[0] == CORPUS_SHARD:
-        findings.extend([*corpus.findings, *check_layout(root)])
+        findings.extend(corpus.findings)
     findings.extend(duplicate_projects(corpus.records, {record.record_id for record in checked}))
     requires = [paths is not None and record.project_path in paths for record in checked]
     if jobs > 1 and len(checked) > 1:
         with ProcessPoolExecutor(max_workers=min(jobs, len(checked)), initializer=_limit_worker_threads) as pool:
-            results = list(pool.map(check_record, checked, requires))
+            results = list(pool.map(check_native, checked, requires))
     else:
-        results = [check_record(record, require) for record, require in zip(checked, requires)]
+        results = [check_native(record, require) for record, require in zip(checked, requires)]
     reports = []
     for report, problems in results:
         reports.append(report)

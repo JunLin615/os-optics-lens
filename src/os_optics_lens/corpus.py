@@ -40,6 +40,7 @@ EVIDENCE_SCHEMA = "opensci.lens.evidence_extract"
 SUPPORTED_SCHEMA_VERSIONS = ("1.0", "1.1")
 RECORD_ID = re.compile(r"lens-[0-9a-f]{12}")
 FAMILY_ID = re.compile(r"fam-[0-9a-f]{12}")
+EVIDENCE_PATH = re.compile(r"records/([0-9a-f]{2})/lens-\1[0-9a-f]{10}/(?:evidence|extract)(?:-[0-9]+)?\.json")
 SOURCE_TYPES = {"self_built", "patent", "paper", "textbook"}
 # A publication number may include a year/serial separator, a JP era or US series code, and a kind code.
 PATENT_PUBLICATION = re.compile(r"[A-Z]{2}\s*(?:[A-Z]{1,2}\s*)?[0-9]+(?:[-/,][0-9]+)*(?:\s*[A-Z][0-9]{0,2})?",
@@ -296,6 +297,7 @@ class _Loader:
         self.findings: list[Finding] = []
         self.files: dict[str, _FileState] = {}
         self.evidence_files: dict[str, tuple[str, bytes]] = {}
+        self.declared_evidence: set[str] = set()
         self.licenses: dict[str, str] = {}
 
     # Helpers ------------------------------------------------------------------------------
@@ -632,6 +634,10 @@ class _Loader:
             self.add(ERROR, "PROJECT_PATH_ESCAPES", rid, file, "native_project.path",
                      f"native_project.path {raw_path!r} must be a relative path inside the corpus")
             return None, None, None
+        expected = file.rsplit("/", 1)[0] + "/project.json"
+        if rel_path != expected:
+            self.add(ERROR, "PROJECT_PATH_MISMATCH", rid, file, "native_project.path",
+                     "Put project.json next to record.json.", expected=expected, actual=rel_path)
         state = self.file_state(rel_path)
         if not state.exists:
             self.add(ERROR, "PROJECT_MISSING", rid, file, "native_project.path",
@@ -674,6 +680,11 @@ class _Loader:
                 return ref
         else:
             self.evidence_problem(MALFORMED, rid, file, f"{ref_field}.path", "an evidence path must be a non-empty string")
+            return ref
+        self.declared_evidence.add(rel_path)
+        if self.file_state(rel_path).exists and not EVIDENCE_PATH.fullmatch(rel_path):
+            self.add(ERROR, "INVALID_RECORD_LAYOUT", rid, file, f"{ref_field}.path",
+                     "Use a neutral evidence filename beside a prescription.")
             return ref
         if not (isinstance(digest, str) and HEX64.fullmatch(digest)):
             self.evidence_problem(MALFORMED, rid, file, f"{ref_field}.sha256",
@@ -787,7 +798,8 @@ class _Loader:
                 hint="Pass --corpus with the directory that contains records/ (the repository root).",
                 details={"corpus": str(self.root)},
             )
-        record_files = sorted((self.root / "records").rglob("record.json"))
+        corpus_files = sorted(p for p in (self.root / "records").rglob("*") if p.is_file())
+        record_files = [p for p in corpus_files if p.name == "record.json"]
         exceptions = self.source_exceptions()
         loaded: list[tuple[str, dict[str, Any], str | None]] = []
         for path in record_files:
@@ -840,6 +852,7 @@ class _Loader:
             if item is not None and not failed:
                 normalized.append(item)
 
+        self.check_record_files(corpus_files, record_files)
         self.check_manifests(present)
         self.load_licenses()
         self.check_attributions(present)
@@ -950,6 +963,23 @@ class _Loader:
             facts=facts,
             evidence_refs=refs,
         )
+
+    def check_record_files(self, files: list[Path], record_files: list[Path]) -> None:
+        folders = {path.parent for path in record_files}
+        invalid = {f.file for f in self.findings if f.severity == ERROR}
+        for path in files:
+            if path.name == "record.json":
+                continue  # checked during discovery and record validation
+            file = self.rel(path)
+            parts = path.relative_to(self.root).parts
+            if len(parts) == 4 and path.name == "project.json":
+                if path.parent not in folders:
+                    self.add(ERROR, "ORPHAN_PROJECT", None, file, "", "Add record.json next to this Project.")
+            elif not EVIDENCE_PATH.fullmatch(file):
+                self.add(ERROR, "INVALID_RECORD_LAYOUT", None, file, "",
+                         "Each prescription directory contains record.json, project.json and its referenced evidence.")
+            elif file not in self.declared_evidence and self.rel(path.with_name("record.json")) not in invalid:
+                self.add(ERROR, "ORPHAN_EVIDENCE", None, file, "", "This evidence is not referenced by a record.")
 
     def check_manifests(self, present: set[str]) -> None:
         for path in sorted((self.root / "maintenance/manifests").glob("*.json")):

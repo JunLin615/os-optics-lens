@@ -110,6 +110,32 @@ class OriginalSourceSchema(unittest.TestCase):
             "submission_channel", "collection", "design.collection_id",
         )} <= self.errors())
 
+    def test_record_tree_rejects_stale_paths_and_unreferenced_evidence(self):
+        for path in ("records/old-group/intake-list.json", "records/old-group/README.md",
+                     f"records/7a/{self.rid}/archive-note.json"):
+            self.write(path, {})
+        self.write(f"records/7a/{self.rid}/evidence-2.json", {})
+        errors = {f.file: f.code for f in load_corpus(self.root).errors}
+        self.assertEqual(errors, {
+            "records/old-group/intake-list.json": "INVALID_RECORD_LAYOUT",
+            "records/old-group/README.md": "INVALID_RECORD_LAYOUT",
+            f"records/7a/{self.rid}/archive-note.json": "INVALID_RECORD_LAYOUT",
+            f"records/7a/{self.rid}/evidence-2.json": "ORPHAN_EVIDENCE",
+        })
+
+    def test_multiple_independently_referenced_evidence_files_are_allowed(self):
+        refs = []
+        for index in (1, 2):
+            path = f"records/7a/{self.rid}/evidence-{index}.json"
+            payload = self.write(path, {"schema": "opensci.lens.evidence_extract", "record_id": self.rid,
+                                        "sections": {"analysis": {"measure": index}}})
+            refs.append({"path": path, "sha256": hashlib.sha256(payload).hexdigest()})
+        self.record["evidence_extract"] = refs[0]
+        self.record["performance"] = [{"metric": "mtf", "value": 0.7, "basis": "PROJECT_DERIVED",
+                                       "source": {**refs[1], "section": "analysis"}}]
+        self.write_record()
+        self.assertFalse(self.errors())
+
     def test_title_describes_the_optics(self):
         for title in (" ", "From https://example.org/prescription", "Triplet US1234567B1",
                       "Objective JP2020-12345", "Design from table.csv", "Fast objective sample.zmx"):
