@@ -44,8 +44,8 @@ ordered list being paged; `excluded` says why the others are absent (`outcome`: 
 A candidate (one record, at its best configuration):
 
 ```
-{"record_id": "yutong-2025-mirrorless-18-p2b", "revision": 5, "title": "...",
- "collection": "yutong-cup", "family": "yutong-2025-mirrorless-18",
+{"record_id": "lens-6d2d03b5ab3c", "revision": 5, "title": "...",
+ "family": "fam-b488bef4d007",
  "configuration_id": null,                     null = the Project as written
  "outcome": "MATCH",
  "counts": {"MATCH": 2, "UNCONFIRMED": 0, "DOES_NOT_MATCH": 0},
@@ -107,14 +107,13 @@ A batch returns `"results": [{"index": 0, "ok": true, "result": {...}}, {"index"
   `multi_valued`, `unit`, `conditions`, `qualifiers` or `sampled_field_fractions`; when grids
   differ, each single-valued cell shows its `sampled_field_fractions` (`null` without one). Refs
   must name distinct configurations; `ID@` (empty configuration id) is `INVALID_REQUEST`.
-* `inspect` returns identity, `collection {collection_id}`, `design`, `native_project`,
+* `inspect` returns identity, `design`, `native_project`,
   `configuration`, `configurations`, `facets`, `fact_keys`, `evidence` and `next`. Use `--fields`,
   `--sections` and `--prescription` for Project details. `--evidence` returns `evidence_sections`
   keyed by path, with `sha256` and `sections {name: content}` for each file. `evidence` lists
   `refs {path, section, status, count}`, `sections {path: [names]}` and files with their
   configuration IDs. A damaged file has a `status` and lists no sections. `--configuration`
-  narrows these lists to one configuration. `--provenance` adds `provenance` with the direct
-  source, attribution and `license` terms when available.
+  narrows these lists to one configuration.
 * `project` returns `{record_id, revision, sha256, size_bytes, native_configuration_ids,
   configurations, engine_version, next}`. `--out` adds `path` (absolute) and `written_sha256`.
   `--stdout` prints the raw Project bytes instead of JSON (`--max-output-bytes` is rejected

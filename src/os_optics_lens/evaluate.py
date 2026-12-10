@@ -473,8 +473,7 @@ def _not_fact_hit(segments: Sequence[str], base: str = "") -> dict[str, Any] | N
         walked = f"{walked}.{segment}" if walked else segment
         if segment in _NOT_FACTS:
             return {"json_path": walked, "member": segment,
-                    "note": f"{segment} is a provenance check (comparison only), never a value; it "
-                            "cannot satisfy or refute a constraint",
+                    "note": f"{segment} is not an optical fact that can be compared",
                     "hint": "constrain the fact itself (see `fields`)"}
     return None
 

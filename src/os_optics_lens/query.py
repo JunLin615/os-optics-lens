@@ -63,7 +63,7 @@ from .evaluate import (
 )
 from .normalize import iter_source_refs
 from .project_facts import analysis_applies
-from .store import NOTICE_FIELD, Index
+from .store import Index
 from .vocabulary import Vocabulary, load_vocabulary
 
 __all__ = [
@@ -106,17 +106,13 @@ _QUERY_KEYS = frozenset({
 })
 _SUB_QUERY_KEYS = _QUERY_KEYS - {"max_output_bytes"}
 _BATCH_KEYS = frozenset({"queries", "max_output_bytes"})
-_FILTER_KEYS = frozenset({"facets", "ranges", "spectral_span", "record_ids", "collections"})
+_FILTER_KEYS = frozenset({"facets", "ranges", "spectral_span", "record_ids"})
 _RANGE_KEYS = frozenset({"fact", "min", "max"})
 
 _EXCLUDED_STAGES = ("filters", "missing_fact", "out_of_range")
 _VALUE_MEMBER = re.compile(r"^value(_[a-z_]+)?$")
 _INDEX_SEGMENT = re.compile(r"^([^\[\]]+)((?:\[\d+\])*)$")
 _ENTRY_REF_FIELD = re.compile(r"^configurations\[(\d+)\]\.")
-_LICENSE_PATH = re.compile(r"\b(licenses/[A-Za-z0-9._-]+|LICENSE)\b")
-_PROVENANCE_MEMBERS = ("source", "source_url", "source_revision", "source_input", "source_input_sha256",
-                       "source_links", "original_publication", "contributor", "attribution")
-
 _FIELD_CANDIDATES = ("field.half_field_deg", "field.max_image_height_mm", "field.max_object_height_mm")
 _DEFAULT_LEADING = ("first_order.effective_focal_length_mm",)
 _DEFAULT_TRAILING = ("image_format.image_circle_diameter_mm", "first_order.total_track_mm",
@@ -306,12 +302,7 @@ class _Session:
         member = next((segment for segment in key.split(".") if segment in members), None)
         if member is None:
             return
-        raise LensError(
-            "UNKNOWN_FIELD", f"{_short_text(key)!r} names {member}, a provenance check, not a fact",
-            hint=f"{member} is a provenance check that cannot be matched or ranked. "
-                 "Use `os-optics-lens inspect <record_id> --provenance` for the direct source and terms.",
-            details={"pointer": pointer, "fact": _short_text(key), "provenance_check": member,
-                     "did_you_mean": []})
+        raise self.unknown_field(_short_text(key), pointer)
 
     def require_fact(self, key: Any, pointer: str) -> str:
         if not isinstance(key, str) or not key:
@@ -462,11 +453,6 @@ def _normalize_filters(s: _Session, raw: Any, pointer: str, warnings: list[dict[
                                        for i, v in enumerate(values)})
         if normalized:
             out["facets"] = normalized
-    if "collections" in raw:
-        cptr = _ptr(pointer, "collections")
-        values = _string_list(raw["collections"], cptr, "collections")
-        out["collections"] = sorted({_resolve_facet_value(s, "collection", v, _ptr(cptr, i), warnings)
-                                     for i, v in enumerate(values)})
     if "record_ids" in raw:
         rptr = _ptr(pointer, "record_ids")
         values = _string_list(raw["record_ids"], rptr, "record_ids")
@@ -547,18 +533,14 @@ class _Scope:
 
 
 def _filter_scope(s: _Session, filters: dict[str, Any]) -> _Scope:
-    """Apply facets (AND across, OR within), collections, record ids, spectral span and ranges.
+    """Apply facets (AND across, OR within), record ids, spectral span and ranges.
 
     Facets apply at their level: a record-level value admits every configuration of the record; a
     configuration-level value only that configuration. A record is excluded when none of its
     configurations survives; it is counted under the furthest stage any configuration reached
     (`filters` < `missing_fact` < `out_of_range`).
     """
-    facet_filters = dict(filters.get("facets", {}))
-    if "collections" in filters:
-        wanted = set(filters["collections"])
-        existing = set(facet_filters.get("collection", wanted))
-        facet_filters["collection"] = sorted(existing & wanted)
+    facet_filters = filters.get("facets", {})
     record_ids = set(filters.get("record_ids", ())) or None
     ranges = list(filters.get("ranges", ()))
     span = filters.get("spectral_span")
@@ -1147,7 +1129,7 @@ def _candidate_forms(s: _Session, q: dict[str, Any], options: _Options, named: l
     full_detail = options.detail == "full"
     head: dict[str, Any] = {
         "record_id": record["record_id"], "revision": record["revision"], "title": record["title"],
-        "collection": record["collection_id"], "family": record["family_id"],
+        "family": record["family_id"],
         "configuration_id": config["configuration_id"], "outcome": best.evaluation["outcome"],
         "counts": dict(best.evaluation["counts"]),
     }
@@ -1824,7 +1806,7 @@ class _EvidenceScope:
     A configuration *references* a (path, section) pair when a source reference in its view names
     it. A pair referenced only by non-selected configurations does not apply. Applicable pairs are
     the other sections of the verified files that a selected view references, and of the
-    record-level `collection.evidence_extract` unless only non-selected configurations reference
+    record-level `evidence_extract` unless only non-selected configurations reference
     that file.
     """
 
@@ -1852,10 +1834,8 @@ class _EvidenceScope:
         """Whether an evidence_refs row belongs in the scoped listing."""
         location = ref["field"]
         path = _evidence_path(ref["path"])
-        if location == "collection.evidence_extract":
+        if location == "evidence_extract":
             return not self.excluded_file(path)
-        if location == NOTICE_FIELD:
-            return False
         entry = _ENTRY_REF_FIELD.match(location)
         ordinals = self.selected if entry is None else self.selected & {int(entry.group(1))}
         referring = self.reference_configs.get((path, ref["section"], ref["sha256"]))
@@ -1901,7 +1881,7 @@ def _evidence_scope(s: _Session, configs: list[dict[str, Any]], rows: list[dict[
                 candidates.setdefault(path, set()).add(digest)
     # A rejected extract contributes no file, even if another record references the same bytes.
     for ref in rows:
-        if ref["field"] == "collection.evidence_extract" and ref["build_status"] in ("RESOLVED", "SECTION_MISSING"):
+        if ref["field"] == "evidence_extract" and ref["build_status"] in ("RESOLVED", "SECTION_MISSING"):
             path = _evidence_path(ref["path"])
             if path is not None and ref["sha256"] is not None and not scope.excluded_file(path):
                 candidates.setdefault(path, set()).add(ref["sha256"])
@@ -2033,27 +2013,6 @@ def _prescription(project: Any, level: str, native_ids: list[Any]) -> dict[str, 
     }
 
 
-def _license(collection: dict[str, Any]) -> dict[str, Any]:
-    license_obj = collection.get("license") if isinstance(collection.get("license"), dict) else {}
-    out: dict[str, Any] = {}
-    for name in ("spdx", "copyright", "notice_path"):
-        if license_obj.get(name) is not None:
-            out[name] = license_obj[name]
-    redistribution = collection.get("redistribution")
-    if "notice_path" not in out and isinstance(redistribution, str):
-        match = _LICENSE_PATH.search(redistribution)
-        if match:
-            out["notice_path"] = match.group(1)
-    if isinstance(redistribution, str):
-        out["redistribution"] = redistribution
-    return out
-
-
-def _provenance(collection: dict[str, Any]) -> dict[str, Any]:
-    return {**{key: collection[key] for key in _PROVENANCE_MEMBERS if key in collection},
-            "license": _license(collection)}
-
-
 def _configuration_summary(config: dict[str, Any]) -> dict[str, Any]:
     return {key: config[key] for key in ("configuration_id", "label", "native", "ordinal")}
 
@@ -2068,12 +2027,11 @@ def inspect(index: Index, record_id: str, *, revision: int | None = None, config
     Supporting evidence is scoped to `configuration` when supplied and covers all configurations
     otherwise. `evidence` selects verified calculation sections by name, `path#section` or "all".
     `prescription` selects a native model overview ("summary") or details ("full"). `provenance`
-    adds the direct source, attribution and license terms. Oversized results raise OUTPUT_LIMIT_EXCEEDED.
+    adds the original source citation. Oversized results raise OUTPUT_LIMIT_EXCEEDED.
     """
     s = _Session(index)
     budget = output.check_max_output_bytes(max_output_bytes, "max_output_bytes")
     row = s.index.get_record(record_id, revision)
-    record = row["record"]
     config = s.index.configuration(row["record_pk"], configuration)
     view = config["view"]
     project_meta = s.index.project(row["record_pk"])
@@ -2097,7 +2055,6 @@ def inspect(index: Index, record_id: str, *, revision: int | None = None, config
     result: dict[str, Any] = {
         "record_id": row["record_id"], "revision": row["revision"], "title": row["title"],
         "record_schema_version": row["record_schema_version"], "record_hash": row["record_hash"],
-        "collection": {"collection_id": row["collection_id"]},
         "design": {k: design.get(k) for k in ("design_family_id", "design_scope", "lens_type", "conjugate",
                                               "configuration_count") if k in design},
         "native_project": {"path": row["project_path"], "sha256": project_meta["sha256"],
@@ -2119,12 +2076,11 @@ def inspect(index: Index, record_id: str, *, revision: int | None = None, config
             "fields": f"os-optics-lens inspect {row['record_id']} --fields <fact_key,...>",
             "evidence": f"os-optics-lens inspect {row['record_id']} --evidence <section|path#section|all>",
             "prescription": f"os-optics-lens inspect {row['record_id']} --prescription summary",
-            "provenance": f"os-optics-lens inspect {row['record_id']} --provenance",
             "project": f"os-optics-lens project {row['record_id']} --out <file>",
         },
     }
     if provenance:
-        result["provenance"] = _provenance(record.get("collection") or {})
+        result["provenance"] = index.original_source(row["record_pk"])
     if fields is not None:
         keys = _string_list(list(fields), "/fields", "fields")
         selected: dict[str, Any] = {}

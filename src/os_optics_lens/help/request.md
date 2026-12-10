@@ -35,11 +35,10 @@ A specification query needs at least one constraint (use starting_point or `face
   "facets": {"design_type": ["camera_lens"], "band": ["visible"]},   OR within, AND across; aliases ok
   "ranges": [{"fact": "first_order.effective_focal_length_mm", "min": 15, "max": 30}],  min or max may be omitted
   "spectral_span": [450, 650],         the sampling span overlaps [450, 650] nm
-  "record_ids": ["yutong-2025-mirrorless-18-p2b"],
-  "collections": ["lenslibrary"]}
+  "record_ids": ["lens-6d2d03b5ab3c"]}
 ```
 
-`record_ids` and `collections` must be non-empty lists when present; omit them for no restriction.
+If supplied, `record_ids` must be a non-empty list.
 
 A configuration without the ranged fact is excluded and counted in `total.excluded.missing_fact`.
 A multi-valued fact matches a range if any value is in range (`notes` say so).

@@ -22,9 +22,6 @@ DESIGN_CLASSIFICATION = (
     "lens_type", "design_family_id", "design_scope", "function_tags", "application_tags",
     "structure_tags", "module_role", "conjugate", "folded", "focus",
 )
-CAMERA_COLLECTIONS = {"yutong-cup", "opensci-design-studies"}
-PHONE_COLLECTIONS = {"phone-modules", "phone-telephoto"}
-PARAXIAL_CHECK_COLLECTIONS = {"lenslibrary", *PHONE_COLLECTIONS}
 CHECK_MEMBERS = {
     "engine_check", "comparison", "catalog_comparison", "catalog_comparisons", "verification",
     "prescription_dump_check", "property_list_comparison", "validation", "conversion",
@@ -445,10 +442,7 @@ def _native_spectrum(project: dict[str, Any], primary: Any) -> dict[str, Any]:
 def project_view(record: dict[str, Any], project: Any, *, as_written: bool,
                  applies: Callable[[dict[str, Any]], bool], camera_evidence: bool) -> dict[str, Any]:
     """Project the already-resolved record configuration onto the retrieval contract."""
-    collection = _object(record.get("collection")).get("collection_id")
-    collection = collection if isinstance(collection, str) else None
     view = _pick(record, "record_id", "record_revision", "configuration")
-    view["collection"] = _pick(record.get("collection"), "collection_id")
     design = _object(record.get("design"))
     view["design"] = _pick(design, *DESIGN_CLASSIFICATION)
     view["design"]["configuration_count"] = design.get("configuration_count", 1)
@@ -456,14 +450,14 @@ def project_view(record: dict[str, Any], project: Any, *, as_written: bool,
     view["design"]["aperture_validity"] = _pick(
         validity, "state", "stop_blocks_light", "eligible_for_stop_dependent_evaluation",
     )
-    legacy_camera = as_written and camera_evidence and collection in CAMERA_COLLECTIONS
-    nested = ANALYSIS_BASES if legacy_camera else PROJECT_BASES
+    bound_camera = as_written and camera_evidence and design.get("lens_type") == "camera_lens"
+    nested = ANALYSIS_BASES if bound_camera else PROJECT_BASES
     for name in ("first_order", "aperture", "field", "image_format", "spectrum", "cost_proxy"):
         section = _object(record.get(name))
-        if name == "cost_proxy" and legacy_camera:
+        if name == "cost_proxy" and bound_camera:
             section = _pick(section, "basis", "scope", "weighted_spherical_element_count", "spherical_element_weight",
                             "aspheric_element_weight", "source")
-        section = _fact_section(section, applies, legacy_analysis=legacy_camera and name == "cost_proxy",
+        section = _fact_section(section, applies, legacy_analysis=bound_camera and name == "cost_proxy",
                                 admitted=nested)
         if section:
             view[name] = section
@@ -472,7 +466,7 @@ def project_view(record: dict[str, Any], project: Any, *, as_written: bool,
         view.setdefault("image_format", {}).update(formats)
     legacy_metrics = ("mtf", "mtf_field_minimum", "distortion_range")
     performance = [_clean(item, applies, nested) for item in _objects(record.get("performance"))
-                   if _analysis_supported(item, applies, legacy_camera and item.get("metric") in legacy_metrics)]
+                   if _analysis_supported(item, applies, bound_camera and item.get("metric") in legacy_metrics)]
     if performance:
         view["performance"] = performance
     studies = _object(record.get("analysis_evidence"))
@@ -481,16 +475,6 @@ def project_view(record: dict[str, Any], project: Any, *, as_written: bool,
 
     check = _object(_object(record.get("first_order")).get("engine_check"))
     wavelength = check.get("wavelength_nm") if check.get("basis") == "ENGINE_COMPUTED" else None
-    if as_written and collection in PARAXIAL_CHECK_COLLECTIONS and is_number(wavelength):
-        for name, definition in (
-            ("effective_focal_length_mm", "Paraxial effective focal length of the native Project."),
-            ("back_focal_length_mm", "Distance from the last optical surface vertex to the paraxial rear focal point."),
-        ):
-            if is_number(check.get(name)):
-                view.setdefault("first_order", {})[name] = {
-                    "value": check[name], "basis": "ENGINE_COMPUTED", "definition": definition,
-                    "conditions": {"wavelength_nm": wavelength},
-                }
     if as_written:
         _native_geometry(_object(project), view)
         spectrum = _native_spectrum(_object(project), wavelength)
@@ -499,7 +483,7 @@ def project_view(record: dict[str, Any], project: Any, *, as_written: bool,
             projected_spectrum.update(spectrum)
             projected_spectrum.setdefault("continuous_coverage_nm", {"state": "UNCONFIRMED", "min_nm": None,
                                                                     "max_nm": None})
-    if legacy_camera:
+    if bound_camera:
         key = "final_powered_vertex_to_sensor_mm"
         geometry = _object(view.get("first_order")).get(key)
         reference = _object(_object(record.get("first_order")).get(key)).get("source")

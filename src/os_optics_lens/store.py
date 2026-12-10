@@ -32,12 +32,11 @@ from .semantics import index_fingerprint
 from .vocabulary import load_vocabulary
 
 ENV_VAR = "OS_OPTICS_LENS_INDEX"
-INDEX_SCHEMA_VERSION = "2"
+INDEX_SCHEMA_VERSION = "3"
 REQUIRED_TABLES = frozenset({"meta", "records", "configurations", "facets", "facts", "evidence_files",
-                             "evidence_refs", "projects", "licenses", "findings"})
+                             "evidence_refs", "projects", "licenses", "original_sources", "findings"})
 BUILD_HINT = ("Build an index with `os-optics-lens index build --corpus <dir> --out <file>`, then pass "
               f"`--index <file>` or set {ENV_VAR}=<file>.")
-NOTICE_FIELD = "collection.license.notice_path"
 
 FilesLookup = Union[Mapping[str, tuple[str, bytes]], Callable[[str], Union[tuple[str, bytes], None]]]
 """Evidence files by normalized corpus-relative path: path -> (stored sha256, LF bytes), or a
@@ -237,7 +236,7 @@ class Index:
 
     # Records and configurations -------------------------------------------------------------
 
-    _RECORD_COLUMNS = ("record_pk, record_id, revision, record_schema_version, title, collection_id, family_id, "
+    _RECORD_COLUMNS = ("record_pk, record_id, revision, record_schema_version, title, family_id, "
                        "design_scope, record_hash, record_path, project_path, project_sha256, engine_version, "
                        "configuration_count")
 
@@ -428,11 +427,10 @@ class Index:
         holds now.
 
         A reference that reached a stored file at build (RESOLVED, SECTION_MISSING) is resolved
-        again from verified bytes. A reference the build rejected keeps that status, and so does a
-        license notice reference (it names no sha256).
+        again from verified bytes. A reference the build rejected keeps that status.
         """
         status = ref["status"]
-        if status not in ("RESOLVED", "SECTION_MISSING") or ref["field"] == NOTICE_FIELD:
+        if status not in ("RESOLVED", "SECTION_MISSING"):
             return status
         if ref["section"] is not None:
             return self.resolve_source({key: ref[key] for key in ("path", "sha256", "section")})["status"]
@@ -507,6 +505,14 @@ class Index:
                                     "problem": "damaged: a stored Project does not match its sha256"}],
                          "path": str(self.path), "record_pk": record_pk, "sha256": row[0], "actual_sha256": actual})
         return content
+
+    def original_source(self, record_pk: int) -> dict[str, Any]:
+        """Read one original-source citation for an explicit inspection request."""
+        row = self._conn.execute("SELECT source_json FROM original_sources WHERE record_pk=?", (record_pk,)).fetchone()
+        if row is None:
+            raise LensError("INDEX_UNAVAILABLE", "the index is missing the requested original source", hint=BUILD_HINT)
+        source = json.loads(row[0])
+        return {name: source[name] for name in ("type", "reference", "locator") if name in source}
 
     def licenses(self) -> dict[str, str]:
         """License texts by corpus-relative path."""
