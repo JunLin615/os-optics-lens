@@ -379,10 +379,9 @@ a cursor. See [Reader compatibility](INDEX_SCHEMA.md#reader-compatibility).
 ### Search result (single query, compact)
 
 A candidate identifies its record, revision and configuration. The `constraints` map gives
-each requested outcome. Where available, `original_reference` gives the verified patent, paper or
-textbook citation as `{type, reference, locator?}`. A candidate with an original design or an
-unconfirmed origin omits this member. A candidate compacted to meet the byte budget may omit it
-as well. The compact citation contains only the type, reference and any locator. The citation
+each requested outcome. For a patent, paper or textbook, `original_reference` gives the citation as
+`{type, reference, locator?}`. The locator identifies the relevant part of the publication, such as a table or page. A self-built design omits the citation in routine output. A candidate compacted to
+meet the byte budget may omit it as well. The citation
 never affects matching or rank. `facts` gives the relevant optical values, `rank` its position,
 and `shortfalls` and `unknowns` identify the requirements that remain unmet or unconfirmed.
 

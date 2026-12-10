@@ -7,7 +7,7 @@ An agent searches by optical requirements, inspects a small set of candidates, t
 - Keep one native Project per design record and compact metadata that helps a caller choose or use it. Give each record a stable ID, revision and design family where known. Preserve the native Project's configurations, materials and surface models.
 - Build the search projection from an explicit set of Project facts. Use native values, calculations from the committed Project and analyses applicable to that revision. Index them against their configuration with the relevant units and conditions. A query with several hard constraints must find them together in the same configuration.
 - A neutral ID identifies the record across revisions. Its storage shard is a prefix of that ID and carries no optical meaning. Use a separate neutral ID for a documented family of related prescriptions.
-- Store the original citation apart from the optical record. A normal candidate or record inspection may include a compact, verified patent, paper or textbook reference. Full source inspection is explicit. Required distribution notices accompany the data. Neither classification nor ranking uses the citation or storage path.
+- Store the original citation apart from the optical record. A normal candidate or record inspection may include a compact patent, paper or textbook reference. Full source inspection is explicit. Required distribution notices accompany the data. Neither classification nor ranking uses the citation or storage path.
 - Generate the SQLite index from independently editable records. Bundle the index, prescriptions and retriever in the wheel for offline queries.
 
 ## Classification and search fields

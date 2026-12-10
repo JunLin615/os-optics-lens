@@ -352,6 +352,19 @@ class RealCorpusTests(unittest.TestCase):
         self.assertTrue(set(path.relative_to(ROOT).as_posix() for path in (ROOT / "licenses").glob("*.txt"))
                         <= self.corpus.licenses.keys())
 
+    def test_family_facet_distinguishes_independent_prescriptions_and_keeps_variants(self):
+        zoom = self.records["lens-e363ca531241"]
+        prime = self.records["lens-a088682b398a"]
+        self.assertNotEqual(zoom.family_id, prime.family_id)
+
+        # The same zoom system modeled with and without its internal teleconverter.
+        bare_zoom = self.records["lens-420f99c6c330"]
+        with_converter = self.records["lens-19ec6db758cd"]
+        self.assertEqual(bare_zoom.family_id, with_converter.family_id)
+        for record in (zoom, prime, bare_zoom, with_converter):
+            self.assertEqual([v.value for v in record.record_facets if v.facet == "family"],
+                             [record.family_id])
+
     def test_configuration_views_match_the_reference_evaluator(self):
         reference = _reference_module()
         case = reference.CASE

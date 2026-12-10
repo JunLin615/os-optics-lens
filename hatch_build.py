@@ -183,7 +183,6 @@ def _collect(project_root: Path, builder: _Builder) -> dict[str, bytes]:
     extra: list[Path] = []
     extra.extend((project_root / "maintenance" / "manifests").glob("*.json"))
     extra.extend((project_root / "maintenance" / "provenance").glob("*/*.json"))
-    extra.append(project_root / "maintenance" / "source-exceptions.json")
     extra.append(project_root / "LICENSE")
     extra.extend((project_root / "licenses").rglob("*"))
     extra.extend((project_root / "acceptance").glob("*.json"))

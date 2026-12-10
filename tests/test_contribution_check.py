@@ -136,7 +136,6 @@ class OriginalSourceValidation(unittest.TestCase):
         self.corpus = SynthCorpus(self.root)
         self.corpus.add(self.record_id)
         self.sidecar = self.root / "maintenance" / "provenance" / "ab" / f"{self.record_id}.json"
-        self.waivers = self.root / "maintenance" / "source-exceptions.json"
 
     def set_source(self, **members):
         self.sidecar.write_text(json.dumps(members), encoding="utf-8")
@@ -160,29 +159,10 @@ class OriginalSourceValidation(unittest.TestCase):
                 self.set_source(**members)
                 self.assertTrue(any(f.file.endswith(self.sidecar.name) for f in self.errors()))
 
-    def test_waiver_is_limited_to_one_record_and_one_field(self):
-        self.set_source(type="other")
-        self.assertTrue(self.errors())
-        self.waivers.write_text(json.dumps({"record_ids": [self.record_id]}), encoding="utf-8")
-        self.assertEqual(self.errors(), [])
-        self.set_source(type="other", intermediary="Archive")
-        self.assertTrue(self.errors())
-        self.set_source(type="other")
-        second = "lens-ab0000000002"
-        self.corpus.add(second)
-        self.sidecar.with_name(f"{second}.json").write_text('{"type":"other"}', encoding="utf-8")
-        self.assertEqual({f.record_id for f in self.errors()}, {second})
-        self.corpus.add(self.record_id, mutate=lambda r: r.update(collection={"collection_id": "archive"}))
-        self.set_source(type="other")
-        self.assertTrue(any(f.record_id == self.record_id and f.field == "collection" for f in self.errors()))
-
     def test_missing_and_recovered_sources(self):
         self.sidecar.unlink()
         self.assertTrue(any(f.code == "MISSING_SOURCE" for f in self.errors()))
-        self.waivers.write_text(json.dumps({"record_ids": [self.record_id]}), encoding="utf-8")
         self.set_source(type="textbook", reference="Textbook", locator="Table 2")
-        self.assertTrue(any(f.file.endswith("source-exceptions.json") for f in self.errors()))
-        self.waivers.unlink()
         self.assertEqual(self.errors(), [])
 
 

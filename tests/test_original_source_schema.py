@@ -1,4 +1,4 @@
-"""The single contribution contract and its individually recorded source-type exceptions."""
+"""The four original-source types and their shared contribution contract."""
 
 import hashlib
 import json
@@ -85,21 +85,17 @@ class OriginalSourceSchema(unittest.TestCase):
         (self.root / self.source).unlink()
         self.assertIn(("MISSING_SOURCE", ""), self.errors())
 
-    def test_individual_exception_only_waives_the_source_type(self):
+    def test_only_the_four_source_types_can_be_indexed(self):
+        # Supplying a list of IDs cannot change the validation contract.
+        path = "maintenance/source-exceptions.json"
+        self.write(path, {"record_ids": [self.rid]})
+        self.write(self.source, {"type": "other", "reference": "An intake archive"})
+        errors = {(e.file, e.field, e.code) for e in load_corpus(self.root).errors}
+        self.assertIn((path, "", "INVALID_MAINTENANCE_LAYOUT"), errors)
+        self.assertIn((self.source, "type", "INVALID_FIELD"), errors)
+        (self.root / path).unlink()
         self.write(self.source, {"type": "other"})
-        self.assertTrue(self.errors())
-        self.write("maintenance/source-exceptions.json", {"record_ids": [self.rid]})
-        self.assertFalse(self.errors())
-        self.write(self.source, {"type": "other", "mirror": "An archive"})
-        self.assertTrue(self.errors())
-        self.write(self.source, {"type": "other"})
-        self.record["design"]["provenance"] = "An archive"
-        self.write_record()
-        self.assertIn(("INVALID_FIELD", "design.provenance"), self.errors())
-        del self.record["design"]["provenance"]
-        self.write_record()
-        self.write(self.source, {"type": "self_built", "reference": "Test author"})
-        self.assertIn(("INVALID_FIELD", "record_ids"), self.errors())
+        self.assertIn(("INVALID_FIELD", "type"), self.errors())
 
     def test_unknown_record_fields_and_embedded_intake_data_are_rejected(self):
         self.record["submission_channel"] = "unrequested"

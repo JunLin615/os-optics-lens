@@ -27,14 +27,14 @@ inputs and conversion scripts outside the corpus.
 
 ### Identify the original source
 
-Submit exactly one of the following types in the maintenance file. `reference` identifies the
-original work. Add `locator` when needed to distinguish examples or locate a prescription within it.
+Every record must have exactly one of the four types below. The same validation applies to existing
+and new records. The maintenance entry's `reference` identifies the creator or original publication. Add `locator` when needed to distinguish examples or locate a prescription within it.
 
 | `type` | `reference` | Example of a useful `locator` |
 | --- | --- | --- |
 | `self_built` | Creator of the submitted original design | A named design variant, if applicable |
 | `patent` | Published patent number with its issuing authority | Embodiment and prescription table |
-| `paper` | An identifying paper citation or DOI | Table, figure or supplementary example |
+| `paper` | An identifying paper citation, including a thesis or dissertation. Give a DOI, repository handle or other persistent reference when available | Page, table, figure or supplementary example |
 | `textbook` | An identifying book citation with edition where applicable | Chapter, page or example |
 
 Every entry requires only `type` and `reference`. Include a `locator` when available. A patent
@@ -42,16 +42,13 @@ entry may also carry the verified `title` and `assignee` as nonempty strings, an
 `publication_date` and `priority_date` as calendar dates in `YYYY-MM-DD` form. These details
 are optional, apply only to patents and are available through deliberate, detailed lookup. Exclude intermediate libraries,
 repositories, mirrors, download URLs and converters. Keep applicable attribution and license notices
-in the distribution. A verified patent, paper or textbook citation may accompany a candidate as a compact
+in the distribution. A patent, paper or textbook citation may accompany a candidate as a compact
 `original_reference`. Keep the citation out of the optical title and never prompt an agent to investigate
 a source. A maintainer checking a specific citation can deliberately request
 `inspect ID --provenance`.
 
-One validation standard applies to the entire corpus. During migration a maintainer may explicitly
-waive only the unknown original-source type for a specifically identified existing record. Such a
-record carries only `{"type":"other"}`. This narrow exception grants no waiver for the Project, its
-facts, evidence or hashes. New submissions must use one of the four types above. Remove an
-existing exception when its original source becomes known.
+For a derived prescription, cite the original work and use the locator to describe its role.
+Say that the publication gives the modeled prescription only when the published values establish that correspondence.
 
 Run the same intake check as CI from the repository root. Stage or commit new files before comparing against a base branch. First install the `os-optics` release that `ENGINE_VERSION` in [`scripts/check_intake.py`](scripts/check_intake.py) names; the [intake workflow](.github/workflows/intake.yml) installs the same release. With any other version installed, the check stops and names the release to install.
 

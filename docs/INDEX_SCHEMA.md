@@ -217,7 +217,7 @@ This table holds the distribution notices.
 ### `original_sources`
 
 One `source_json` entry per `record_pk` holds the independently validated original-source object.
-The query layer can display a compact, verified literature or patent citation beside a candidate.
+The query layer can display a compact literature or patent citation and its locator beside a candidate.
 Explicit source inspection reads the original-source object. Optical facts, facets and ranking are independent of these entries.
 
 ### `findings(severity TEXT NOT NULL, code TEXT NOT NULL, record_id TEXT, file TEXT NOT NULL, field TEXT NOT NULL, message TEXT NOT NULL)`
@@ -318,8 +318,8 @@ unresolved; the flag is recorded in `meta` and in the snapshot.
 
 The builder validates the JSON object, schema version, required member types, unique ID, storage
 layout and canonical record hash. Malformed JSON is reported with the file and location. It
-validates the original-source object using the same contract for every record. A manual exception
-applies only to the unknown source type of the identified record. A duplicate ID or a Project,
+requires one original-source object of type `self_built`, `patent`, `paper` or `textbook` under the
+same validation contract for every record. A duplicate ID or a Project,
 record or evidence hash mismatch blocks a strict build.
 
 ### Native Project and configurations

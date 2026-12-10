@@ -387,6 +387,8 @@ def check_wheel_contents(report: Report) -> dict[str, Any]:
                 check.fail(f"{path} differs from the intake manifest in the build checkout")
         records = [n for n in corpus if n.endswith("/record.json")]
         facts["sources"] = {}
+        source_files = set()
+        source_type_counts: dict[str, int] = {}
         for name in records:
             record = json.loads(archive.read(name))
             project_name = f"{CORPUS}/{record['native_project']['path']}"
@@ -399,10 +401,20 @@ def check_wheel_contents(report: Report) -> dict[str, Any]:
                 facts["inspect_revision"] = record.get("record_revision")
             record_id = record["record_id"]
             source_path = f"{CORPUS}/maintenance/provenance/{record_id[5:7]}/{record_id}.json"
+            source_files.add(source_path.removeprefix(CORPUS + "/"))
             if source_path not in names:
                 check.fail(f"{source_path} is missing")
             else:
-                facts["sources"][record_id] = json.loads(archive.read(source_path))
+                source = json.loads(archive.read(source_path))
+                facts["sources"][record_id] = source
+                kind = source.get("type") if isinstance(source, dict) else None
+                if kind not in ("patent", "paper", "textbook", "self_built"):
+                    check.fail(f"{source_path} has an unsupported source type")
+                else:
+                    source_type_counts[kind] = source_type_counts.get(kind, 0) + 1
+        maintenance = {n.removeprefix(CORPUS + "/") for n in corpus if n.startswith(f"{CORPUS}/maintenance/")}
+        if maintenance != bundled_manifests | source_files:
+            check.fail("the bundled maintenance data must consist of intake manifests and one source per record")
         fixture = f"{CORPUS}/{FIXTURE}"
         if fixture not in names:
             check.fail(f"{fixture} is missing")
@@ -435,6 +447,7 @@ def check_wheel_contents(report: Report) -> dict[str, Any]:
             "corpus_files": len(corpus),
             "corpus_files_by_top_level": dict(sorted(groups.items())),
             "records": len(records),
+            "source_type_counts": dict(sorted(source_type_counts.items())),
         })
     check.ok = True
     return facts

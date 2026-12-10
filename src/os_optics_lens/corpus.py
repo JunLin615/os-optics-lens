@@ -60,7 +60,6 @@ TITLE_INTAKE_LABEL = re.compile(
     r"|(?<![A-Za-z0-9])(?:[A-Z]{2}\s*(?:[A-Z]{1,2})?(?:[0-9]{5,}|[0-9]{4}[-/][0-9]{3,})"
     r"(?:[-/][0-9]+)?(?:[A-Z][0-9]{0,2})?)(?![A-Za-z0-9])"
 )
-SOURCE_EXCEPTIONS = "maintenance/source-exceptions.json"
 RECORD_FIELDS = {
     "schema", "record_schema_version", "record_id", "record_revision", "record_hash", "record_hash_method",
     "title", "design", "native_project", "spectrum", "image_format", "first_order", "aperture", "field",
@@ -347,24 +346,8 @@ class _Loader:
 
     # Discovery ----------------------------------------------------------------------------
 
-    def source_exceptions(self) -> set[str]:
-        path = self.root / SOURCE_EXCEPTIONS
-        if not path.exists():
-            return set()
-        data = self.load_json(path)
-        if data is _UNREADABLE:
-            return set()
-        if isinstance(data, dict) and set(data) == {"record_ids"}:
-            ids = data["record_ids"]
-            if (isinstance(ids, list) and all(isinstance(i, str) and RECORD_ID.fullmatch(i) for i in ids)
-                    and len(ids) == len(set(ids))):
-                return set(ids)
-        self.add(ERROR, "INVALID_FIELD", None, SOURCE_EXCEPTIONS, "record_ids",
-                 "The exception list must contain distinct record IDs.")
-        return set()
-
-    def original_source(self, rid: str, exceptions: set[str]) -> dict[str, str]:
-        """Validate the same closed source schema for each record, including individually waived types."""
+    def original_source(self, rid: str) -> dict[str, str]:
+        """Validate the original-source citation for every prescription."""
         file = original_source_path(rid)
         path = self.root / file
         if not path.is_file():
@@ -373,11 +356,6 @@ class _Loader:
         data = self.load_json(path, rid)
         if data is _UNREADABLE:
             return {}
-        if rid in exceptions:
-            if data == {"type": "other"}:
-                return data
-            self.add(ERROR, "INVALID_FIELD", rid, SOURCE_EXCEPTIONS, "record_ids",
-                     "Remove this exception when the original source is identified.")
         members = {"type", "reference", "locator"}
         if isinstance(data, dict) and data.get("type") == "patent":
             members.update(("assignee", "title", "publication_date", "priority_date"))
@@ -800,7 +778,12 @@ class _Loader:
             )
         corpus_files = sorted(p for p in (self.root / "records").rglob("*") if p.is_file())
         record_files = [p for p in corpus_files if p.name == "record.json"]
-        exceptions = self.source_exceptions()
+        maintenance = self.root / "maintenance"
+        if maintenance.is_dir():
+            for path in sorted(maintenance.iterdir()):
+                if path.name not in {"provenance", "manifests"} or not path.is_dir():
+                    self.add(ERROR, "INVALID_MAINTENANCE_LAYOUT", None, self.rel(path), "",
+                             "The maintenance directory contains only provenance and manifest directories.")
         loaded: list[tuple[str, dict[str, Any], str | None]] = []
         for path in record_files:
             file = self.rel(path)
@@ -839,14 +822,11 @@ class _Loader:
         for source in sorted((self.root / "maintenance/provenance").rglob("*.json")):
             if self.rel(source) not in expected_sources:
                 self.add(ERROR, "ORPHAN_SOURCE", None, self.rel(source), "", "This source has no matching record.")
-        for rid in sorted(exceptions - present):
-            self.add(ERROR, "INVALID_FIELD", rid, SOURCE_EXCEPTIONS, "record_ids", "No record has this ID.")
-
         normalized: list[NormalizedRecord] = []
         for file, data, rid in loaded:
             if rid is None:
                 continue
-            original_source = self.original_source(rid, exceptions)
+            original_source = self.original_source(rid)
             item = self.check_record(file, data, rid, original_source)
             failed = any(f.severity == ERROR and (f.file == file or f.record_id == rid) for f in self.findings)
             if item is not None and not failed:

@@ -16,6 +16,7 @@ if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
 from os_optics_lens.build import build_index  # noqa: E402
+from os_optics_lens.store import open_index  # noqa: E402
 
 DISTAGON = "lens-453e2ecf2f80"
 PRIME = "lens-7e9f65398c44"
@@ -42,6 +43,31 @@ class ProjectProvenanceCli(unittest.TestCase):
         )
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         return json.loads(proc.stdout)["result"]
+
+    def test_miniature_objective_cites_its_original_prescription_table(self) -> None:
+        record_id = "lens-a47c3c455333"
+        citation = self.cli("inspect", record_id)["original_reference"]
+        self.assertEqual(citation["type"], "paper")
+        self.assertIn("Chen Liang", citation["reference"])
+        self.assertIn("Design of miniature microscope objective optics for biomedical imaging", citation["reference"])
+        self.assertIn("https://hdl.handle.net/10150/280105", citation["reference"])
+        self.assertEqual(citation["locator"],
+                         "Section 4.4.2, Table 7 and Figure 36, p. 100 (miniature microscope array objective).")
+        self.assertEqual(self.cli("inspect", record_id, "--provenance")["provenance"], citation)
+
+    def test_every_record_has_one_of_the_four_original_source_types(self) -> None:
+        self.assertFalse((ROOT / "maintenance" / "source-exceptions.json").exists())
+        allowed = {"self_built", "patent", "paper", "textbook"}
+        with open_index(self.index) as index:
+            records = list(index.iter_records())
+            self.assertEqual(len(records), index.record_count)
+            for record in records:
+                record_id = record["record_id"]
+                path = ROOT / "maintenance" / "provenance" / record_id[5:7] / f"{record_id}.json"
+                source = json.loads(path.read_bytes())
+                self.assertIn(source["type"], allowed, record_id)
+                self.assertTrue(source["reference"].strip(), record_id)
+                self.assertEqual(index.original_source(record["record_pk"]), source, record_id)
 
     def test_optical_search_through_handoff_has_only_the_primary_reference(self) -> None:
         facets = self.cli("facets", "--record-id", DISTAGON)["facets"]
