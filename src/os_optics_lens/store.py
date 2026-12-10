@@ -288,6 +288,13 @@ class Index:
             raise LensError("INTERNAL", f"record_pk {record_pk} is not in the index")
         return dict(row)
 
+    def structure_counts(self, record_ids: list[str]) -> dict[str, dict[str, int]]:
+        """The declared record-level counts for an already selected group of candidates."""
+        placeholders = ",".join("?" for _ in record_ids)
+        rows = self._conn.execute(
+            f"SELECT record_id, record_json FROM records WHERE record_id IN ({placeholders})", record_ids)
+        return {rid: json.loads(metadata).get("design", {}) for rid, metadata in rows}
+
     def record_json(self, record_pk: int) -> dict[str, Any]:
         """The parsed record.json of a record."""
         row = self._conn.execute("SELECT record_json FROM records WHERE record_pk=?", (record_pk,)).fetchone()

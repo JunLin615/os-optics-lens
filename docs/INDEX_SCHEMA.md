@@ -85,7 +85,7 @@ One row per indexed record, ordered by `record_id`.
 | `project_path TEXT`, `project_sha256 TEXT` | the normalized `native_project.path` and the SHA-256 of the Project's LF bytes (equal to `native_project.sha256`) |
 | `engine_version TEXT` | `native_project.engine_version` |
 | `configuration_count INTEGER` | number of indexed configurations |
-| `record_json TEXT NOT NULL` | Canonical JSON of the record and native Project identity. Configuration facts live in `view_json`. |
+| `record_json TEXT NOT NULL` | Canonical JSON of the record and native Project identity, plus available `design.powered_element_count` and `design.powered_group_count` for distinguishing same-title results. Configuration facts live in `view_json`. |
 
 ### `configurations`
 

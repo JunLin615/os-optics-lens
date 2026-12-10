@@ -81,6 +81,9 @@ A candidate (one record, at its best configuration):
   constraints, targets, preferences and numeric filters (at most 12). When a discovery request
   names no quantities, it shows up to two available optical descriptors. Use `fields` to select
   the summary facts explicitly.
+* Candidates with identical titles on this page may include `structure` with the record's
+  `powered_element_count` or `powered_group_count` when the known counts differ. This optional
+  detail uses spare output bytes and is omitted when you specify `fields`.
 * `rank.key` is the exact sort key. Specification: `[outcome, preference entries..., record_id,
   configuration ordinal]`. Starting point: `[hard DNM count, hard UNCONFIRMED count, unknown
   targets, weighted target score, preference entries..., record_id, ordinal]`. A preference entry

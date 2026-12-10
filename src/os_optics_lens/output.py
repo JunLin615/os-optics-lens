@@ -237,6 +237,21 @@ def finalize(response: dict[str, Any], max_output_bytes: int = DEFAULT_MAX_OUTPU
     return response
 
 
+def add_optional_member(response: dict[str, Any], name: str, entries: list[tuple[dict[str, Any], Any]]) -> None:
+    """Add the same new member to a group of candidates only if all values fit in the filled response."""
+    bounds = response["bounds"]
+    before = bounds["output_bytes"]
+    # Each existing candidate is nonempty. Its new member adds the object interior plus a comma.
+    growth = sum(len(dumps({name: value})) - 1 for _, value in entries)
+    # _settle_output_bytes expects a document measured with a one-digit output_bytes.
+    size = _settle_output_bytes(response, before - len(str(before)) + 1 + growth)
+    if size > bounds["max_output_bytes"]:
+        bounds["output_bytes"] = before
+        return
+    for candidate, value in entries:
+        candidate[name] = value
+
+
 @dataclass
 class PageSlot:
     """One candidate page to fill inside a response.

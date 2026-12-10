@@ -182,11 +182,16 @@ def _corpus_digest(corpus: Corpus) -> str:
 
 
 def _record_metadata(record: dict[str, Any]) -> dict[str, Any]:
-    """Identity for inspection, separate from the Project fact view."""
+    """Record identity and display counts, separate from the configuration fact view."""
     result = {key: record[key] for key in ("record_id", "record_revision", "record_schema_version", "record_hash")
               if key in record}
     result["native_project"] = {key: record["native_project"][key] for key in ("path", "sha256", "engine_version")
                                 if key in record["native_project"]}
+    design = record["design"]
+    counts = {key: design[key] for key in ("powered_element_count", "powered_group_count")
+              if type(design.get(key)) is int and design[key] >= 0}
+    if counts:
+        result["design"] = counts
     return result
 
 

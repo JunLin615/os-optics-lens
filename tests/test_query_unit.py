@@ -436,6 +436,83 @@ class StartingPoint(unittest.TestCase):
         self.assertEqual(error.details["pointer"], "/targets")
 
 
+class SameTitleCandidates(unittest.TestCase):
+    # Four 50 mm f/1.8 prescriptions, with (elements, groups) of (6, 5), (6, 4), (5, 4) and (5, 4).
+    SIX_FIVE = "lens-2803564f1701"
+    SIX_FOUR = "lens-8c66532c4318"
+    FIVE_FOUR = "lens-85a7ef3b2b08"
+    ALSO_FIVE_FOUR = "lens-eeade2996cb5"
+    EFL = "first_order.effective_focal_length_mm"
+
+    def request(self, *ids, **options):
+        return {"mode": "starting_point", "filters": {"record_ids": list(ids)},
+                "targets": [{"fact": self.EFL, "target": 50}], **options}
+
+    def test_only_differing_record_counts_appear_with_the_returned_title(self):
+        inspected = query.inspect(INDEX, self.SIX_FIVE)["result"]
+        self.assertNotIn("structure", inspected)
+        self.assertNotIn("powered_element_count", inspected["design"])
+        self.assertNotIn("powered_group_count", inspected["design"])
+        req = self.request(self.SIX_FIVE, self.SIX_FOUR, P2B)
+        decorated = query.search(INDEX, req)
+        check_bounds(self, decorated)
+        ordinary = decorated["result"]["candidates"]
+        chosen = query.search(INDEX, dict(req, fields=[self.EFL]))["result"]["candidates"]
+        self.assertEqual([{k: v for k, v in row.items() if k != "structure"} for row in ordinary], chosen)
+        structures = {row["record_id"]: row.get("structure") for row in ordinary}
+        self.assertEqual(structures, {self.SIX_FIVE: {"powered_group_count": 5},
+                                     self.SIX_FOUR: {"powered_group_count": 4}, P2B: None})
+        req = self.request(self.SIX_FIVE, self.FIVE_FOUR)
+        rows = query.search(INDEX, req)["result"]["candidates"]
+        self.assertEqual({row["record_id"]: row["structure"] for row in rows},
+                         {self.SIX_FIVE: {"powered_element_count": 6, "powered_group_count": 5},
+                          self.FIVE_FOUR: {"powered_element_count": 5, "powered_group_count": 4}})
+        same = query.search(INDEX, self.request(self.FIVE_FOUR, self.ALSO_FIVE_FOUR))
+        self.assertTrue(all("structure" not in row for row in same["result"]["candidates"]))
+
+    def test_missing_counts_and_independent_pages(self):
+        # The first and third of these three 100 mm f/3.5 designs have counts; the second has none.
+        first, missing, last = "lens-0470c6be6531", "lens-94e2e194a03a", "lens-9abdc8f1cf75"
+        req = self.request(first, missing, last)
+        response = query.search(INDEX, req)
+        rows = {row["record_id"]: row for row in response["result"]["candidates"]}
+        self.assertNotIn("structure", rows[missing])
+        self.assertEqual(rows[first]["structure"]["powered_element_count"], 5)
+        self.assertEqual(rows[last]["structure"]["powered_element_count"], 4)
+        split = [self.request(first, missing), self.request(last)]
+        batched = query.run_request(INDEX, {"queries": split})
+        check_bounds(self, batched)
+        for entry in batched["results"]:
+            self.assertTrue(all("structure" not in row for row in entry["result"]["candidates"]))
+        seen = []
+        cursor = None
+        while True:
+            page = query.search(INDEX, dict(req, limit=1, **({"cursor": cursor} if cursor else {})))["result"]
+            [row] = page["candidates"]
+            self.assertNotIn("structure", row)
+            seen.append(row["record_id"])
+            cursor = page["page"]["next_cursor"]
+            if cursor is None:
+                break
+        self.assertEqual(seen, list(rows))
+
+    def test_structural_details_yield_to_the_byte_budget(self):
+        req = self.request(self.SIX_FIVE, self.FIVE_FOUR, self.SIX_FOUR, self.ALSO_FIVE_FOUR)
+        full = query.search(INDEX, req, max_output_bytes=9999)
+        self.assertTrue(all("structure" in row for row in full["result"]["candidates"]))
+        # A single byte below the decorated length still fits every optical candidate.
+        budget = full["bounds"]["output_bytes"] - 1
+        limited = query.search(INDEX, req, max_output_bytes=budget)
+        check_bounds(self, limited)
+        self.assertEqual(full["result"]["page"], limited["result"]["page"])
+        self.assertEqual([{k: v for k, v in row.items() if k != "structure"}
+                          for row in full["result"]["candidates"]], limited["result"]["candidates"])
+        tight = query.search(INDEX, req, max_output_bytes=2048)
+        check_bounds(self, tight)
+        [only] = tight["result"]["candidates"]
+        self.assertNotIn("structure", only)
+
+
 class Compare(unittest.TestCase):
     def test_compare_rows(self) -> None:
         response = query.compare(INDEX, [P2B, SONNAR, "lens-2fd04ee9c066"])

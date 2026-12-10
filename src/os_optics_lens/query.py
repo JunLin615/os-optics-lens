@@ -1257,6 +1257,28 @@ def _slot(s: _Session, prepared: _Prepared, entry_index: int | None) -> output.P
         entry_index=entry_index)
 
 
+def _distinguish_titles(index: Index, result: dict[str, Any], response: dict[str, Any]) -> None:
+    """Use record-level counts only to distinguish equal titles in this returned query page."""
+    groups: dict[str, list[dict[str, Any]]] = {}
+    for candidate in result["candidates"]:
+        groups.setdefault(candidate["title"], []).append(candidate)
+    repeated = [group for group in groups.values() if len(group) > 1]
+    if not repeated:
+        return
+    counts = index.structure_counts([candidate["record_id"] for group in repeated for candidate in group])
+    for group in repeated:
+        designs = [counts[candidate["record_id"]] for candidate in group]
+        keys = [key for key in ("powered_element_count", "powered_group_count")
+                if len({design[key] for design in designs if key in design}) > 1]
+        if keys:
+            entries = []
+            for candidate, design in zip(group, designs):
+                detail = {key: design[key] for key in keys if key in design}
+                if detail:
+                    entries.append((candidate, detail))
+            output.add_optional_member(response, "structure", entries)
+
+
 def _envelope(s: _Session, body: dict[str, Any], warnings: list[dict[str, Any]]) -> dict[str, Any]:
     response: dict[str, Any] = {"ok": True, "snapshot": s.snapshot, **body}
     if warnings:
@@ -1298,7 +1320,10 @@ def run_request(index: Index, request: Any, *, max_output_bytes: int | None = No
     with _bounded_errors(budget):
         prepared = _prepare_query(s, request, "", warnings)
         response = _envelope(s, {"result": prepared.result}, warnings)
-        return output.fill_pages(response, [_slot(s, prepared, None)], budget)
+        response = output.fill_pages(response, [_slot(s, prepared, None)], budget)
+        if "fields" not in request:
+            _distinguish_titles(index, prepared.result, response)
+        return response
 
 
 @contextmanager
@@ -1334,6 +1359,9 @@ def _run_batch(s: _Session, request: dict[str, Any], budget: int) -> dict[str, A
     response["ok"] = any(entry["ok"] for entry in response["results"])
     if not response["ok"]:
         response = output.finalize(response, budget)
+    for entry in response["results"]:
+        if entry["ok"] and "fields" not in queries[entry["index"]]:
+            _distinguish_titles(s.index, entry["result"], response)
     return response
 
 

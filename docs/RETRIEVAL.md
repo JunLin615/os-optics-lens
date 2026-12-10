@@ -395,6 +395,11 @@ and `shortfalls` and `unknowns` identify the requirements that remain unmet or u
 
 **Candidate members:**
 
+- **`structure`** can distinguish candidates with identical titles on the returned page. It uses
+  the record's declared `powered_element_count` or `powered_group_count` only when at least two
+  known values differ for that count. Missing counts stay absent. Explicit `fields` suppresses
+  this addition. These record-level counts are independent of configuration matching and ranking.
+  If a group's details exceed the remaining response budget, that group omits them.
 - **`constraints`** in compact detail:
   - `"MATCH"`: the constraint pinned every structured condition of the matched fact, and the
     fact has no prose conditions.
