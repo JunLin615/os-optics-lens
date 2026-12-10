@@ -190,7 +190,8 @@ def check_reference(check: Check, row: dict[str, Any], sources: dict[str, Any]) 
         check.fail(f"missing source metadata for {row.get('record_id')!r}")
         return
     if source["type"] in {"patent", "paper", "textbook"}:
-        if row.get("original_reference") != source:
+        citation = {key: source[key] for key in ("type", "reference", "locator") if key in source}
+        if row.get("original_reference") != citation:
             check.fail("primary reference differs from the bundled citation")
     elif "original_reference" in row:
         check.fail("a record without a primary citation exposes an original_reference")
