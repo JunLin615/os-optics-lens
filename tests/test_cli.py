@@ -159,30 +159,6 @@ class EnvelopeTest(unittest.TestCase):
         self.assertEqual(run.stderr, b"")
         return doc["error"]
 
-    def test_help_and_errors_do_not_suggest_investigating_origins(self) -> None:
-        commands = [("--help",), ("inspect", "--help"), ("search", "--help"), ("facets", "--help")]
-        for path in (SRC / "os_optics_lens" / "help").glob("*.md"):
-            commands.append(("help", path.stem))
-        for args in commands:
-            with self.subTest(args=args):
-                run = run_cli(*args)
-                self.assertEqual(run.code, 0, run.stdout)
-                self.assertNotIn(b"--provenance", run.stdout.lower())
-        for args, code in [(("inspect", "retired-record"), "RECORD_NOT_FOUND"),
-                           (("fields", "--fact", "first_order.engine_check"), "UNKNOWN_FIELD"),
-                           (("facets", "--facet", "collection"), "UNKNOWN_FACET"),
-                           (("search", '{"mode":"specification","filters":{"collections":["old"]}}'),
-                            "INVALID_REQUEST")]:
-            with self.subTest(args=args):
-                error = self.assert_error(run_cli(*args), code)
-                self.assertNotIn("provenance", json.dumps(error).lower())
-
-    def test_retired_id_cannot_be_resolved(self) -> None:
-        retired = "yutong-2025-mirrorless-18-p2b"
-        for command in ("inspect", "project", "compare"):
-            with self.subTest(command=command):
-                self.assert_error(run_cli(command, retired), "RECORD_NOT_FOUND")
-
     def test_info_envelope(self) -> None:
         doc = self.assert_ok(run_cli("info"))
         self.assertEqual(doc["result"]["meta"]["snapshot_id"], SNAPSHOT)
@@ -275,6 +251,30 @@ class EnvelopeTest(unittest.TestCase):
 
 
 class UsageErrorTest(EnvelopeTest):
+    def test_help_and_errors_do_not_suggest_investigating_origins(self) -> None:
+        commands = [("--help",), ("inspect", "--help"), ("search", "--help"), ("facets", "--help")]
+        for path in (SRC / "os_optics_lens" / "help").glob("*.md"):
+            commands.append(("help", path.stem))
+        for args in commands:
+            with self.subTest(args=args):
+                run = run_cli(*args)
+                self.assertEqual(run.code, 0, run.stdout)
+                self.assertNotIn(b"--provenance", run.stdout.lower())
+        for args, code in [(("inspect", "retired-record"), "RECORD_NOT_FOUND"),
+                           (("fields", "--fact", "first_order.engine_check"), "UNKNOWN_FIELD"),
+                           (("facets", "--facet", "collection"), "UNKNOWN_FACET"),
+                           (("search", '{"mode":"specification","filters":{"collections":["old"]}}'),
+                            "INVALID_REQUEST")]:
+            with self.subTest(args=args):
+                error = self.assert_error(run_cli(*args), code)
+                self.assertNotIn("provenance", json.dumps(error).lower())
+
+    def test_retired_id_cannot_be_resolved(self) -> None:
+        retired = "portrait-85-sonnar-eight"
+        for command in ("inspect", "project", "compare"):
+            with self.subTest(command=command):
+                self.assert_error(run_cli(command, retired), "RECORD_NOT_FOUND")
+
     def test_argparse_errors_are_json(self) -> None:
         for argv in (("facets", "--bogus"), (), ("bogus-command",), ("facets", "--limit", "abc"),
                      ("project", P2B, "--out", "x.json", "--stdout"), ("search", "--detail", "verbose"),

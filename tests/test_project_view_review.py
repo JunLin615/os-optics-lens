@@ -36,7 +36,7 @@ from os_optics_lens.canonical import record_hash  # noqa: E402
 
 PRIME = "lens-7e9f65398c44"
 P2B = "lens-6d2d03b5ab3c"
-PRIME_DIR = Path("records") / LIBRARY[5:7] / LIBRARY
+PRIME_DIR = Path("records") / PRIME[5:7] / PRIME
 P2B_DIR = Path("records") / P2B[5:7] / P2B
 ALL = ["MATCH", "UNCONFIRMED", "DOES_NOT_MATCH"]
 SENSOR = {"id": "sensor", "scope": ["image_format"],
