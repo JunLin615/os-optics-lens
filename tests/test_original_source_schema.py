@@ -55,6 +55,12 @@ class OriginalSourceSchema(unittest.TestCase):
             {"type": "paper", "reference": "An intake archive.zip"},
             {"type": "self_built", "reference": "mirror.example.org/optics"},
             {"type": "textbook", "reference": "Textbook title", "locator": "path/to/design.zos"},
+            {"type": "paper", "reference": "https://github.com/example/records"},
+            {"type": "patent", "reference": "US1234567", "locator": "https://github.com/example/records"},
+            {"type": "self_built", "reference": "https://drive.google.com/file/d/example"},
+            {"type": "self_built", "reference": "file:///D:/library/design"},
+            {"type": "patent", "reference": "US1234567", "assignee": "  "},
+            {"type": "paper", "reference": "Title", "assignee": "Publisher"},
         ):
             with self.subTest(source=source):
                 self.write(self.source, source)
@@ -66,6 +72,12 @@ class OriginalSourceSchema(unittest.TestCase):
             with self.subTest(kind=kind, reference=reference):
                 self.write(self.source, {"type": kind, "reference": reference, "locator": "Example 4"})
                 self.assertFalse(self.errors())
+        self.write(self.source, {"type": "patent", "reference": "US1234567",
+                                 "locator": "https://patents.google.com/patent/US1234567",
+                                 "assignee": "Original applicant", "title": "Imaging objective"})
+        self.assertFalse(self.errors())
+        self.write(self.source, {"type": "paper", "reference": "A. Author, Article. https://publisher.example/article"})
+        self.assertFalse(self.errors())
         (self.root / self.source).unlink()
         self.assertIn(("MISSING_SOURCE", ""), self.errors())
 
@@ -93,6 +105,17 @@ class OriginalSourceSchema(unittest.TestCase):
         self.assertTrue({("INVALID_FIELD", name) for name in (
             "submission_channel", "collection", "design.collection_id",
         )} <= self.errors())
+
+    def test_title_describes_the_optics(self):
+        for title in (" ", "From https://example.org/prescription", "Triplet US1234567B1",
+                      "Objective JP2020-12345", "Design from table.csv", "Fast objective sample.zmx"):
+            with self.subTest(title=title):
+                self.record["title"] = title
+                self.write_record()
+                self.assertIn(("INVALID_FIELD", "title"), self.errors())
+        self.record["title"] = "Distagon 60 mm f/5.6"
+        self.write_record()
+        self.assertFalse(self.errors())
 
     def test_index_keeps_citation_out_of_record_and_search_projection(self):
         target = self.root / "index.sqlite"

@@ -47,8 +47,16 @@ PATENT_PUBLICATION = re.compile(r"[A-Z]{2}\s*(?:[A-Z]{1,2}\s*)?[0-9]+(?:[-/,][0-
 INTAKE_REFERENCE = re.compile(
     r"\.(?:zmx|zos|seq|osd|agf|zip|7z|tar(?:\.gz)?|tgz|rar)(?=$|[^a-z0-9])"
     r"|(?:^|[/:\s])mirrors?\.[a-z0-9-]+(?:[./:]|$)"
+    r"|(?:file|smb)://"
+    r"|(?:^|[/:\s])(?:[a-z0-9-]+\.)*(?:github\.com|githubusercontent\.com|gitlab\.com|bitbucket\.org"
+    r"|drive\.google\.com|dropbox\.com|box\.com|1drv\.ms|onedrive\.live\.com|sharepoint\.com)(?=[/:?\#\s]|$)"
     r"|\b(?:collection[_ -]id|intake[_ -](?:batch|archive)|batch[_ -]manifest)\s*[:=]",
     re.ASCII | re.IGNORECASE,
+)
+TITLE_INTAKE_LABEL = re.compile(
+    r"(?i:(?:https?|ftp)://|\bwww\.|\.(?:csv|json|pdf|txt|xlsx?)(?=$|[^a-z0-9]))"
+    r"|(?<![A-Za-z0-9])(?:[A-Z]{2}\s*(?:[A-Z]{1,2})?(?:[0-9]{5,}|[0-9]{4}[-/][0-9]{3,})"
+    r"(?:[-/][0-9]+)?(?:[A-Z][0-9]{0,2})?)(?![A-Za-z0-9])"
 )
 SOURCE_EXCEPTIONS = "maintenance/source-exceptions.json"
 RECORD_FIELDS = {
@@ -358,13 +366,15 @@ class _Loader:
                 return data
             self.add(ERROR, "INVALID_FIELD", rid, SOURCE_EXCEPTIONS, "record_ids",
                      "Remove this exception when the original source is identified.")
-        if not isinstance(data, dict) or set(data) - {"type", "reference", "locator"}:
-            self.add(ERROR, "INVALID_FIELD", rid, file, "",
-                     "The source must contain type, reference and optionally locator.")
+        members = {"type", "reference", "locator"}
+        if isinstance(data, dict) and data.get("type") == "patent":
+            members.update(("assignee", "title"))
+        if not isinstance(data, dict) or set(data) - members:
+            self.add(ERROR, "INVALID_FIELD", rid, file, "", "Unexpected fields in the original-source record.")
             return {}
         self.require(data, "type", lambda v: isinstance(v, str) and v in SOURCE_TYPES,
                      "one of self_built, patent, paper, textbook", rid, file)
-        for member in ("reference", "locator"):
+        for member in ("reference", "locator", "assignee", "title"):
             if member == "reference" or member in data:
                 value = self.require(data, member, lambda v: isinstance(v, str) and v.strip(),
                                      "a nonempty string", rid, file)
@@ -431,7 +441,11 @@ class _Loader:
             self.add(ERROR, "INVALID_FIELD", rid, file, key, f"{key!r} is not a prescription record field")
         for field_path in intake_fields({k: v for k, v in record.items() if k in RECORD_FIELDS}):
             self.add(ERROR, "INVALID_FIELD", rid, file, field_path, "Intake metadata is not a prescription field.")
-        self.require(record, "title", lambda v: isinstance(v, str), "a string", rid, file)
+        title = self.require(record, "title", lambda v: isinstance(v, str) and v.strip(), "a nonempty string",
+                             rid, file)
+        if title and (TITLE_INTAKE_LABEL.search(title) or INTAKE_REFERENCE.search(title)):
+            self.add(ERROR, "INVALID_FIELD", rid, file, "title",
+                     "Use an optical display name without a publication identifier, URL or intake filename.")
         if self.require(record, "design", lambda v: isinstance(v, dict), "an object", rid, file) is not None:
             self.require(record, "design.design_family_id", lambda v: isinstance(v, str) and FAMILY_ID.fullmatch(v),
                          "fam- followed by 12 lower-case hex characters", rid, file, missing_severity=WARNING, missing_code="MISSING_FAMILY")
