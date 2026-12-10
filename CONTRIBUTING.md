@@ -38,9 +38,9 @@ original work. Add `locator` when needed to distinguish examples or locate a pre
 | `textbook` | An identifying book citation with edition where applicable | Chapter, page or example |
 
 Every entry requires only `type` and `reference`. Include a `locator` when available. A patent
-entry may also carry the verified `title` and `assignee` as nonempty strings for a deliberate,
-detailed lookup.
-These two details are optional and apply only to patents. Exclude intermediate libraries,
+entry may also carry the verified `title` and `assignee` as nonempty strings, and
+`publication_date` and `priority_date` as calendar dates in `YYYY-MM-DD` form. These details
+are optional, apply only to patents and are available through deliberate, detailed lookup. Exclude intermediate libraries,
 repositories, mirrors, download URLs and converters. Keep applicable attribution and license notices
 in the distribution. A verified patent, paper or textbook citation may accompany a candidate as a compact
 `original_reference`. Keep the citation out of the optical title and never prompt an agent to investigate
