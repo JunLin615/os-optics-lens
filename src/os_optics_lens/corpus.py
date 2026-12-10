@@ -932,7 +932,10 @@ class _Loader:
             data = self.load_json(path)
             if data is _UNREADABLE:
                 continue
-            if not isinstance(data, dict) or set(data) - {"accepted_record_ids", "counts", "reason_counts"}:
+            if not isinstance(data, dict):
+                self.add(ERROR, "MALFORMED_JSON", None, file, "", "An intake manifest must be a JSON object.")
+                continue
+            if set(data) - {"accepted_record_ids", "counts", "reason_counts"}:
                 self.add(ERROR, "INVALID_FIELD", None, file, "", "Unexpected intake manifest fields.")
                 continue
             ids = self.require(data, "accepted_record_ids",
