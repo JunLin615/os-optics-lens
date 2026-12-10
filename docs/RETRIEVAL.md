@@ -353,8 +353,9 @@ os-optics-lens search --request brief.json --limit 15 --cursor eyJvIjoxNSwicSI6I
 In a batch, put each sub-query's cursor into that sub-query. A cursor binds to the reader's query
 code and vocabulary, to the index snapshot and to the query's mode, filters, constraints, targets, preferences, include,
 hard_shortfall and evaluation scope. `limit`, `fields` and `detail` may change between pages.
-For the same snapshot and query, the pages are identical, and concatenating them gives the
-full ordered list. After an upgrade that changes the query code or the vocabulary, an older cursor
+Following the cursors returns the same ordered list of candidates across page sizes. Optional
+structure counts depend on which equal titles share the returned page and its available bytes.
+After an upgrade that changes the query code or the vocabulary, an older cursor
 is `CURSOR_SEMANTICS_MISMATCH` (a version 1 cursor is `CURSOR_INVALID`): restart the search without
 a cursor. See [Reader compatibility](INDEX_SCHEMA.md#reader-compatibility).
 
