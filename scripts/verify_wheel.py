@@ -62,6 +62,7 @@ DATA = f"{PACKAGE}/_data"
 CORPUS = f"{DATA}/corpus"
 INSPECT_RECORD = "lens-6d2d03b5ab3c"
 PROVENANCE_RECORD = "lens-7e9f65398c44"
+PATENT_RECORD = "lens-00219ae7141e"
 FIXTURE = "acceptance/mirrorless-18mm.json"
 EVIDENCE_PATH = f"records/6d/{INSPECT_RECORD}/evidence.json"
 EVIDENCE_SECTION = "back_focus"
@@ -599,6 +600,25 @@ def run_installed_checks(report: Report, run_dir: Path, venv: Path, facts: dict[
         check.fail("explicit source inspection differs from the bundled original source record")
     check.ok = True
 
+    check = report.start("patent_reference")
+    patent = facts["sources"].get(PATENT_RECORD)
+    if not patent or not patent.get("assignee") or not patent.get("title"):
+        check.fail("the expanded patent reference is missing its title or assignee")
+    else:
+        for options in ([], ["--provenance"]):
+            doc = runner.json_command(check, [cli, "inspect", PATENT_RECORD, *options])
+            result = doc.get("result") if isinstance(doc, dict) else None
+            if not isinstance(result, dict):
+                check.fail("inspect returned no patent record")
+                continue
+            if options:
+                if result.get("provenance") != patent:
+                    check.fail("expanded patent details differ from the bundled source")
+            else:
+                check_optical_output(check, result)
+                check_reference(check, result, facts["sources"])
+    check.ok = True
+
     check = report.start("project_out")
     target = run_dir / "handoff" / f"{INSPECT_RECORD}.project.json"
     doc = runner.json_command(check, [cli, "project", INSPECT_RECORD, "--out", str(target)])
@@ -717,7 +737,7 @@ def main(argv: list[str] | None = None) -> int:
             f"create {scratch}/verify-*/venv with {'uv venv' if uv else 'python -m venv'} ({args.python})",
             "install the wheel with --no-index --no-deps",
             "run network_blocked, import_location, info, python_m_info, facets, search, inspect, "
-            "inspect_without_provenance, inspect_provenance, project_out, inspect_evidence, search_fixture, "
+            "inspect_without_provenance, inspect_provenance, patent_reference, project_out, inspect_evidence, search_fixture, "
             "index_rebuild from an empty directory with sockets disabled",
         ]
     elif report.ok:
