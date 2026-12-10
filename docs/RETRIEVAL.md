@@ -211,7 +211,7 @@ is `INVALID_REQUEST` with the pointer of the repeated member (it never silently 
 | `include` | outcomes listed: default `MATCH`, `UNCONFIRMED` (specification), all three (starting_point) |
 | `hard_shortfall` | starting_point: `exclude` (default) drops configurations with a hard DOES_NOT_MATCH; `allow` keeps and ranks them |
 | `evaluation_scope` | only `one_nominal_configuration` (default) |
-| `fields` | summary facts per candidate (at most 12; the query determines which facts are relevant) |
+| `fields` | up to 12 summary facts per candidate. By default, show the optical facts used by the constraints, targets, preferences and range or spectral-span filters. If discovery names no quantity, show at most two available optical descriptors. Explicit `fields` selects the summary keys |
 | `detail` | `compact` (default) or `full` (per-constraint fact, conditions, source and resolution status) |
 | `limit` | candidates per page, 1..50 (default 10) |
 | `cursor` | `page.next_cursor` of the previous page |
