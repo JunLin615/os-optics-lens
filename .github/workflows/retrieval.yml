@@ -161,11 +161,12 @@ jobs:
           fi
 
           if [[ "$engine" == true && "$full_suite" == false ]]; then
-            # The modules that use os-optics. They skip without it, so only a run on the new pin tests them.
+            # The modules that use os-optics, by import or through its command (OS_OPTICS_BIN). They skip without it,
+            # so only a run on the new pin tests them.
             while IFS= read -r path; do
               module=${path##*/}
               modules+=("${module%.py}")
-            done < <(git grep -lE 'os_optics([."'"'"']|$)' -- 'tests/test_*.py' ':!tests/test_contribution_check.py')
+            done < <(git grep -lE 'os_optics([."'"'"']|$)|OS_OPTICS_BIN' -- 'tests/test_*.py' ':!tests/test_contribution_check.py')
             mapfile -t modules < <(printf '%s\n' "${modules[@]}" | sort -u)
           fi
 
