@@ -15,6 +15,7 @@ on:
       - 'LICENSE'
       - 'acceptance/**'
       - 'scripts/verify_wheel.py'
+      - 'scripts/check_intake.py'
       - 'README.md'
       - 'docs/RETRIEVAL.md'
       - 'docs/RECORD_FORMAT.md'
@@ -37,6 +38,8 @@ env:
 #   against an index built from the checkout, the fact keys they name and the README links (test_docs_examples).
 #   When the suites do not run, it also runs the tests that read a changed RETRIEVAL.md request, help page or
 #   documented band term.
+# - A change to ENGINE_VERSION in scripts/check_intake.py runs the regression modules that use the engine, on the new
+#   release. Lens intake re-checks every record on it.
 # The plan job maps each changed path to these jobs with the table below. A help page, which the CLI prints,
 # always runs the help-page tests. Other Markdown selects a job only when its fenced blocks (commands, requests),
 # README links or backticked terms changed; other prose selects nothing.
@@ -93,11 +96,13 @@ jobs:
           fi
 
           full_suite=false suites=false docs=false help=false request=false bands=false sample_inputs=false
+          engine=false
           modules=()
           # The copyable blocks, README links and backticked terms of a file at a commit.
           blocks() { git show "$1:$2" 2>/dev/null | awk '/^```/ { inside = !inside; print; next } inside' || true; }
           links() { git show "$1:$2" 2>/dev/null | grep -o '\]([^)[:space:]]*)' || true; }
           terms() { git show "$1:$2" 2>/dev/null | grep -o '`[^`]*`' | sort -u || true; }
+          pin() { git show "$1:$2" 2>/dev/null | grep -E '^ENGINE_VERSION[[:space:]]*=' || true; }
           changed() { [[ "$("$1" "$base" "$2")" != "$("$1" HEAD "$2")" ]]; }
 
           if [[ -z "$base" ]]; then
@@ -139,6 +144,9 @@ jobs:
                   if changed terms "$path"; then bands=true; fi
                   ;;
                 pyproject.toml) docs=true ;;  # test_docs_examples reads its readme setting
+                scripts/check_intake.py)
+                  if changed pin "$path"; then engine=true; fi
+                  ;;
               esac
             done <<< "$paths"
           fi
@@ -149,6 +157,15 @@ jobs:
               modules+=("${module%.py}")
             done < <(git grep -lw corpus_samples -- 'tests/test_*.py' ':!tests/test_contribution_check.py')
             # A consumer can also be selected by a direct edit in the same pull request.
+            mapfile -t modules < <(printf '%s\n' "${modules[@]}" | sort -u)
+          fi
+
+          if [[ "$engine" == true && "$full_suite" == false ]]; then
+            # The modules that use os-optics. They skip without it, so only a run on the new pin tests them.
+            while IFS= read -r path; do
+              module=${path##*/}
+              modules+=("${module%.py}")
+            done < <(git grep -lE 'os_optics([."'"'"']|$)' -- 'tests/test_*.py' ':!tests/test_contribution_check.py')
             mapfile -t modules < <(printf '%s\n' "${modules[@]}" | sort -u)
           fi
 

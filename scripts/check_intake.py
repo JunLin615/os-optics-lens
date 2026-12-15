@@ -28,7 +28,7 @@ from os_optics_lens.project_facts import (  # noqa: E402
     PARAXIAL_F_NUMBER_CONVENTIONS, PROJECT_BASES, _basis, _native_spectrum, is_checked_paraxial_fact,
 )
 
-ENGINE_VERSION = "0.14.0"
+ENGINE_VERSION = "0.17.0"
 FIRST_ORDER = {"effective_focal_length_mm": "efl_mm", "back_focal_length_mm": "bfl_mm"}
 WAVELENGTH_TOLERANCE_NM = 1e-6
 RELATIVE_TOLERANCE = 1e-6
