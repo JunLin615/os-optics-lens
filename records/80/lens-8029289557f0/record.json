@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-8029289557f0",
- "record_revision": 1,
+ "record_revision": 2,
  "title": "36 mm f/1.45 full-frame wide angle",
  "design": {
   "lens_type": "camera_lens",
@@ -28,7 +28,7 @@
   "aperture_validity": {
    "state": "STOP_BLOCKING",
    "stop_blocks_light": true,
-   "basis": "the stop plate reaches 15.8430 mm against an opening of 14.5505 mm",
+   "basis": "the stop plate reaches 16.7139 mm against an opening of 14.5505 mm",
    "eligible_for_stop_dependent_evaluation": true,
    "satisfies_stop_dependent_constraints": false,
    "satisfaction_basis": "no field-dependent MTF, relative-illumination or pupil measurement is recorded, so a stop-dependent match is not claimed",
@@ -37,8 +37,8 @@
  },
  "native_project": {
   "path": "records/80/lens-8029289557f0/project.json",
-  "sha256": "362a1a3358a1d677482b2e5f4e4f136e1f62976f83f3acc384a834d67c206e03",
-  "engine_version": "0.14.0",
+  "sha256": "09b4dd5782a72ceb930f2e843f5e69eec6bfc374eb35eb7038066ee4ff01a836",
+  "engine_version": "0.17.0",
   "catalog_version": null,
   "instance_id": "LENS",
   "model_id": "LENS",
@@ -145,7 +145,7 @@
    "system_aperture": false
   },
   "entrance_pupil_f_number": {
-   "value": 1.511740296866731,
+   "value": 1.4499970136048275,
    "basis": "PROJECT_DERIVED",
    "conditions": {
     "method": "axial_paraxial_clear_apertures",
@@ -749,11 +749,11 @@
   },
   {
    "code": "CLEAR_APERTURES_DERIVED",
-   "description": "the prescription states no clear apertures. Each semi-diameter is the envelope of the axial marginal ray at the stated f-number and the chief ray at the stated field, plus 4 percent and 0.20 mm."
+   "description": "the prescription states no clear apertures. Each semi-diameter is the larger of the axial marginal ray and the chief ray at the stated field, plus 4 percent and 0.20 mm. The axial marginal height is the larger of the paraxial marginal ray that the stop admits and the real ray through the stop rim, each at the F, d and C lines."
   },
   {
    "code": "ELEMENT_OUTLINE_FROM_EDGE_THICKNESS",
-   "description": "Each element is given one cylindrical outline radius: the largest that keeps 0.40 mm of glass at its edge, and that keeps consecutive surfaces 0.15 mm apart (0.40 mm across a glass)."
+   "description": "Each element is given one cylindrical outline radius, which its surfaces share as their clear semi-diameter: the largest derived semi-diameter of its surfaces, reduced where needed so that 0.40 mm of glass remains across each glass and 0.15 mm of air separates it from every other element and the stop plate where both reach the same radius (where the previous revision already had less, no less than it had)."
   },
   {
    "code": "STOP_PLATE_OUTER_RADIUS",
@@ -770,20 +770,16 @@
   {
    "code": "SOURCE_RENDERING_SIGN_RECOVERED",
    "description": "the prescription's HTML rendering prints surface 22 with a positive radius, while the prescription's own printed effective focal length (36.05 mm) and back focus (18.7543 mm) are reproduced only by the negative sign: as rendered the engine gives 270.64 mm and 207.57 mm, with the negative sign 36.05 mm and 18.75 mm. The record uses the sign the printed first-order values require."
-  },
-  {
-   "code": "APERTURE_CLIPPED_BY_OUTLINE",
-   "description": "The beam envelope exceeds the element outline on 16 surface(s), so the clear aperture is set to the outline and the extreme field is vignetted there: surface 1 (beam 20.64 mm, outline 19.24 mm), surface 3 (beam 14.97 mm, outline 14.51 mm), surface 5 (beam 13.36 mm, outline 13.08 mm), surface 7 (beam 12.71 mm, outline 12.62 mm), surface 10 (beam 14.31 mm, outline 13.79 mm), surface 11 (beam 15.15 mm, outline 13.79 mm), surface 14 (beam 16.24 mm, outline 15.84 mm), surface 15 (beam 16.23 mm, outline 15.65 mm), surface 16 (beam 15.75 mm, outline 15.40 mm), surface 17 (beam 15.65 mm, outline 15.40 mm), surface 19 (beam 14.05 mm, outline 13.98 mm), surface 21 (beam 13.81 mm, outline 13.36 mm), surface 24 (beam 13.97 mm, outline 13.77 mm), surface 25 (beam 13.97 mm, outline 13.90 mm), surface 26 (beam 13.94 mm, outline 13.90 mm), surface 29 (beam 15.29 mm, outline 15.10 mm)"
   }
  ],
  "unsupported_constructs": [],
  "validation": {
   "project_check": "ACCEPTED",
   "optical_solids": "VALID",
-  "engine_version": "0.14.0",
+  "engine_version": "0.17.0",
   "solids_findings": [],
   "evidence_notes": []
  },
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline.",
- "record_hash": "fd2d464ec29e01d2adc7ef083dff50763a8a019a61bcdc41297ca519641ba0cb"
+ "record_hash": "4e726cb5aed1806cfd13a36fb63da939caac8ede35c4b2c25f5fe4ccc9b0d30b"
 }

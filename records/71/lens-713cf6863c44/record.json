@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-713cf6863c44",
- "record_revision": 2,
+ "record_revision": 3,
  "title": "35.06 mm f/1.24 full-frame wide angle",
  "design": {
   "lens_type": "camera_lens",
@@ -28,7 +28,7 @@
   "aperture_validity": {
    "state": "STOP_BLOCKING",
    "stop_blocks_light": true,
-   "basis": "the stop plate reaches 18.1745 mm against an opening of 16.9163 mm",
+   "basis": "the stop plate reaches 19.5485 mm against an opening of 16.9163 mm",
    "eligible_for_stop_dependent_evaluation": true,
    "satisfies_stop_dependent_constraints": false,
    "satisfaction_basis": "no field-dependent MTF, relative-illumination or pupil measurement is recorded, so a stop-dependent match is not claimed",
@@ -37,8 +37,8 @@
  },
  "native_project": {
   "path": "records/71/lens-713cf6863c44/project.json",
-  "sha256": "9aaa4eec99cd194c9bda06613274777e527ae1581a5dbec47f4bb743bb5e9c2e",
-  "engine_version": "0.14.0",
+  "sha256": "b21a13dda10b81b3d2eb59048a6e7573b8397cdfc1605f55d12d5ff6b6a5d304",
+  "engine_version": "0.17.0",
   "catalog_version": null,
   "instance_id": "LENS",
   "model_id": "LENS",
@@ -145,7 +145,7 @@
    "system_aperture": false
   },
   "entrance_pupil_f_number": {
-   "value": 1.3033676924227175,
+   "value": 1.2399985202117199,
    "basis": "PROJECT_DERIVED",
    "conditions": {
     "method": "axial_paraxial_clear_apertures",
@@ -589,11 +589,11 @@
   },
   {
    "code": "CLEAR_APERTURES_DERIVED",
-   "description": "the prescription states no clear apertures. Each semi-diameter is the envelope of the axial marginal ray at the stated f-number and the chief ray at the stated field, plus 4 percent and 0.20 mm."
+   "description": "the prescription states no clear apertures. Each semi-diameter is the larger of the axial marginal ray and the chief ray at the stated field, plus 4 percent and 0.20 mm. The axial marginal height is the larger of the paraxial marginal ray that the stop admits and the real ray through the stop rim, each at the F, d and C lines."
   },
   {
    "code": "ELEMENT_OUTLINE_FROM_EDGE_THICKNESS",
-   "description": "Each element is given one cylindrical outline radius: the largest that keeps 0.40 mm of glass at its edge, and that keeps consecutive surfaces 0.15 mm apart (0.40 mm across a glass)."
+   "description": "Each element is given one cylindrical outline radius, which its surfaces share as their clear semi-diameter: the largest derived semi-diameter of its surfaces, reduced where needed so that 0.40 mm of glass remains across each glass and 0.15 mm of air separates it from every other element and the stop plate where both reach the same radius (where the previous revision already had less, no less than it had)."
   },
   {
    "code": "STOP_PLATE_OUTER_RADIUS",
@@ -606,20 +606,16 @@
   {
    "code": "SURFACE_FIGURE_NOMINAL",
    "description": "Nominal prescription surfaces; no figure, centring or roughness error is modelled."
-  },
-  {
-   "code": "APERTURE_CLIPPED_BY_OUTLINE",
-   "description": "The beam envelope exceeds the element outline on 15 surface(s), so the clear aperture is set to the outline and the extreme field is vignetted there: surface 1 (beam 25.94 mm, outline 24.07 mm), surface 3 (beam 15.12 mm, outline 14.62 mm), surface 6 (beam 15.70 mm, outline 15.61 mm), surface 7 (beam 15.31 mm, outline 15.26 mm), surface 10 (beam 17.17 mm, outline 16.41 mm), surface 11 (beam 17.41 mm, outline 16.41 mm), surface 14 (beam 19.48 mm, outline 18.17 mm), surface 15 (beam 19.48 mm, outline 18.63 mm), surface 16 (beam 19.35 mm, outline 18.63 mm), surface 18 (beam 16.81 mm, outline 16.76 mm), surface 20 (beam 16.74 mm, outline 15.13 mm), surface 22 (beam 14.00 mm, outline 13.53 mm), surface 24 (beam 13.53 mm, outline 13.39 mm), surface 25 (beam 13.43 mm, outline 13.39 mm), surface 28 (beam 15.36 mm, outline 15.17 mm)"
   }
  ],
  "unsupported_constructs": [],
  "validation": {
   "project_check": "ACCEPTED",
   "optical_solids": "VALID",
-  "engine_version": "0.14.0",
+  "engine_version": "0.17.0",
   "solids_findings": [],
   "evidence_notes": []
  },
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline.",
- "record_hash": "4f48fef4baf9094823c115f7c30e1fd916e91e636f26a7db177546e52bdc346b"
+ "record_hash": "a7fc13cdd6f557e7ba3f73a5715399a9ffba8ae9e79468c472231fb605ebed03"
 }
