@@ -7,6 +7,10 @@ from os_optics_lens.canonical import record_hash, sha256_lf
 from corpus_samples import ROOT, corpus_records, sample_ids, samples
 
 SAMPLES = (30, 31)
+# The air F, d and C lines the glasses' nd and vd are defined at, and their vacuum wavelengths by the
+# engine's air model at the default 20 C and 101325 Pa (issue #154).
+AIR_LINES = [486.1327, 587.5618, 656.2725]
+VACUUM_LINES = [486.266176, 587.721865, 656.450687]
 
 
 # Configuration focal lengths differing from the nominal system label.
@@ -105,6 +109,26 @@ class FullFrameImageDiameter(unittest.TestCase):
                 self.assertEqual(validation["project_check"], "ACCEPTED")
                 self.assertEqual(validation["optical_solids"], "VALID")
                 self.assertEqual(validation["paraxial"], "MATCHED")
+
+    def test_facts_are_stated_at_the_vacuum_lines(self):
+        for folder, body in samples(*SAMPLES):
+            with self.subTest(record=folder.name):
+                spectrum = body["spectrum"]
+                self.assertEqual(spectrum["sampling_wavelengths_nm"], VACUUM_LINES)
+                self.assertEqual(spectrum["sampling_wavelengths_air_nm"], AIR_LINES)
+                primary = spectrum["primary_wavelength_nm"]
+                self.assertEqual(primary, VACUUM_LINES[1])
+                self.assertEqual([spectrum["sampling_span_nm"]["min_nm"], spectrum["sampling_span_nm"]["max_nm"]],
+                                 [VACUUM_LINES[0], VACUUM_LINES[-1]])
+                first_order = body["first_order"]
+                self.assertEqual(first_order["back_focal_length_mm"]["conditions"]["wavelength_nm"], primary)
+                self.assertEqual(first_order["engine_check"]["wavelength_nm"], primary)
+                self.assertIn(f"{primary} nm (vacuum)", first_order["effective_focal_length_mm"]["conditions"])
+                self.assertEqual(body["aperture"]["entrance_pupil_f_number"]["conditions"]["wavelength_nm"], primary)
+                verification = body["field"]["verification"]
+                self.assertEqual(verification["wavelength_nm"], VACUUM_LINES)
+                self.assertEqual(verification["wavelength_medium"], "vacuum")
+                self.assertGreater(body["record_revision"], 1)
 
     def test_paraxial_focal_length_matches_the_nominal_design(self):
         for folder, body in samples(*SAMPLES):

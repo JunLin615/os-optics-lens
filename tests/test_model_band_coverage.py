@@ -1,7 +1,7 @@
 """Optical regression samples keep their source lines, and the engine checks include out-of-band controls.
 
 The intake check (`scripts/check_intake.py`, `SOURCE_OUTSIDE_MODEL_BAND`) checks each changed Project's sources
-against its model bands.
+against its model bands, and (`SOURCE_AIR_LINE`) that no source emits an air F, d or C value.
 """
 
 import collections
@@ -17,6 +17,8 @@ REPO = Path(__file__).resolve().parents[1]
 RECORDS = REPO / "records"
 
 VACUUM_LINE_SAMPLES = (4, 5, 6, 7, 8, 9, 10)
+# The full-frame catalog-glass batches, converted from the air lines in their second revision (issue #154).
+CATALOG_GLASS_VACUUM_LINE_SAMPLES = (30, 31)
 ROUNDED_BAND_SAMPLE = 39
 # The air F, d and C lines converted to vacuum by the engine's air model at 20 C and 101325 Pa (issue #154).
 VACUUM_LINES = [Decimal("486.266176"), Decimal("587.721865"), Decimal("656.450687")]
@@ -29,6 +31,7 @@ def manifest_keys(*numbers):
 
 
 CONVERTED = manifest_keys(*VACUUM_LINE_SAMPLES)
+CATALOG_GLASS_CONVERTED = manifest_keys(*CATALOG_GLASS_VACUUM_LINE_SAMPLES)
 ROUNDED_BAND_RECORD = "c4/lens-c4e10931420a"
 VACUUM_LINE_RECORD = "1b/lens-1b05cf46221b"
 IMAGING_REQUEST = {"launch_grid": 32, "convergence": False}
@@ -72,12 +75,13 @@ class Samples(unittest.TestCase):
         self.assertEqual([len(sample_ids(number)) for number in VACUUM_LINE_SAMPLES],
                          [83, 14, 24, 36, 22, 16, 13])
         self.assertEqual(len(CONVERTED), 208)
+        self.assertEqual([len(sample_ids(number)) for number in CATALOG_GLASS_VACUUM_LINE_SAMPLES], [1, 101])
         self.assertTrue(manifest_keys(ROUNDED_BAND_SAMPLE))
 
     def test_sources_are_the_vacuum_f_d_c_lines(self):
         """Every converted Project emits exactly the vacuum F, d and C lines (issue #154)."""
         found = {}
-        for key in sorted(CONVERTED):
+        for key in sorted(CONVERTED | CATALOG_GLASS_CONVERTED):
             project = json.loads((RECORDS / key / "project.json").read_text(encoding="utf-8"))
             found[key] = sorted({wavelength for _, wavelength in source_wavelengths(project)})
         self.assertEqual({key: lines for key, lines in found.items() if lines != VACUUM_LINES}, {})

@@ -586,6 +586,27 @@ class ModelBands(unittest.TestCase):
         record.project_bytes = b"[]"
         self.assertEqual(check_intake.check_model_bands(record), [])
 
+    def test_an_air_f_d_or_c_line_is_reported(self):
+        """A source wavelength is a vacuum wavelength, so the air F, d and C values are refused (issue #154)."""
+        project = self.project()
+        project["components"][0]["source_model"]["wavelength_nm"] = 587.5618
+        project["components"][1]["source_model"]["spectral_lines"] = [{"wavelength_nm": 486.1327},
+                                                                       {"wavelength_nm": 486.266176}]
+        project["optical_models"] = []
+        project["configurations"] = [{"configuration_id": "red", "source_models": [
+            {"instance_id": "A", "source_model": {"wavelength_nm": 656.2725}}]}]
+        self.assertEqual([(v["field"], v["line"]) for v in check_intake.air_line_sources(project)],
+                         [("components[0].source_model.wavelength_nm", "d"),
+                          ("components[1].source_model.spectral_lines[0].wavelength_nm", "F"),
+                          ("configurations[0].source_models[0].source_model.wavelength_nm", "C")])
+        record = SimpleNamespace(record_id="lens-ab0000000009", project_path="records/ab/lens-ab0000000009/project.json",
+                                 project_bytes=json.dumps(project).encode())
+        found = [item.to_dict() for item in check_intake.check_model_bands(record)]
+        self.assertEqual({(item["severity"], item["code"]) for item in found}, {("error", "SOURCE_AIR_LINE")})
+        self.assertEqual(len(found), 3)
+        self.assertIn("587.5618 nm, the air d line", found[0]["message"])
+        self.assertEqual(check_intake.air_line_sources(self.project()), [])
+
 
 class ShardedRun(unittest.TestCase):
     @classmethod

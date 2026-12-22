@@ -629,8 +629,28 @@ def band_violations(project: dict[str, Any]) -> list[dict[str, Any]]:
     return violations
 
 
+AIR_LINES_NM = {Decimal("486.1327"): "F", Decimal("587.5618"): "d", Decimal("656.2725"): "C"}
+"""The air F, d and C wavelengths. A source wavelength is a vacuum wavelength, so no source emits one (#154)."""
+
+
+def air_line_sources(project: dict[str, Any]) -> list[dict[str, Any]]:
+    """Each source line, in the base Project or a configuration's source models, set to an air F, d or C value."""
+    models = [(c.get("instance_id"), f"components[{i}].source_model", c.get("source_model"))
+              for i, c in enumerate(project.get("components") or []) if isinstance(c, dict)]
+    for ci, configuration in enumerate(project.get("configurations") or []):
+        for si, entry in enumerate((configuration.get("source_models") or []) if isinstance(configuration, dict) else []):
+            if isinstance(entry, dict):
+                models.append((entry.get("instance_id"), f"configurations[{ci}].source_models[{si}].source_model",
+                               entry.get("source_model")))
+    return [{"field": line_field, "instance_id": instance_id, "wavelength_nm": wavelength,
+             "line": AIR_LINES_NM[wavelength]}
+            for instance_id, field, model in models
+            for line_field, wavelength in source_lines(model, field) if wavelength in AIR_LINES_NM]
+
+
 def check_model_bands(record: NormalizedRecord) -> list[Finding]:
-    """A finding for each native source line outside one of the Project's declared optical-model bands."""
+    """A finding for each native source line outside one of the Project's declared optical-model bands, and for each
+    source line set to an air F, d or C wavelength."""
     try:
         project = json.loads(record.project_bytes)
     except ValueError:
@@ -641,7 +661,11 @@ def check_model_bands(record: NormalizedRecord) -> list[Finding]:
                     f"Source {item['instance_id']} emits {item['wavelength_nm']} nm, outside the "
                     f"{item['min_nm']}-{item['max_nm']} nm band of optical model {item['model_id']}. The engine "
                     "reports that light outside the model's scope.")
-            for item in band_violations(project)]
+            for item in band_violations(project)] + [
+        finding(ERROR, "SOURCE_AIR_LINE", record.record_id, record.project_path, item["field"],
+                f"Source {item['instance_id']} emits {item['wavelength_nm']} nm, the air {item['line']} line. The "
+                "engine reads source wavelengths as vacuum wavelengths; convert the air line to vacuum.")
+        for item in air_line_sources(project)]
 
 
 def check_native(record: NormalizedRecord, require_aperture_fact: bool = False) -> tuple[dict[str, Any], list[Finding]]:

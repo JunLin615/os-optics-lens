@@ -80,8 +80,9 @@ interpret it. Source targets and side-by-side numerical comparisons belong to co
   a band rounded inward past the Project's own sources marks their results out of scope. Round a
   converted model band outward, within the bands of the materials it uses.
 - A source wavelength is a vacuum wavelength even when the glasses are defined in air. Convert air
-  lines such as F, d and C once with the engine's air model at the Project's environment, and keep
-  the air values in `sampling_wavelengths_air_nm`. A material whose law takes air wavelengths
+  lines such as F, d and C once with the engine's air model at the Project's environment (the
+  engine's default, 20 °C and 101325 Pa, when the Project states none), and keep the air values in
+  `sampling_wavelengths_air_nm`. A material whose law takes air wavelengths
   (`index_reference.wavelength: AIR`) states its `source_band_nm` in air, and the engine derives its
   vacuum `valid_band_nm` by rounding inward to 0.001 nm. State that air band so it contains the air
   lines the law was fitted at, rounded outward to 0.001 nm, or the engine stops the Project's own
