@@ -355,6 +355,10 @@ code and vocabulary, to the index snapshot and to the query's mode, filters, con
 hard_shortfall and evaluation scope. `limit`, `fields` and `detail` may change between pages.
 Following the cursors returns the same ordered list of candidates across page sizes. Optional
 structure counts depend on which equal titles share the returned page and its available bytes.
+A process that keeps one index open, such as a program calling `os_optics_lens.query.run_request`,
+keeps the ranking of its four most recent queries per index, so a continuation page of one of them
+builds only its own candidates instead of evaluating the whole scope again. Each CLI call is a
+new process and evaluates the scope again.
 After an upgrade that changes the query code or the vocabulary, an older cursor
 is `CURSOR_SEMANTICS_MISMATCH` (a version 1 cursor is `CURSOR_INVALID`): restart the search without
 a cursor. See [Reader compatibility](INDEX_SCHEMA.md#reader-compatibility).

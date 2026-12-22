@@ -13,6 +13,7 @@ import re
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from os_optics_lens import output, query
 from os_optics_lens.build import build_index
@@ -681,6 +682,90 @@ class Pagination(unittest.TestCase):
         term = dict(self.REQUEST, filters={"facets": {"application": ["mobile_imaging"]}}, limit=2, detail="full")
         self.assertEqual(query.normalize_request(INDEX, alias)["query_digest"],
                          query.normalize_request(INDEX, term)["query_digest"])
+
+
+class ContinuationRanking(unittest.TestCase):
+    """Continuation pages reuse the ranking of their query (issue #186) and return the same pages."""
+
+    REQUEST = Pagination.REQUEST
+
+    def setUp(self) -> None:
+        query.clear_ranking_cache()
+        self.addCleanup(query.clear_ranking_cache)
+
+    def counted(self):
+        return mock.patch.object(query, "_evaluate_config", wraps=query._evaluate_config)
+
+    def test_continuation_pages_evaluate_nothing_again(self) -> None:
+        with self.counted() as evaluate:
+            first = query.run_request(INDEX, self.REQUEST)
+            self.assertEqual(evaluate.call_count, INDEX.configuration_count)
+            cursor = first["result"]["page"]["next_cursor"]
+            for limit, detail in ((7, "compact"), (3, "full"), (50, "compact")):
+                page = query.run_request(INDEX, dict(self.REQUEST, cursor=cursor, limit=limit, detail=detail))
+                self.assertEqual(page["result"]["page"]["offset"], 7)
+            self.assertEqual(evaluate.call_count, INDEX.configuration_count)
+            # Another query, or the same query at another pointer base, is ranked on its own.
+            query.run_request(INDEX, dict(self.REQUEST, include=["MATCH", "UNCONFIRMED"]))
+            self.assertEqual(evaluate.call_count, 2 * INDEX.configuration_count)
+            query.run_request(INDEX, {"queries": [dict(self.REQUEST, cursor=cursor)]})
+            self.assertEqual(evaluate.call_count, 3 * INDEX.configuration_count)
+
+    def test_kept_pages_equal_freshly_ranked_pages(self) -> None:
+        requests = [dict(self.REQUEST, limit=50, max_output_bytes=262144),
+                    dict(self.REQUEST, limit=40, detail="full", fields=["first_order.total_track_mm"]),
+                    {"mode": "specification", "limit": 20,
+                     "constraints": [{"fact": "aperture.f_number", "op": "lte", "value": 5}],
+                     "preferences": [{"fact": "design.powered_element_count", "direction": "ascending"}]}]
+        for request in requests:
+            with self.subTest(request=request):
+                first = query.run_request(INDEX, request)["result"]
+                listed, limit = first["total"]["listed"], first["page"]["limit"]
+                self.assertGreater(listed, 3 * limit)
+                digest = query.normalize_request(INDEX, request)["query_digest"]
+                cursors = [output.encode_cursor(INDEX.snapshot_id, digest, offset)
+                           for offset in (limit, listed // 2, listed - 1)]
+                for cursor in cursors:
+                    page_request = dict(request, cursor=cursor)
+                    kept = output.serialize(query.run_request(INDEX, page_request))
+                    query.clear_ranking_cache()
+                    fresh = output.serialize(query.run_request(INDEX, page_request))
+                    self.assertEqual(kept, fresh)
+                batch = {"queries": [dict(request, cursor=cursors[0]), dict(request, cursor=cursors[-1])]}
+                query.run_request(INDEX, dict(batch, queries=[request, request]))
+                kept = output.serialize(query.run_request(INDEX, batch))
+                query.clear_ranking_cache()
+                self.assertEqual(kept, output.serialize(query.run_request(INDEX, batch)))
+
+    def test_editing_a_response_does_not_change_the_next(self) -> None:
+        request = dict(self.REQUEST, detail="full")
+        before = output.serialize(query.run_request(INDEX, request))
+        edited = query.run_request(INDEX, request)
+        candidate = edited["result"]["candidates"][0]
+        candidate["rank"]["key"].append("edited")
+        candidate["counts"].clear()
+        candidate["constraints"].clear()
+        candidate["unknowns"].append("edited")
+        edited["result"]["total"]["excluded"]["outcome"] = -1
+        self.assertEqual(output.serialize(query.run_request(INDEX, request)), before)
+
+    def test_rankings_are_bounded(self) -> None:
+        def ranked(target: float) -> dict:
+            return dict(self.REQUEST, filters={"record_ids": [P2B, SONNAR]},
+                        targets=[{"fact": "first_order.effective_focal_length_mm", "target": target}])
+
+        with self.counted() as evaluate:
+            for target in range(query.RANKING_CACHE_SIZE):
+                query.run_request(INDEX, ranked(10 + target))
+            per_query = evaluate.call_count // query.RANKING_CACHE_SIZE
+            self.assertGreater(per_query, 0)
+            query.run_request(INDEX, ranked(10))  # still kept, and now the most recent
+            self.assertEqual(evaluate.call_count, query.RANKING_CACHE_SIZE * per_query)
+            query.run_request(INDEX, ranked(99))  # evicts the least recently used: target 11
+            query.run_request(INDEX, ranked(10))
+            self.assertEqual(evaluate.call_count, (query.RANKING_CACHE_SIZE + 1) * per_query)
+            query.run_request(INDEX, ranked(11))
+            self.assertEqual(evaluate.call_count, (query.RANKING_CACHE_SIZE + 2) * per_query)
 
 
 class Budget(unittest.TestCase):
