@@ -1,8 +1,11 @@
-"""Every Project emits light inside its declared optical-model bands. The engine checks include out-of-band controls."""
+"""Optical regression samples keep their source lines, and the engine checks include out-of-band controls.
+
+The intake check (`scripts/check_intake.py`, `SOURCE_OUTSIDE_MODEL_BAND`) checks each changed Project's sources
+against its model bands.
+"""
 
 import collections
 from corpus_samples import record_dir, sample_ids
-import copy
 import importlib.util
 import json
 import tempfile
@@ -12,10 +15,6 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 RECORDS = REPO / "records"
-
-# The engine's default relative tolerance for a single-wavelength (min == max) band
-# (os_optics.local.validity, design_point_wavelength_rel).
-DEFAULT_POINT_REL = Decimal("0.005")
 
 VACUUM_LINE_SAMPLES = (4, 5, 6, 7, 8, 9, 10)
 ROUNDED_BAND_SAMPLE = 39
@@ -53,48 +52,7 @@ def source_wavelengths(project):
     return found
 
 
-def in_band(band, wavelength, point_rel):
-    low, high = Decimal(band["min_nm"]), Decimal(band["max_nm"])
-    if low <= wavelength <= high:
-        return True
-    return low == high and abs(wavelength - low) <= point_rel * low
-
-
-def band_violations(project):
-    """(model_id, source instance_id, wavelength, band min, band max) for each source line outside a
-    declared optical-model band (any status: the engine checks every declared band)."""
-    rel = ((project.get("numerical_settings") or {}).get("design_point") or {}).get("single_wavelength_rel")
-    point_rel = DEFAULT_POINT_REL if rel is None else Decimal(str(rel))
-    sources = source_wavelengths(project)
-    violations = []
-    for entry in project.get("optical_models", []):
-        band = entry["model"].get("valid_band_nm")
-        if band is None:
-            continue
-        for instance_id, wavelength in sources:
-            if not in_band(band, wavelength, point_rel):
-                violations.append((entry["model_id"], instance_id, wavelength,
-                                   Decimal(band["min_nm"]), Decimal(band["max_nm"])))
-    return violations
-
-
-class StaticScan(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.violations = {}
-        cls.keys = set()
-        for path in sorted(RECORDS.glob("*/*/project.json")):
-            project = json.loads(path.read_text(encoding="utf-8"))
-            key = path.parent.relative_to(RECORDS).as_posix()
-            cls.keys.add(key)
-            found = band_violations(project)
-            if found:
-                cls.violations[key] = found
-
-    def test_scan_reads_the_corpus(self):
-        self.assertLessEqual(manifest_keys(ROUNDED_BAND_SAMPLE), self.keys, "a rounded-band record was not scanned")
-        self.assertLessEqual(CONVERTED, self.keys, "a vacuum-line record was not scanned")
-
+class Samples(unittest.TestCase):
     def test_manifest_counts_and_membership(self):
         seen = set()
         for path in sorted((REPO / "maintenance" / "manifests").glob("*.json")):
@@ -110,11 +68,6 @@ class StaticScan(unittest.TestCase):
                     self.assertTrue((record_dir(record_id) / "record.json").is_file(), record_id)
                 seen.update(accepted)
 
-    def test_sources_inside_declared_model_bands(self):
-        """Every Project keeps its light sources inside its optical model bands."""
-        outside = {key: found[:3] for key, found in self.violations.items()}
-        self.assertEqual(outside, {}, "source wavelengths outside the Project's own optical-model bands")
-
     def test_regression_samples_are_complete(self):
         self.assertEqual([len(sample_ids(number)) for number in VACUUM_LINE_SAMPLES],
                          [83, 14, 24, 36, 22, 16, 13])
@@ -128,26 +81,6 @@ class StaticScan(unittest.TestCase):
             project = json.loads((RECORDS / key / "project.json").read_text(encoding="utf-8"))
             found[key] = sorted({wavelength for _, wavelength in source_wavelengths(project)})
         self.assertEqual({key: lines for key, lines in found.items() if lines != VACUUM_LINES}, {})
-
-    def test_scan_rules(self):
-        band = {"min_nm": "486.266", "max_nm": "656.451", "status": "SPECIFIED"}
-        project = {
-            "components": [
-                {"instance_id": "A", "source_model": {"wavelength_nm": 486.266178}},
-                {"instance_id": "B", "source_model": {"spectral_lines": [
-                    {"wavelength_nm": 656.451}, {"wavelength_nm": 656.4510001}]}},
-                {"instance_id": "LENS"},
-            ],
-            "optical_models": [{"model_id": "M", "model": {"valid_band_nm": band}},
-                               {"model_id": "STOP", "model": {}}],
-        }
-        self.assertEqual(band_violations(project),
-                         [("M", "B", Decimal("656.4510001"), Decimal("486.266"), Decimal("656.451"))])
-        point = copy.deepcopy(project)
-        point["optical_models"][0]["model"]["valid_band_nm"] = {"min_nm": "600", "max_nm": "600"}
-        point["components"] = [{"instance_id": "P", "source_model": {"wavelength_nm": 602.9}},
-                               {"instance_id": "Q", "source_model": {"wavelength_nm": 603.1}}]
-        self.assertEqual([v[1] for v in band_violations(point)], ["Q"])
 
 
 ENGINE = importlib.util.find_spec("os_optics") is not None

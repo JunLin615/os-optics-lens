@@ -11,6 +11,7 @@ import sys
 import tempfile
 import textwrap
 import unittest
+from decimal import Decimal
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
@@ -267,6 +268,17 @@ class ParaxialApertureCheck(unittest.TestCase):
         findings = check_intake.run(self.root, {project_path})["findings"]
         self.assertIn("PARAXIAL_F_NUMBER_MISMATCH", {f["code"] for f in findings})
 
+    def test_intake_checks_the_project_sources_against_its_model_bands(self):
+        project = axial_project()
+        project["configurations"] = [{"configuration_id": "Red", "source_models": [
+            {"instance_id": "SRC", "source_model": dict(project["components"][0]["source_model"], wavelength_nm=720.0)},
+        ]}]
+        self.add(project)
+        findings = [f for f in check_intake.run(self.root, None)["findings"] if f["code"] == "SOURCE_OUTSIDE_MODEL_BAND"]
+        self.assertEqual([(f["file"], f["field"]) for f in findings],
+                         [("records/ab/lens-ab000000000e/project.json",
+                           "configurations[0].source_models[0].source_model.wavelength_nm")])
+
     def test_refractive_clear_aperture_can_be_the_limiting_opening(self):
         project = axial_project(clear_radius="2")
         project["components"].pop()
@@ -515,6 +527,66 @@ class Sharding(unittest.TestCase):
 
 
 @unittest.skipUnless(importlib.util.find_spec("os_optics"), "native contribution tests require os-optics")
+class ModelBands(unittest.TestCase):
+    """Each checked Project keeps every source line, in its base and in each configuration, inside its model bands."""
+
+    BAND = {"min_nm": "486.266", "max_nm": "656.451", "status": "SPECIFIED"}
+
+    def project(self):
+        return {
+            "components": [
+                {"instance_id": "A", "source_model": {"wavelength_nm": 486.266178}},
+                {"instance_id": "B", "source_model": {"spectral_lines": [
+                    {"wavelength_nm": 656.451}, {"wavelength_nm": 656.4510001}]}},
+                {"instance_id": "LENS"},
+            ],
+            "optical_models": [{"model_id": "M", "model": {"valid_band_nm": dict(self.BAND)}},
+                               {"model_id": "STOP", "model": {}}],
+        }
+
+    @staticmethod
+    def fields(project):
+        return [(v["field"], v["instance_id"], v["model_id"]) for v in check_intake.band_violations(project)]
+
+    def test_lines_outside_a_band_are_violations(self):
+        self.assertEqual(self.fields(self.project()),
+                         [("components[1].source_model.spectral_lines[1].wavelength_nm", "B", "M")])
+        violation = check_intake.band_violations(self.project())[0]
+        self.assertEqual((violation["wavelength_nm"], violation["min_nm"], violation["max_nm"]),
+                         (Decimal("656.4510001"), Decimal("486.266"), Decimal("656.451")))
+
+    def test_a_single_wavelength_band_has_the_design_point_tolerance(self):
+        project = self.project()
+        project["optical_models"][0]["model"]["valid_band_nm"] = {"min_nm": "600", "max_nm": "600"}
+        project["components"] = [{"instance_id": "P", "source_model": {"wavelength_nm": 602.9}},
+                                 {"instance_id": "Q", "source_model": {"wavelength_nm": 603.1}}]
+        self.assertEqual([v[1] for v in self.fields(project)], ["Q"])
+        project["numerical_settings"] = {"design_point": {"single_wavelength_rel": 0.001}}
+        self.assertEqual([v[1] for v in self.fields(project)], ["P", "Q"])
+
+    def test_configuration_source_models_replace_the_base_sources(self):
+        project = self.project()
+        project["components"][1]["source_model"]["spectral_lines"].pop()
+        project["configurations"] = [
+            {"configuration_id": "near", "source_models": [
+                {"instance_id": "A", "source_model": {"wavelength_nm": 700.0}}]},
+            {"configuration_id": "far", "source_models": []},
+        ]
+        self.assertEqual(self.fields(project),
+                         [("configurations[0].source_models[0].source_model.wavelength_nm", "A", "M")])
+
+    def test_check_reports_each_violation_against_the_project_file(self):
+        record = SimpleNamespace(record_id="lens-ab0000000009", project_path="records/ab/lens-ab0000000009/project.json",
+                                 project_bytes=json.dumps(self.project()).encode())
+        found = [item.to_dict() for item in check_intake.check_model_bands(record)]
+        self.assertEqual([(item["severity"], item["code"], item["file"], item["field"]) for item in found],
+                         [("error", "SOURCE_OUTSIDE_MODEL_BAND", record.project_path,
+                           "components[1].source_model.spectral_lines[1].wavelength_nm")])
+        self.assertIn("656.4510001 nm", found[0]["message"])
+        record.project_bytes = b"[]"
+        self.assertEqual(check_intake.check_model_bands(record), [])
+
+
 class ShardedRun(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

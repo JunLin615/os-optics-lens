@@ -11,6 +11,7 @@ import subprocess
 import sys
 from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor
+from decimal import Decimal
 from functools import lru_cache
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path, PurePosixPath
@@ -67,6 +68,9 @@ about 6 minutes including setup, well under the 15-minute job-time diagnostic. T
 NOMINAL_F_NUMBER_FIELDS = {
     *PARAXIAL_F_NUMBER_CONVENTIONS, "nominal_f_number", "f_number", "image_space_f_number", "working_f_number",
 }
+DEFAULT_POINT_REL = Decimal("0.005")
+"""The engine's default relative tolerance for a single-wavelength (min == max) band
+(`os_optics.local.validity`, `design_point_wavelength_rel`)."""
 
 
 def resolve_commit(root: Path, base: str) -> str:
@@ -551,17 +555,107 @@ def same_aperture_conditions(expected: dict, actual: dict) -> bool:
     return True
 
 
+def engine_decimal(value: Any) -> Decimal:
+    """A wavelength as the engine compares it: the decimal of the float's shortest repr."""
+    return Decimal(repr(float(value)))
+
+
+def source_lines(source_model: Any, field: str) -> list[tuple[str, Decimal]]:
+    """(field path, wavelength) for every line a native source model emits."""
+    if not isinstance(source_model, dict):
+        return []
+    lines = []
+    if is_number(source_model.get("wavelength_nm")):
+        lines.append((f"{field}.wavelength_nm", engine_decimal(source_model["wavelength_nm"])))
+    spectral = source_model.get("spectral_lines")
+    for index, line in enumerate(spectral if isinstance(spectral, list) else []):
+        if isinstance(line, dict) and is_number(line.get("wavelength_nm")):
+            lines.append((f"{field}.spectral_lines[{index}].wavelength_nm", engine_decimal(line["wavelength_nm"])))
+    return lines
+
+
+def is_number_text(value: Any) -> bool:
+    try:
+        return Decimal(str(value)).is_finite() and not isinstance(value, bool)
+    except ArithmeticError:
+        return False
+
+
+def in_band(band: dict[str, Any], wavelength: Decimal, point_rel: Decimal) -> bool:
+    low, high = Decimal(str(band["min_nm"])), Decimal(str(band["max_nm"]))
+    if low <= wavelength <= high:
+        return True
+    return low == high and abs(wavelength - low) <= point_rel * low
+
+
+def band_violations(project: dict[str, Any]) -> list[dict[str, Any]]:
+    """Each source line, in the base Project or a configuration's replacement source models, that lies outside a
+    declared optical-model band. Every declared band counts, whatever its status: the engine checks each one."""
+    settings = project.get("numerical_settings") or {}
+    rel = (settings.get("design_point") or {}).get("single_wavelength_rel") if isinstance(settings, dict) else None
+    point_rel = DEFAULT_POINT_REL if not is_number(rel) else Decimal(str(rel))
+    components = [c for c in project.get("components", []) if isinstance(c, dict)]
+    base = {c.get("instance_id"): (f"components[{i}].source_model", c.get("source_model"))
+            for i, c in enumerate(components) if isinstance(c.get("source_model"), dict)}
+    states = [base]
+    for ci, configuration in enumerate(project.get("configurations") or []):
+        if not isinstance(configuration, dict):
+            continue
+        replaced = dict(base)
+        for si, entry in enumerate(configuration.get("source_models") or []):
+            if isinstance(entry, dict) and isinstance(entry.get("source_model"), dict):
+                replaced[entry.get("instance_id")] = (f"configurations[{ci}].source_models[{si}].source_model",
+                                                     entry["source_model"])
+        states.append(replaced)
+    bands = []
+    for entry in project.get("optical_models", []):
+        band = (entry.get("model") or {}).get("valid_band_nm") if isinstance(entry, dict) else None
+        if isinstance(band, dict) and is_number_text(band.get("min_nm")) and is_number_text(band.get("max_nm")):
+            bands.append((entry.get("model_id"), band))
+    violations, seen = [], set()
+    for sources in states:
+        for instance_id, (field, model) in sources.items():
+            for line_field, wavelength in source_lines(model, field):
+                for model_id, band in bands:
+                    key = (line_field, model_id)
+                    if key in seen or in_band(band, wavelength, point_rel):
+                        continue
+                    seen.add(key)
+                    violations.append({
+                        "field": line_field, "instance_id": instance_id, "wavelength_nm": wavelength,
+                        "model_id": model_id, "min_nm": Decimal(str(band["min_nm"])),
+                        "max_nm": Decimal(str(band["max_nm"])),
+                    })
+    return violations
+
+
+def check_model_bands(record: NormalizedRecord) -> list[Finding]:
+    """A finding for each native source line outside one of the Project's declared optical-model bands."""
+    try:
+        project = json.loads(record.project_bytes)
+    except ValueError:
+        return []  # the corpus loader reports an unreadable Project
+    if not isinstance(project, dict):
+        return []
+    return [finding(ERROR, "SOURCE_OUTSIDE_MODEL_BAND", record.record_id, record.project_path, item["field"],
+                    f"Source {item['instance_id']} emits {item['wavelength_nm']} nm, outside the "
+                    f"{item['min_nm']}-{item['max_nm']} nm band of optical model {item['model_id']}. The engine "
+                    "reports that light outside the model's scope.")
+            for item in band_violations(project)]
+
+
 def check_native(record: NormalizedRecord, require_aperture_fact: bool = False) -> tuple[dict[str, Any], list[Finding]]:
     from os_optics.local import load_project
     from os_optics.local.json_api import check_project, paraxial_analysis
 
+    bands = check_model_bands(record)
     result = check_project(record.project_bytes)
     report = {"record_id": record.record_id, "project_sha256": record.project_sha256, "configurations": []}
     if not result["ok"]:
         report["engine_error"] = result["error"]
-        return report, [finding(ERROR, "PROJECT_REFUSED", record.record_id, record.project_path, "",
-                                "Engine refused the native Project. See the engine error in the report.")]
-    problems = []
+        return report, [*bands, finding(ERROR, "PROJECT_REFUSED", record.record_id, record.project_path, "",
+                                        "Engine refused the native Project. See the engine error in the report.")]
+    problems = bands
     project = load_project(result["project"])
     raw_views = {view.configuration_id: view.view for view in configuration_views(record.record, project.payload())}
     for state in result.get("configurations", [result]):
