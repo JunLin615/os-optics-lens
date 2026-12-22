@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-2ad9b2161dae",
- "record_revision": 2,
+ "record_revision": 3,
  "title": "15.5 mm f/1.46 full-frame diagonal fisheye",
  "design": {
   "lens_type": "camera_lens",
@@ -28,7 +28,7 @@
   "aperture_validity": {
    "state": "STOP_BLOCKING",
    "stop_blocks_light": true,
-   "basis": "the stop plate reaches 16.5281 mm against an opening of 15.5330 mm",
+   "basis": "the stop plate reaches 16.6444 mm against an opening of 15.5330 mm",
    "eligible_for_stop_dependent_evaluation": true,
    "satisfies_stop_dependent_constraints": false,
    "satisfaction_basis": "no field-dependent MTF, relative-illumination or pupil measurement is recorded, so a stop-dependent match is not claimed",
@@ -37,8 +37,8 @@
  },
  "native_project": {
   "path": "records/2a/lens-2ad9b2161dae/project.json",
-  "sha256": "b6b4b5c6461c4840b264725fa607666c15d62d394eca259027a5ae819a2af8a0",
-  "engine_version": "0.14.0",
+  "sha256": "3c4ca926a3157e368639e53715150da93d174ada94fd806ccbf0d747c8255ff7",
+  "engine_version": "0.17.0",
   "catalog_version": null,
   "instance_id": "LENS",
   "model_id": "LENS",
@@ -145,7 +145,7 @@
    "system_aperture": false
   },
   "entrance_pupil_f_number": {
-   "value": 1.5106646309480984,
+   "value": 1.4599984882471018,
    "basis": "PROJECT_DERIVED",
    "conditions": {
     "method": "axial_paraxial_clear_apertures",
@@ -869,11 +869,11 @@
   },
   {
    "code": "CLEAR_APERTURES_DERIVED",
-   "description": "the prescription states no clear apertures. Each semi-diameter is the envelope of the axial marginal ray at the stated f-number and the chief ray at the stated field, plus 4 percent and 0.20 mm."
+   "description": "the prescription states no clear apertures. Each semi-diameter is the larger of the axial marginal ray and the chief ray at the stated field, plus 4 percent and 0.20 mm. The axial marginal height is the larger of the paraxial marginal ray that the stop admits and the real ray through the stop rim, each at the F, d and C lines."
   },
   {
    "code": "ELEMENT_OUTLINE_FROM_EDGE_THICKNESS",
-   "description": "Each element is given one cylindrical outline radius: the largest that keeps 0.40 mm of glass at its edge, and that keeps consecutive surfaces 0.15 mm apart (0.40 mm across a glass)."
+   "description": "Each element is given one cylindrical outline radius, which its surfaces share as their clear semi-diameter: the largest derived semi-diameter of its surfaces, reduced where needed so that 0.40 mm of glass remains across each glass and 0.15 mm of air separates it from every other element and the stop plate where both reach the same radius (where the previous revision already had less, no less than it had)."
   },
   {
    "code": "STOP_PLATE_OUTER_RADIUS",
@@ -897,17 +897,17 @@
   },
   {
    "code": "APERTURE_CLIPPED_BY_OUTLINE",
-   "description": "The beam envelope exceeds the element outline on 23 surface(s), so the clear aperture is set to the outline and the extreme field is vignetted there: surface 1 (beam 42.77 mm, outline 39.63 mm), surface 3 (beam 30.43 mm, outline 25.33 mm), surface 4 (beam 28.73 mm, outline 25.33 mm), surface 5 (beam 21.28 mm, outline 19.35 mm), surface 6 (beam 19.88 mm, outline 19.35 mm), surface 8 (beam 14.96 mm, outline 13.70 mm), surface 9 (beam 14.74 mm, outline 13.70 mm), surface 11 (beam 13.60 mm, outline 13.52 mm), surface 14 (beam 14.79 mm, outline 14.61 mm), surface 16 (beam 16.78 mm, outline 16.62 mm), surface 17 (beam 16.54 mm, outline 16.11 mm), surface 18 (beam 16.47 mm, outline 16.11 mm), surface 22 (beam 16.61 mm, outline 16.53 mm), surface 23 (beam 16.38 mm, outline 15.88 mm), surface 25 (beam 15.94 mm, outline 15.88 mm), surface 26 (beam 15.95 mm, outline 15.72 mm), surface 28 (beam 15.65 mm, outline 14.36 mm), surface 29 (beam 15.43 mm, outline 14.36 mm), surface 31 (beam 14.04 mm, outline 13.68 mm), surface 34 (beam 14.08 mm, outline 13.99 mm), surface 35 (beam 14.13 mm, outline 13.99 mm), surface 37 (beam 16.89 mm, outline 15.97 mm), surface 39 (beam 23.10 mm, outline 22.48 mm)"
+   "description": "The beam envelope exceeds the element outline on 2 surface(s), so the clear aperture is set to the outline and the extreme field is vignetted there: surface 3 (beam 30.42 mm, outline 25.85 mm), surface 4 (beam 28.73 mm, outline 25.85 mm). Every outline passes the real ray through the stop rim at the F, d and C lines, so the stop limits the real axial cone."
   }
  ],
  "unsupported_constructs": [],
  "validation": {
   "project_check": "ACCEPTED",
   "optical_solids": "VALID",
-  "engine_version": "0.14.0",
+  "engine_version": "0.17.0",
   "solids_findings": [],
   "evidence_notes": []
  },
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline.",
- "record_hash": "6bb0b99529ccb6626c80fd3436898c70e87fce662d113fe0e2ad012da135094a"
+ "record_hash": "cf9d464fba9ba05db791ac07c0266fd35d0fabea938f2415d0ff53cbfd7ee2a1"
 }

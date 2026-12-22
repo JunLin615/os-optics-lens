@@ -16,7 +16,7 @@ from os_optics_lens.reuse import inspect_donor
 from os_optics_lens.store import open_index
 
 with open_index() as index:
-    review = inspect_donor(index, "lens-00219ae7141e", revision=2)
+    review = inspect_donor(index, "lens-00219ae7141e", revision=3)
     donor = review["result"]
     print(donor["provenance"], donor["license"], donor["unconfirmed"])
     if donor["license"]:
