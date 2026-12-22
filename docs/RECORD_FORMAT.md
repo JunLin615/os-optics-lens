@@ -278,6 +278,11 @@ searchable optical fact is established by the committed model or by analysis app
 revision. A successful geometry check alone cannot establish image quality. See [Choose the
 checks](../CONTRIBUTING.md#choose-the-checks) for contributor and maintainer commands.
 
+`validation.paraxial` in existing records is a legacy source-comparison verdict: `MATCHED`,
+`DIFFERS` or `NOT_CHECKED` under the rule that record's intake used. It is contribution metadata.
+No value of it blocks intake, and the index omits it. New comparisons follow [Compare with source
+values](../CONTRIBUTING.md#compare-with-source-values).
+
 ## Intake manifests
 
 The numbered files under `maintenance/manifests/` retain the accepted record IDs and aggregate

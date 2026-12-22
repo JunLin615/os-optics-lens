@@ -12,6 +12,7 @@ Help an agent find a usable optical design starting point or reference structure
 - Use permanent neutral record and family IDs. Name designs by optical form, focal length, aperture or other established physical properties. Omit manufacturers, publication identifiers, acquisition labels and contributor identities from display names, paths, examples, Project descriptions and evidence shown during design work.
 - Every existing and new record must identify exactly one original source in its maintenance file under the same four-type contract: self-built design, patent, paper or textbook. The [contribution guide](CONTRIBUTING.md#submit-a-native-project) defines the identifying details. Exclude intermediary catalogs, downloaded files, mirrors and conversion history. Preserve required distribution notices.
 - Keep preparation artifacts and conversion scripts outside the corpus. Keep supporting evidence only when it makes a Project fact usable.
+- A comparison with source values is optional and never gates intake. Do not widen its tolerance or adjust the Project to make it pass. Report the difference, its size against the source's printed precision and its cause, as [Compare with source values](CONTRIBUTING.md#compare-with-source-values) describes.
 
 ## Retrieval contract
 
