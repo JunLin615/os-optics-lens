@@ -245,7 +245,8 @@ expanded against each configuration view:
   `has_sourced_method` checks its `methods`, instead of the value member.
 - `path` names another member, for example `"path": "min_percent"` on the interval fact
   `performance.distortion_range`. An interval without `path` is `INVALID_REQUEST`, except with
-  `covers_interval`.
+  `covers_interval` and except on a fact that is discovery-only by definition, which is
+  `DISCOVERY_ONLY` first (see [Reason precedence](#reason-precedence)).
 - `conditions` pins condition members by JSON value equality; every pinned member must be
   present in the fact (see [Performance conditions](#performance-conditions)).
 - `required_sampled_field_fractions` (a non-empty list of finite numbers; `null` and `[]` are
@@ -501,7 +502,7 @@ flexible targets, shortfalls and unknowns apart.
 | `COVERAGE_UNCONFIRMED` | `spectrum.continuous_coverage_nm` is not CONFIRMED or SOURCE_STATED |
 | `SAMPLING_DIFFERS` | `required_sampled_field_fractions` differs from the fact's `sampled_field_fractions`, or the fact states none |
 | `SAMPLING_UNSPECIFIED` | eligible values for an unpinned target or preference have different grids |
-| `STOP_NOT_ELIGIBLE` | the configuration has the stop-dependent fact, but its Project's stop does not block light. `details.state` gives the stop state |
+| `STOP_NOT_ELIGIBLE` | the configuration has the stop-dependent value, but its Project's stop does not block light. `details.state` gives the stop state |
 | `EVIDENCE_MISSING` | evidence is required and the fact (or every method) has no source |
 | `EVIDENCE_UNRESOLVED` | a source exists but does not resolve in the index (file, sha256 or section) |
 | `VALUE_MISSING` | the value at the predicate path is null or absent |
@@ -518,11 +519,18 @@ preferences.
    answer the request. `COMPARISON_ONLY` comes first, then `DISCOVERY_ONLY` for a fact that is
    discovery-only by definition. A constraint is guarded as a whole when its scope, or every one
    of its predicate paths, reaches such a fact. Otherwise each predicate is guarded in step 4.
+   A shorthand fact is guarded before it is expanded against a record, so its shape does not
+   matter: `spectrum.sampling_span_nm` without `path` is `DISCOVERY_ONLY` whether the record
+   has the interval or not, never `INVALID_REQUEST`.
 2. **Presence.** A configuration without the requested fact (the constraint's scope or metric
    entry, or the fact of a target or preference) is `FACT_MISSING`, whatever its stop state. No
    stop repair would make it answerable.
 3. **Record-state guards on the present fact.** `STOP_NOT_ELIGIBLE` comes first, with the stop
-   state in `details`. Then come `CONDITIONS_DIFFER`, `AMBIGUOUS_FACTS`, a `DISCOVERY_ONLY`
+   state in `details`. Like the path gate in step 4, it needs a value: a present fact whose
+   compared value (the predicate path, or the value member of a target or preference) is null
+   or absent in every entry is not `STOP_NOT_ELIGIBLE` but `VALUE_MISSING` in step 4. A value
+   that is an object, compared as a whole, counts as present. Then come `CONDITIONS_DIFFER`,
+   `AMBIGUOUS_FACTS`, a `DISCOVERY_ONLY`
    marker on the fact, `SAMPLING_DIFFERS` and `EVIDENCE_MISSING`/`EVIDENCE_UNRESOLVED`.
 4. **Predicate paths inside the fact**, in the same order. The path's request guards come
    first. The stop gate applies only when the value at the path is present, so an absent or null
@@ -547,8 +555,9 @@ stop-dependent fact inside it. For a predicate that reaches a stop-dependent fac
 with `requires_blocking_stop: true`:
 
 The configuration must have a blocking stop. Otherwise the result is `UNCONFIRMED` with reason
-`STOP_NOT_ELIGIBLE`, provided the configuration has the fact. A configuration without the fact is
-`FACT_MISSING` (see [Reason precedence](#reason-precedence)). When the stop is eligible, evaluate
+`STOP_NOT_ELIGIBLE`, provided the configuration has the value. A configuration without the fact is
+`FACT_MISSING`, and one whose compared value is null is `VALUE_MISSING` (see
+[Reason precedence](#reason-precedence)). When the stop is eligible, evaluate
 the requested fact with its own conditions and evidence requirements. Targets and preferences use
 the same eligibility check.
 `fields` reports `stop_dependent` per key, and the `stop_state` facet shows the Project stop state.

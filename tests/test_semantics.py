@@ -178,6 +178,23 @@ class PathGuards(unittest.TestCase):
             with self.subTest(record=record_id):
                 entry, _ = evaluate(record_id, constraint)
                 self.assertEqual((entry["outcome"], entry["reason"]), ("UNCONFIRMED", "DISCOVERY_ONLY"))
+        # Issue #161: the guard comes before the interval check, so a request on the span without
+        # a bound path is DISCOVERY_ONLY on both sides, never INVALID_REQUEST.
+        entry, _ = evaluate(present[0], {"fact": "spectrum.sampling_span_nm", "op": "lte", "value": 500})
+        self.assertEqual((entry["outcome"], entry["reason"]), ("UNCONFIRMED", "DISCOVERY_ONLY"))
+        entry, _ = evaluate(absent[0], {"fact": "spectrum.sampling_span_nm", "op": "lte", "value": 500})
+        self.assertEqual((entry["outcome"], entry["reason"]), ("UNCONFIRMED", "DISCOVERY_ONLY"))
+        response = query.search(INDEX, {
+            "mode": "starting_point", "filters": {"record_ids": [present[0], absent[0]]}, "include": ALL,
+            "targets": [{"id": "t", "fact": "spectrum.sampling_span_nm", "target": 500}],
+            "preferences": [{"id": "p", "fact": "spectrum.sampling_span_nm", "direction": "ascending"}],
+            "limit": 50})
+        candidates = response["result"]["candidates"]
+        self.assertEqual({c["record_id"] for c in candidates}, {present[0], absent[0]})
+        for candidate in candidates:
+            with self.subTest(record=candidate["record_id"]):
+                reasons = {u.get("target") or u.get("preference"): u["reason"] for u in candidate["unknowns"]}
+                self.assertEqual(reasons, {"t": "DISCOVERY_ONLY", "p": "DISCOVERY_ONLY"})
 
     def test_property_list_comparison_is_never_a_value(self) -> None:
         # Comparison-only checks (RECORD_FORMAT.md) never satisfy or refute a
@@ -296,6 +313,29 @@ class Shorthand(unittest.TestCase):
         self.assertEqual([w["code"] for w in response["warnings"]], ["UNKNOWN_FIELD"])
         self.assertEqual(response["warnings"][0]["pointer"], "/constraints/0/fact")
         json.dumps(response)
+
+    def test_absent_fact_warning_names_the_reason(self) -> None:
+        # Issue #161: the UNKNOWN_FIELD warning states the reason each configuration reports. A
+        # declared discovery-only fact absent from every view is DISCOVERY_ONLY (a request guard),
+        # not FACT_MISSING. The corpus always has the span somewhere, so stand in an empty scope.
+        class NoViews:
+            ctx = query._Session(INDEX).ctx
+
+            def all_views(self):
+                return []
+
+            def did_you_mean(self, fact):
+                return []
+
+        q = {"constraints": [
+            {"id": "a", "fact": "microscope.working_distance_mm", "op": "gte", "value": 1},
+            {"id": "b", "fact": "spectrum.sampling_span_nm", "op": "covers_interval", "value": [490, 650]},
+            {"id": "c", "scope": ["spectrum", "sampling_span_nm"],
+             "predicates": [{"path": "", "op": "covers_interval", "value": [490, 650]}]}]}
+        warnings = query._unknown_shorthand_warnings(NoViews(), q, [], "")
+        self.assertEqual([w["pointer"] for w in warnings], ["/constraints/0/fact", "/constraints/1/fact"])
+        self.assertIn("UNCONFIRMED (FACT_MISSING) everywhere", warnings[0]["message"])
+        self.assertIn("UNCONFIRMED (DISCOVERY_ONLY) everywhere", warnings[1]["message"])
 
 
 if __name__ == "__main__":

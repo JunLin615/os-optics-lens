@@ -49,6 +49,7 @@ from .evaluate import (
     configuration_rank,
     constraint_fact_key,
     evaluate_configuration,
+    evaluate_constraint,
     expand_constraint,
     fact_present,
     is_fixture_preference,
@@ -58,6 +59,7 @@ from .evaluate import (
     preference_value,
     public_fact_value,
     ranking_conditions_equal,
+    shorthand_request_guard,
     target_deviation,
     target_value,
     validate_preferences,
@@ -743,8 +745,14 @@ def _interval_paths(s: _Session, fact: str) -> list[str] | None:
 
 def _reject_interval(s: _Session, item: dict[str, Any], pointer: str, what: str, *, allow_cover: bool) -> None:
     """Amendments 10.3/10.9: an interval fact needs an explicit bound path (except covers_interval
-    on the interval itself), and can never be a target or preference value."""
+    on the interval itself), and can never be a target or preference value.
+
+    A request guard comes first (docs/RETRIEVAL.md, "Reason precedence"): a fact that is
+    discovery-only by definition is DISCOVERY_ONLY in every configuration, whatever its shape, so
+    it is not rejected for being an interval (issue #161)."""
     if "path" in item or "scope" in item:
+        return
+    if shorthand_request_guard(item, s.ctx) is not None:
         return
     if allow_cover and item.get("op") == "covers_interval":
         return
@@ -1178,7 +1186,10 @@ class _Prepared:
 
 def _unknown_shorthand_warnings(s: _Session, q: dict[str, Any], evaluated_views: list[dict[str, Any]],
                                 base: str) -> list[dict[str, Any]]:
-    """UNKNOWN_FIELD warnings for shorthand facts absent from every configuration view (10.3)."""
+    """UNKNOWN_FIELD warnings for shorthand facts absent from every configuration view (10.3).
+
+    The message names the reason such a constraint gets in every configuration: FACT_MISSING, or
+    the request guard that comes first (DISCOVERY_ONLY for a declared discovery-only fact)."""
     warnings = []
     for i, constraint in enumerate(q["constraints"]):
         if not is_shorthand(constraint):
@@ -1189,9 +1200,11 @@ def _unknown_shorthand_warnings(s: _Session, q: dict[str, Any], evaluated_views:
         if any(fact_present(view, fact) for view in s.all_views()):
             continue
         close = s.did_you_mean(fact)
+        # Every view lacks the fact, so an empty view gives the reason each of them reports.
+        reason = evaluate_constraint({}, constraint, s.ctx)["reason"]
         warnings.append({"code": "UNKNOWN_FIELD", "pointer": _ptr(base, "constraints", i, "fact"),
                          "message": f"{fact} is absent from every configuration; the constraint is "
-                                    "UNCONFIRMED (FACT_MISSING) everywhere",
+                                    f"UNCONFIRMED ({reason}) everywhere",
                          "did_you_mean": close})
     return warnings
 

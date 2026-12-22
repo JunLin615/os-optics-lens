@@ -529,6 +529,87 @@ class ReasonPrecedence(unittest.TestCase):
             self.assertEqual(got[form][:2], (2.8, None), form)
         self.assertEqual(got["fixture_preference_member"][:2], (None, "VALUE_TYPE"))
 
+    def test_null_value_is_value_missing_whatever_the_stop(self):
+        # Issue #161: the stop gate needs the compared value, on every form. A present fact whose
+        # value is null is VALUE_MISSING with or without a blocking stop, because no stop repair
+        # would make it answerable; STOP_NOT_ELIGIBLE means the record has the value.
+        def null_view(blocking):
+            view = synthetic_view(blocking=blocking, with_facts=True)
+            view["aperture"]["working_f_number"]["value"] = None
+            view["performance"][-1]["value"] = None
+            view["first_order"]["effective_focal_length_mm"]["value"] = None
+            return view
+
+        for blocking in (True, False):
+            view = null_view(blocking)
+            got = reasons_by_form(view)
+            for form in ("shorthand", "fixture_scope", "fixture_path", "metric"):
+                with self.subTest(blocking=blocking, form=form):
+                    self.assertEqual(got[form][:2], ("UNCONFIRMED", "VALUE_MISSING"))
+            for form in ("target", "preference", "fixture_preference"):
+                with self.subTest(blocking=blocking, form=form):
+                    self.assertEqual(got[form][:2], (None, "VALUE_MISSING"))
+            for spec in ({"fact": "performance.relative_illumination", "target": 0.5},
+                         {"fact": "performance.relative_illumination", "path": "value", "target": 0.5}):
+                with self.subTest(blocking=blocking, metric_target=spec):
+                    self.assertEqual(ev.target_value(view, spec, CTX)[:2], (None, "VALUE_MISSING"))
+            result = ev.evaluate_constraint(view, {"id": "r", "fact": "first_order.effective_focal_length_mm",
+                                                   "op": "gt", "value": 0, "requires_blocking_stop": True}, CTX)
+            self.assertEqual((result["outcome"], result["reason"]), ("UNCONFIRMED", "VALUE_MISSING"))
+            # Record-state guards on the present fact still come first: the mismatching
+            # conditions are reported, not the stop (which has no value to gate).
+            result = ev.evaluate_constraint(view, {"id": "k", "fact": "aperture.working_f_number", "op": "lte",
+                                                   "value": 4, "conditions": {"field": "off_axis"}}, CTX)
+            self.assertEqual(result["reason"], "CONDITIONS_DIFFER")
+        # A whole object compared as a value is present even when its value member is null, on
+        # the section form and the scope form alike.
+        view = null_view(False)
+        whole = (
+            {"scope": ["aperture"], "predicates": [{"path": "working_f_number", "op": "lte", "value": 4}]},
+            {"scope": ["aperture", "working_f_number"], "predicates": [{"path": "", "op": "lte", "value": 4}]},
+        )
+        for constraint in whole:
+            with self.subTest(whole=constraint):
+                result = ev.evaluate_constraint(view, dict(constraint, id="w"), CTX)
+                self.assertEqual(result["reason"], "STOP_NOT_ELIGIBLE")
+        self.assertEqual(reasons_by_form(view)["fixture_preference_member"][:2], (None, "STOP_NOT_ELIGIBLE"))
+        self.assertEqual(reasons_by_form(null_view(True))["fixture_preference_member"][:2], (None, "VALUE_TYPE"))
+        # A value in some entry of the fact keeps the gate: the record has a value the stop forbids.
+        view["performance"].append({"metric": "relative_illumination", "value": 0.4})
+        result = ev.evaluate_constraint(view, {"id": "m", "fact": "performance.relative_illumination",
+                                               "op": "gte", "value": 0.5}, CTX)
+        self.assertEqual(result["reason"], "STOP_NOT_ELIGIBLE")
+
+    def test_request_guard_precedes_shorthand_expansion(self):
+        # Issue #161: expanding a shorthand fact depends on its shape in the view (an interval
+        # without a path raises INVALID_REQUEST), so the request guards run first. A discovery-only
+        # interval named without a path is DISCOVERY_ONLY whether or not the view has it.
+        forms = (
+            (ev.target_value, {"fact": "spectrum.sampling_span_nm", "target": 500}),
+            (ev.preference_value, {"fact": "spectrum.sampling_span_nm", "direction": "ascending"}),
+        )
+        for blocking in (True, False):
+            for with_span in (True, False):
+                view = synthetic_view(blocking=blocking, with_facts=False, with_span=with_span)
+                with self.subTest(blocking=blocking, with_span=with_span):
+                    for fn, spec in forms:
+                        value, reason, info = fn(view, spec, CTX)
+                        self.assertEqual((value, reason), (None, "DISCOVERY_ONLY"), spec)
+                        self.assertEqual(info["details"]["json_path"], "spectrum.sampling_span_nm")
+                    result = ev.evaluate_constraint(view, {"id": "s", "fact": "spectrum.sampling_span_nm",
+                                                           "op": "lte", "value": 500}, CTX)
+                    self.assertEqual((result["outcome"], result["reason"]), ("UNCONFIRMED", "DISCOVERY_ONLY"))
+                    self.assertEqual(ev.shorthand_request_guard({"fact": "spectrum.sampling_span_nm"}, CTX)[0],
+                                     "DISCOVERY_ONLY")
+        # A confirmed interval still needs a bound path.
+        view = synthetic_view(blocking=True, with_facts=False)
+        with self.assertRaises(ev.RequestError):
+            ev.target_value(view, {"fact": "performance.distortion_range", "target": 0}, CTX)
+        with self.assertRaises(ev.RequestError):
+            ev.evaluate_constraint(view, {"id": "d", "fact": "performance.distortion_range", "op": "lte",
+                                          "value": 1}, CTX)
+        self.assertIsNone(ev.shorthand_request_guard({"fact": "performance.distortion_range"}, CTX))
+
     def test_record_marked_discovery_only_needs_the_marked_value(self):
         # An object marked discovery-only in some records only (an image-circle estimate) is a
         # record-state guard: DISCOVERY_ONLY when present, FACT_MISSING when absent.
@@ -769,7 +850,7 @@ class TargetsAndPreferences(unittest.TestCase):
         self.assertEqual(ev.target_value(as_view(SONNAR), {"fact": "performance.mtf", "target": 1}, CTX)[1],
                          "AMBIGUOUS_FACTS")
         with self.assertRaises(ev.RequestError):
-            ev.target_value(view, {"fact": "spectrum.sampling_span_nm", "target": 500}, CTX)
+            ev.target_value(view, {"fact": "spectrum.continuous_coverage_nm", "target": 500}, CTX)
         with self.assertRaises(ev.RequestError):
             ev.target_value(view, {"fact": "performance.distortion_range", "target": 0}, CTX)
         # Eligibility only: an eligible record whose stop cannot support a match still ranks.

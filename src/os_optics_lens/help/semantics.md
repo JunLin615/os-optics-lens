@@ -38,7 +38,7 @@ verify.
 | `COVERAGE_UNCONFIRMED` | continuous spectral coverage is not established | treat coverage as open |
 | `SAMPLING_DIFFERS` | the sampled field fractions differ from `required_sampled_field_fractions` (or the fact states none) | inspect the samples |
 | `SAMPLING_UNSPECIFIED` | eligible values for an unpinned target or preference have different grids | pin `required_sampled_field_fractions` or narrow the search |
-| `STOP_NOT_ELIGIBLE` | the record has the stop-dependent fact, but the Project's stop does not block light (`details.state`) | evaluate the Project with a real stop |
+| `STOP_NOT_ELIGIBLE` | the record has the stop-dependent value, but the Project's stop does not block light (`details.state`) | evaluate the Project with a real stop |
 | `EVIDENCE_MISSING` | evidence is required but the fact has no source | treat as unverified |
 | `EVIDENCE_UNRESOLVED` | the source does not resolve in the index (file, hash or section) | treat as unverified |
 | `VALUE_MISSING` | the value at the predicate path is null or absent | check `path` |
@@ -46,10 +46,12 @@ verify.
 | `PREFERENCE_NOT_COMPARABLE` | the preference value exists under other conditions (e.g. cost weights) | rank by another fact |
 
 Precedence, for every constraint, target and preference form: (1) request guards that depend on
-the requested fact alone (`COMPARISON_ONLY`, then `DISCOVERY_ONLY` for a discovery-only fact);
-(2) presence (`FACT_MISSING`; an absent value at a predicate path is `VALUE_MISSING`); (3) guards
-on the present value, `STOP_NOT_ELIGIBLE` first. A record without the fact is `FACT_MISSING`
-whatever its stop state.
+the requested fact alone (`COMPARISON_ONLY`, then `DISCOVERY_ONLY` for a discovery-only fact,
+checked before a shorthand fact is expanded, so an interval without `path` is not
+`INVALID_REQUEST` there); (2) presence (`FACT_MISSING`; a null or absent compared value is
+`VALUE_MISSING`); (3) guards on the present value, `STOP_NOT_ELIGIBLE` first. A record without
+the fact is `FACT_MISSING`, and one whose compared value is null is `VALUE_MISSING`, whatever its
+stop state.
 
 ## Stop gates
 
@@ -59,8 +61,9 @@ plus `performance.mtf`, `performance.mtf_field_minimum` and `performance.relativ
 whole `performance` list) reaches every stop-dependent fact inside it. For a stop-dependent
 constraint (or one with `requires_blocking_stop: true`):
 
-A configuration that has the fact but no blocking stop returns `UNCONFIRMED` with reason
-`STOP_NOT_ELIGIBLE`; one without the fact returns `FACT_MISSING`.
+A configuration that has the value but no blocking stop returns `UNCONFIRMED` with reason
+`STOP_NOT_ELIGIBLE`; one without the fact returns `FACT_MISSING`, and one whose compared value
+is null returns `VALUE_MISSING`.
 For an eligible stop, the requested fact still needs comparable conditions and any requested
 evidence. Targets and preferences use the same stop eligibility check. The `stop_state` facet
 shows the state per record.
