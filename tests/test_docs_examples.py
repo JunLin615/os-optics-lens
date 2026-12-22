@@ -173,6 +173,31 @@ class PackageDescriptionLinks(unittest.TestCase):
                     path = target[len(REPOSITORY_BLOB):].split("#", 1)[0]
                     self.assertTrue((ROOT / path).is_file(), f"{path} is not a committed file")
 
+    def test_readme_link_targets_start_the_retrieval_workflow(self) -> None:
+        # Issue #183: a pull request that deletes a linked file without editing README.md must still start
+        # retrieval.yml, whose plan then runs the link test above.
+        workflow = (ROOT / ".github" / "workflows" / "retrieval.yml").read_text(encoding="utf-8")
+        block = re.search(r"^    paths:\n((?:      (?:- .*|#.*)\n)+)", workflow, re.M)
+        self.assertIsNotNone(block, "retrieval.yml has no pull_request paths list")
+        patterns = re.findall(r"^      - '([^']+)'$", block.group(1), re.M)
+        self.assertTrue(patterns)
+
+        def covered(path: str) -> bool:
+            for pattern in patterns:
+                expression = "".join(".*" if part == "**" else "[^/]*" if part == "*" else re.escape(part)
+                                     for part in re.split(r"(\*\*|\*)", pattern))
+                if re.fullmatch(expression, path):
+                    return True
+            return False
+
+        targets = sorted({target[len(REPOSITORY_BLOB):].split("#", 1)[0]
+                          for target in MARKDOWN_LINK.findall((ROOT / "README.md").read_text(encoding="utf-8"))
+                          if target.startswith(REPOSITORY_BLOB)})
+        self.assertTrue(targets)
+        for path in targets:
+            with self.subTest(link=path):
+                self.assertTrue(covered(path), f"{path} is linked from README.md but not in retrieval.yml paths")
+
 
 if __name__ == "__main__":
     unittest.main()
