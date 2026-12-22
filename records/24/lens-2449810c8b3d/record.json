@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-2449810c8b3d",
- "record_revision": 1,
+ "record_revision": 2,
  "title": "Camera zoom lens position at 28.83 mm f/3.5",
  "design": {
   "lens_type": "camera_lens",
@@ -38,7 +38,7 @@
  },
  "native_project": {
   "path": "records/24/lens-2449810c8b3d/project.json",
-  "sha256": "28e83a03aa900a1b3e8820f7a731f415ecb07816e89a626abce1f97cf3f61fd1",
+  "sha256": "ccf6e6258e226d4f742171bb71328ee9c10232ea436c579317ce8f6744bacf62",
   "engine_version": "0.14.0",
   "catalog_version": "2026-11-25.1",
   "instance_id": "LENS",
@@ -48,24 +48,29 @@
  },
  "spectrum": {
   "sampling_wavelengths_nm": [
+   486.266176,
+   587.721865,
+   656.450687
+  ],
+  "sampling_wavelengths_air_nm": [
    486.1327,
    587.5618,
    656.2725
   ],
-  "sampling_wavelengths_basis": "DERIVED: the prescription states its glasses by nd and vd, which define the helium d line and the hydrogen F and C lines; those three vacuum wavelengths are the Project's sampling set",
+  "sampling_wavelengths_basis": "DERIVED: the prescription states its glasses by nd and vd, which define the helium d line and the hydrogen F and C lines; those three lines are the sampling set. The Project carries their vacuum wavelengths, converted from the air lines (sampling_wavelengths_air_nm) by the engine's air model at the engine's default environment of 20 C and 101325 Pa, which applies because the Project states none",
   "incident_weights": [
    1,
    2,
    1
   ],
-  "primary_wavelength_nm": 587.5618,
+  "primary_wavelength_nm": 587.721865,
   "band_facets": [
    "visible"
   ],
   "wavelength_precision": "Vacuum nanometres, full precision, as the engine evaluates them.",
   "sampling_span_nm": {
-   "min_nm": 486.1327,
-   "max_nm": 656.2725,
+   "min_nm": 486.266176,
+   "max_nm": 656.450687,
    "basis": "SPAN_OF_STATED_SAMPLING_WAVELENGTHS",
    "eligible_for": "DISCOVERY_ONLY"
   },
@@ -83,10 +88,19 @@
   "width_mm": 36,
   "height_mm": 24,
   "image_circle_diameter_mm": {
-   "value": 43.3139,
+   "value": 43.3142,
    "basis": "ESTIMATED",
    "eligible_for": "DISCOVERY_ONLY",
-   "definition": "Twice the paraxial image height at the outer modeled angle. Geometric coverage remains unconfirmed."
+   "definition": "Twice the paraxial image height at the outer modeled angle. Geometric coverage remains unconfirmed.",
+   "calculation_conditions": {
+    "method_basis": "PARAXIAL",
+    "project_revision": 2,
+    "wavelength_nm": 587.721865,
+    "wavelength_medium": "vacuum",
+    "efl_mm": 28.83165344366964,
+    "formula": "2 * effective_focal_length_mm * tan(half_field_deg)",
+    "note": "Computed from this revision's engine EFL at the vacuum d line; not a ray trace."
+   }
   },
   "basis": "SOURCE_STATED: Nominal FX format dimensions used for discovery and comparison to the estimate.",
   "format_basis": "Nominal FX format classification used for discovery. Coverage remains unconfirmed.",
@@ -95,20 +109,20 @@
  },
  "first_order": {
   "effective_focal_length_mm": {
-   "value": 28.83150487226314,
+   "value": 28.83165344366964,
    "basis": "ENGINE_COMPUTED",
-   "definition": "Paraxial EFL at 587.5618 nm",
-   "conditions": "Primary wavelength 587.5618 nm (vacuum), object at infinity."
+   "definition": "Paraxial EFL at 587.721865 nm",
+   "conditions": "Primary wavelength 587.721865 nm (vacuum), object at infinity."
   },
   "back_focal_length_mm": {
-   "value": 39.20933452101486,
+   "value": 39.20950089744567,
    "basis": "ENGINE_COMPUTED",
    "definition": "Paraxial distance from the final surface vertex to the rear focal point",
    "conditions": {
     "distance_kind": "paraxial_focal_distance",
     "from": "final_optical_surface_vertex",
     "to": "paraxial_rear_focal_point",
-    "wavelength_nm": 587.5618
+    "wavelength_nm": 587.721865
    }
   },
   "total_track_mm": {
@@ -122,12 +136,12 @@
   },
   "scale_factor_to_nominal": 1.0,
   "engine_check": {
-   "engine_version": "0.14.0",
+   "engine_version": "0.18.0",
    "basis": "ENGINE_COMPUTED",
    "method": "Thick-lens ABCD at the primary wavelength through the committed Project, composed from the members' poses",
-   "effective_focal_length_mm": 28.83150487226314,
-   "back_focal_length_mm": 39.20933452101486,
-   "wavelength_nm": 587.5618
+   "effective_focal_length_mm": 28.83165344366964,
+   "back_focal_length_mm": 39.20950089744567,
+   "wavelength_nm": 587.721865
   }
  },
  "aperture": {
@@ -145,14 +159,14 @@
    "system_aperture": false
   },
   "entrance_pupil_f_number": {
-   "value": 3.503828384453335,
+   "value": 3.503834326573598,
    "basis": "PROJECT_DERIVED",
    "conditions": {
     "method": "axial_paraxial_clear_apertures",
     "convention": "efl_over_admitted_entrance_pupil_diameter",
     "conjugate": "infinite_to_finite",
     "field": "on_axis",
-    "wavelength_nm": 587.5618
+    "wavelength_nm": 587.721865
    },
    "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
   }
@@ -175,12 +189,13 @@
    "basis": "MATCHED when the chief ray of every declared field reaches the image plane at some sampling wavelength; the difference from the paraxial height is the lens's distortion, not a mismatch",
    "wavelength_aggregation": "every sampling wavelength traced separately; each field's measured height is the mean of its chief-ray arrivals",
    "wavelength_nm": [
-    486.1327,
-    587.5618,
-    656.2725
+    486.266176,
+    587.721865,
+    656.450687
    ],
+   "wavelength_medium": "vacuum",
    "paraxial_reference": "image height = EFL * tan(theta) for a rectilinear projection, EFL * theta for an equidistant fish eye",
-   "maximum_absolute_distortion_percent": 4.6084,
+   "maximum_absolute_distortion_percent": 4.6088,
    "fields": [
     {
      "field_deg": 0.0,
@@ -197,29 +212,29 @@
     },
     {
      "field_deg": 25.8386,
-     "paraxial_image_height_mm": 13.961665,
+     "paraxial_image_height_mm": 13.961737,
      "measured_image_heights_mm": [
-      13.585669,
-      13.585669,
-      13.601456,
-      13.601456,
-      13.616661,
-      13.616661
+      13.585672,
+      13.585672,
+      13.601491,
+      13.601491,
+      13.616701,
+      13.616701
      ],
-     "distortion_percent": -2.5814
+     "distortion_percent": -2.5817
     },
     {
      "field_deg": 36.9123,
-     "paraxial_image_height_mm": 21.656986,
+     "paraxial_image_height_mm": 21.657098,
      "measured_image_heights_mm": [
-      20.643837,
-      20.643837,
-      20.654637,
-      20.654637,
-      20.678349,
-      20.678349
+      20.643802,
+      20.643802,
+      20.654685,
+      20.654685,
+      20.678415,
+      20.678415
      ],
-     "distortion_percent": -4.6084
+     "distortion_percent": -4.6088
     }
    ]
   }
@@ -395,7 +410,7 @@
   "project_check": "ACCEPTED",
   "optical_solids": "VALID",
   "paraxial": "MATCHED",
-  "engine_version": "0.14.0",
+  "engine_version": "0.18.0",
   "solids_findings": [],
   "evidence_notes": []
  },
@@ -404,7 +419,7 @@
    "metric": "distortion",
    "basis": "ENGINE_COMPUTED",
    "field_deg": 25.8386,
-   "value_percent": -2.5814,
+   "value_percent": -2.5817,
    "definition": "signed radial distortion at the stated field angle: the chief ray's measured image height against the paraxial reference, positive outward",
    "reference_projection": "RECTILINEAR",
    "wavelength_aggregation": "mean over the three sampling wavelengths",
@@ -414,7 +429,7 @@
    "metric": "distortion",
    "basis": "ENGINE_COMPUTED",
    "field_deg": 36.9123,
-   "value_percent": -4.6084,
+   "value_percent": -4.6088,
    "definition": "signed radial distortion at the stated field angle: the chief ray's measured image height against the paraxial reference, positive outward",
    "reference_projection": "RECTILINEAR",
    "wavelength_aggregation": "mean over the three sampling wavelengths",
@@ -422,5 +437,5 @@
   }
  ],
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline.",
- "record_hash": "0f942507a71c65a2853fe57c5c73a109475757bdbdd58aab6f57df66a83a76ad"
+ "record_hash": "76f299bba4fee4d21132e7401d72b22e5a5e61d5c75de18b249d046000577725"
 }
