@@ -56,6 +56,7 @@ EXPECTED_REASONS = {
     "corner_illumination_with_unresolvable_source": "EVIDENCE_UNRESOLVED",
 }
 UNRESOLVABLE = "corner_illumination_with_unresolvable_source"
+NONBLOCKING_STOP = "a_nonblocking_stop_cannot_confirm_a_pupil_based_match"
 ALL_OUTCOMES = ["MATCH", "UNCONFIRMED", "DOES_NOT_MATCH"]
 
 
@@ -94,6 +95,33 @@ def rehash(record: dict) -> dict:
     record = copy.deepcopy(record)
     record["record_hash"] = record_hash(record)
     return record
+
+
+def rebind_evidence(record: dict, evidence_bytes: bytes, project_sha256: str) -> tuple[dict, bytes]:
+    """Bind the evidence extract to a mutated Project, as an intake rerun would.
+
+    Project-bound analyses apply only to the Project digest their extract names, so a mutation of
+    the Project would otherwise drop them from the view. Every record reference to the extract is
+    updated to the rewritten file's digest."""
+    evidence = json.loads(evidence_bytes)
+    evidence["native_project_sha256"] = project_sha256
+    rebound = (json.dumps(evidence, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+    old, new = sha256_hex(evidence_bytes), sha256_hex(rebound)
+    path = record["evidence_extract"]["path"]
+
+    def update(node: object) -> None:
+        if isinstance(node, dict):
+            if node.get("path") == path and node.get("sha256") == old:
+                node["sha256"] = new
+            for value in node.values():
+                update(value)
+        elif isinstance(node, list):
+            for value in node:
+                update(value)
+
+    record = copy.deepcopy(record)
+    update(record)
+    return record, rebound
 
 
 def single_constraint_request(constraint: dict) -> dict:
@@ -257,14 +285,18 @@ class Counterexamples(unittest.TestCase):
                          allow_unresolved_evidence: bool = False) -> dict:
         project_path = record["native_project"]["path"]
         native_bytes = lf((ROOT / project_path).read_bytes())
-        if name == "a_nonblocking_stop_cannot_confirm_a_pupil_based_match":
+        evidence_path = record["evidence_extract"]["path"]
+        evidence_bytes = lf((ROOT / evidence_path).read_bytes())
+        if name == NONBLOCKING_STOP:
             project = json.loads(native_bytes)
             stop = next(item["model"] for item in project["optical_models"]
                         if item["model"]["model_kind"] == "APERTURE_STOP")
             stop["edge_radius_mm"] = stop["opening_radius_mm"]
             native_bytes = json.dumps(project).encode()
             record["native_project"]["sha256"] = sha256_hex(native_bytes)
+            record, evidence_bytes = rebind_evidence(record, evidence_bytes, record["native_project"]["sha256"])
         (self.corpus.root / project_path).write_bytes(native_bytes)
+        (self.corpus.root / evidence_path).write_bytes(evidence_bytes)
         self.corpus.write_p2b(rehash(record))
         out = self.corpus.out_dir / f"{name}.sqlite"
         build_index(self.corpus.root, out, allow_unresolved_evidence=allow_unresolved_evidence)
@@ -277,20 +309,17 @@ class Counterexamples(unittest.TestCase):
         self.assertEqual(candidates[0]["record_id"], P2B)
         return candidates[0]
 
-    def nonblocking_stop_reason(self, constraint: dict) -> str:
-        """The reason the rebuilt view supports for the non-blocking-stop counterexample.
+    def check_nonblocking_stop_view(self, constraint: dict) -> None:
+        """The rebuilt view of the non-blocking-stop counterexample keeps the constrained fact.
 
-        The case makes the native stop non-blocking, which changes the Project digest. Analyses
-        bound to the original Project then no longer apply, so the view may lack the constrained
-        fact. Reason precedence (docs/RETRIEVAL.md, issue #150) reports a missing fact as
-        FACT_MISSING whatever the stop state, and STOP_NOT_ELIGIBLE only for a fact the view has.
-        """
+        The evidence is rebound to the mutated Project (`rebind_evidence`), so the Project-bound
+        analysis stays in the view and the case reaches the stop gate end to end (issue #161)
+        instead of resolving through FACT_MISSING."""
         [view] = self.last_views
         validity = view["design"]["aperture_validity"]
         self.assertEqual(validity["state"], "STOP_NOT_BLOCKING")
         self.assertIs(validity["eligible_for_stop_dependent_evaluation"], False)
-        present = any(entry.get("metric") == constraint["metric"] for entry in view.get("performance") or [])
-        return EXPECTED_REASONS["a_nonblocking_stop_cannot_confirm_a_pupil_based_match"] if present else "FACT_MISSING"
+        self.assertTrue(any(entry.get("metric") == constraint["metric"] for entry in view.get("performance") or []))
 
     def test_counterexamples(self) -> None:
         self.assertEqual({case["id"] for case in CASE["counterexamples"]}, set(EXPECTED_REASONS))
@@ -312,8 +341,8 @@ class Counterexamples(unittest.TestCase):
                 entry = candidate["constraints"][constraint["id"]]
                 self.assertEqual(outcome_of(entry), expected)
                 reason = EXPECTED_REASONS[case["id"]]
-                if case["id"] == "a_nonblocking_stop_cannot_confirm_a_pupil_based_match":
-                    reason = self.nonblocking_stop_reason(constraint)
+                if case["id"] == NONBLOCKING_STOP:
+                    self.check_nonblocking_stop_view(constraint)
                 if reason is not None:
                     self.assertEqual(entry["reason"], reason)
                 if case["id"] == "comparable_back_focus_below_limit":

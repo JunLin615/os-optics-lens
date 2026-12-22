@@ -1091,17 +1091,80 @@ def _ranking_fact(fact: object, path: str) -> object:
     return owner
 
 
+def _request_guard(key_segments: Sequence[str], source_hit: dict[str, Any] | None,
+                   c: Mapping[str, Any], paths: Sequence[Sequence[str]],
+                   ctx: EvalContext) -> tuple[str, dict[str, Any]] | None:
+    """Reason precedence step 1, the request guards: they depend on the request alone, never on
+    the view. COMPARISON_ONLY for an intake check or source path in the key (`source_hit`),
+    selectors or a single predicate path; then DISCOVERY_ONLY for a fact that is discovery-only by
+    definition, named by the key or reached by every predicate path (`paths`)."""
+    # Selectors cannot use evidence references or intake checks to choose the compared fact.
+    select_keys = list(c.get("select") or {})
+    condition_keys = list(c.get("conditions") or {})
+    not_fact = (_not_fact_hit(key_segments) or source_hit
+                or _not_fact_hit(select_keys, "select") or _not_fact_hit(condition_keys, "conditions"))
+    if not_fact is None and "source" in select_keys:
+        not_fact = _source_path_hit(["source"], "select")
+    if not_fact is None and "source" in condition_keys:
+        not_fact = _source_path_hit(["source"], "conditions")
+    if not_fact is None and len(paths) == 1:
+        not_fact = _not_fact_hit(paths[0], ".".join(key_segments))
+    if not_fact is not None:
+        return COMPARISON_ONLY, not_fact
+    # A discovery-only fact named by the key, or reached by every predicate, is a request guard.
+    discovery = _declared_discovery_hit(key_segments, ctx)
+    if discovery is None and paths:
+        hits = [_declared_discovery_hit(list(key_segments) + list(p), ctx) for p in paths]
+        if all(hits):
+            discovery = hits[0]
+    if discovery is not None:
+        return DISCOVERY_ONLY, discovery
+    return None
+
+
+def shorthand_request_guard(item: Mapping[str, Any], ctx: EvalContext) -> tuple[str, dict[str, Any]] | None:
+    """The request guard of a shorthand constraint, target or preference, before expansion.
+
+    Expansion depends on the fact's shape in a view (an interval without a path raises
+    INVALID_REQUEST), but request guards depend on the request alone, so they come first: a
+    request on a discovery-only fact is DISCOVERY_ONLY whether or not the view carries it, and
+    whatever its shape (issue #161). Only the guards that do not depend on how expansion splits
+    the fact into scope and path are applied here; `_locate` applies the rest.
+    """
+    fact = item.get("fact")
+    if not isinstance(fact, str) or not fact:
+        return None
+    segments = fact.split(".")
+    explicit = item.get("path")
+    full = segments + (_split(explicit) if isinstance(explicit, str) else [])
+    # Every member before the leaf always lands in the expanded scope; the leaf may become the
+    # predicate path (a scalar member, or has_source on `source`), which `_path_guards` checks.
+    return _request_guard(full, _source_path_hit(segments[:-1]), item, [], ctx)
+
+
+def _has_compared_value(pool: Sequence[object], paths: Sequence[str]) -> bool:
+    """Whether some candidate fact has a value (not null or absent) at some compared path."""
+    for fact in pool:
+        for path in paths:
+            if (_at(fact, _split(path)) if path else fact) is not None:
+                return True
+    return False
+
+
 def _locate(view: Mapping[str, Any], c: Mapping[str, Any], ctx: EvalContext, *,
-            sampling_and_evidence: bool, ranking_path: str | None = None) -> _Located:
+            sampling_and_evidence: bool, ranking_path: str | None = None,
+            value_paths: Sequence[str] | None = None) -> _Located:
     """Apply the request guards, fact presence, stop eligibility, comparability, discovery-only
     markers, sampling and evidence, in that order (docs/RETRIEVAL.md, "Reason precedence").
 
     1. Request guards depend on the request alone, so no configuration could ever answer it:
        COMPARISON_ONLY for a provenance check or source path, DISCOVERY_ONLY for a fact that is
-       discovery-only by definition (`ctx.discovery_only`).
+       discovery-only by definition (`ctx.discovery_only`). See `_request_guard`.
     2. Presence: a configuration without the fact is FACT_MISSING, whatever its stop state.
     3. Record-state guards on the present fact: STOP_NOT_ELIGIBLE first, then CONDITIONS_DIFFER,
-       AMBIGUOUS_FACTS, a DISCOVERY_ONLY marker, SAMPLING_DIFFERS and EVIDENCE_*.
+       AMBIGUOUS_FACTS, a DISCOVERY_ONLY marker, SAMPLING_DIFFERS and EVIDENCE_*. The stop gate
+       needs a value at a compared path (`value_paths`, default the predicate paths) in some
+       entry of the fact; without one, the predicate reports VALUE_MISSING.
 
     Ranking uses a requested grid to narrow entries before checking for ambiguity. The caller
     applies the stop satisfaction policy and validates the selected value.
@@ -1113,29 +1176,11 @@ def _locate(view: Mapping[str, Any], c: Mapping[str, Any], ctx: EvalContext, *,
     required = bool(c.get("requires_blocking_stop")) or \
         _prefix_stop_dependent(key_segments, ctx, view) is not None
     located = _Located(key_segments=key_segments, gate_required=required, stop=stop)
-    # Selectors cannot use evidence references or intake checks to choose the compared fact.
-    select_keys = list(c.get("select") or {})
-    condition_keys = list(c.get("conditions") or {})
-    not_fact = (_not_fact_hit(key_segments) or _source_path_hit(key_segments)
-                or _not_fact_hit(select_keys, "select") or _not_fact_hit(condition_keys, "conditions"))
-    if not_fact is None and "source" in select_keys:
-        not_fact = _source_path_hit(["source"], "select")
-    if not_fact is None and "source" in condition_keys:
-        not_fact = _source_path_hit(["source"], "conditions")
     predicates = c.get("predicates") or ()
-    if not_fact is None and len(predicates) == 1:
-        not_fact = _not_fact_hit(_split(predicates[0].get("path", "")), ".".join(key_segments))
-    if not_fact is not None:
-        located.reason, located.details = COMPARISON_ONLY, not_fact
-        return located
-    # A discovery-only fact named by the scope, or reached by every predicate, is a request guard.
-    discovery = _declared_discovery_hit(key_segments, ctx)
-    if discovery is None and predicates:
-        hits = [_declared_discovery_hit(key_segments + _split(p.get("path", "")), ctx) for p in predicates]
-        if all(hits):
-            discovery = hits[0]
-    if discovery is not None:
-        located.reason, located.details = DISCOVERY_ONLY, discovery
+    guard = _request_guard(key_segments, _source_path_hit(key_segments), c,
+                           [_split(p.get("path", "")) for p in predicates], ctx)
+    if guard is not None:
+        located.reason, located.details = guard
         return located
 
     base = ".".join(scope)
@@ -1155,9 +1200,13 @@ def _locate(view: Mapping[str, Any], c: Mapping[str, Any], ctx: EvalContext, *,
             located.details = {"fact": base,
                                "available_alternatives": _alternatives(view, scope, None, ctx)}
             return located
-    # The stop gate applies only to a fact the configuration has: a missing fact is FACT_MISSING
-    # whatever the stop state, because no stop repair would make it answerable.
-    if required and not stop["eligible"]:
+    # The stop gate applies only to a value the configuration has: a missing fact is FACT_MISSING
+    # and a present fact without a value at any compared path is left to the predicate as
+    # VALUE_MISSING, whatever the stop state, because no stop repair would make it answerable
+    # (issues #150, #161). The predicate-path gate in `_path_guards` uses the same value rule.
+    pool = [entry for _, entry in entries] if metric is not None else [obj]
+    paths = list(value_paths) if value_paths is not None else [p.get("path", "") for p in predicates]
+    if required and not stop["eligible"] and _has_compared_value(pool, paths or [""]):
         located.reason = STOP_NOT_ELIGIBLE
         located.details = {
             "state": stop["state"], "fact": ".".join(key_segments),
@@ -1597,10 +1646,14 @@ def evaluate_constraint(view: Mapping[str, Any], constraint: Mapping[str, Any], 
     keys the constraint did not pin, prose conditions as `_text`; `fact` and `predicates` are added
     only with `detail=True`. A shorthand constraint is expanded against this view first.
     """
-    c = expand_for_view(constraint, view) if is_shorthand(constraint) else constraint
-    cid = str(c.get("id") or "c0")
-    located = _locate(view, c, ctx, sampling_and_evidence=True)
+    cid = str(constraint.get("id") or "c0")
     out: dict[str, Any] = {"id": cid}
+    guard = shorthand_request_guard(constraint, ctx) if is_shorthand(constraint) else None
+    if guard is not None:
+        out["outcome"], (out["reason"], out["details"]) = UNCONFIRMED, guard
+        return out
+    c = expand_for_view(constraint, view) if is_shorthand(constraint) else constraint
+    located = _locate(view, c, ctx, sampling_and_evidence=True)
     if located.reason is not None:
         out["outcome"] = UNCONFIRMED
         out["reason"] = located.reason
@@ -1708,21 +1761,33 @@ def _single_numeric(view: Mapping[str, Any], spec: Mapping[str, Any], ctx: EvalC
     for key in ("path", "conditions", "select", "required_sampled_field_fractions"):
         if key in spec:
             shorthand[key] = spec[key]
+    info: dict[str, Any] = {"fact": spec["fact"]}
+    guard = shorthand_request_guard(shorthand, ctx)
+    if guard is not None:
+        info["details"] = guard[1]
+        return None, guard[0], info
     fact_parts = spec["fact"].split(".")
     default_metric_path = fact_parts[0] == "performance" and len(fact_parts) == 2 and "path" not in spec
+    value_paths = None
     if default_metric_path:
         shorthand["path"] = ""
+        # The value the stop gate looks at is the default value member the ranking will read.
+        entries = [e for _, e in _metric_entries(view, ["performance"], fact_parts[1])]
+        try:
+            value_paths = [_default_member(entries, spec["fact"], pointer)]
+        except RequestError:
+            value_paths = [""]
     try:
         c = expand_for_view(shorthand, view, pointer=pointer)
         path = c["predicates"][0]["path"]
-        located = _locate(view, c, ctx, sampling_and_evidence=False, ranking_path=path)
+        located = _locate(view, c, ctx, sampling_and_evidence=False, ranking_path=path,
+                          value_paths=value_paths)
         if default_metric_path and located.reason is None:
             path = _default_member([located.fact], spec["fact"], pointer)
     except RequestError as error:
         raise RequestError("INVALID_REQUEST", f"{spec['fact']} is an interval and cannot be ranked "
                            "as one value", pointer=pointer, hint=error.hint,
                            details=error.details) from None
-    info: dict[str, Any] = {"fact": spec["fact"]}
     if located.reason is not None:
         if located.details:
             info["details"] = located.details
@@ -1843,12 +1908,11 @@ def preference_value(view: Mapping[str, Any], preference: Mapping[str, Any], ctx
         return None, FACT_MISSING, info
     stop = stop_status(view)
     stop_key = _prefix_stop_dependent(walked, ctx, view)
-    if stop_key is not None and not stop["eligible"]:
-        # Like a constraint: a stop-dependent scope object is gated once present (`_locate`); a
-        # stop-dependent metric member only when its value is present (`_path_guards`).
-        if len(stop_key.split(".")) <= len(scope) or obj.get(metric) is not None:
-            info["details"] = {"state": stop["state"], "fact": stop_key}
-            return None, STOP_NOT_ELIGIBLE, info
+    if stop_key is not None and not stop["eligible"] and obj.get(metric) is not None:
+        # Like a constraint (`_locate`, `_path_guards`): the stop gate needs the ranked value; a
+        # null or absent value is VALUE_MISSING below, whatever the stop state (issue #161).
+        info["details"] = {"state": stop["state"], "fact": stop_key}
+        return None, STOP_NOT_ELIGIBLE, info
     # Amendment 10.9: the ranking value passes the same discovery-only and coverage guards as
     # the shorthand form (steps 1-6 and 10.2).
     node: object = view

@@ -59,7 +59,8 @@ Shorthand (recommended):
   first `value_*` member). Set `path` to compare another member, e.g. `"path": "min_percent"`.
   `has_source` / `has_sourced_method` on such a fact check its `source` / `methods` instead.
 * An interval fact (min_/max_ pair) needs an explicit `path`; `covers_interval` takes the
-  interval itself.
+  interval itself. A discovery-only fact (`spectrum.sampling_span_nm`) is `DISCOVERY_ONLY`
+  with or without `path`.
 * `conditions` pins condition members by JSON value equality, e.g.
   `{"frequency_lp_mm": 40, "spectrum": {...}}`. Every pinned member must be present in the fact
   (an absent member never equals `null`). A `spectrum` object is compared member by member, with

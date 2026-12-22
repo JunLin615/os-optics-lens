@@ -401,7 +401,7 @@ class StartingPoint(unittest.TestCase):
         self.assertEqual(bases, {"rel": "relative_tolerance", "plain": "target"})
         self.assertIn("ENGINE_COMPUTED", candidate["facts"]["first_order.effective_focal_length_mm"]["basis"])
         raises(self, "INVALID_REQUEST", query.run_request, INDEX, {
-            "mode": "starting_point", "targets": [{"fact": "spectrum.sampling_span_nm", "target": 500}]})
+            "mode": "starting_point", "targets": [{"fact": "spectrum.continuous_coverage_nm", "target": 500}]})
 
 
     def test_weighted_score_is_reconstructible_from_the_output(self) -> None:
