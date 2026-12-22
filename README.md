@@ -47,5 +47,11 @@ request files, ranking, evidence and pagination. See the
 to add a native Project. The engine evaluates the prescription, and the kit provides downstream design workflows.
 [os-optics](https://github.com/JunLin615/os-optics) · [os-optics-kit](https://github.com/JunLin615/os-optics-kit)
 
+Selected published lens patents from this corpus, evaluated with `os-optics`, are listed as
+[verifiable optical patent benchmarks](https://os-optics.org/patents/). Each benchmark shows the 2D
+cross-section, diffraction MTF tables and full surface prescription, with downloadable data. Agents and
+scripts can discover the benchmarks and their data files through the machine-readable
+[benchmark catalog](https://os-optics.org/patents/index.json).
+
 Code and documentation use the [MIT License](https://github.com/JunLin615/os-optics-lens/blob/main/LICENSE).
 Applicable third-party notices accompany the distribution.
