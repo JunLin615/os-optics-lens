@@ -59,7 +59,7 @@ class DonorReview(unittest.TestCase):
         root = Path(tmp.name)
         corpus = SynthCorpus(root)
         cls.record = corpus.add(DONOR, project=_project(), mutate=two_configurations)
-        corpus.add(OTHER)
+        corpus.add(OTHER, project=dict(minimal_project(), model_materials=None, optical_models=None))
         corpus.add(SINGLE, project=minimal_project([{"configuration_id": "Only"}]))
 
         def partial(record):
@@ -120,6 +120,7 @@ class DonorReview(unittest.TestCase):
     def test_configuration_and_revision_must_identify_one_donor(self):
         for revision, configuration, code in (
             (1, None, "INVALID_REQUEST"), (True, "Wide", "INVALID_REQUEST"),
+            (1, False, "INVALID_REQUEST"), (1, " ", "INVALID_REQUEST"),
             (2, "Wide", "REVISION_NOT_AVAILABLE"), (1, "Missing", "CONFIGURATION_NOT_FOUND"),
         ):
             with self.subTest(code=code), self.assertRaises(LensError) as caught:
@@ -243,25 +244,119 @@ class DonorReview(unittest.TestCase):
                 self.audit(candidate_project=_encode(candidate), requested_material_id="B")
             self.assertEqual(caught.exception.code, "INVALID_REQUEST")
 
-    def test_damaged_project_and_required_notices_block_review(self):
-        damaged = self.path.with_name("damaged.sqlite")
+    def test_null_or_omitted_material_library_is_empty_only_for_builtin_media(self):
+        candidate = _project()
+        for entry in candidate["optical_models"]:
+            model = entry["model"]
+            model["media"] = ["AIR"] * len(model["media"])
+        candidate.pop("model_materials")
+        for project in (candidate, dict(candidate, model_materials=None)):
+            with self.subTest(keys=project.keys()):
+                change = self.audit(candidate_project=_encode(project), requested_material_id="AIR")["substitution"]
+                self.assertEqual(change["status"], "CHANGED")
+                self.assertIsNone(change["after"]["material_sha256"])
+                self.assertEqual([row["material_id"] for row in change["definition_changes"]], ["B", "C"])
+        for project in (dict(_project(), model_materials=None), dict(candidate, model_materials=False),
+                        dict(candidate, model_materials={}), dict(candidate, model_materials="")):
+            with self.subTest(library=project["model_materials"]):
+                with self.assertRaises(LensError) as caught:
+                    self.audit(candidate_project=_encode(project))
+                self.assertEqual(caught.exception.code, "INVALID_REQUEST")
+
+    def test_reserved_media_cannot_be_redeclared_even_if_unused(self):
+        for name in ("AIR", "VACUUM"):
+            candidate = _project()
+            candidate["model_materials"].append(dict(candidate["model_materials"][1], material_id=name))
+            with self.subTest(name=name), self.assertRaises(LensError) as caught:
+                self.audit(candidate_project=_encode(candidate))
+            self.assertEqual(caught.exception.code, "INVALID_REQUEST")
+
+    def test_material_band_is_a_strict_decimal_interval(self):
+        candidate = _project()
+        band = candidate["model_materials"][0]["valid_band_nm"]
+        band.update(min_nm="600", max_nm="600.00000000000001")
+        change = self.audit(candidate_project=_encode(candidate), requested_material_id="B")["substitution"]
+        self.assertEqual(change["status"], "CHANGED")
+        for low in ("600.00000000000001", "600.00000000000002", False, "NaN"):
+            band["min_nm"] = low
+            with self.subTest(low=low), self.assertRaises(LensError) as caught:
+                self.audit(candidate_project=_encode(candidate))
+            self.assertEqual(caught.exception.code, "INVALID_REQUEST")
+
+    def test_check_each_coefficient_including_paired_and_nested_arrays(self):
+        for law in (
+            {"kind": "NOT_A_LAW", "version": 1},
+            {"kind": "SELLMEIER", "b": ["1", False], "c_um2": ["0", "1"]},
+            {"kind": "SELLMEIER", "b": ["1", "2"], "c_um2": ["0", "Infinity"]},
+            {"kind": "SELLMEIER", "b": ["1", "2"], "c_um2": ["0"]},
+            {"kind": "TABULATED", "wavelength_nm": ["400", "700"], "refractive_index": ["1.6", "NaN"]},
+            {"kind": "POWER_SERIES", "coefficients": ["1"], "exponents": [True]},
+            {"kind": "TEMPERATURE_SELLMEIER", "s_coefficients": [["1", None]], "pole_coefficients_um": [["0"]],
+             "temperature_k_range": ["290", "310"], "reference_temperature_k": "300"},
+        ):
+            candidate = _project()
+            candidate["model_materials"][0]["dispersion"] = law
+            with self.subTest(law=law), self.assertRaises(LensError) as caught:
+                self.audit(candidate_project=_encode(candidate), requested_material_id="B")
+            self.assertEqual(caught.exception.code, "INVALID_REQUEST")
+
+    def test_supported_series_and_table_metadata_keep_the_original_fingerprint(self):
+        for law in (
+            {"kind": "SELLMEIER", "b": ["1.2"], "c_um2": ["0.01"]},
+            {"kind": "TABULATED", "wavelength_nm": ["400", "700"], "refractive_index": ["1.6", "1.5"],
+             "origin": "SOURCE_TABLE", "interpolation": "PCHIP"},
+            {"kind": "POWER_SERIES", "coefficients": ["2", "0.01"], "exponents": [0, -2]},
+            {"kind": "HERZBERGER", "coefficients": ["1.5", "0", "0", "0", "0", "0"]},
+            {"kind": "TEMPERATURE_SELLMEIER", "s_coefficients": [["1", "0"]], "pole_coefficients_um": [["0"]],
+             "temperature_k_range": ["290", "310"], "reference_temperature_k": "300"},
+        ):
+            with self.subTest(kind=law["kind"]):
+                candidate = _project()
+                material = candidate["model_materials"][0]
+                material["dispersion"] = law
+                change = self.audit(candidate_project=_encode(candidate), requested_material_id="B")["substitution"]
+                self.assertEqual(change["after"]["material_sha256"], sha256_text(canonical_json(material)))
+
+    def check_damaged(self, sql, *args, revision=1, configuration="Tele"):
+        with self.subTest(sql=sql, args=args):
+            damaged = self.path.with_name("damaged.sqlite")
+            damaged.write_bytes(self.path.read_bytes())
+            connection = sqlite3.connect(damaged)
+            try:
+                with connection:
+                    connection.execute(sql, args)
+            finally:
+                connection.close()
+            with open_index(damaged) as index, self.assertRaises(LensError) as caught:
+                inspect_donor(index, DONOR, revision=revision, configuration=configuration)
+            self.assertEqual(caught.exception.code, "INDEX_UNAVAILABLE")
+
+    def test_damaged_project_or_stale_record_identity_blocks_review(self):
         for sql in (
             "UPDATE projects SET content=x'7b7d'",
             "UPDATE records SET project_sha256='wrong'",
-            "DELETE FROM licenses WHERE path='LICENSE'",
-            "UPDATE licenses SET content='{' WHERE path='licenses/attributions.json'",
+            "UPDATE records SET engine_version='0.99.0'",
+            "UPDATE projects SET native_configuration_ids='[]'",
+            "DELETE FROM configurations",
+            "DELETE FROM projects",
         ):
-            with self.subTest(sql=sql):
-                damaged.write_bytes(self.path.read_bytes())
-                connection = sqlite3.connect(damaged)
-                try:
-                    with connection:
-                        connection.execute(sql)
-                finally:
-                    connection.close()
-                with open_index(damaged) as index, self.assertRaises(LensError) as caught:
-                    inspect_donor(index, DONOR, revision=1, configuration="Tele")
-                self.assertEqual(caught.exception.code, "INDEX_UNAVAILABLE")
+            self.check_damaged(sql)
+        self.check_damaged("UPDATE records SET record_hash=?", "f" * 64)
+        self.check_damaged("UPDATE records SET revision=9", revision=9)
+        self.check_damaged("UPDATE configurations SET configuration_key='Stale' WHERE configuration_key='Tele'",
+                           configuration="Stale")
+
+    def test_damaged_sources_and_notices_block_review(self):
+        self.check_damaged("UPDATE original_sources SET source_json='{'")
+        self.check_damaged("DELETE FROM licenses WHERE path='LICENSE'")
+        self.check_damaged("UPDATE licenses SET content='{' WHERE path='licenses/attributions.json'")
+        for source in ({"type": "paper"}, {"reference": "Author"}, dict(CITATION, locator=None),
+                       dict(CITATION, reference=" "), dict(CITATION, type="unknown")):
+            self.check_damaged("UPDATE original_sources SET source_json=?", json.dumps(source))
+        for notice in (dict(LICENSE, redistribution=" "), dict(LICENSE, notice_paths=""),
+                       dict(LICENSE, notice_paths=["licenses/attributions.json"]), None):
+            self.check_damaged("UPDATE licenses SET content=? WHERE path='licenses/attributions.json'",
+                               json.dumps({DONOR: notice}))
 
     def test_ambient_media_have_no_synthetic_material_record(self):
         candidate = _project()

@@ -7,8 +7,9 @@ corpus, search results and exported Project unchanged.
 ## Review the source and terms
 
 Pin a record ID and revision from the selected candidate. Supply `configuration` for a
-multi-configuration Project. A single configuration is selected automatically, with
-`configuration_id=None` for the Project as written.
+multi-configuration Project, even when the record indexes just one of its native
+configurations. A single native configuration is selected automatically. A Project
+with none returns `configuration_id=None`.
 
 ```python
 from os_optics_lens.reuse import inspect_donor
@@ -30,6 +31,12 @@ no permission. Keep required notices with a distribution. A source may describe 
 starting topology or a derived design. Check the locator before claiming that the native
 surfaces match a particular published table.
 
+An omitted publication locator or an absent notice association is listed in
+`unconfirmed`. A malformed citation, broken notice link or disagreement between
+the indexed record, Project and configuration identities raises `INDEX_UNAVAILABLE`.
+The review checks the stored record hash against the indexed record metadata.
+The index builder verifies that hash against the full record at build time.
+
 The response includes the index snapshot and a `result` with the following fields.
 
 | Field | Meaning |
@@ -50,8 +57,11 @@ Configurations share the model definitions. This review does not evaluate their 
 
 `material_sha256` fingerprints the entire declared `model_materials` entry, serialized
 as UTF-8 with Lens `canonical_json`. A change of edition, description or optical law
-can change that fingerprint. A built-in medium such as `VACUUM` without a material
-entry has a null fingerprint. The native `copied_from` fields are present when supplied.
+can change that fingerprint. The reserved media `AIR` and `VACUUM` have null
+fingerprints and cannot be redeclared. An omitted or null `model_materials` or
+`optical_models` library contributes no entries. Every other medium used by a
+sequence must have a declaration. The native `copied_from` fields are present when
+supplied.
 
 ## Check one requested gap
 
@@ -107,12 +117,13 @@ Retain the report for each attempt with the downstream study, including failures
 
 All Project content outside `model_materials` and surface-sequence `media` must remain
 equal, including list order. Audit the material step before any geometry or focus
-adjustment. Each material declaration must have a nonempty dispersion kind, numeric
-data and ordered positive vacuum wavelength limits in nm. These structural checks
-cannot establish that a particular law has all required coefficients or that a
-material works at the wavelengths and temperature of interest. Run material
-resolution and Project validation with the engine before first-order recovery or
-ray tracing. `CHANGED` establishes no optical equivalence or performance.
+adjustment. Each declaration must give a vacuum wavelength interval with
+`0 < min_nm < max_nm`. Lens compares decimal strings exactly. It checks finite
+numeric data and matching series for `CONSTANT_INDEX`, `SELLMEIER`, `TABULATED`,
+`POWER_SERIES`, `HERZBERGER` and `TEMPERATURE_SELLMEIER`. These checks cover
+declaration structure only. Run material resolution and full Project validation
+with the engine before first-order recovery or ray tracing.
+`CHANGED` establishes no optical equivalence or performance.
 
 Both functions use the [retrieval output budget](RETRIEVAL.md) through
 `max_output_bytes` and raise `LensError` on malformed requests, unavailable records,
