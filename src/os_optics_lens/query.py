@@ -27,13 +27,15 @@ import difflib
 import json
 import math
 import re
-from collections import Counter
+import threading
+import weakref
+from collections import Counter, OrderedDict
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from typing import Any, Iterator, Sequence
 
 from . import output
-from .canonical import canonical_key, corpus_relative_path
+from .canonical import canonical_json, canonical_key, corpus_relative_path
 from .errors import LensError
 from .evaluate import (
     CONDITIONS_DIFFER,
@@ -1194,13 +1196,53 @@ def _unknown_shorthand_warnings(s: _Session, q: dict[str, Any], evaluated_views:
     return warnings
 
 
-def _prepare_query(s: _Session, raw: Any, base: str, warnings: list[dict[str, Any]], *,
-                   allowed: frozenset[str] = _QUERY_KEYS) -> _Prepared:
-    q, options = _normalize_query(s, raw, base, warnings, allowed=allowed)
-    digest = output.query_digest(q)
-    offset = 0
-    if options.cursor is not None:
-        offset = output.decode_cursor(options.cursor, s.snapshot["id"], digest, _ptr(base, "cursor"))
+@dataclass
+class _Ranking:
+    """The evaluated and ordered scope of one normalized query: what every page of it shares."""
+
+    scope: _Scope
+    total: dict[str, Any]
+    ranked: list[tuple[dict[str, Any], _ConfigResult, list[_ConfigResult]]]
+    warnings: list[dict[str, Any]]
+
+
+# Continuation pages of one query reuse its ranking instead of evaluating the whole scope again
+# (issue #186). An opened index is read-only and immutable (`store._connect`), so a ranking is
+# fixed by the index, the snapshot, the exact normalized query and the pointer base its warnings
+# and errors use. Rankings are kept per opened index, least recently used first out.
+RANKING_CACHE_SIZE = 4
+_RANKINGS: weakref.WeakKeyDictionary[Index, OrderedDict[tuple[str, str, str], _Ranking]] = \
+    weakref.WeakKeyDictionary()
+_RANKINGS_LOCK = threading.Lock()
+
+
+def _cached_ranking(index: Index, key: tuple[str, str, str]) -> _Ranking | None:
+    with _RANKINGS_LOCK:
+        rankings = _RANKINGS.get(index)
+        if rankings is None or key not in rankings:
+            return None
+        rankings.move_to_end(key)
+        return rankings[key]
+
+
+def _keep_ranking(index: Index, key: tuple[str, str, str], ranking: _Ranking) -> None:
+    with _RANKINGS_LOCK:
+        rankings = _RANKINGS.setdefault(index, OrderedDict())
+        rankings[key] = ranking
+        rankings.move_to_end(key)
+        while len(rankings) > RANKING_CACHE_SIZE:
+            rankings.popitem(last=False)
+
+
+def clear_ranking_cache() -> None:
+    """Forget every kept ranking; the next page of any query evaluates its scope again."""
+    with _RANKINGS_LOCK:
+        _RANKINGS.clear()
+
+
+def _rank_scope(s: _Session, q: dict[str, Any], base: str) -> _Ranking:
+    """Evaluate every configuration in the query's filter scope and order the listed records."""
+    warnings: list[dict[str, Any]] = []
     scope = _filter_scope(s, q["filters"])
     records = s.records()
     per_record: dict[int, list[_ConfigResult]] = {}
@@ -1236,16 +1278,36 @@ def _prepare_query(s: _Session, raw: Any, base: str, warnings: list[dict[str, An
         ranked.append((best.sort_key, record, best, others))
     ranked.sort(key=lambda item: item[0])
     total["listed"] = len(ranked)
+    return _Ranking(scope, total, [(record, best, others) for _, record, best, others in ranked], warnings)
+
+
+def _prepare_query(s: _Session, raw: Any, base: str, warnings: list[dict[str, Any]], *,
+                   allowed: frozenset[str] = _QUERY_KEYS) -> _Prepared:
+    q, options = _normalize_query(s, raw, base, warnings, allowed=allowed)
+    digest = output.query_digest(q)
+    offset = 0
+    if options.cursor is not None:
+        offset = output.decode_cursor(options.cursor, s.snapshot["id"], digest, _ptr(base, "cursor"))
+    key = (s.snapshot["id"], canonical_json(q), base)
+    ranking = _cached_ranking(s.index, key)
+    if ranking is None:
+        ranking = _rank_scope(s, q, base)
+        _keep_ranking(s.index, key, ranking)
+    # Every page gets its own copies, so that a caller editing one response cannot change the next.
+    warnings.extend(copy.deepcopy(ranking.warnings))
     named = _named_fact_keys(s, q)
     full: list[dict[str, Any]] = []
     compact: list[dict[str, Any]] = []
-    for position, (_, record, best, others) in enumerate(ranked[offset: offset + options.limit], start=offset + 1):
-        full_form, compact_form = _candidate_forms(s, q, options, named, record, best, others, position, scope)
+    page = ranking.ranked[offset: offset + options.limit]
+    for position, (record, best, others) in enumerate(page, start=offset + 1):
+        full_form, compact_form = _candidate_forms(s, q, options, named, record, best, others, position,
+                                                   ranking.scope)
         full.append(full_form)
         compact.append(compact_form)
-    result = {"mode": q["mode"], "total": total, "candidates": [],
+    full, compact = copy.deepcopy((full, compact))
+    result = {"mode": q["mode"], "total": copy.deepcopy(ranking.total), "candidates": [],
               "page": {"limit": options.limit, "offset": offset, "returned": 0, "next_cursor": None}}
-    return _Prepared(q, digest, offset, len(ranked), result, full, compact)
+    return _Prepared(q, digest, offset, len(ranking.ranked), result, full, compact)
 
 
 def _slot(s: _Session, prepared: _Prepared, entry_index: int | None) -> output.PageSlot:
