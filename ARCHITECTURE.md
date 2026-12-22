@@ -52,3 +52,9 @@ The [camera evidence notes](docs/CAMERA_SEARCH_EVIDENCE.md) describe the Project
 - Let the agent fetch an editable Project by ID and revision and make family variants available on demand. Bound total batch output and make additional results available from the same index snapshot.
 
 [Record layout](docs/RECORD_FORMAT.md), [index schema](docs/INDEX_SCHEMA.md) and [retrieval](docs/RETRIEVAL.md) document the implementation.
+
+## Explicit design review
+
+The optional [donor review API](docs/DONOR_REVIEW.md) takes a pinned record revision and configuration.
+It reads the existing index on request. Ordinary retrieval stays independent of the review. A material
+audit compares two native declarations or records a failed attempt. The engine handles physical validation.
