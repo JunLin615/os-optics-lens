@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-29fb38e6a39f",
- "record_revision": 1,
+ "record_revision": 2,
  "title": "5-element f/2 lens, 35 mm, 31.10 deg half field",
  "design": {
   "lens_type": "camera_lens",
@@ -31,7 +31,7 @@
   "aperture_validity": {
    "state": "stop_blocking",
    "stop_blocks_light": true,
-   "basis": "The imported aperture stop is an opaque plate with a finite opening.",
+   "basis": "The aperture stop is an opaque plate: an 8.497 mm opening radius inside a 13.2 mm outer radius, the radius of the lens envelope.",
    "eligible_for_stop_dependent_evaluation": true,
    "satisfies_stop_dependent_constraints": false,
    "satisfaction_basis": "No field-dependent MTF, relative-illumination or pupil measurement is recorded for this record, so a stop-dependent match is not claimed.",
@@ -40,7 +40,7 @@
  },
  "native_project": {
   "path": "records/29/lens-29fb38e6a39f/project.json",
-  "sha256": "7f01d0b39b4ca4d2a802093440f44d942d48f5f98b7dbaf2086c0a6dcbd19856",
+  "sha256": "481a4f01652bf8052d04529d125d93db15f48521fa9a31a5ac221509d5cbd2e4",
   "engine_version": "0.14.0",
   "catalog_version": null,
   "instance_id": "LENS",
@@ -130,7 +130,7 @@
    "system_aperture": false
   },
   "entrance_pupil_f_number": {
-   "value": 2.000000236697328,
+   "value": 2.000000069798732,
    "basis": "PROJECT_DERIVED",
    "conditions": {
     "method": "axial_paraxial_clear_apertures",
@@ -259,7 +259,7 @@
   },
   {
    "code": "CLEAR_APERTURES_DERIVED",
-   "description": "The semi-diameters in the Project are derived, not transcribed: each is the larger of the traced axial marginal and field-edge chief-ray heights at the printed f-number and half field with a 2 % margin, reduced where the element geometry does not admit it. No clear-aperture value is taken from the prescription."
+   "description": "The prescription states no clear apertures. Each semi-diameter is 1.02 times the envelope of the real rays that pass the stop opening and every clear aperture over 0 to 1.0 of the stated half field, capped by the lens geometry and by the lens diameters the source implies. The source tabulates D/dM (lens diameter over centre thickness) for its lenses L2, L6, L9 and L10 and dM/dr (centre over edge thickness) for its biconvex aspheric lenses L1 and L8. These values were read from a text extraction of the publication whose table layout is lost; each is assigned to the lens whose first surface its row names, which matches the claimed ranges. At the 35x scale they cap Project member L1 at 13.18 mm on S1 and 12.54 mm on S2 and S3, L3 at 9.45 mm on S2 and S3, L4 at 12.17 mm on S1 and S2 and 12.54 mm on S3, and L5 at 10.5 mm. Source surfaces 3 and 4 meet 9.53 mm off axis, so member L2 is held at 9.3 mm. The stop opening is unchanged and limits the axial beam. The edge of the field is vignetted: at the stated half field 0.355 of the axial beam area passes (field.verification). No clear-aperture value is taken from the prescription."
   },
   {
    "code": "ABSOLUTE_INDEX_CONVENTION",
@@ -268,6 +268,14 @@
   {
    "code": "STOP_FROM_DERIVED_APERTURE",
    "description": "the prescription states the f-number but not the stop diameter. The modelled stop opening is solved so that the paraxial marginal ray reproduces the printed f-number."
+  },
+  {
+   "code": "NOMINAL_SCALE_APPLIED",
+   "description": "The source normalises its data to a total focal length f' = 1 mm. The committed radii and thicknesses are the printed values multiplied by 35, and the aspheric coefficients are committed at that scale. A uniform scale changes no f-number or field angle."
+  },
+  {
+   "code": "NO_MECHANICAL_DATA",
+   "description": "The source states no barrel or mount, and the Project models none. Light outside an element's edge radius can reach the image without meeting that element, so a ray detected on image_plane verifies the field only when it met every surface in order."
   }
  ],
  "unsupported_constructs": [],
@@ -284,7 +292,103 @@
   "half_field_deg": 31.1,
   "full_field_deg": 62.2,
   "basis": "SOURCE_STATED",
-  "definition": "Half angle of view as printed for the example"
+  "definition": "Half of the 62.2 deg diagonal angle of view printed for the example.",
+  "field_points_deg": null,
+  "field_points_basis": "the prescription prints one angle of view; it lists no field points.",
+  "traced_chief_rays": {
+   "basis": "PROJECT_DERIVED",
+   "definition": "Real meridional chief-ray heights and angles at the committed Project image plane, sampled up to the half field stated by the prescription. Each chief ray is aimed at the stop centre and meets every surface in order inside its clear aperture.",
+   "conditions": {
+    "wavelength_nm": 587.56,
+    "conjugate": "INFINITE_TO_FINITE"
+   },
+   "samples": [
+    {
+     "field_fraction": 1.0,
+     "field_deg": 31.1,
+     "image_height_mm": 21.319243,
+     "cra_deg": 36.179
+    },
+    {
+     "field_fraction": 0.95,
+     "field_deg": 29.545,
+     "image_height_mm": 19.878352,
+     "cra_deg": 33.693
+    },
+    {
+     "field_fraction": 0.9,
+     "field_deg": 27.99,
+     "image_height_mm": 18.546334,
+     "cra_deg": 31.388
+    },
+    {
+     "field_fraction": 0.85,
+     "field_deg": 26.435,
+     "image_height_mm": 17.294802,
+     "cra_deg": 29.225
+    },
+    {
+     "field_fraction": 0.7,
+     "field_deg": 21.77,
+     "image_height_mm": 13.855514,
+     "cra_deg": 23.327
+    },
+    {
+     "field_fraction": 0.5,
+     "field_deg": 15.55,
+     "image_height_mm": 9.680915,
+     "cra_deg": 16.261
+    },
+    {
+     "field_fraction": 0.3,
+     "field_deg": 9.33,
+     "image_height_mm": 5.735977,
+     "cra_deg": 9.627
+    }
+   ]
+  },
+  "verification": {
+   "state": "TRACED",
+   "basis": "os-optics 0.18.0 traced the chief ray and the upper, lower and sagittal rim rays of the transmitted beam at 0, 0.3, 0.5, 0.7, 0.85, 0.95 and 1.0 of the stated half field. Every ray met L1 S1 to L5 S2 and the stop in order, inside each clear aperture, and was detected on image_plane. The full stated field is covered by a vignetted beam.",
+   "wavelength_nm": 587.56,
+   "transmitted_beam_fraction": {
+    "definition": "Area of the collimated beam that passes the stop opening and every clear aperture, measured in a plane normal to the lens axis in object space, relative to the on-axis beam. Sequential real-ray trace on a 0.05 mm grid; it is a geometric vignetting factor, not relative illumination.",
+    "samples": [
+     {
+      "field_fraction": 0.0,
+      "value": 1.0
+     },
+     {
+      "field_fraction": 0.3,
+      "value": 0.992
+     },
+     {
+      "field_fraction": 0.5,
+      "value": 0.959
+     },
+     {
+      "field_fraction": 0.7,
+      "value": 0.856
+     },
+     {
+      "field_fraction": 0.85,
+      "value": 0.635
+     },
+     {
+      "field_fraction": 0.9,
+      "value": 0.539
+     },
+     {
+      "field_fraction": 0.95,
+      "value": 0.445
+     },
+     {
+      "field_fraction": 1.0,
+      "value": 0.355
+     }
+    ]
+   }
+  }
  },
  "image_format": {
   "format_facets": [
@@ -292,8 +396,8 @@
   ],
   "width_mm": 36.0,
   "height_mm": 24.0,
-  "basis": "SOURCE_STATED: the stated image height is the 36 x 24 mm frame diagonal."
+  "basis": "the prescription states no image format. The full-frame facet is a discovery classification: the source gives the ratios SO'/f' = 1.85 and SO'/YB = 3.08, a half image diagonal YB of about 0.60 f' (21.0 mm at this scale), and the full-field chief ray of the committed Project reaches 21.32 mm, 98.6 % of the 21.63 mm half diagonal of a 36 x 24 mm frame."
  },
- "record_hash": "c0cef35471fc9457bfe012011a9bf9617cf64a590fac30bbc59bbdbc24d99242",
+ "record_hash": "4372d1daed735a2ad3f835263f0f9c21284fc8b971781bd9a21dc6023d45b47f",
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline."
 }
