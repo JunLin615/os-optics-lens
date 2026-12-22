@@ -17,6 +17,8 @@ on:
       - 'scripts/verify_wheel.py'
       - 'scripts/check_intake.py'
       - 'README.md'
+      # Every repository file README.md links to, so that deleting one runs the README link test.
+      - 'CONTRIBUTING.md'
       - 'docs/RETRIEVAL.md'
       - 'docs/RECORD_FORMAT.md'
       - 'pyproject.toml'
@@ -42,7 +44,7 @@ env:
 #   release. Lens intake re-checks every record on it.
 # The plan job maps each changed path to these jobs with the table below. A help page, which the CLI prints,
 # always runs the help-page tests. Other Markdown selects a job only when its fenced blocks (commands, requests),
-# README links or backticked terms changed; other prose selects nothing.
+# README links or backticked terms changed, or when a file README.md links to was deleted; other prose selects nothing.
 
 jobs:
   plan:
@@ -110,7 +112,15 @@ jobs:
             full_suite=true suites=true docs=true
           else
             paths=$(git diff --name-only --no-renames "$base" HEAD --)  # fails the job for a bad base
+            # The repository files README.md links to. test_docs_examples requires each to be a committed file.
+            readme_targets=$(git show HEAD:README.md 2>/dev/null \
+              | grep -o '](https://github.com/JunLin615/os-optics-lens/blob/main/[^)#[:space:]]*' \
+              | sed 's|^](https://github.com/JunLin615/os-optics-lens/blob/main/||' | sort -u || true)
             while IFS= read -r path; do
+              if [[ -n "$path" ]] && ! git cat-file -e "HEAD:$path" 2>/dev/null \
+                && grep -qxF -- "$path" <<< "$readme_targets"; then
+                docs=true  # a deleted or renamed link target breaks a README link
+              fi
               case "$path" in
                 .github/workflows/retrieval.yml | src/os_optics_lens/corpus.py | src/os_optics_lens/build.py)
                   full_suite=true suites=true docs=true ;;
