@@ -1,0 +1,104 @@
+{
+ "schema": "opensci.lens.evidence_extract",
+ "record_id": "lens-1056945d282d",
+ "native_project_sha256": "6b594f20268297c08fe012f5554292e6729019aa7d74df05127d40940e50ef28",
+ "record_revision": 2,
+ "sections": {
+  "field_verification": {
+   "state": "MATCHED",
+   "method": "stop_aimed_chief_ray",
+   "tool": {
+    "command": "os-optics-kit field-points",
+    "kit_source_commit": "e003888",
+    "engine_version": "0.18.0",
+    "engine_build_id": "0.18.0+30335b5fbd378188"
+   },
+   "rerun": "os-optics-kit field-points records/10/lens-1056945d282d/project.json --plane image_plane --angles-deg 0,30,45 --expect-field-kind ANGULAR --out DIR",
+   "configuration_id": null,
+   "field_kind": "ANGULAR",
+   "field_unit": "deg",
+   "field_definition": "object-space angle of the chief ray to the optical axis; the record's stated field points",
+   "azimuth_deg": 0.0,
+   "conjugate": "INFINITE",
+   "chief_ray_wavelength_nm": 587.722065,
+   "wavelength_medium": "vacuum",
+   "aim": {
+    "aimed_at": "APERTURE_STOP_CENTRE",
+    "stop": "LENS/STOP/stop",
+    "tolerance_mm": 0.001
+   },
+   "image_plane": {
+    "observation_id": "image_plane",
+    "pose": "native, unchanged",
+    "origin_mm": [
+     75.402668,
+     0.0,
+     0.0
+    ],
+    "normal": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "paraxial_focus_from_plane_mm": -6.185960899074416e-08,
+    "declared_radius_mm": 2.995951,
+    "evaluated_radius_mm": 71.68453254040048,
+    "note": "only the active area is widened for the trace; heights are measured from the on-axis chief-ray hit"
+   },
+   "first_order_reference": {
+    "label": "FIRST_ORDER_COMPARISON",
+    "kind": "EFL_TAN_THETA",
+    "formula": "effective_focal_length_mm * tan(field_deg)",
+    "effective_focal_length_mm": 66.47653822304025,
+    "wavelength_nm": 587.722065,
+    "note": "a first-order comparison, not a distortion figure: the source states no reference projection"
+   },
+   "relative_tolerance": 0.05,
+   "columns": [
+    "field_deg",
+    "status",
+    "chief_ray_image_height_mm",
+    "first_order_height_mm",
+    "relative_difference",
+    "chief_ray_angle_deg",
+    "stop_offset_mm",
+    "within_declared_aperture"
+   ],
+   "rows": [
+    [
+     0.0,
+     "EVALUATED",
+     0.0,
+     0.0,
+     null,
+     0.0,
+     0.0,
+     true
+    ],
+    [
+     30.0,
+     "EVALUATED",
+     38.7153657793599,
+     38.38024723786672,
+     0.008731536808927742,
+     29.999936440545703,
+     7.719842980336011e-05,
+     false
+    ],
+    [
+     45.0,
+     "EVALUATED",
+     67.7724368552739,
+     66.47653822304028,
+     0.01949407515604456,
+     44.999974419673464,
+     5.398070534745614e-05,
+     false
+    ]
+   ],
+   "maximum_absolute_relative_difference": 0.01949407515604456,
+   "chief_ray_angle": "angle of the arriving chief ray to the image-plane normal, ENGINE_COMPUTED at the field points above; not a record fact",
+   "mtf": "not evaluated"
+  }
+ }
+}
