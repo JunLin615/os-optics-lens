@@ -167,15 +167,16 @@ A missing field leaves the requested field constraint unconfirmed.
 ### Chief-ray field check
 
 `field.verification` records a chief-ray check of the stated fields on the current revision. The
-check traces, for each stated field point, the stop-centred chief ray: the beam-centre ray aimed so
-that it crosses the aperture-stop plane at the stop centre within a stated aim tolerance. It runs on
-the exact committed Project and configuration, with every point on the native image plane. The
-trace may widen the plane's active area but keeps its pose. Image heights are radial distances on
-that plane from the on-axis chief-ray hit point. Field angles are object-space angles to the optical
-axis.
+checks in the collection differ. This section defines the stop-centred check, which gives its
+per-point results in one of the two forms below. A stop-centred check traces, for each stated field
+point, the stop-centred chief ray: the beam-centre ray aimed so that it crosses the aperture-stop
+plane at the stop centre within a stated aim tolerance. It runs on the exact committed Project and
+configuration, with every point on the native image plane. The trace may widen the plane's active
+area but keeps its pose. Image heights are radial distances on that plane from the on-axis
+chief-ray hit point. Field angles are object-space angles to the optical axis.
 
 `field.verification.state` uses one vocabulary. `validation.field` equals it when the record has
-both:
+both. For a stop-centred check the states mean:
 
 | State | Meaning |
 |---|---|
@@ -185,9 +186,18 @@ both:
 | `NOT_CHECKED` | The check was not run on this revision, or the Project cannot place a stop-centred chief ray. Give the reason in `field.verification.basis` when the check was attempted. |
 
 With `CLIPPED` or `DIFFERS` the stated field keeps its `SOURCE_STATED` basis, but it is not
-confirmed. Other collections use `TRACED` for traced heights recorded without a verdict.
+confirmed. Other collections use `TRACED` for traced heights recorded without a verdict, and
+describe the trace in `field.verification.basis`.
 
-The check gives its per-point results in one of two forms:
+A `MATCHED`, `CLIPPED` or `DIFFERS` record whose verification carries neither form below (inline
+`fields[]` with `chief_rays[]` and `traced_by`, or an evidence extract with `method`,
+`relative_tolerance` and `source`) states its own rule in `field.verification.basis`, and the state
+means what that rule says. Examples are a check that accepts a chief ray reaching the image plane at
+some sampling wavelength, with no stop centring or surface-order test, and an archived audit that
+compares chief-ray image heights with prescribed samples. The definitions above and the members
+below do not apply to such a record.
+
+A stop-centred check gives its per-point results in one of two forms:
 
 - Inline: `fields[]` gives each field's `paraxial_image_height_mm` and its `chief_rays[]`, one per
   wavelength in `wavelength_nm` order. Each ray has an `outcome`: `TRANSMITTED` with
@@ -236,12 +246,14 @@ A value taken from that trace, such as a distortion sample, carries `trace_condi
 `paraxial_reference_efl_mm`, and the same `traced_by`. A field whose ray at that wavelength is not
 transmitted has no such value.
 
-A `MATCHED` record may state `image_format.image_circle_diameter_mm` as twice the chief-ray image height
-of the largest stated field at the native image plane. It carries `basis: PROJECT_DERIVED`,
-`eligible_for: DISCOVERY_ONLY` and the field, plane and wavelength conditions. The value is geometric
-chief-ray coverage of the stated field. Illumination and edge image quality stay unconfirmed. A
-`CLIPPED`, `DIFFERS` or `NOT_CHECKED` record gains no image circle from its field. The per-point
-chief-ray angle in the evidence is not a CRA search fact, and the check evaluates no MTF.
+A record `MATCHED` by this check may state `image_format.image_circle_diameter_mm` as twice the
+chief-ray image height of the largest stated field at the native image plane. It carries `basis:
+PROJECT_DERIVED`, `eligible_for: DISCOVERY_ONLY` and the field, plane and wavelength conditions. The
+value is geometric chief-ray coverage of the stated field. Illumination and edge image quality stay
+unconfirmed. A `CLIPPED`, `DIFFERS` or `NOT_CHECKED` record gains no `PROJECT_DERIVED` image circle
+from this check. An image circle such a record carries rests on another basis, such as a
+source-stated value or a paraxial `DERIVED` estimate. The per-point chief-ray angle in the evidence
+is not a CRA search fact, and the check evaluates no MTF.
 
 ### Evidence carried over from an earlier revision
 
