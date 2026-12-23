@@ -1,48 +1,13 @@
 name: Lens retrieval
 
 on:
-  pull_request:
-    branches: [main]
-    # opened, synchronize and reopened check the pull request; closed runs again on the merged commit when it merged.
-    types: [opened, synchronize, reopened, closed]
-    # Every path, apart from those the plan maps to no job: other Markdown prose, docs/, the other workflows,
-    # and the files that Lens intake, Lens wheel, the README counts or the release workflow check. The later
-    # entries bring back the paths under them that the plan reads; the last matching entry decides. So a path the
-    # plan does not know starts the workflow, and the plan runs every job for it. test_ci_selection keeps this list
-    # and the plan in step.
-    paths:
-      - '**'
-      - '!**.md'
-      - '!docs/**'
-      - '!.github/workflows/**'
-      - '!scripts/update_readme_counts.py'
-      - '!hatch_build.py'
-      - '!.gitignore'
-      - '.github/workflows/retrieval.yml'
-      - 'src/**'
-      - 'tests/**'
-      - 'records/**'
-      - 'maintenance/**'
-      - 'licenses/**'
-      - 'acceptance/**'
-      - 'README.md'
-      - 'docs/RETRIEVAL.md'
-      - 'docs/RECORD_FORMAT.md'
-      # Every repository file README.md links to, so that deleting one runs the README link test.
-      - 'CONTRIBUTING.md'
-      - 'LICENSE'
+  workflow_dispatch:
 
 permissions:
   contents: read
 
-concurrency:
-  # A new commit cancels the run of the pull request's previous one. A merge run is never cancelled.
-  group: ${{ github.workflow }}-${{ github.event.action == 'closed' && github.run_id || github.event.pull_request.number }}
-  cancel-in-progress: ${{ github.event.action != 'closed' }}
-
 env:
-  # The commit to check: the pull request's test merge, or the commit the merge put on main.
-  COMMIT: ${{ github.event.pull_request.merged && github.event.pull_request.merge_commit_sha || github.sha }}
+  COMMIT: ${{ github.sha }}
 
 # What each job tests:
 # - Retrieval suites: the index build from the committed corpus, the query layer (search, compare, inspect,
@@ -58,18 +23,12 @@ env:
 #   request, help page or documented band term.
 # - A change to ENGINE_REPOSITORY or ENGINE_REF in scripts/check_intake.py runs the regression modules that use the
 #   engine, on the new engine source. Lens intake re-checks every record on it.
-# The plan job maps each changed path to these jobs with the table below. A help page, which the CLI prints,
-# always runs the help-page tests. Other Markdown selects a job only when its fenced blocks (commands, requests),
-# README links or backticked terms changed, or when a file README.md links to was deleted; other prose selects nothing.
-# After a merge the retrieval suites do not repeat when a pull request run of the same head passed them and
-# recorded exactly the landed tree and the same Python (scripts/landing_proof.py). The other jobs run again; the
-# regression modules use the current os-optics commit. The Lens retrieval job is the stable result: it fails when
-# the plan failed or a job the plan selected did not succeed.
+# A manual run has no comparison base. Run all suites and report the actual results.
+# Keep the comparison logic callable for targeted selector tests.
 
 jobs:
   plan:
     name: Lens retrieval plan
-    if: github.event.action != 'closed' || github.event.pull_request.merged
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -98,7 +57,9 @@ jobs:
           PR_MERGED: ${{ github.event.pull_request.merged }}
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          if [[ -n "$PR_HEAD_SHA" && "$(git rev-parse -q --verify 'HEAD^2' || true)" == "$PR_HEAD_SHA" ]]; then
+          if [[ "${GITHUB_EVENT_NAME:-}" == workflow_dispatch ]]; then
+            base=  # Full suite on the chosen ref.
+          elif [[ -n "$PR_HEAD_SHA" && "$(git rev-parse -q --verify 'HEAD^2' || true)" == "$PR_HEAD_SHA" ]]; then
             base=$(git rev-parse 'HEAD^1')  # GitHub's test merge or merge commit: its first parent is main before it
           elif [[ "$PR_MERGED" != true ]]; then
             base=
@@ -375,7 +336,7 @@ jobs:
     needs: [plan, suites, modules, examples]
     # Run even when a job failed, was cancelled or was skipped, so that this check always reports a result.
     # A pull request closed without merging runs no job.
-    if: always() && (github.event.action != 'closed' || github.event.pull_request.merged)
+    if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

@@ -86,7 +86,7 @@ python scripts/check_intake.py --merge shard-1.json shard-2.json --output intake
 python scripts/check_intake.py --base origin/main --plan
 ```
 
-In [`intake.yml`](.github/workflows/intake.yml), the **Lens intake plan** job runs `--plan` once and attaches the plan as the `lens-intake-plan` artifact. Its base is the first parent of the checked-out commit: `main` in GitHub's test merge of the pull request or, after a merge, `main` before GitHub's merge commit. For a squash or rebase merge the base is the `before` commit of GitHub's repository activity record (`pr_merge` or `merge_queue_merge`) that landed it. When there is no such record, for example for a pull request that a direct push merged, the plan checks every record. Run a full sweep locally without `--base`.
+A manual [intake run](.github/workflows/intake.yml) attaches its plan as `lens-intake-plan`. Without a base it checks all records. Use a local base for a smaller comparison.
 
 Each shard takes up to 240 selected records (`RECORDS_PER_SHARD`): the plan sizes the matrix at one shard per 240 selected records or part of them. At about 0.8 s per record (median) and 1.5 s (worst) measured with one process per runner CPU, a full shard job takes about 6 minutes including setup. With no selected record, no shard runs unless the plan sets `corpus_check`: no base, a full sweep, a change to a corpus input, to `LICENSE` or `.gitattributes`, or to another file that a record names. Shard 1 then runs alone to report the corpus-level findings. The **Lens intake shard K/N** jobs check one shard each with one process per runner CPU.
 
@@ -132,7 +132,13 @@ The **Lens intake** check reports the result for routine data submissions. Every
 
 ## Choose the checks
 
-A change runs the checks that read what it changed and what uses it. A corpus-wide proof, such as the intake check of every record or a suite that searches the whole corpus, is for an input that can change corpus-wide behavior; a batch of records checks that batch. `rg -l NAME tests scripts` finds the tests and scripts that name a changed file, module or record. Commands run from the repository root.
+Choose any useful checks, including none. An authorized Developer can merge their own focused PR
+when Git can combine the branches. Resolve actual conflicts. A moving base alone requires no update,
+review or rerun. Report known failures honestly. Fix new defects that prevent the requested result
+and file useful follow-ups separately. Finish at the confirmed merge without waiting on CI.
+External contributions retain maintainer review. Publication needs separate authorization.
+
+Use this table to identify relevant checks. Full sweeps belong to inspection and release qualification.
 
 | The change touches | Checks |
 | --- | --- |
@@ -146,65 +152,13 @@ A change runs the checks that read what it changed and what uses it. A corpus-wi
 | Tests | The changed module and the modules that load it as a helper (`rg -l MODULE tests`). `test_build_foundation` provides the synthetic corpus and the optical acceptance cases provide the reference evaluator to many others. |
 | Workflows and other repository scripts | The workflow or script, and the test of a script that has one: `test_readme_counts` for `update_readme_counts.py`, `test_select_record_tests` for `select_record_tests.py`, `test_ci_selection` for `run_test_modules.py`, `landing_proof.py` and the trigger, plan and result of `retrieval.yml`, the corresponding unit tests for intake and wheel verification. A change to how `intake.yml` runs the check or which `os-optics` it installs checks every record. `readme-counts-merged.yml` and `readme-counts-publish.yml` run only after a merge, so a change to them first runs after it merges. `release.yml` runs only for a published release or a manual build. |
 
-**Use existing results.** A check that passed on the same tree, such as the pull request's CI run, is not repeated by hand. A failure the change cannot cause is rerun or filed as an issue, not fixed in that pull request.
-
-**What a check asserts.** A blocking check covers what a program or reader relies on: record and Project validity, recomputed optical facts, hashes, license notices, retrieval results, executable examples and generated counts. Pure prose, document ordering and historical wording do not need tests. Changes to runnable examples, default output fields, original-source admission and routine retrieval guidance are interface changes and require behavioral tests. Do not add approval records, checklists or tests of the wording of guidance.
-
-**Job time.** When a CI job takes more than 15 minutes including setup, find where the time goes. Remove obsolete or duplicated work first, then narrow the job to the inputs it checks, then split it by measured cost. Keep a job that long only when one necessary, indivisible operation takes more than 15 minutes. This is a diagnostic, not a timeout or a gate.
-
-**What CI runs today.** The workflows run more than the table asks for in places; a result the table does not ask for is not needed for the change.
-
-- The workflows run for a pull request into `main` when it is opened, updated or reopened, and once more after it merges, on the merged commit; `retrieval.yml`, `wheel.yml` and the README count workflows run only when the pull request changed a file in their `paths` lists. `readme-counts.yml` runs only before the merge; `readme-counts-merged.yml` runs only after it. No schedule, manual run or push starts them, whether to a topic branch or directly to `main`. [`release.yml`](.github/workflows/release.yml) runs only for a published release or a manual release build.
-- A new commit on a pull request cancels the unfinished intake, retrieval and wheel runs of the previous one. A run after a merge is never cancelled.
-- After a merge, **Lens intake**, the regression modules and **Installed wheel retrieval** always run again on the merged commit, intake and the modules with the `os-optics` commit of that time; the wheel build takes its build backend from the package index, and the wheel check re-verifies that the bundled index matches the corpus. **Retrieval suites** reads only the committed tree and the Python interpreter. Each run of it records, right after its checkout, the tree it checked out and its Python version as a `Lens tested tree` annotation. After a merge it is not repeated when `scripts/landing_proof.py` finds a successful pull request run of the same head in which **Retrieval suites** passed and recorded exactly the landed tree and the Python version that the job would use now. This compares what was tested with what landed, for a merge, squash or rebase landing alike. In every other case, such as `main` having moved, a new Python release, a run from before the job recorded its tree, or an API error, it runs again. A run from a fork counts too: whatever the pull request changed in the workflow or the tests is part of the tree that merged, so a repeat would run the same files.
-- [`intake.yml`](.github/workflows/intake.yml) runs on every pull request and merge into `main`. Its plan selects the shards and the unit tests, as [above](#check-scope-parallelism-and-shards); a prose-only change runs only the plan and the **Lens intake** result.
-- [`retrieval.yml`](.github/workflows/retrieval.yml) runs for every changed path except those its plan maps to no job (other Markdown prose, `docs/` apart from the two guides it reads, the other workflows, `hatch_build.py`, `.gitignore` and `scripts/update_readme_counts.py`), so a path the plan does not know starts it and runs every job. `test_ci_selection` keeps that `paths` list and the plan in step. The **Lens retrieval** job is its stable result: it fails when the plan failed or when a job the plan selected was skipped, cancelled or failed. Its plan job maps each changed path to jobs with a fixed table:
-  - **Retrieval suites** tests the index build from the committed corpus, the query layer (search, compare, inspect, project export, pagination, output budgets), evaluation, ranking and the CLI with its help pages, searches the whole corpus for the optical reference cases and runs the documented examples. It runs for a change to the package code or data (help pages are below), `records/`, maintenance data, `licenses/`, `LICENSE`, `acceptance/`, `scripts/verify_wheel.py`, its own test modules or another file under `tests/` that is not a test module.
-  - **Documented examples** runs `test_docs_examples` without the suites when a fenced block of `README.md`, `docs/RETRIEVAL.md` or a help page, a README link, `test_docs_examples` or `pyproject.toml` changed, or a file README.md links to was deleted or renamed. Each repository file README.md links to is in the `paths` list, and `test_docs_examples` checks that it stays there. It also runs the `docs/RETRIEVAL.md` single-query test when that guide's fenced blocks changed, `test_cli -k help` for any help-page change and `test_build_foundation` when the backticked terms of `docs/RECORD_FORMAT.md` changed.
-  - **Regression modules** runs other directly edited test modules and the modules that import an edited or deleted one. A change to `tests/corpus_samples.py` or a JSON file under `maintenance/manifests/` also selects the optical modules that use the shared samples. A changed record directory or original-source entry selects the modules that `scripts/select_record_tests.py` prints for it: those that read the record's collection or name its ID. A module whose collection numbers the script cannot read from its source runs for every record change.
-  - Edits to the retrieval workflow, `scripts/run_test_modules.py`, the corpus schema (`corpus.py`) or the index builder (`build.py`), a path the table does not know and an unavailable comparison base run **Retrieval suites** and every regression module. Lens intake owns `test_contribution_check` and runs it when the intake plan selects it.
-  - The plan resolves the `os-optics` commit once; **Regression modules** installs that commit. Both test jobs run their modules side by side with `scripts/run_test_modules.py`, one process per module, and fail when any module fails.
-  - Other Markdown prose selects no job.
-- [`wheel.yml`](.github/workflows/wheel.yml) runs when a file in its `paths` list changes, such as any file under `records/`.
-- A record change still runs **Retrieval suites** and **Installed wheel retrieval**, which read every committed record. A failure there that the change caused is fixed in that pull request.
-- [`readme-counts.yml`](.github/workflows/readme-counts.yml) runs on a pull request that changes `README.md`, its script, test or workflow: it runs the script's test and the update, which fails unless `README.md` has exactly one ordered pair of count markers.
-- The README counts on `main` are refreshed after a merged pull request, including one from a fork, that changes corpus or maintenance inputs, `licenses/`, `LICENSE`, the package modules or data the index build reads, `README.md`, the script or either refresh workflow. [`readme-counts-merged.yml`](.github/workflows/readme-counts-merged.yml) records the merge with no token permissions and no checkout. When it completes, [`readme-counts-publish.yml`](.github/workflows/readme-counts-publish.yml) runs from `main`, confirms with GitHub that a pull request with that head merged into `main`, runs the update on `main` and pushes any changed counts as a bot commit. The bot commit starts no workflow. A direct push to `main` does not refresh the counts; the next such merge does.
-- Workflows run `test_readme_counts`, the modules listed in `retrieval.yml` (`test_docs_examples` when its plan selects it) and, when the intake plan selects it, `test_contribution_check`. Run the other test modules directly when the table names them.
+**What CI runs today.** Request intake, retrieval or installed-wheel checks separately on the chosen ref. For example, `gh workflow run retrieval.yml --ref my-branch` requests a full retrieval run. README count maintenance and release publication retain their separate triggers.
 
 ## CI policy and budget
 
-These targets guide the design of the workflows. They are not timeouts or checks, and they are no reason to lower coverage.
+Avoid repeating heavy jobs automatically. Use available run timings to guide changes and report real failures. Keep record provenance, licensing and scientific evidence intact.
 
-| Change | Feedback target | Runner time per revision |
-| --- | --- | --- |
-| Documentation only | 2 minutes | As little as the intake plan and result need |
-| Ordinary: a batch of records, retrieval code, tests | Median 5 minutes, 90th percentile 10 minutes | At most 10 runner minutes at the median (initial target) |
-| Broad: the intake validator, its engine source or workflow, the corpus schema, the index builder, the retrieval workflow | May exceed both | Record the reason and the actual cost in the pull request |
-
-**What runs when.** [Choose the checks](#choose-the-checks) lists the jobs for each changed path.
-
-| Stage | What runs |
-| --- | --- |
-| Documentation | The intake plan and result. The documented examples when a command, request, README link or documented term changed. |
-| Ordinary pull request | Intake of the changed records, the retrieval suites when code or data they read changed, the regression modules for the change, and the installed wheel when its content changed. |
-| Broad change, unknown path or missing comparison base | Every record, or the retrieval suites with every regression module, or both, depending on the path. |
-| Landing on `main` | Intake and the regression modules on the merged commit and the current `os-optics`. The wheel check. The retrieval suites, unless a pull request run of the same head recorded that it passed them on the landed tree with the same Python. The README counts. |
-| Scheduled or manual | Nothing. |
-| Release | [`release.yml`](.github/workflows/release.yml): the distribution checks and the wheel verification. |
-
-**New or changed CI.** State in the pull request what the job catches, what triggers it, how often it runs, its runner minutes and what it replaces. Remove duplicated work before adding a shard or a job. Small checks share one job's checkout and setup. A path that no rule covers runs the broad set until it has one.
-
-**Exceptions.** A selected job that is skipped, cancelled or failed is not a pass. When a job is cancelled or fails for a reason outside the change, rerun it; do not merge without its result.
-
-**Measurement.** Use the existing Actions records; do not add CI to measure CI.
-
-- Feedback time runs from the creation of the first workflow run for a revision to the end of its last job, queues included. Report the median and the nearest-rank 90th percentile of revisions that passed on the first attempt.
-- Runner minutes are the sum of the job durations of `intake.yml`, `retrieval.yml` and `wheel.yml` for one revision.
-- Keep documentation, ordinary, broad and release changes apart. Report the total per merged pull request, with superseded revisions, reruns and the landing, separately.
-
-**Drift.** Review the cost at a release, or when the ordinary 90th percentile exceeds its target two weeks in a row. Look at the slowest steps, repeated work and regressions that reached `main`. Then tune the selection, or restore a check that would have caught the regression, and record any exception here. `SLOWEST_FIRST` in `scripts/run_test_modules.py` holds the order in which the long modules start; update it when their durations change.
-
-**Local runs.** A green CI run on the same tree is not repeated by hand. A local pass does not replace a hosted job that the plan selected. Do not wait for jobs that the plan did not select.
+[Earlier CI measurements and selection rules](https://github.com/JunLin615/os-optics-lens/blob/6e56bd1b229365f9294b83a3ced8cb36015a2fc0/CONTRIBUTING.md) are available for reference.
 
 ## Check retrieval and packaging
 

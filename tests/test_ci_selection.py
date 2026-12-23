@@ -52,23 +52,6 @@ def workflow_text() -> str:
     return (ROOT / ".github" / "workflows" / "retrieval.yml").read_text(encoding="utf-8")
 
 
-def trigger_patterns() -> list[str]:
-    """The pull_request paths list of the retrieval workflow, in order."""
-    block = re.search(r"^    paths:\n((?:      (?:- .*|#.*)\n)+)", workflow_text(), re.M).group(1)
-    return re.findall(r"^      - '([^']+)'", block, re.M)
-
-
-def triggers(path: str) -> bool:
-    """Whether a change to `path` starts the retrieval workflow: GitHub's last matching pattern decides."""
-    included = False
-    for pattern in trigger_patterns():
-        expression = "".join(".*" if part == "**" else "[^/]*" if part == "*" else re.escape(part)
-                             for part in re.split(r"(\*\*|\*)", pattern.removeprefix("!")))
-        if re.fullmatch(expression, path):
-            included = not pattern.startswith("!")
-    return included
-
-
 def workflow_step(name: str) -> str:
     """The shell of the retrieval workflow step with this name."""
     step = workflow_text().split(f"- name: {name}\n", 1)[1].split("\n        run: |\n", 1)[1]
@@ -266,25 +249,12 @@ class Plan(Repository):
                 self.assertEqual(self.plan_change({"scripts/check_intake.py": pin.replace(old, new)}),
                                  (False, users, [], False))
 
-    def test_the_trigger_starts_the_workflow_for_every_path_the_plan_selects_for(self):
-        tracked = subprocess.run(["git", "ls-files"], cwd=ROOT, check=True, capture_output=True, text=True,
-                                 stdin=subprocess.DEVNULL).stdout.split()
-        ignored = sorted(path for path in tracked if not triggers(path))
-        self.assertIn("ARCHITECTURE.md", ignored)
-        self.assertNotIn(REAL_RECORD, ignored)
-        probes = ignored + ["docs/new.md", "scripts/notes.md", ".github/workflows/new.yml",
-                            ".github/ISSUE_TEMPLATE/bug.md", "src/os_optics_lens/help/notes.md", "tests/notes.md",
-                            "records/0a/notes.md", "maintenance/notes.md", "licenses/NOTICE.md", "acceptance/x.md",
-                            ".gitattributes", "tools/check.py", "conftest.py", ".github/CODEOWNERS"]
-        for path in probes:
-            with self.subTest(path=path):
-                self.setUp()
-                planned = self.plan_change({path: "changed\n"})
-                if not triggers(path):
-                    self.assertEqual(planned, (False, set(), [], False))
-        for path in (".gitattributes", "tools/check.py", "conftest.py", "src/os_optics_lens/new.py",
-                     "tests/data.json", REAL_RECORD, "LICENSE", "pyproject.toml", "scripts/new_tool.py"):
-            self.assertTrue(triggers(path), path)
+    def test_manual_dispatch_checks_the_full_ref(self):
+        triggers = workflow_text().split("\non:\n", 1)[1].split("\n\n", 1)[0]
+        self.assertEqual(triggers.strip(), "workflow_dispatch:")
+        self.assertEverything(self.plan("", GITHUB_EVENT_NAME="workflow_dispatch"))
+
+    def test_unknown_changes_select_everything(self):
         for path in (".gitattributes", "tools/check.py", "conftest.py"):
             with self.subTest(unknown=path):
                 self.setUp()

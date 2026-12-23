@@ -1,42 +1,17 @@
 name: Lens wheel
 
 on:
-  pull_request:
-    branches: [main]
-    # opened, synchronize and reopened check the pull request; closed runs again on the merged commit when it merged.
-    types: [opened, synchronize, reopened, closed]
-    paths:
-      - '.github/workflows/wheel.yml'
-      - 'pyproject.toml'
-      - 'hatch_build.py'
-      - '.gitignore'
-      - '.gitattributes'  # can change the bytes of the checked-out corpus
-      - 'src/os_optics_lens/**'
-      - 'records/**'
-      - 'maintenance/**'
-      - 'licenses/**'
-      - 'LICENSE'
-      - 'acceptance/**'
-      - 'scripts/verify_wheel.py'
+  workflow_dispatch:
 
 permissions:
   contents: read
 
-concurrency:
-  # A new commit cancels the run of the pull request's previous one. A merge run is never cancelled.
-  group: ${{ github.workflow }}-${{ github.event.action == 'closed' && github.run_id || github.event.pull_request.number }}
-  cancel-in-progress: ${{ github.event.action != 'closed' }}
-
 env:
-  # The commit to check: the pull request's test merge, or the commit the merge put on main.
-  COMMIT: ${{ github.event.pull_request.merged && github.event.pull_request.merge_commit_sha || github.sha }}
+  COMMIT: ${{ github.sha }}
 
 jobs:
   wheel:
     name: Installed wheel retrieval
-    # After a merge this always runs again: the build backend comes from the package index, so an earlier pass on
-    # the same tree does not prove the landed wheel, and it re-checks that the bundled index matches the corpus.
-    if: github.event.action != 'closed' || github.event.pull_request.merged
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:

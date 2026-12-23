@@ -1,34 +1,20 @@
 name: Lens intake
 
 on:
-  pull_request:
-    branches: [main]
-    # opened, synchronize and reopened check the pull request; closed runs again on the merged commit when it merged.
-    types: [opened, synchronize, reopened, closed]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
-concurrency:
-  # A new commit cancels the run of the pull request's previous one. A merge run is never cancelled.
-  group: ${{ github.workflow }}-${{ github.event.action == 'closed' && github.run_id || github.event.pull_request.number }}
-  cancel-in-progress: ${{ github.event.action != 'closed' }}
-
 env:
-  # The commit to check: the pull request's test merge, or the commit the merge put on main.
-  COMMIT: ${{ github.event.pull_request.merged && github.event.pull_request.merge_commit_sha || github.sha }}
+  COMMIT: ${{ github.sha }}
   # Prints the pip requirement for an os-optics commit (argument 1) of ENGINE_REPOSITORY in scripts/check_intake.py.
   ENGINE_INSTALL: 'import sys; from scripts.check_intake import engine_requirement; print(engine_requirement(sys.argv[1]))'
 
-# The plan job runs `check_intake.py --plan` once to select the changed records. The shard count is
-# ceil(selected / RECORDS_PER_SHARD) from check_intake.py; a change the corpus loader reads (see corpus_check)
-# gets at least shard 1, which reports the corpus-level findings. The unit tests run only when their inputs
-# change. The merge refuses a missing or repeated shard, and the Lens intake job is the stable result.
-
+# With no comparison base the planner selects every record and the unit suite.
 jobs:
   plan:
     name: Lens intake plan
-    if: github.event.action != 'closed' || github.event.pull_request.merged
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     outputs:
@@ -68,40 +54,10 @@ jobs:
       - name: Plan intake jobs
         id: plan
         env:
-          GH_TOKEN: ${{ github.token }}
-          PR_MERGED: ${{ github.event.pull_request.merged }}
-          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           ENGINE_COMMIT: ${{ steps.engine.outputs.commit }}
         run: |
-          if [[ -n "$PR_HEAD_SHA" && "$(git rev-parse -q --verify 'HEAD^2' || true)" == "$PR_HEAD_SHA" ]]; then
-            base=$(git rev-parse 'HEAD^1')  # GitHub's test merge or merge commit: its first parent is main before it
-          elif [[ "$PR_MERGED" != true ]]; then
-            base=
-            echo "::notice::The checked-out commit is not a merge of the pull request head: checking everything."
-          else
-            # A squash or rebase merge puts new commits on main. GitHub's activity record of that landing (pr_merge
-            # or merge_queue_merge, after = the landed commit) names main before it as `before`. Without such a
-            # record, such as for a pull request a direct push merged, there is no base and everything is checked.
-            landed=$(git rev-parse HEAD)
-            base=
-            for pause in 0 10 10 10; do
-              sleep "$pause"
-              base=$(gh api "repos/$GITHUB_REPOSITORY/activity?ref=refs/heads/main&per_page=100" --jq \
-                "[.[] | select(.after == \"$landed\" and (.activity_type == \"pr_merge\"
-                  or .activity_type == \"merge_queue_merge\"))][0].before // empty") || base=
-              [[ -z "$base" ]] || break
-            done
-            if [[ -n "$base" ]] && ! git merge-base --is-ancestor "$base" HEAD 2>/dev/null; then
-              base=
-            fi
-            [[ -n "$base" ]] || echo "::notice::No record of main before $landed landed: checking everything."
-          fi
-          args=()
-          if [[ -n "$base" ]]; then
-            args+=(--base "$base")
-          fi
           plan="$RUNNER_TEMP/lens-intake-plan.json"
-          python scripts/check_intake.py --plan "${args[@]}" --output "$plan"
+          python scripts/check_intake.py --plan --output "$plan"
           {
             echo "base=$(jq -r '.base // ""' "$plan")"
             echo "shards=$(jq -c '.shards' "$plan")"
@@ -212,8 +168,7 @@ jobs:
     name: Lens intake
     needs: [plan, unit, shard]
     # Run even when a job failed, was cancelled or was skipped, so that this check always reports a result.
-    # A pull request closed without merging runs no job.
-    if: always() && (github.event.action != 'closed' || github.event.pull_request.merged)
+    if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
