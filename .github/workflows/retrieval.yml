@@ -5,48 +5,66 @@ on:
     branches: [main]
     # opened, synchronize and reopened check the pull request; closed runs again on the merged commit when it merged.
     types: [opened, synchronize, reopened, closed]
+    # Every path, apart from those the plan maps to no job: other Markdown prose, docs/, the other workflows,
+    # and the files that Lens intake, Lens wheel, the README counts or the release workflow check. The later
+    # entries bring back the paths under them that the plan reads; the last matching entry decides. So a path the
+    # plan does not know starts the workflow, and the plan runs every job for it. test_ci_selection keeps this list
+    # and the plan in step.
     paths:
+      - '**'
+      - '!**.md'
+      - '!docs/**'
+      - '!.github/workflows/**'
+      - '!scripts/update_readme_counts.py'
+      - '!hatch_build.py'
+      - '!.gitignore'
       - '.github/workflows/retrieval.yml'
-      - 'src/os_optics_lens/**'
+      - 'src/**'
       - 'tests/**'
       - 'records/**'
       - 'maintenance/**'
       - 'licenses/**'
-      - 'LICENSE'
       - 'acceptance/**'
-      - 'scripts/verify_wheel.py'
-      - 'scripts/check_intake.py'
-      - 'scripts/select_record_tests.py'
       - 'README.md'
-      # Every repository file README.md links to, so that deleting one runs the README link test.
-      - 'CONTRIBUTING.md'
       - 'docs/RETRIEVAL.md'
       - 'docs/RECORD_FORMAT.md'
-      - 'pyproject.toml'
+      # Every repository file README.md links to, so that deleting one runs the README link test.
+      - 'CONTRIBUTING.md'
+      - 'LICENSE'
 
 permissions:
   contents: read
+
+concurrency:
+  # A new commit cancels the run of the pull request's previous one. A merge run is never cancelled.
+  group: ${{ github.workflow }}-${{ github.event.action == 'closed' && github.run_id || github.event.pull_request.number }}
+  cancel-in-progress: ${{ github.event.action != 'closed' }}
 
 env:
   # The commit to check: the pull request's test merge, or the commit the merge put on main.
   COMMIT: ${{ github.event.pull_request.merged && github.event.pull_request.merge_commit_sha || github.sha }}
 
 # What each job tests:
-# - Retrieval, index and CLI: the index build from the committed corpus, the query layer (search, compare,
-#   inspect, project export, pagination and output budgets), evaluation, ranking and the CLI with its help pages.
-# - Full regression suite: schema, index-builder and workflow changes run all modules except the intake-owned test.
-# - Changed regression modules: run directly edited modules, consumers of changed optical sample inputs and, for a
-#   changed record, the modules that read its collection or name it (scripts/select_record_tests.py).
-# - Mirrorless retrieval acceptance: the optical reference cases searched against the whole corpus.
+# - Retrieval suites: the index build from the committed corpus, the query layer (search, compare, inspect,
+#   project export, pagination and output budgets), evaluation, ranking and the CLI with its help pages; the
+#   optical reference cases searched against the whole corpus; and the documented examples (below).
+# - Regression modules: directly edited modules and the modules that import them, consumers of changed optical
+#   sample inputs and, for a changed record, the modules that read its collection or name it
+#   (scripts/select_record_tests.py). Schema, index-builder, test-runner and retrieval-workflow changes run every
+#   module that neither the retrieval suites nor Lens intake runs. So do unknown paths.
 # - Documented examples: the os-optics-lens commands in README.md, docs/RETRIEVAL.md and the help pages, run
 #   against an index built from the checkout, the fact keys they name and the README links (test_docs_examples).
-#   When the suites do not run, it also runs the tests that read a changed RETRIEVAL.md request, help page or
-#   documented band term.
+#   This job runs only without the retrieval suites. It also runs the tests that read a changed RETRIEVAL.md
+#   request, help page or documented band term.
 # - A change to ENGINE_REPOSITORY or ENGINE_REF in scripts/check_intake.py runs the regression modules that use the
 #   engine, on the new engine source. Lens intake re-checks every record on it.
 # The plan job maps each changed path to these jobs with the table below. A help page, which the CLI prints,
 # always runs the help-page tests. Other Markdown selects a job only when its fenced blocks (commands, requests),
 # README links or backticked terms changed, or when a file README.md links to was deleted; other prose selects nothing.
+# After a merge the retrieval suites do not repeat when a pull request run of the same head passed them and
+# recorded exactly the landed tree and the same Python (scripts/landing_proof.py). The other jobs run again; the
+# regression modules use the current os-optics commit. The Lens retrieval job is the stable result: it fails when
+# the plan failed or a job the plan selected did not succeed.
 
 jobs:
   plan:
@@ -54,9 +72,14 @@ jobs:
     if: github.event.action != 'closed' || github.event.pull_request.merged
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read  # scripts/landing_proof.py looks up the pull request's earlier run
+      checks: read  # and the tree and Python its Retrieval suites job recorded
     outputs:
       suites: ${{ steps.plan.outputs.suites }}
-      full_suite: ${{ steps.plan.outputs.full_suite }}
+      tested_run: ${{ steps.landing.outputs.tested_run }}
+      engine_commit: ${{ steps.engine.outputs.commit }}
       modules: ${{ steps.plan.outputs.modules }}
       examples: ${{ steps.plan.outputs.examples }}
       help: ${{ steps.plan.outputs.help }}
@@ -72,14 +95,14 @@ jobs:
         id: plan
         env:
           GH_TOKEN: ${{ github.token }}
-          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PR_MERGED: ${{ github.event.pull_request.merged }}
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          if [[ "$PR_MERGED" != true ]]; then
-            base=$PR_BASE_SHA
-          elif [[ -n "$PR_HEAD_SHA" && "$(git rev-parse -q --verify 'HEAD^2' || true)" == "$PR_HEAD_SHA" ]]; then
-            base=$(git rev-parse 'HEAD^1')  # GitHub's merge commit: its first parent is main before the merge
+          if [[ -n "$PR_HEAD_SHA" && "$(git rev-parse -q --verify 'HEAD^2' || true)" == "$PR_HEAD_SHA" ]]; then
+            base=$(git rev-parse 'HEAD^1')  # GitHub's test merge or merge commit: its first parent is main before it
+          elif [[ "$PR_MERGED" != true ]]; then
+            base=
+            echo "::notice::The checked-out commit is not a merge of the pull request head: checking everything."
           else
             # A squash or rebase merge puts new commits on main. GitHub's activity record of that landing (pr_merge
             # or merge_queue_merge, after = the landed commit) names main before it as `before`. Without such a
@@ -111,7 +134,7 @@ jobs:
 
           if [[ -z "$base" ]]; then
             echo "No comparison base: running every job."
-            full_suite=true suites=true docs=true
+            full_suite=true
           else
             paths=$(git diff --name-only --no-renames "$base" HEAD --)  # fails the job for a bad base
             # The repository files README.md links to. test_docs_examples requires each to be a committed file.
@@ -124,8 +147,9 @@ jobs:
                 docs=true  # a deleted or renamed link target breaks a README link
               fi
               case "$path" in
-                .github/workflows/retrieval.yml | src/os_optics_lens/corpus.py | src/os_optics_lens/build.py)
-                  full_suite=true suites=true docs=true ;;
+                .github/workflows/retrieval.yml | src/os_optics_lens/corpus.py | src/os_optics_lens/build.py | \
+                scripts/run_test_modules.py)
+                  full_suite=true ;;
                 src/os_optics_lens/help/*.md)
                   help=true
                   if changed blocks "$path"; then docs=true; fi
@@ -141,8 +165,12 @@ jobs:
                 tests/test_docs_examples.py) docs=true ;;
                 tests/test_contribution_check.py) ;;  # Lens intake owns this module.
                 tests/test_*.py)
-                  if [[ -f "$path" && "$path" =~ ^tests/(test_[a-z0-9_]+)\.py$ ]]; then
+                  if [[ ! -f "$path" ]]; then
+                    :  # deleted; scripts/select_record_tests.py adds the modules that import it
+                  elif [[ "$path" =~ ^tests/(test_[a-z0-9_]+)\.py$ ]]; then
                     modules+=("${BASH_REMATCH[1]}")
+                  else
+                    full_suite=true  # a name the jobs cannot take
                   fi
                   ;;
                 tests/*) suites=true ;;  # a helper or data file the suites may load
@@ -159,9 +187,22 @@ jobs:
                 scripts/check_intake.py)
                   if changed pin "$path"; then engine=true; fi
                   ;;
-                scripts/select_record_tests.py) modules+=(test_select_record_tests) ;;
+                scripts/select_record_tests.py) modules+=(test_select_record_tests test_ci_selection) ;;
+                scripts/landing_proof.py) modules+=(test_ci_selection) ;;
+                # Prose, and files that Lens intake, Lens wheel, the README counts or the release workflow check.
+                *.md | docs/* | .github/workflows/* | scripts/update_readme_counts.py | hatch_build.py | .gitignore) ;;
+                "") ;;  # no changed file
+                *)
+                  echo "::notice::No rule for $path: checking everything."
+                  full_suite=true ;;
               esac
             done <<< "$paths"
+          fi
+
+          if [[ "$full_suite" == true ]]; then
+            suites=true
+            all_modules=$(python3 scripts/select_record_tests.py --all)  # every module no other job runs
+            mapfile -t modules <<< "$all_modules"
           fi
 
           if [[ "$sample_inputs" == true && "$full_suite" == false ]]; then
@@ -174,8 +215,8 @@ jobs:
           fi
 
           if [[ -n "$base" && "$full_suite" == false ]]; then
-            # A changed record runs the modules that read its collection (intake manifest) or name its ID. The
-            # suites run their own modules for every record change; the script leaves those out.
+            # A changed record runs the modules that read its collection (intake manifest) or name its ID, and a
+            # changed test module the modules that import it. The script leaves out the modules of the suites.
             record_modules=$(python3 scripts/select_record_tests.py <<< "$paths")  # a failure fails the plan
             if [[ -n "$record_modules" ]]; then
               mapfile -t -O "${#modules[@]}" modules <<< "$record_modules"
@@ -193,18 +234,16 @@ jobs:
             mapfile -t modules < <(printf '%s\n' "${modules[@]}" | sort -u)
           fi
 
-          # The suites run the request, help and band-term tests themselves, and their code and corpus are
-          # what the documented commands run against.
+          # The suites run test_docs_examples and the request, help and band-term tests themselves.
           examples=
           if [[ "$suites" == true ]]; then
-            docs=true help=false request=false bands=false
+            docs=false help=false request=false bands=false
           fi
           [[ "$docs" == true ]] && examples+=" test_docs_examples"
           [[ "$request" == true ]] && examples+=" test_query_unit.Specification.test_retrieval_doc_single_query_example_runs"
           [[ "$bands" == true ]] && examples+=" test_build_foundation"
           examples=${examples# }
           {
-            echo "full_suite=$full_suite"
             echo "modules=${modules[*]}"
             echo "suites=$suites"
             echo "examples=$examples"
@@ -214,21 +253,49 @@ jobs:
             echo "### Lens retrieval plan"
             echo
             echo "- Base: ${base:-none (every job)}"
-            echo "- Full suite: $full_suite; other changed modules: ${modules[*]:-none}"
-            echo "- Retrieval, index and CLI and Mirrorless retrieval acceptance: $([[ $suites == true ]] && echo yes || echo no)"
-            echo "- Documented examples: ${examples:-none}$([[ $help == true ]] && echo ', help-page tests')"
+            echo "- Retrieval suites: $([[ $suites == true ]] && echo yes || echo no)"
+            echo "- Regression modules$([[ $full_suite == true ]] && echo ' (all)'): ${modules[*]:-none}"
+            echo "- Documented examples on their own: ${examples:-none}$([[ $help == true ]] && echo ', help-page tests')"
           } >> "$GITHUB_STEP_SUMMARY"
 
-  full_suite:
-    name: Full regression suite (${{ matrix.shard }}/4)
+      - name: Set up the Python of the suites
+        # landing_proof.py compares the version that the suites would run with now.
+        id: python
+        if: github.event.pull_request.merged && steps.plan.outputs.suites == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Look for the same suites on the same tree
+        id: landing
+        if: github.event.pull_request.merged && steps.plan.outputs.suites == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PYTHON: ${{ steps.python.outputs.python-path }}
+        run: |
+          version=$("$PYTHON" -c 'import platform; print(platform.python_version())')
+          run=$(python3 scripts/landing_proof.py retrieval.yml 'Retrieval suites' --python "$version") || run=
+          echo "tested_run=$run" >> "$GITHUB_OUTPUT"
+          if [[ -n "$run" ]]; then
+            echo "- Retrieval suites already passed on this tree in run $run: not repeated" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Resolve the engine commit
+        # The commit that branch ENGINE_REF of ENGINE_REPOSITORY (scripts/check_intake.py) names now.
+        id: engine
+        if: steps.plan.outputs.modules != ''
+        run: |
+          commit=$(python3 -c 'from scripts.check_intake import resolve_engine_commit; print(resolve_engine_commit())')
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          echo "- Engine: os-optics commit $commit" >> "$GITHUB_STEP_SUMMARY"
+
+  suites:
+    name: Retrieval suites
     needs: plan
-    if: needs.plan.outputs.full_suite == 'true'
+    if: needs.plan.outputs.suites == 'true' && needs.plan.outputs.tested_run == ''
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3, 4]
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
@@ -237,30 +304,23 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
-      - name: Install the engine used for intake
-        # The current commit of branch ENGINE_REF of ENGINE_REPOSITORY in scripts/check_intake.py.
-        run: python -m pip install "$(python -c 'from scripts.check_intake import engine_requirement; print(engine_requirement())')"
-      - name: Run regression modules
+      - name: Record the tested tree
+        # The evidence that scripts/landing_proof.py looks for after the merge.
+        run: python scripts/landing_proof.py --record
+      - name: Run the suites side by side
+        # None of these modules uses the engine. test_select_record_tests keeps this list and RUN_ELSEWHERE equal.
         env:
           PYTHONPATH: src:tests
-          SHARD: ${{ matrix.shard }}
-        run: |
-          files=(tests/test_*.py)
-          modules=()
-          for ((i=SHARD-1; i<${#files[@]}; i+=4)); do
-            # Skip after assigning the alphabetical shard to keep the other modules in place.
-            [[ "${files[i]}" != tests/test_contribution_check.py ]] || continue
-            module=${files[i]##*/}
-            modules+=("${module%.py}")
-          done
-          python -m unittest -v "${modules[@]}"
+        run: >-
+          python scripts/run_test_modules.py test_retrieval_mirrorless test_cli test_query_unit test_build
+          test_docs_examples test_build_foundation test_evaluate_unit test_sampled_grid_ranking
 
-  changed_modules:
-    name: Changed regression modules
+  modules:
+    name: Regression modules
     needs: plan
-    if: needs.plan.outputs.full_suite != 'true' && needs.plan.outputs.modules != ''
+    if: needs.plan.outputs.modules != ''
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
@@ -269,59 +329,26 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
-      - name: Run changed tests
+      - name: Install os-optics
+        # The commit the plan resolved. The modules that use the engine skip their checks without it.
+        env:
+          ENGINE_COMMIT: ${{ needs.plan.outputs.engine_commit }}
+        run: >-
+          python -m pip install "$(python -c
+          'import sys; from scripts.check_intake import engine_requirement; print(engine_requirement(sys.argv[1]))'
+          "$ENGINE_COMMIT")"
+      - name: Run the selected modules side by side
         env:
           MODULES: ${{ needs.plan.outputs.modules }}
           PYTHONPATH: src:tests
         run: |
-          python -m pip install "$(python -c 'from scripts.check_intake import engine_requirement; print(engine_requirement())')"
           read -r -a modules <<< "$MODULES"
-          python -m unittest -v "${modules[@]}"
-
-  core:
-    name: Retrieval, index and CLI
-    needs: plan
-    if: needs.plan.outputs.suites == 'true' && needs.plan.outputs.full_suite != 'true'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ env.COMMIT }}
-          persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.13'
-      - name: Run the source regression suites
-        env:
-          PYTHONPATH: src:tests
-        run: >-
-          python -m unittest -v test_query_unit test_evaluate_unit test_build_foundation test_build test_cli
-          test_sampled_grid_ranking
-
-  mirrorless:
-    name: Mirrorless retrieval acceptance
-    needs: plan
-    if: needs.plan.outputs.suites == 'true' && needs.plan.outputs.full_suite != 'true'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ env.COMMIT }}
-          persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.13'
-      - name: Run the source regression suites
-        env:
-          PYTHONPATH: src:tests
-        run: python -m unittest -v test_retrieval_mirrorless
+          python scripts/run_test_modules.py "${modules[@]}"
 
   examples:
     name: Documented examples
     needs: plan
-    if: needs.plan.outputs.full_suite != 'true' && (needs.plan.outputs.examples != '' || needs.plan.outputs.help == 'true')
+    if: needs.plan.outputs.examples != '' || needs.plan.outputs.help == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
@@ -342,3 +369,41 @@ jobs:
       - name: Check the help pages
         if: needs.plan.outputs.help == 'true'
         run: python -m unittest -v -k help test_cli
+
+  retrieval:
+    name: Lens retrieval
+    needs: [plan, suites, modules, examples]
+    # Run even when a job failed, was cancelled or was skipped, so that this check always reports a result.
+    # A pull request closed without merging runs no job.
+    if: always() && (github.event.action != 'closed' || github.event.pull_request.merged)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require every selected retrieval job to succeed
+        env:
+          PLAN_RESULT: ${{ needs.plan.result }}
+          SUITES: ${{ needs.plan.outputs.suites }}
+          TESTED_RUN: ${{ needs.plan.outputs.tested_run }}
+          SUITES_RESULT: ${{ needs.suites.result }}
+          MODULES: ${{ needs.plan.outputs.modules }}
+          MODULES_RESULT: ${{ needs.modules.result }}
+          EXAMPLES: ${{ needs.plan.outputs.examples }}
+          HELP: ${{ needs.plan.outputs.help }}
+          EXAMPLES_RESULT: ${{ needs.examples.result }}
+        run: |
+          # A job the plan selected must succeed and any other must be skipped; a missing plan fails.
+          expect() { if [[ "$1" == true ]]; then echo success; else echo skipped; fi; }
+          [[ "$SUITES" == true && -z "$TESTED_RUN" ]] && suites=true || suites=false
+          [[ -n "$MODULES" ]] && modules=true || modules=false
+          [[ -n "$EXAMPLES" || "$HELP" == true ]] && examples=true || examples=false
+          status=0
+          for job in suites modules examples; do
+            result_name="${job^^}_RESULT"
+            expected=$(expect "${!job}")
+            echo "$job: selected ${!job}, $expected expected, ${!result_name} found"
+            [[ "${!result_name}" == "$expected" ]] || status=1
+          done
+          echo "plan: ${PLAN_RESULT}"
+          [[ "$PLAN_RESULT" == success ]] || status=1
+          [[ -z "$TESTED_RUN" ]] || echo "Retrieval suites passed on this tree before the merge, in run $TESTED_RUN."
+          exit "$status"

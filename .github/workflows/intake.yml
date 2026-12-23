@@ -9,6 +9,11 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  # A new commit cancels the run of the pull request's previous one. A merge run is never cancelled.
+  group: ${{ github.workflow }}-${{ github.event.action == 'closed' && github.run_id || github.event.pull_request.number }}
+  cancel-in-progress: ${{ github.event.action != 'closed' }}
+
 env:
   # The commit to check: the pull request's test merge, or the commit the merge put on main.
   COMMIT: ${{ github.event.pull_request.merged && github.event.pull_request.merge_commit_sha || github.sha }}
@@ -64,15 +69,15 @@ jobs:
         id: plan
         env:
           GH_TOKEN: ${{ github.token }}
-          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PR_MERGED: ${{ github.event.pull_request.merged }}
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           ENGINE_COMMIT: ${{ steps.engine.outputs.commit }}
         run: |
-          if [[ "$PR_MERGED" != true ]]; then
-            base=$PR_BASE_SHA
-          elif [[ -n "$PR_HEAD_SHA" && "$(git rev-parse -q --verify 'HEAD^2' || true)" == "$PR_HEAD_SHA" ]]; then
-            base=$(git rev-parse 'HEAD^1')  # GitHub's merge commit: its first parent is main before the merge
+          if [[ -n "$PR_HEAD_SHA" && "$(git rev-parse -q --verify 'HEAD^2' || true)" == "$PR_HEAD_SHA" ]]; then
+            base=$(git rev-parse 'HEAD^1')  # GitHub's test merge or merge commit: its first parent is main before it
+          elif [[ "$PR_MERGED" != true ]]; then
+            base=
+            echo "::notice::The checked-out commit is not a merge of the pull request head: checking everything."
           else
             # A squash or rebase merge puts new commits on main. GitHub's activity record of that landing (pr_merge
             # or merge_queue_merge, after = the landed commit) names main before it as `before`. Without such a

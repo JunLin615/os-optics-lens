@@ -1,4 +1,4 @@
-"""The regression modules a record change selects (scripts/select_record_tests.py)."""
+"""The regression modules a record or test-module change selects (scripts/select_record_tests.py)."""
 
 import json
 import re
@@ -110,6 +110,20 @@ class Selection(unittest.TestCase):
     def test_changes_without_a_record_select_nothing(self):
         self.assertEqual(self.modules("README.md", "maintenance/manifests/intake-0004.json", "tests/helper.py"), [])
 
+    def test_a_changed_or_deleted_test_module_selects_its_importers(self):
+        importer = "from corpus_samples import samples\n\ndef load():\n    import test_shared\n"
+        (self.root / "tests" / "test_importer.py").write_text(importer)
+        (self.root / "tests" / "test_near_name.py").write_text("from test_shared_more import x\n")
+        self.assertEqual(select.importing_modules(["tests/test_shared.py", "README.md"], self.root), ["test_importer"])
+        self.assertEqual(select.importing_modules(["tests/helper.py", "docs/test_shared.py"], self.root), [])
+
+    def test_all_prints_every_module_no_other_job_runs(self):
+        result = subprocess.run([sys.executable, str(ROOT / "scripts" / "select_record_tests.py"), "--all"],
+                                stdin=subprocess.DEVNULL, capture_output=True, text=True, check=True)
+        present = {path.stem for path in (ROOT / "tests").glob("test_*.py")}
+        self.assertEqual(set(result.stdout.split()) | select.RUN_ELSEWHERE, present)
+        self.assertFalse(set(result.stdout.split()) & select.RUN_ELSEWHERE)
+
     def test_command_reads_paths_from_standard_input(self):
         result = subprocess.run([sys.executable, str(ROOT / "scripts" / "select_record_tests.py")],
                                 input="\nREADME.md\n", capture_output=True, text=True, check=True)
@@ -117,11 +131,9 @@ class Selection(unittest.TestCase):
 
     def test_modules_run_elsewhere_are_the_jobs_that_run_for_every_record_change(self):
         workflow = (ROOT / ".github" / "workflows" / "retrieval.yml").read_text(encoding="utf-8")
-        suites = set()
-        for job in ("core", "mirrorless"):
-            body = re.search(rf"^  {job}:\n(.*?)(?=^  \w+:\n|\Z)", workflow, re.M | re.S).group(1)
-            suites |= set(re.findall(r"\btest_[a-z0-9_]+\b", body.split("run:", 1)[1]))
-        self.assertEqual(select.RUN_ELSEWHERE, suites | {"test_docs_examples", "test_contribution_check"})
+        body = re.search(r"^  suites:\n(.*?)(?=^  \w+:\n|\Z)", workflow, re.M | re.S).group(1)
+        suites = set(re.findall(r"\btest_[a-z0-9_]+\b", body.split("run: >-", 1)[1]))
+        self.assertEqual(select.RUN_ELSEWHERE, suites | {"test_contribution_check"})
 
 
 if __name__ == "__main__":

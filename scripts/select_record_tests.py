@@ -1,12 +1,15 @@
-"""Select the regression modules that a record change needs.
+"""Select the regression modules that a record or test-helper change needs.
 
 Read changed repository paths, one per line, on standard input and print the test modules to run, one per line.
+With `--all`, print every module that no other job runs instead, for the full regression suite.
 A changed record is one whose directory under `records/` or whose original-source entry under
 `maintenance/provenance/` changed. For each changed record this selects:
 
 - the modules that read the record's collection: an intake manifest `maintenance/manifests/intake-NNNN.json`
   that accepts the record, read through `corpus_samples` as `samples(N)` or `sample_ids(N)`;
 - the modules that name the record ID.
+
+For a changed or deleted test module it selects the modules that import it.
 
 The intake check owns `test_contribution_check`, and the retrieval suites run their own modules and the documented
 examples for every record change, so those modules are never printed (`RUN_ELSEWHERE`). A module whose collection
@@ -29,13 +32,12 @@ READERS = frozenset({"samples", "sample_ids"})
 RUN_ELSEWHERE = frozenset({
     "test_contribution_check",  # Lens intake
     "test_query_unit", "test_evaluate_unit", "test_build_foundation", "test_build", "test_cli",
-    "test_sampled_grid_ranking",  # Retrieval, index and CLI
-    "test_retrieval_mirrorless",  # Mirrorless retrieval acceptance
-    "test_docs_examples",  # Documented examples
+    "test_sampled_grid_ranking", "test_retrieval_mirrorless", "test_docs_examples",  # Retrieval suites
 })
 """Modules that another job runs for every record change."""
 RECORD_PATH = re.compile(r"^(?:records/[0-9a-f]{2}/(lens-[0-9a-f]{12})(?:/|$)"
                          r"|maintenance/provenance/[0-9a-f]{2}/(lens-[0-9a-f]{12})\.json$)")
+TEST_MODULE = re.compile(r"^tests/(test_\w+)\.py$")
 MANIFEST = re.compile(r"^intake-(\d{4})\.json$")
 EVERY_RECORD = None
 """The collections of a module whose collection numbers could not be read: it reads every record."""
@@ -160,20 +162,34 @@ def record_test_modules(paths: list[str], root: Path = ROOT) -> list[str]:
     collections = collections_of(records, root)
     names = re.compile(r"(?<![0-9a-z-])(?:" + "|".join(sorted(records)) + r")(?![0-9a-z])")
     selected = []
-    for path in sorted((root / "tests").glob("test_*.py")):
-        module = path.stem
-        if module in RUN_ELSEWHERE:
-            continue
+    for path in _modules(root):
         source = path.read_text(encoding="utf-8")
         read = read_collections(source)
         if read is EVERY_RECORD or read & collections or names.search(source):
-            selected.append(module)
+            selected.append(path.stem)
     return selected
 
 
+def _modules(root: Path) -> list[Path]:
+    return [path for path in sorted((root / "tests").glob("test_*.py")) if path.stem not in RUN_ELSEWHERE]
+
+
+def importing_modules(paths: list[str], root: Path = ROOT) -> list[str]:
+    """The test modules, by name, that import a changed or deleted test module of `paths`."""
+    changed = sorted(match.group(1) for match in map(TEST_MODULE.match, paths) if match)
+    if not changed:
+        return []
+    imports = re.compile(r"^\s*(?:from|import)\s+(?:" + "|".join(changed) + r")\b", re.M)
+    return [path.stem for path in _modules(root) if imports.search(path.read_text(encoding="utf-8"))]
+
+
 def main() -> int:
-    paths = [line.strip() for line in sys.stdin if line.strip()]
-    for module in record_test_modules(paths):
+    if sys.argv[1:] == ["--all"]:
+        selected = {path.stem for path in _modules(ROOT)}
+    else:
+        paths = [line.strip() for line in sys.stdin if line.strip()]
+        selected = {*record_test_modules(paths), *importing_modules(paths)}
+    for module in sorted(selected):
         print(module)
     return 0
 
