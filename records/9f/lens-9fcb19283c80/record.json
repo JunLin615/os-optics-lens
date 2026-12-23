@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-9fcb19283c80",
- "record_revision": 2,
+ "record_revision": 3,
  "title": "5-element f/2.30 ultrawide lens, 62.0° half field",
  "design": {
   "lens_type": "camera_lens",
@@ -37,8 +37,8 @@
  },
  "native_project": {
   "path": "records/9f/lens-9fcb19283c80/project.json",
-  "sha256": "79d0f6b3a8fc04010b196b73f3ea8da1acb8081529983320610d0a2747214cc2",
-  "engine_version": "0.14.0",
+  "sha256": "f3f7b232a59eb8de668cb4a8868bf0b5b17b77f60a77250db0ebb1ca4e296516",
+  "engine_version": "0.17.0",
   "catalog_version": null,
   "instance_id": "LENS",
   "model_id": "LENS",
@@ -297,7 +297,7 @@
   },
   {
    "code": "CLEAR_APERTURES_DERIVED",
-   "description": "the prescription states no clear apertures. Each semi-diameter is derived from the traced beam envelope at 0, 0.5 and 0.7 of the stated half-field with a 7 % mechanical allowance, and is capped where the aspheric polynomial stops being physically usable."
+   "description": "the prescription states no clear apertures. Each semi-diameter is derived from the traced imaging-beam envelope over 0 to 1.0 of the stated half-field with a 2 % mechanical allowance and is capped where the aspheric polynomial stops being physically usable (slope beyond 72°). The envelope holds the chief ray through the stop centre and the meridional rays through the stop rim and half rim that stay within 0.05 mm, plus 5 % of the chief height, of the chief ray at the last surface, and no semi-diameter is smaller than in the previous revision. A surface whose profile reaches 72° inside its element's outline is held flat beyond that radius. The stop keeps its solved opening and limits the axial cone, and its plate reaches L1's outline. With os-optics 0.18.0 the chief ray through the stop centre reaches the image through every surface in order at 21 fields from 0 to 1.0 of the stated half-field; at 1.0 the outer pupil is vignetted by L1-S2 and L2-S1."
   }
  ],
  "unsupported_constructs": [],
@@ -306,32 +306,11 @@
   "optical_solids": "VALID",
   "paraxial": "MATCHED",
   "paraxial_scope": "effective focal length only; the prescription prints no back focal length",
-  "engine_version": "0.14.0",
-  "solids_findings": [
-   {
-    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
-    "severity": "WARNING",
-    "message": "element LENS member L1: the M-1.5350-55.80 between S1 and S2 is 4.2054 mm thick at its edge, 279% of its clear diameter 1.5062 mm (more than 150%); a surface edged smaller than the outline states its own edge_radius_mm"
-   },
-   {
-    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
-    "severity": "INFO",
-    "message": "element LENS member L2: the M-1.5440-56.00 between S1 and S2 is 0.4185 mm thick at its edge, 44% of its clear diameter 0.9526 mm, above the review ratio 35%"
-   },
-   {
-    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
-    "severity": "INFO",
-    "message": "element LENS member L4: the M-1.5350-55.80 between S1 and S2 is 0.5648 mm thick at its edge, 36% of its clear diameter 1.5556 mm, above the review ratio 35%"
-   },
-   {
-    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
-    "severity": "INFO",
-    "message": "element LENS member L5: the M-1.6600-20.40 between S1 and S2 is 0.6921 mm thick at its edge, 42% of its clear diameter 1.6452 mm, above the review ratio 35%"
-   }
-  ],
+  "engine_version": "0.17.0",
+  "solids_findings": [],
   "evidence_notes": []
  },
- "record_hash": "bf33def006eddebae0b494440387ecf9f0d93a726a2eed076ece4ecef52242c2",
+ "record_hash": "1c20935c9c55a9bba2325071ed1676fab0eb9267e73f344b58fdf8aa5447aea7",
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline.",
  "evidence_extract": {
   "path": "records/9f/lens-9fcb19283c80/evidence.json",
