@@ -41,6 +41,7 @@ the conditions for a comparable camera result.
 | `record_hash` | SHA-256 over the parsed record with `record_hash` and `record_hash_method` removed. Serialize with `json.dumps(body, sort_keys=True, ensure_ascii=False)` as UTF-8 with no trailing newline. |
 | `record_hash_method` | The serialization above in prose. |
 | `native_project.sha256` | SHA-256 of the committed native Project bytes. Normalize checkout line endings to the repository's LF form when recomputing from a Windows worktree. |
+| `native_project.engine_version` | The `os-optics` release that checked this Project revision. `validation.engine_version` and `first_order.engine_check.engine_version` name the release that produced those results. A revision that recomputes them names the release it used; evidence kept from an earlier revision names its own release in its conditions. |
 
 `design.design_family_id` associates variants with one neutral `fam-<12 lowercase hexadecimal digits>` ID.
 Family membership follows a documented design relationship. Optical classification is independent of
@@ -163,6 +164,31 @@ image-space quantities distinct.
 
 A missing field leaves the requested field constraint unconfirmed.
 
+### Chief-ray field check
+
+`field.verification` records a chief-ray check of the declared fields on the current revision. A
+stop-centred check traces, for each declared field and sampling wavelength, the chief ray that
+crosses the aperture-stop plane at the stop centre:
+
+- `state` is `MATCHED` when every such ray passes every surface of the Project in order and reaches
+  the image plane, and `CLIPPED` when one does not. A ray that bypasses a finite surface or is
+  clipped cannot establish transmission through the prescription.
+- `verified_half_field_deg`, with `CLIPPED`, is the largest declared field up to which every chief
+  ray is transmitted.
+- `fields[]` gives each field's `paraxial_image_height_mm` and its `chief_rays[]`, one per
+  wavelength in `wavelength_nm` order: `outcome` `TRANSMITTED` with `image_height_mm`, or
+  `BYPASSES_SURFACE` (the ray passes outside that surface's element) or `CLIPPED` (it meets an
+  opaque rim or wall) with the `surface_id` where it left the sequence. `stop_centred: false` marks
+  a ray stopped before the stop plane, which is then the field source's own beam axis.
+- `wavelength_nm`, `wavelength_medium`, `project_revision` and `traced_by` state the conditions.
+  `traced_by` names the `os-optics` release and how the ray was aimed.
+
+A value taken from that trace, such as a distortion sample, carries `trace_conditions` with
+`method_basis: TRACED`, the current `project_revision`, the `wavelength_nm` and
+`wavelength_medium` of the ray it uses, any reference quantity such as
+`paraxial_reference_efl_mm`, and the same `traced_by`. A field whose ray at that wavelength is not
+transmitted has no such value.
+
 ### Evidence carried over from an earlier revision
 
 A revision that changes a Project's wavelengths or geometry may keep evidence it did not recompute.
@@ -173,14 +199,14 @@ check of the current revision:
   the state is `NOT_CHECKED`. The earlier result goes under `field.verification.historical`, with
   its own `state`, `wavelength_nm`, `wavelength_medium`, `project_revision` and `project_sha256`.
 - A value kept from an earlier trace carries `trace_conditions` on the value itself:
-  - `provenance: HISTORICAL`;
+  - `method_basis: HISTORICAL`;
   - `project_revision` and `project_sha256` of the Project that was traced;
   - `wavelength_nm` and `wavelength_medium`;
   - any reference quantity it used, such as `paraxial_reference_efl_mm`;
   - `traced_by`;
   - `retraced_at_project_wavelengths: false`.
 - A value calculated from the current revision without a ray trace carries `calculation_conditions`
-  with `provenance: PARAXIAL`, the wavelength and the formula.
+  with `method_basis: PARAXIAL`, the wavelength and the formula.
 
 These members are review evidence. They sit inside `verification`, which is a check member, or on
 `DERIVED` values that the retrieval projection does not admit, so they add no search facts.

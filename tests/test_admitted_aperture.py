@@ -105,11 +105,16 @@ class AdmittedAperture(unittest.TestCase):
 
     @staticmethod
     def _image_circle(body):
-        """Twice the traced image height at the outer field, from the recorded distortion there."""
+        """Twice the image height at the outer field: the paraxial height, scaled by the recorded
+        distortion there when the estimate is traced."""
         efl = abs(body["first_order"]["effective_focal_length_mm"]["value"])
-        last = body["performance"][-1]
-        paraxial = efl * math.tan(math.radians(last["field_deg"]))
-        return 2.0 * paraxial * (1.0 + last["value_percent"] / 100.0)
+        half = body["field"]["half_field_deg"]
+        paraxial = efl * math.tan(math.radians(half))
+        if body["image_format"]["image_circle_diameter_mm"]["definition"].startswith("Twice the paraxial"):
+            return 2.0 * paraxial
+        outer = next(item for item in body["performance"]
+                     if item["metric"] == "distortion" and item["field_deg"] == half)
+        return 2.0 * paraxial * (1.0 + outer["value_percent"] / 100.0)
 
     def test_every_basis_is_in_the_vocabulary(self):
         vocabulary = {"SOURCE_STATED", "DERIVED", "ENGINE_COMPUTED", "PROJECT_DERIVED"}
