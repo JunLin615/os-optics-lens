@@ -361,3 +361,19 @@ Build-level errors that are not findings: `INVALID_REQUEST` (exit code 2) when `
 Run `os-optics-lens index validate --corpus .` for strict corpus and reference validation.
 Run `python scripts/check_intake.py` to open all native Projects and check their optical values.
 For reproducible build and installed-wheel checks, follow [the contribution guide](../CONTRIBUTING.md#check-retrieval-and-packaging).
+
+## Test against an engine source
+
+Some tests open Projects with `os-optics` and are skipped when it is not installed. Create one environment with the
+engine source you want and run every module and intake shard of the run with its Python, so that they all use the same
+commit:
+
+```bash
+python scripts/engine_env.py ../engine-env            # current main; or --engine COMMIT | --engine CHECKOUT
+PYTHONPATH=src:tests ../engine-env/bin/python scripts/run_test_modules.py test_engine_handoff
+```
+
+`../engine-env/engine.json` records the source. `--sources FILE` takes that file, or another selection that names an
+`os-optics` commit, checkout or wheel. `test_engine_handoff` indexes two records, answers a query and opens the
+exported Project with the engine. The intake check accepts only a commit installed from the engine repository, so give
+it the default environment or `--engine COMMIT`.
