@@ -344,6 +344,8 @@ class ParaxialApertureCheck(unittest.TestCase):
 
 CHECK_SCRIPT = Path(check_intake.__file__).resolve()
 REPOSITORY = CHECK_SCRIPT.parents[1]
+COMMAND_ENGINE = check_intake.engine_problem(check_intake.installed_engine())
+"""Why the intake command would refuse the installed os-optics, or None: its tests need a Git build of the engine."""
 
 PYPROJECT = textwrap.dedent("""\
     [build-system]
@@ -475,6 +477,54 @@ class ImportClosure(unittest.TestCase):
         self.assertFalse({"src/os_optics_lens/query.py", "src/os_optics_lens/cli.py"} & check_intake.intake_closure())
 
 
+class EngineBuild(unittest.TestCase):
+    COMMIT = "0123456789abcdef0123456789abcdef01234567"
+
+    def installed(self, direct_url):
+        dist = mock.Mock(version="0.18.0")
+        dist.read_text.return_value = None if direct_url is None else json.dumps(direct_url)
+        with mock.patch.object(check_intake, "distribution", return_value=dist):
+            return check_intake.installed_engine()
+
+    def test_a_git_build_of_the_engine_repository_names_its_commit(self):
+        for url in ("https://github.com/JunLin615/os-optics", "https://github.com/JunLin615/os-optics.git"):
+            engine = self.installed({"url": url, "vcs_info": {"vcs": "git", "commit_id": self.COMMIT,
+                                                              "requested_revision": "main"}})
+            self.assertEqual(engine, {"version": "0.18.0", "commit": self.COMMIT, "source": url})
+            self.assertIsNone(check_intake.engine_problem(engine), url)
+
+    def test_other_installs_are_refused_with_the_install_command(self):
+        cases = {
+            "package index": None,
+            "local directory": {"url": "file:///src/os-optics", "dir_info": {}},
+            "other repository": {"url": "https://github.com/someone/os-optics",
+                                 "vcs_info": {"vcs": "git", "commit_id": self.COMMIT}},
+            "no commit": {"url": check_intake.ENGINE_REPOSITORY, "vcs_info": {"vcs": "git", "commit_id": "main"}},
+        }
+        for label, direct_url in cases.items():
+            engine = self.installed(direct_url)
+            self.assertEqual(engine["version"], "0.18.0", label)
+            problem = check_intake.engine_problem(engine)
+            self.assertIn(f'pip install "os-optics @ git+{check_intake.ENGINE_REPOSITORY}@{check_intake.ENGINE_REF}"',
+                          problem, label)
+        with mock.patch.object(check_intake, "distribution", side_effect=check_intake.PackageNotFoundError):
+            self.assertIsNone(check_intake.installed_engine())
+        self.assertIn("Install os-optics", check_intake.engine_problem(None))
+
+    def test_the_report_names_the_engine_build(self):
+        engine = {"version": "0.18.0", "commit": self.COMMIT, "source": check_intake.ENGINE_REPOSITORY}
+        with tempfile.TemporaryDirectory() as scratch, \
+                mock.patch.object(check_intake, "installed_engine", return_value=engine):
+            SynthCorpus(Path(scratch))
+            report = check_intake.run(Path(scratch), {"CONTRIBUTING.md"})
+        self.assertEqual((report["engine_version"], report["engine_commit"]), ("0.18.0", self.COMMIT))
+
+    def test_requirement_installs_a_branch_or_commit_from_git(self):
+        self.assertEqual(check_intake.engine_requirement(),
+                         f"os-optics @ git+{check_intake.ENGINE_REPOSITORY}@{check_intake.ENGINE_REF}")
+        self.assertTrue(check_intake.engine_requirement(self.COMMIT).endswith("@" + self.COMMIT))
+
+
 class Sharding(unittest.TestCase):
     def test_shards_are_disjoint_complete_balanced_and_stable(self):
         rng = random.Random(151)
@@ -503,19 +553,22 @@ class Sharding(unittest.TestCase):
     def test_merge_refuses_incomplete_or_inconsistent_shards(self):
         def shard(index, count=2, records=("a",), selection=None, **extra):
             projects = [{"record_id": record_id} for record_id in records]
-            return {"engine_version": check_intake.ENGINE_VERSION, "corpus_records": 2,
+            return {"engine_version": "0.18.0", "engine_commit": "a" * 40, "corpus_records": 2,
                     "selection": selection or {"full_sweep": None, "records": 2},
                     "shard": {"index": index, "count": count, "records": list(records)},
                     "findings": [], "projects": projects, **extra}
 
         merged = check_intake.merge_reports([shard(2, records=("b",)), shard(1)])
         self.assertEqual([p["record_id"] for p in merged["projects"]], ["a", "b"])
+        self.assertEqual((merged["engine_version"], merged["engine_commit"]), ("0.18.0", "a" * 40))
         self.assertNotIn("shard", merged)
         bad = {
             "missing shard": [shard(1)],
             "repeated shard": [shard(1), shard(1, records=("b",))],
             "count disagreement": [shard(1), shard(2, count=3, records=("b",))],
             "selection disagreement": [shard(1), shard(2, records=("b",), selection={"full_sweep": "x", "records": 2})],
+            "engine version disagreement": [shard(1), shard(2, records=("b",), engine_version="0.19.0")],
+            "engine commit disagreement": [shard(1), shard(2, records=("b",), engine_commit="b" * 40)],
             "record in two shards": [shard(1), shard(2)],
             "record not reported": [shard(1), shard(2, records=())],
             "unsharded report": [{**shard(1), "shard": None}],
@@ -666,6 +719,7 @@ class ShardedRun(unittest.TestCase):
                          [True, False])
         self.assertEqual(check_intake.merge_reports(reports), check_intake.run(self.root, {"CONTRIBUTING.md"}))
 
+    @unittest.skipIf(COMMAND_ENGINE, COMMAND_ENGINE)
     def test_command_line_shards_merge_to_the_serial_report_bytes(self):
         with tempfile.TemporaryDirectory() as scratch:
             out = Path(scratch)
@@ -820,7 +874,7 @@ class IntakePlan(unittest.TestCase):
         self.assertFalse(same(INIT_TEXT, INIT_TEXT + "(\n"))
         self.assertFalse(same(None, INIT_TEXT))
 
-    @unittest.skipUnless(importlib.util.find_spec("os_optics"), "the intake command requires os-optics")
+    @unittest.skipIf(COMMAND_ENGINE, COMMAND_ENGINE)
     def test_command_line_plan(self):
         self.append("records/ab/lens-ab0000000009/record.json", "\n")
         output = self.root.parent / f"{self.root.name}-plan.json"

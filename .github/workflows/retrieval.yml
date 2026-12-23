@@ -42,8 +42,8 @@ env:
 #   against an index built from the checkout, the fact keys they name and the README links (test_docs_examples).
 #   When the suites do not run, it also runs the tests that read a changed RETRIEVAL.md request, help page or
 #   documented band term.
-# - A change to ENGINE_VERSION in scripts/check_intake.py runs the regression modules that use the engine, on the new
-#   release. Lens intake re-checks every record on it.
+# - A change to ENGINE_REPOSITORY or ENGINE_REF in scripts/check_intake.py runs the regression modules that use the
+#   engine, on the new engine source. Lens intake re-checks every record on it.
 # The plan job maps each changed path to these jobs with the table below. A help page, which the CLI prints,
 # always runs the help-page tests. Other Markdown selects a job only when its fenced blocks (commands, requests),
 # README links or backticked terms changed, or when a file README.md links to was deleted; other prose selects nothing.
@@ -106,7 +106,7 @@ jobs:
           blocks() { git show "$1:$2" 2>/dev/null | awk '/^```/ { inside = !inside; print; next } inside' || true; }
           links() { git show "$1:$2" 2>/dev/null | grep -o '\]([^)[:space:]]*)' || true; }
           terms() { git show "$1:$2" 2>/dev/null | grep -o '`[^`]*`' | sort -u || true; }
-          pin() { git show "$1:$2" 2>/dev/null | grep -E '^ENGINE_VERSION[[:space:]]*=' || true; }
+          pin() { git show "$1:$2" 2>/dev/null | grep -E '^ENGINE_(REPOSITORY|REF)[[:space:]]*=' || true; }
           changed() { [[ "$("$1" "$base" "$2")" != "$("$1" HEAD "$2")" ]]; }
 
           if [[ -z "$base" ]]; then
@@ -185,7 +185,7 @@ jobs:
 
           if [[ "$engine" == true && "$full_suite" == false ]]; then
             # The modules that use os-optics, by import or through its command (OS_OPTICS_BIN). They skip without it,
-            # so only a run on the new pin tests them.
+            # so only a run on the new engine source tests them.
             while IFS= read -r path; do
               module=${path##*/}
               modules+=("${module%.py}")
@@ -238,9 +238,8 @@ jobs:
         with:
           python-version: '3.13'
       - name: Install the engine used for intake
-        run: |
-          version=$(python -c 'from scripts.check_intake import ENGINE_VERSION; print(ENGINE_VERSION)')
-          python -m pip install "os-optics==$version"
+        # The current commit of branch ENGINE_REF of ENGINE_REPOSITORY in scripts/check_intake.py.
+        run: python -m pip install "$(python -c 'from scripts.check_intake import engine_requirement; print(engine_requirement())')"
       - name: Run regression modules
         env:
           PYTHONPATH: src:tests
@@ -275,8 +274,7 @@ jobs:
           MODULES: ${{ needs.plan.outputs.modules }}
           PYTHONPATH: src:tests
         run: |
-          version=$(python -c 'from scripts.check_intake import ENGINE_VERSION; print(ENGINE_VERSION)')
-          python -m pip install "os-optics==$version"
+          python -m pip install "$(python -c 'from scripts.check_intake import engine_requirement; print(engine_requirement())')"
           read -r -a modules <<< "$MODULES"
           python -m unittest -v "${modules[@]}"
 
