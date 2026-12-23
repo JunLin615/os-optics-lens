@@ -183,12 +183,15 @@ class PackageDescriptionLinks(unittest.TestCase):
         self.assertTrue(patterns)
 
         def covered(path: str) -> bool:
+            # GitHub's filter: the last pattern that matches decides, and a leading ! excludes.
+            included = False
             for pattern in patterns:
+                negated = pattern.startswith("!")
                 expression = "".join(".*" if part == "**" else "[^/]*" if part == "*" else re.escape(part)
-                                     for part in re.split(r"(\*\*|\*)", pattern))
+                                     for part in re.split(r"(\*\*|\*)", pattern.removeprefix("!")))
                 if re.fullmatch(expression, path):
-                    return True
-            return False
+                    included = not negated
+            return included
 
         targets = sorted({target[len(REPOSITORY_BLOB):].split("#", 1)[0]
                           for target in MARKDOWN_LINK.findall((ROOT / "README.md").read_text(encoding="utf-8"))

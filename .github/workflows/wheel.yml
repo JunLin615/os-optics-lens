@@ -10,6 +10,7 @@ on:
       - 'pyproject.toml'
       - 'hatch_build.py'
       - '.gitignore'
+      - '.gitattributes'  # can change the bytes of the checked-out corpus
       - 'src/os_optics_lens/**'
       - 'records/**'
       - 'maintenance/**'
@@ -31,40 +32,11 @@ env:
   COMMIT: ${{ github.event.pull_request.merged && github.event.pull_request.merge_commit_sha || github.sha }}
 
 jobs:
-  landing:
-    # After a merge, look for a run of the pull request that already verified the wheel on the same tree.
-    name: Lens wheel landing
-    if: github.event.pull_request.merged
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    permissions:
-      contents: read
-      actions: read  # scripts/landing_proof.py looks up that run
-    outputs:
-      tested_run: ${{ steps.landing.outputs.tested_run }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ env.COMMIT }}
-          fetch-depth: 0
-          persist-credentials: false
-      - name: Look for the same check on the same tree
-        id: landing
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          run=$(python3 scripts/landing_proof.py wheel.yml 'Installed wheel retrieval') || run=
-          echo "tested_run=$run" >> "$GITHUB_OUTPUT"
-          echo "Verified on this tree in run: ${run:-none, verifying again}" >> "$GITHUB_STEP_SUMMARY"
-
   wheel:
     name: Installed wheel retrieval
-    needs: landing
-    # A pull request run skips the landing job. After a merge this runs unless the landing job found that run.
-    if: >-
-      !cancelled() && (github.event.action != 'closed'
-      || (github.event.pull_request.merged && needs.landing.outputs.tested_run == ''))
+    # After a merge this always runs again: the build backend comes from the package index, so an earlier pass on
+    # the same tree does not prove the landed wheel, and it re-checks that the bundled index matches the corpus.
+    if: github.event.action != 'closed' || github.event.pull_request.merged
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
