@@ -107,6 +107,22 @@ The initial calculation covers forward, coaxial sequential imaging with centered
 
 `os-optics` launches pupil rays on rings out to about 1.18 times the Gaussian beam radius at the source plane (the waist radius when the waist is at the source). It launches none from a Gaussian whose far-field half angle exceeds 0.3 rad (`GAUSSIAN_HIGH_NA`). For an infinite object, give the collimated source a waist radius below the admitted entrance-pupil radius at its wavelength; 0.8 times that radius keeps every ring inside the pupil. Count a stop plate whose outline ends at its opening: the intake check's admitted pupil leaves out such a plate, but the engine does not follow a pupil ray that passes outside it. For a finite object, keep the waist at the object plane, size it so its far-field half angle is 0.8 times the admitted object-side cone, and start the source a short distance downstream of the waist. If that angle would exceed 0.3 rad, the Gaussian source cannot represent the object cone; say so in the PR. Check that `os-optics results rays <run> --monitor image_plane` reports arriving pupil rays.
 
+### Compare with source values
+
+Comparing Project values with the numbers a source prints is optional transcription evidence for the pull request. It does not gate intake. A record whose Project values differ from the printed ones is still submittable. The intake check accepts any string or `null` for `validation.paraxial` and lists `nominal_comparisons` in its report without a finding. The index and retrieval omit both.
+
+When you compare first-order lengths, use this rule unless the pull request states another one:
+
+```text
+|Project value - source value| <= max(1e-5 mm + 1e-4 * scale, half a unit in the last digit the source printed)
+scale = |EFL|               for the effective focal length
+scale = max(|BFL|, |EFL|)   for the back focal length
+```
+
+For a dimensionless value such as an f-number, use the source value's magnitude as the scale and drop the 1e-5 mm term. A batch may use a wider rule when a known cause moves the values, such as catalog-glass substitution or a different wavelength or medium convention. State that rule and its cause in the pull request and apply it to the whole batch.
+
+For each compared quantity, report the printed source value, the Project value, the absolute difference, the tolerance and which term set it. When the difference exceeds the tolerance, give its cause when known. Correct a transcription error that the comparison reveals. Do not widen the tolerance or adjust the Project to make a comparison pass. A difference beyond the tolerance is a finding for review, not a failure.
+
 ## Open a pull request
 
 A single record or correction can come directly in a focused pull request. Describe the intended change. For a bulk addition or a change to the record format or retrieval interface, first check the issue tracker and use the relevant issue to coordinate the scope.
