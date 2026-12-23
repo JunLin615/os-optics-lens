@@ -13,7 +13,7 @@ from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from decimal import Decimal
 from functools import lru_cache
-from importlib.metadata import PackageNotFoundError, version
+from importlib.metadata import PackageNotFoundError, distribution
 from pathlib import Path, PurePosixPath
 from typing import Any
 
@@ -29,7 +29,14 @@ from os_optics_lens.project_facts import (  # noqa: E402
     PARAXIAL_F_NUMBER_CONVENTIONS, PROJECT_BASES, _basis, _native_spectrum, is_checked_paraxial_fact,
 )
 
-ENGINE_VERSION = "0.17.0"
+ENGINE_REPOSITORY = "https://github.com/JunLin615/os-optics"
+ENGINE_REF = "main"
+"""The engine the check runs on: a build of branch `ENGINE_REF` of `ENGINE_REPOSITORY`, installed from Git.
+
+The corpus follows the engine's latest `main`, not a package-index release; versions are locked against each
+other only at a joint release. The intake workflow resolves the branch to one commit for all of its jobs, and
+the report names the version and commit it checked with.
+"""
 FIRST_ORDER = {"effective_focal_length_mm": "efl_mm", "back_focal_length_mm": "bfl_mm"}
 WAVELENGTH_TOLERANCE_NM = 1e-6
 RELATIVE_TOLERANCE = 1e-6
@@ -708,6 +715,65 @@ def check_native(record: NormalizedRecord, require_aperture_fact: bool = False) 
     return report, problems
 
 
+def engine_requirement(revision: str = ENGINE_REF) -> str:
+    """The pip requirement that installs os-optics at `revision`, a branch or commit of `ENGINE_REPOSITORY`."""
+    return f"os-optics @ git+{ENGINE_REPOSITORY}@{revision}"
+
+
+def resolve_engine_commit(ref: str = ENGINE_REF) -> str:
+    """The commit that branch `ref` of `ENGINE_REPOSITORY` names now. Needs Git and network access."""
+    listed = subprocess.run(["git", "ls-remote", ENGINE_REPOSITORY, f"refs/heads/{ref}"], check=True,
+                            capture_output=True, text=True).stdout.split()
+    if len(listed) != 2 or not _is_commit(listed[0]):
+        raise RuntimeError(f"cannot resolve branch {ref!r} of {ENGINE_REPOSITORY}")
+    return listed[0]
+
+
+def _is_commit(text: Any) -> bool:
+    return isinstance(text, str) and len(text) == 40 and all(c in "0123456789abcdef" for c in text)
+
+
+def _repository_key(url: Any) -> str | None:
+    if not isinstance(url, str):
+        return None
+    url = url.removeprefix("git+").rstrip("/")
+    return url.removesuffix(".git").lower()
+
+
+def installed_engine() -> dict[str, Any] | None:
+    """The installed os-optics, or None: its `version` and the Git `commit` and `source` URL it was built from.
+
+    Both come from the install record pip writes (`direct_url.json`). `commit` is None for a package-index
+    release or a build from a local directory.
+    """
+    try:
+        dist = distribution("os-optics")
+    except PackageNotFoundError:
+        return None
+    try:
+        direct = json.loads(dist.read_text("direct_url.json") or "{}")
+    except ValueError:
+        direct = {}
+    direct = direct if isinstance(direct, dict) else {}
+    vcs = direct.get("vcs_info") if isinstance(direct.get("vcs_info"), dict) else {}
+    commit = vcs.get("commit_id") if vcs.get("vcs") == "git" else None
+    source = direct.get("url")
+    return {"version": dist.version, "commit": commit if _is_commit(commit) else None,
+            "source": source if isinstance(source, str) else None}
+
+
+def engine_problem(engine: dict[str, Any] | None) -> str | None:
+    """Why `engine` (see `installed_engine`) is not a build this check runs on, or None when it is one."""
+    install = f'python -m pip install "{engine_requirement()}"'
+    if engine is None:
+        return f"Install os-optics from the {ENGINE_REF} branch of {ENGINE_REPOSITORY} before running this check: {install}"
+    if engine["commit"] is None or _repository_key(engine["source"]) != _repository_key(ENGINE_REPOSITORY):
+        origin = engine["source"] or "a package index"
+        return (f"The check runs on a Git build of {ENGINE_REPOSITORY}, found os-optics {engine['version']} "
+                f"from {origin}. Install the {ENGINE_REF} branch: {install}")
+    return None
+
+
 def _limit_worker_threads() -> None:
     # Each worker process gets one core; keep numerical libraries from oversubscribing it.
     for name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
@@ -724,6 +790,7 @@ def run(root: Path, paths: set[str] | None, *, base: str | None = None, jobs: in
     shard, and `merge_reports` over all N shards reproduces the unsharded report. `jobs` checks records
     in that many processes without changing the report.
     """
+    engine = installed_engine()
     corpus = load_corpus(root)
     reason = full_sweep_reason(paths, root, base)
     selected = corpus.records if reason is not None else changed_records(corpus.records, paths)
@@ -743,7 +810,7 @@ def run(root: Path, paths: set[str] | None, *, base: str | None = None, jobs: in
         reports.append(report)
         findings.extend(problems)
     result = summarize(len(corpus.records), findings, reports,
-                       {"full_sweep": reason, "records": len(selected)})
+                       {"full_sweep": reason, "records": len(selected)}, engine)
     if shard is not None:
         result["shard"] = {"index": shard[0], "count": shard[1],
                            "records": [record.record_id for record in checked]}
@@ -757,16 +824,18 @@ def finding_order(item: dict[str, Any]) -> tuple[str, ...]:
 
 
 def summarize(corpus_records: int, findings: list[Finding], reports: list[dict[str, Any]],
-              selection: dict[str, Any]) -> dict[str, Any]:
+              selection: dict[str, Any], engine: dict[str, Any] | None) -> dict[str, Any]:
     items = sorted((f.to_dict() for f in findings), key=finding_order)
-    return report_dict(corpus_records, items, reports, selection)
+    return report_dict(corpus_records, items, reports, selection,
+                       {key: (engine or {}).get(key) for key in ("version", "commit")})
 
 
 def report_dict(corpus_records: int, findings: list[dict[str, Any]], reports: list[dict[str, Any]],
-                selection: dict[str, Any]) -> dict[str, Any]:
+                selection: dict[str, Any], engine: dict[str, Any]) -> dict[str, Any]:
+    """The report; `engine` gives the `version` and Git `commit` of the os-optics build that checked it."""
     errors = sum(item["severity"] == ERROR for item in findings)
     return {
-        "ok": errors == 0, "engine_version": ENGINE_VERSION,
+        "ok": errors == 0, "engine_version": engine["version"], "engine_commit": engine["commit"],
         "corpus_records": corpus_records, "selection": selection, "projects_checked": len(reports),
         "errors": errors, "warnings": len(findings) - errors,
         "findings": findings,
@@ -782,7 +851,7 @@ def merge_reports(shards: list[dict[str, Any]]) -> dict[str, Any]:
     """Combine the reports of shards 1..N of one run into the report of the unsharded run.
 
     Raises `MergeError` when a shard is missing or repeated, or when the shards disagree on the corpus,
-    the selection or the engine version.
+    the selection or the engine build.
     """
     if not shards:
         raise MergeError("no shard reports")
@@ -793,7 +862,7 @@ def merge_reports(shards: list[dict[str, Any]]) -> dict[str, Any]:
     indexes = sorted(item["shard"]["index"] for item in shards)
     if any(item["shard"]["count"] != count for item in shards) or indexes != list(range(1, count + 1)):
         raise MergeError(f"expected shards 1..{count} exactly once, got {indexes}")
-    for key in ("engine_version", "corpus_records", "selection"):
+    for key in ("engine_version", "engine_commit", "corpus_records", "selection"):
         if any(item.get(key) != shards[0].get(key) for item in shards):
             raise MergeError(f"shard reports disagree on {key}")
     owned = [record_id for item in shards for record_id in item["shard"]["records"]]
@@ -803,7 +872,8 @@ def merge_reports(shards: list[dict[str, Any]]) -> dict[str, Any]:
         raise MergeError("shard reports do not cover the selected records exactly once")
     findings = sorted((finding for item in shards for finding in item["findings"]), key=finding_order)
     projects.sort(key=lambda project: project["record_id"])  # the corpus order of an unsharded report
-    return report_dict(shards[0]["corpus_records"], findings, projects, shards[0]["selection"])
+    return report_dict(shards[0]["corpus_records"], findings, projects, shards[0]["selection"],
+                       {"version": shards[0].get("engine_version"), "commit": shards[0].get("engine_commit")})
 
 
 def print_summary(result: dict[str, Any]) -> None:
@@ -814,6 +884,7 @@ def print_summary(result: dict[str, Any]) -> None:
     scope = "" if result.get("shard") is None else f" in shard {result['shard']['index']}/{result['shard']['count']}"
     if selection.get("full_sweep"):
         print(f"Lens intake: checking every record ({selection['full_sweep']}).")
+    print(f"Lens intake: os-optics {result.get('engine_version') or 'none'}, commit {result.get('engine_commit') or 'unknown'}.")
     print(f"Lens intake: {result['projects_checked']} Projects checked{scope}, "
           f"{result['errors']} errors, {result['warnings']} warnings.")
 
@@ -852,12 +923,9 @@ def main() -> int:
     if args.jobs < 0:
         parser.error("--jobs must be 0 or more")
     jobs = args.jobs or getattr(os, "process_cpu_count", os.cpu_count)() or 1
-    try:
-        installed = version("os-optics")
-    except PackageNotFoundError:
-        installed = None
-    if installed != ENGINE_VERSION:
-        parser.error(f"Install os-optics=={ENGINE_VERSION} before running this check (found {installed or 'none'}).")
+    problem = engine_problem(installed_engine())
+    if problem:
+        parser.error(problem)
     if not (args.corpus / "records").is_dir():
         parser.error(f"no records/ directory in {args.corpus}")
     try:

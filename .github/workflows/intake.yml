@@ -12,6 +12,8 @@ permissions:
 env:
   # The commit to check: the pull request's test merge, or the commit the merge put on main.
   COMMIT: ${{ github.event.pull_request.merged && github.event.pull_request.merge_commit_sha || github.sha }}
+  # Prints the pip requirement for an os-optics commit (argument 1) of ENGINE_REPOSITORY in scripts/check_intake.py.
+  ENGINE_INSTALL: 'import sys; from scripts.check_intake import engine_requirement; print(engine_requirement(sys.argv[1]))'
 
 # The plan job runs `check_intake.py --plan` once to select the changed records. The shard count is
 # ceil(selected / RECORDS_PER_SHARD) from check_intake.py; a change the corpus loader reads (see corpus_check)
@@ -29,6 +31,7 @@ jobs:
       shards: ${{ steps.plan.outputs.shards }}
       matrix: ${{ steps.plan.outputs.matrix }}
       unit: ${{ steps.plan.outputs.unit }}
+      engine_commit: ${{ steps.engine.outputs.commit }}
     env:
       PYTHONPATH: src
     steps:
@@ -44,11 +47,18 @@ jobs:
         with:
           python-version: '3.13'
 
-      - name: Install os-optics
-        # The release that ENGINE_VERSION in scripts/check_intake.py pins, so that the check never stops on a mismatch.
+      - name: Resolve the engine commit
+        # The commit that branch ENGINE_REF of ENGINE_REPOSITORY (scripts/check_intake.py) names now. Every job of
+        # this run installs this one commit, so the shards check with the same build and their reports merge.
+        id: engine
         run: |
-          version=$(python -c 'from scripts.check_intake import ENGINE_VERSION; print(ENGINE_VERSION)')
-          python -m pip install "os-optics==$version"
+          commit=$(python -c 'from scripts.check_intake import resolve_engine_commit; print(resolve_engine_commit())')
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+
+      - name: Install os-optics
+        env:
+          ENGINE_COMMIT: ${{ steps.engine.outputs.commit }}
+        run: python -m pip install "$(python -c "$ENGINE_INSTALL" "$ENGINE_COMMIT")"
 
       - name: Plan intake jobs
         id: plan
@@ -57,6 +67,7 @@ jobs:
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PR_MERGED: ${{ github.event.pull_request.merged }}
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          ENGINE_COMMIT: ${{ steps.engine.outputs.commit }}
         run: |
           if [[ "$PR_MERGED" != true ]]; then
             base=$PR_BASE_SHA
@@ -100,6 +111,7 @@ jobs:
                    "- Records selected: \(.records) of \(.corpus_records)",
                    "- Shards: \(.shards)",
                    "- Unit tests: \(if .unit then "yes (\(.unit_reason))" else "no" end)"' "$plan"
+            echo "- Engine: os-optics $(python -c 'from importlib.metadata import version; print(version("os-optics"))'), commit $ENGINE_COMMIT"
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload plan
@@ -131,10 +143,10 @@ jobs:
           python-version: '3.13'
 
       - name: Install os-optics
-        # The release that ENGINE_VERSION in scripts/check_intake.py pins, so that the check never stops on a mismatch.
-        run: |
-          version=$(python -c 'from scripts.check_intake import ENGINE_VERSION; print(ENGINE_VERSION)')
-          python -m pip install "os-optics==$version"
+        # The commit the plan resolved from ENGINE_REF in scripts/check_intake.py.
+        env:
+          ENGINE_COMMIT: ${{ needs.plan.outputs.engine_commit }}
+        run: python -m pip install "$(python -c "$ENGINE_INSTALL" "$ENGINE_COMMIT")"
 
       - name: Run intake unit tests
         run: python -m unittest discover -s tests -p test_contribution_check.py -v
@@ -169,10 +181,10 @@ jobs:
           python-version: '3.13'
 
       - name: Install os-optics
-        # The release that ENGINE_VERSION in scripts/check_intake.py pins, so that the check never stops on a mismatch.
-        run: |
-          version=$(python -c 'from scripts.check_intake import ENGINE_VERSION; print(ENGINE_VERSION)')
-          python -m pip install "os-optics==$version"
+        # The commit the plan resolved from ENGINE_REF in scripts/check_intake.py.
+        env:
+          ENGINE_COMMIT: ${{ needs.plan.outputs.engine_commit }}
+        run: python -m pip install "$(python -c "$ENGINE_INSTALL" "$ENGINE_COMMIT")"
 
       - name: Check intake shard
         run: |
