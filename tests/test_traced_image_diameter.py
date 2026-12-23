@@ -67,14 +67,18 @@ class TracedImageDiameter(unittest.TestCase):
 
     @staticmethod
     def _image_circle(body):
-        """Twice the traced chief-ray height at the outer field: the paraxial height scaled by the
-        recorded distortion. The record rounds both, so the caller allows 0.01 mm."""
+        """Twice the image height at the outer field: the paraxial height, scaled by the recorded
+        distortion when the estimate is traced. The record rounds both, so the caller allows 0.01 mm."""
         efl = abs(body["first_order"]["effective_focal_length_mm"]["value"])
-        outer = max(body["performance"], key=lambda item: item["field_deg"])
+        half = body["field"]["half_field_deg"]
         if body["field"]["projection"] == "EQUIDISTANT":
-            height = efl * math.radians(outer["field_deg"])
+            height = efl * math.radians(half)
         else:
-            height = efl * math.tan(math.radians(outer["field_deg"]))
+            height = efl * math.tan(math.radians(half))
+        if body["image_format"]["image_circle_diameter_mm"]["definition"].startswith("Twice the paraxial"):
+            return 2.0 * height
+        outer = next(item for item in body["performance"]
+                     if item["metric"] == "distortion" and item["field_deg"] == half)
         return 2.0 * height * (1.0 + outer["value_percent"] / 100.0)
 
     def test_every_basis_is_in_the_vocabulary(self):

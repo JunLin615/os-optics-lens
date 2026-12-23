@@ -80,11 +80,14 @@ class FieldDiagonal(unittest.TestCase):
                 estimate = body["image_format"]["image_circle_diameter_mm"]
                 self.assertEqual(estimate["basis"], "DERIVED")
                 self.assertEqual(estimate["eligible_for"], "DISCOVERY_ONLY")
-                paraxial = abs(efl) * math.tan(
-                    math.radians(body["field"]["half_field_deg"]))
-                outer = max(body["performance"],
-                            key=lambda item: abs(item["field_deg"]))
-                expected = 2.0 * paraxial * (1.0 + outer["value_percent"] / 100.0)
+                half = body["field"]["half_field_deg"]
+                paraxial = abs(efl) * math.tan(math.radians(half))
+                if estimate["definition"].startswith("Twice the paraxial"):
+                    expected = 2.0 * paraxial
+                else:
+                    outer = next(item for item in body["performance"]
+                                 if item["metric"] == "distortion" and item["field_deg"] == half)
+                    expected = 2.0 * paraxial * (1.0 + outer["value_percent"] / 100.0)
                 self.assertAlmostEqual(estimate["value"], expected, delta=2e-2)
 
     def test_every_basis_is_in_the_vocabulary(self):
