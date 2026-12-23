@@ -21,14 +21,50 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  # A new commit cancels the run of the pull request's previous one. A merge run is never cancelled.
+  group: ${{ github.workflow }}-${{ github.event.action == 'closed' && github.run_id || github.event.pull_request.number }}
+  cancel-in-progress: ${{ github.event.action != 'closed' }}
+
 env:
   # The commit to check: the pull request's test merge, or the commit the merge put on main.
   COMMIT: ${{ github.event.pull_request.merged && github.event.pull_request.merge_commit_sha || github.sha }}
 
 jobs:
+  landing:
+    # After a merge, look for a run of the pull request that already verified the wheel on the same tree.
+    name: Lens wheel landing
+    if: github.event.pull_request.merged
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read  # scripts/landing_proof.py looks up that run
+    outputs:
+      tested_run: ${{ steps.landing.outputs.tested_run }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.COMMIT }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Look for the same check on the same tree
+        id: landing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          run=$(python3 scripts/landing_proof.py wheel.yml 'Installed wheel retrieval') || run=
+          echo "tested_run=$run" >> "$GITHUB_OUTPUT"
+          echo "Verified on this tree in run: ${run:-none, verifying again}" >> "$GITHUB_STEP_SUMMARY"
+
   wheel:
     name: Installed wheel retrieval
-    if: github.event.action != 'closed' || github.event.pull_request.merged
+    needs: landing
+    # A pull request run skips the landing job. After a merge this runs unless the landing job found that run.
+    if: >-
+      !cancelled() && (github.event.action != 'closed'
+      || (github.event.pull_request.merged && needs.landing.outputs.tested_run == ''))
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
