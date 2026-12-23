@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import hashlib
+import importlib.util
 import json
+import math
 import unittest
 
 from corpus_samples import ROOT as REPO, samples
@@ -103,6 +105,34 @@ class FamilyAndManifest(unittest.TestCase):
         self.assertEqual(sorted(map(len, fams.values())), [2, 8])
         for ids in fams.values():
             self.assertEqual(len(ids), len(set(ids)))
+
+
+# The engine launches no pupil rays from a Gaussian whose far-field half angle exceeds this (GAUSSIAN_HIGH_NA).
+GAUSSIAN_SCOPE_RAD = 0.3
+
+
+def far_field_half_angle(model, n=1.000273):
+    return model["m2"] * model["wavelength_nm"] * 1e-6 / (math.pi * n * model["waist_radius_mm"])
+
+
+@unittest.skipUnless(importlib.util.find_spec("os_optics"), "the pupil-ray trace requires os-optics")
+class EvaluationSource(unittest.TestCase):
+    def test_every_in_scope_source_delivers_its_pupil_rays(self):
+        from os_optics.local import EvaluationSession
+
+        session = EvaluationSession()
+        checked = 0
+        for d in record_dirs():
+            project = load(d / "project.json")
+            (source,) = [c for c in project["components"] if c["optical_role"] == "source"]
+            if far_field_half_angle(source["source_model"]) > GAUSSIAN_SCOPE_RAD:
+                continue
+            checked += 1
+            with self.subTest(record=d.name):
+                (arrival,) = session.evaluate(project).results().monitor("exit_collimation")["arrivals"]
+                self.assertGreater(arrival["pupil_ray_count"], 0)
+                self.assertEqual(arrival["pupil_rays_arrived"], arrival["pupil_ray_count"])
+        self.assertEqual(checked, 7)
 
 
 if __name__ == "__main__":
