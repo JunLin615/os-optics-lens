@@ -81,7 +81,10 @@ class RecordIntegrityTest(unittest.TestCase):
             self.assertEqual(record["record_id"], name)
             self.assertIsInstance(record["record_revision"], int)
             self.assertTrue(record["title"])
-            self.assertEqual(record["native_project"]["engine_version"], "0.14.0")
+            # 0.14.0 checked the collection at intake; a later Project revision names the release that checked it.
+            checked_by = record["native_project"]["engine_version"]
+            self.assertRegex(checked_by, r"^\d+\.\d+\.\d+$", name)
+            self.assertGreaterEqual(tuple(map(int, checked_by.split("."))), (0, 14, 0), name)
             self.assertEqual(record["native_project"]["opening_outcome"], "ACCEPTED")
 
     def test_every_value_states_a_basis_from_the_vocabulary(self):
