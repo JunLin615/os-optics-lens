@@ -31,13 +31,8 @@ jobs:
     name: Lens retrieval plan
     runs-on: ubuntu-24.04
     timeout-minutes: 5
-    permissions:
-      contents: read
-      actions: read  # scripts/landing_proof.py looks up the pull request's earlier run
-      checks: read  # and the tree and Python its Retrieval suites job recorded
     outputs:
       suites: ${{ steps.plan.outputs.suites }}
-      tested_run: ${{ steps.landing.outputs.tested_run }}
       engine_commit: ${{ steps.engine.outputs.commit }}
       modules: ${{ steps.plan.outputs.modules }}
       examples: ${{ steps.plan.outputs.examples }}
@@ -53,36 +48,9 @@ jobs:
       - name: Choose the jobs
         id: plan
         env:
-          GH_TOKEN: ${{ github.token }}
-          PR_MERGED: ${{ github.event.pull_request.merged }}
-          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE: ''  # A manual run compares with nothing. test_ci_selection sets a base to check the selection below.
         run: |
-          if [[ "${GITHUB_EVENT_NAME:-}" == workflow_dispatch ]]; then
-            base=  # Full suite on the chosen ref.
-          elif [[ -n "$PR_HEAD_SHA" && "$(git rev-parse -q --verify 'HEAD^2' || true)" == "$PR_HEAD_SHA" ]]; then
-            base=$(git rev-parse 'HEAD^1')  # GitHub's test merge or merge commit: its first parent is main before it
-          elif [[ "$PR_MERGED" != true ]]; then
-            base=
-            echo "::notice::The checked-out commit is not a merge of the pull request head: checking everything."
-          else
-            # A squash or rebase merge puts new commits on main. GitHub's activity record of that landing (pr_merge
-            # or merge_queue_merge, after = the landed commit) names main before it as `before`. Without such a
-            # record, such as for a pull request a direct push merged, there is no base and everything is checked.
-            landed=$(git rev-parse HEAD)
-            base=
-            for pause in 0 10 10 10; do
-              sleep "$pause"
-              base=$(gh api "repos/$GITHUB_REPOSITORY/activity?ref=refs/heads/main&per_page=100" --jq \
-                "[.[] | select(.after == \"$landed\" and (.activity_type == \"pr_merge\"
-                  or .activity_type == \"merge_queue_merge\"))][0].before // empty") || base=
-              [[ -z "$base" ]] || break
-            done
-            if [[ -n "$base" ]] && ! git merge-base --is-ancestor "$base" HEAD 2>/dev/null; then
-              base=
-            fi
-            [[ -n "$base" ]] || echo "::notice::No record of main before $landed landed: checking everything."
-          fi
-
+          base=$BASE
           full_suite=false suites=false docs=false help=false request=false bands=false sample_inputs=false
           engine=false
           modules=()
@@ -149,7 +117,6 @@ jobs:
                   if changed pin "$path"; then engine=true; fi
                   ;;
                 scripts/select_record_tests.py) modules+=(test_select_record_tests test_ci_selection) ;;
-                scripts/landing_proof.py) modules+=(test_ci_selection) ;;
                 # Prose, and files that Lens intake, Lens wheel, the README counts or the release workflow check.
                 *.md | docs/* | .github/workflows/* | scripts/update_readme_counts.py | hatch_build.py | .gitignore) ;;
                 "") ;;  # no changed file
@@ -171,7 +138,7 @@ jobs:
               module=${path##*/}
               modules+=("${module%.py}")
             done < <(git grep -lw corpus_samples -- 'tests/test_*.py' ':!tests/test_contribution_check.py')
-            # A consumer can also be selected by a direct edit in the same pull request.
+            # A consumer can also be selected by a direct edit in the same change.
             mapfile -t modules < <(printf '%s\n' "${modules[@]}" | sort -u)
           fi
 
@@ -219,29 +186,6 @@ jobs:
             echo "- Documented examples on their own: ${examples:-none}$([[ $help == true ]] && echo ', help-page tests')"
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Set up the Python of the suites
-        # landing_proof.py compares the version that the suites would run with now.
-        id: python
-        if: github.event.pull_request.merged && steps.plan.outputs.suites == 'true'
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.13'
-
-      - name: Look for the same suites on the same tree
-        id: landing
-        if: github.event.pull_request.merged && steps.plan.outputs.suites == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          PYTHON: ${{ steps.python.outputs.python-path }}
-        run: |
-          version=$("$PYTHON" -c 'import platform; print(platform.python_version())')
-          run=$(python3 scripts/landing_proof.py retrieval.yml 'Retrieval suites' --python "$version") || run=
-          echo "tested_run=$run" >> "$GITHUB_OUTPUT"
-          if [[ -n "$run" ]]; then
-            echo "- Retrieval suites already passed on this tree in run $run: not repeated" >> "$GITHUB_STEP_SUMMARY"
-          fi
-
       - name: Resolve the engine commit
         # The commit that branch ENGINE_REF of ENGINE_REPOSITORY (scripts/check_intake.py) names now.
         id: engine
@@ -254,7 +198,7 @@ jobs:
   suites:
     name: Retrieval suites
     needs: plan
-    if: needs.plan.outputs.suites == 'true' && needs.plan.outputs.tested_run == ''
+    if: needs.plan.outputs.suites == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -265,9 +209,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
-      - name: Record the tested tree
-        # The evidence that scripts/landing_proof.py looks for after the merge.
-        run: python scripts/landing_proof.py --record
       - name: Run the suites side by side
         # None of these modules uses the engine. test_select_record_tests keeps this list and RUN_ELSEWHERE equal.
         env:
@@ -335,7 +276,6 @@ jobs:
     name: Lens retrieval
     needs: [plan, suites, modules, examples]
     # Run even when a job failed, was cancelled or was skipped, so that this check always reports a result.
-    # A pull request closed without merging runs no job.
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -344,7 +284,6 @@ jobs:
         env:
           PLAN_RESULT: ${{ needs.plan.result }}
           SUITES: ${{ needs.plan.outputs.suites }}
-          TESTED_RUN: ${{ needs.plan.outputs.tested_run }}
           SUITES_RESULT: ${{ needs.suites.result }}
           MODULES: ${{ needs.plan.outputs.modules }}
           MODULES_RESULT: ${{ needs.modules.result }}
@@ -354,7 +293,7 @@ jobs:
         run: |
           # A job the plan selected must succeed and any other must be skipped; a missing plan fails.
           expect() { if [[ "$1" == true ]]; then echo success; else echo skipped; fi; }
-          [[ "$SUITES" == true && -z "$TESTED_RUN" ]] && suites=true || suites=false
+          [[ "$SUITES" == true ]] && suites=true || suites=false
           [[ -n "$MODULES" ]] && modules=true || modules=false
           [[ -n "$EXAMPLES" || "$HELP" == true ]] && examples=true || examples=false
           status=0
@@ -366,5 +305,4 @@ jobs:
           done
           echo "plan: ${PLAN_RESULT}"
           [[ "$PLAN_RESULT" == success ]] || status=1
-          [[ -z "$TESTED_RUN" ]] || echo "Retrieval suites passed on this tree before the merge, in run $TESTED_RUN."
           exit "$status"

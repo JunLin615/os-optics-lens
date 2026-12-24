@@ -1,4 +1,4 @@
-"""What the retrieval workflow runs for a change: its trigger, plan and result steps, the landing proof and the runner.
+"""What the retrieval workflow runs: its trigger, plan and result steps, and the runner.
 
 The plan tests execute the shell of the plan step in .github/workflows/retrieval.yml in a small Git repository, with
 a real merge commit for each change. The repository holds one real record of the corpus and the real intake
@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import json
 import os
-import platform
 import re
 import shutil
 import subprocess
@@ -24,26 +23,12 @@ sys.path.insert(0, str(ROOT))
 
 from scripts import select_record_tests  # noqa: E402
 
-JOB = "Retrieval suites"
 LENS = "lens-0a0000000001"
 RECORD = f"records/0a/{LENS}/record.json"
 REAL = "lens-0339c4819554"
 """A real record of the corpus, whose collection (intake-0004) optical regression modules read."""
 REAL_RECORD = f"records/03/{REAL}/record.json"
 REAL_SOURCE = f"maintenance/provenance/03/{REAL}.json"
-PYTHON = "3.13.1"
-GH = """\
-#!/bin/sh
-# Stands in for the GitHub CLI: `gh api PATH [--jq FILTER]`, already filtered for the activity record.
-[ -z "$GH_FAILS" ] || exit 1
-case "$2" in
-  */activity\\?*) echo "$GH_ACTIVITY" ;;
-  */annotations\\?*) echo "$GH_ANNOTATIONS" ;;
-  */jobs\\?*) echo "$GH_JOBS" ;;
-  */runs\\?*) echo "$GH_RUNS" ;;
-  *) exit 1 ;;
-esac
-"""
 ENGINE_USE = re.compile(r"""os_optics([.\"']|$)|OS_OPTICS_BIN""", re.M)
 """The pattern of the plan's search for the modules that use os-optics."""
 
@@ -60,7 +45,7 @@ def workflow_step(name: str) -> str:
 
 @unittest.skipUnless(shutil.which("bash") and os.name == "posix", "needs bash")
 class Repository(unittest.TestCase):
-    """A repository with the files the plan reads, and pull requests merged into it."""
+    """A repository with the files the plan reads, and a topic branch merged into it."""
 
     @classmethod
     def setUpClass(cls):
@@ -86,11 +71,6 @@ class Repository(unittest.TestCase):
         cls.git(cls.template, "init", "-q", "-b", "main")
         cls.git(cls.template, "add", "-A")
         cls.git(cls.template, "commit", "-qm", "base")
-        tools = cls.scratch / "bin"
-        tools.mkdir()
-        for name, text in {"gh": GH, "sleep": "#!/bin/sh\n"}.items():
-            (tools / name).write_text(text)
-            (tools / name).chmod(0o755)
 
     @staticmethod
     def git(root, *args):
@@ -118,24 +98,17 @@ class Repository(unittest.TestCase):
         self.git(self.root, "commit", "-qm", "change")
         return self.git(self.root, "rev-parse", "HEAD")
 
-    def merge(self, *how):
-        head = self.git(self.root, "rev-parse", "topic")
+    def merge(self):
         self.git(self.root, "switch", "-q", "main")
-        self.git(self.root, "merge", "-q", *(how or ("--no-ff", "-m", "merge")), "topic")
-        return head
+        self.git(self.root, "merge", "-q", "--no-ff", "-m", "merge", "topic")
 
-    def run_script(self, command, **values):
-        env = {**os.environ, "PATH": f"{self.scratch / 'bin'}{os.pathsep}{os.environ['PATH']}",
-               "GITHUB_REPOSITORY": "o/r", "GITHUB_RUN_ID": "7", **values}
-        return subprocess.run(command, cwd=self.root, env=env, capture_output=True, text=True,
-                              stdin=subprocess.DEVNULL)
-
-    def plan(self, head, merged="false", **values):
+    def plan(self, base):
         output, summary = self.root.parent / "output", self.root.parent / "summary"
         output.write_text("")
-        done = self.run_script(["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c",
-                                workflow_step("Choose the jobs")], PR_HEAD_SHA=head, PR_MERGED=merged,
-                               GITHUB_OUTPUT=str(output), GITHUB_STEP_SUMMARY=str(summary), **values)
+        env = {**os.environ, "BASE": base, "GITHUB_OUTPUT": str(output), "GITHUB_STEP_SUMMARY": str(summary)}
+        done = subprocess.run(["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c",
+                               workflow_step("Choose the jobs")], cwd=self.root, env=env, capture_output=True,
+                              text=True, stdin=subprocess.DEVNULL)
         self.assertEqual(done.returncode, 0, done.stderr)
         result = dict(line.split("=", 1) for line in output.read_text().splitlines())
         return result["suites"] == "true", set(result["modules"].split()), result["examples"].split(), \
@@ -143,7 +116,8 @@ class Repository(unittest.TestCase):
 
     def plan_change(self, changes):
         self.commit(changes)
-        return self.plan(self.merge())
+        self.merge()
+        return self.plan("HEAD^1")
 
 
 class Plan(Repository):
@@ -198,26 +172,12 @@ class Plan(Repository):
                 self.setUp()
                 self.assertEverything(self.plan_change(changes))
 
-    def test_only_the_pull_request_counts_when_main_moved(self):
+    def test_only_the_topic_counts_when_main_moved(self):
         self.commit({"CONTRIBUTING.md": "Other text.\n"})
         self.git(self.root, "switch", "-q", "main")
         self.commit({"src/os_optics_lens/corpus.py": "x = 1\n"})
-        self.assertEqual(self.plan(self.merge()), (False, set(), [], False))
-
-    def test_unknown_base_runs_everything(self):
-        self.commit({"CONTRIBUTING.md": "Other text.\n"})
         self.merge()
-        self.assertEverything(self.plan("0" * 40))
-        self.assertEverything(self.plan(""))
-        self.assertEverything(self.plan("0" * 40, merged="true", GH_ACTIVITY=""))
-
-    def test_squash_landing_takes_its_base_from_the_activity_record(self):
-        before = self.git(self.root, "rev-parse", "main")
-        self.commit({"CONTRIBUTING.md": "Other text.\n"})
-        head = self.merge("--squash")
-        self.git(self.root, "commit", "-qm", "squashed")
-        self.assertEqual(self.plan(head, merged="true", GH_ACTIVITY=before), (False, set(), [], False))
-        self.assertEverything(self.plan(head, merged="true", GH_FAILS="1"))
+        self.assertEqual(self.plan("HEAD^1"), (False, set(), [], False))
 
     def test_real_record_changes_run_the_suites_and_the_modules_that_read_them(self):
         expected = set(select_record_tests.record_test_modules([REAL_RECORD], ROOT))
@@ -226,13 +186,6 @@ class Plan(Repository):
             with self.subTest(path=path):
                 self.setUp()
                 self.assertEqual(self.plan_change({path: b" "}), (True, expected, [], False))
-        # After a squash landing the modules run again, on the os-optics of that time.
-        self.setUp()
-        before = self.git(self.root, "rev-parse", "main")
-        self.commit({REAL_RECORD: b" "})
-        head = self.merge("--squash")
-        self.git(self.root, "commit", "-qm", "squashed")
-        self.assertEqual(self.plan(head, merged="true", GH_ACTIVITY=before), (True, expected, [], False))
 
     def test_engine_source_change_runs_every_module_that_uses_the_engine(self):
         users = {path.stem for path in (ROOT / "tests").glob("test_*.py")
@@ -252,7 +205,7 @@ class Plan(Repository):
     def test_manual_dispatch_checks_the_full_ref(self):
         triggers = workflow_text().split("\non:\n", 1)[1].split("\n\n", 1)[0]
         self.assertEqual(triggers.strip(), "workflow_dispatch:")
-        self.assertEverything(self.plan("", GITHUB_EVENT_NAME="workflow_dispatch"))
+        self.assertEverything(self.plan(""))
 
     def test_unknown_changes_select_everything(self):
         for path in (".gitattributes", "tools/check.py", "conftest.py"):
@@ -261,98 +214,11 @@ class Plan(Repository):
                 self.assertEverything(self.plan_change({path: "changed\n"}))
 
 
-class LandingProof(Repository):
-    def tree(self, commit="HEAD"):
-        return self.git(self.root, "rev-parse", f"{commit}^{{tree}}")
-
-    def proof(self, head, *, tree=None, jobs=None, runs=None, annotations=None, python=PYTHON, **values):
-        """What landing_proof.py prints when a run of `head` lists `jobs` that recorded `annotations`."""
-        listed = {"id": 5, "head_sha": head, "event": "pull_request", "status": "completed", "conclusion": "success"}
-        runs = [{}] if runs is None else runs
-        jobs = [{"id": 11, "name": JOB, "conclusion": "success"}] if jobs is None else jobs
-        if annotations is None:
-            annotations = [{"title": "Lens tested tree", "message": f"tree={tree or self.tree()} python={PYTHON}"}]
-        done = self.run_script([sys.executable, "scripts/landing_proof.py", "retrieval.yml", JOB, "--python", python],
-                               **{"PR_HEAD_SHA": head,
-                                  "GH_RUNS": json.dumps({"workflow_runs": [{**listed, **run} for run in runs]}),
-                                  "GH_JOBS": json.dumps({"jobs": jobs}), "GH_ANNOTATIONS": json.dumps(annotations),
-                                  **values})
-        self.assertEqual(done.returncode, 0, done.stderr)
-        self.assertEqual(bool(done.stdout.strip()), not done.stderr.strip())
-        return done.stdout.strip()
-
-    def test_the_job_records_its_checkout(self):
-        done = self.run_script([sys.executable, "scripts/landing_proof.py", "--record"])
-        self.assertEqual(done.returncode, 0, done.stderr)
-        self.assertEqual(done.stdout.strip(), f"::notice title=Lens tested tree::tree={self.tree()} "
-                                              f"python={platform.python_version()}")
-
-    def test_same_tree_that_already_passed(self):
-        self.commit({REAL_RECORD: b" "})
-        head = self.merge()
-        self.assertEqual(self.proof(head), "5")
-        self.assertEqual(self.proof(head, runs=[{"id": 7}, {"id": 6}]), "6")
-        noise = {"title": "", "message": "Node.js 20 is deprecated."}
-        self.assertEqual(self.proof(head, annotations=[noise, {"title": "Lens tested tree",
-                                                               "message": f"tree={self.tree()} python={PYTHON}"}]), "5")
-
-    def test_squash_landing_of_the_same_tree(self):
-        self.commit({REAL_RECORD: b" "})
-        self.commit({REAL_SOURCE: b" "})
-        head = self.merge("--squash")
-        self.git(self.root, "commit", "-qm", "squashed")
-        self.assertEqual(self.proof(head), "5")
-
-    def test_no_proof_without_matching_evidence_from_another_successful_run(self):
-        self.commit({REAL_RECORD: b" "})
-        head = self.merge()
-        other = self.tree("HEAD^1")
-        recorded = f"tree={self.tree()} python={PYTHON}"
-        for name, case in {
-            "no run": {"runs": []}, "this run": {"runs": [{"id": 7}]}, "failed": {"runs": [{"conclusion": "failure"}]},
-            "cancelled": {"runs": [{"conclusion": "cancelled"}]}, "running": {"runs": [{"status": "in_progress"}]},
-            "other event": {"runs": [{"event": "push"}]}, "other head": {"runs": [{"head_sha": "0" * 40}]},
-            "job skipped": {"jobs": [{"id": 11, "name": JOB, "conclusion": "skipped"}]}, "job absent": {"jobs": []},
-            "other job": {"jobs": [{"id": 11, "name": "Regression modules", "conclusion": "success"}]},
-            "nothing recorded": {"annotations": []}, "other tree": {"tree": other},
-            "other Python": {"python": "3.13.2"}, "other title": {"annotations": [{"title": "x", "message": recorded}]},
-            "recorded twice": {"annotations": [{"title": "Lens tested tree", "message": recorded}] * 2},
-            "two trees": {"annotations": [{"title": "Lens tested tree", "message": recorded},
-                                          {"title": "Lens tested tree", "message": f"tree={other} python={PYTHON}"}]},
-            "API error": {"GH_FAILS": "1"}, "no JSON": {"GH_RUNS": "<html>"}, "other JSON": {"GH_RUNS": "{}"},
-            "annotations not JSON": {"GH_ANNOTATIONS": "<html>"}, "annotations not a list": {"GH_ANNOTATIONS": "{}"},
-            "unknown head": {"PR_HEAD_SHA": "0" * 40}, "no head": {"PR_HEAD_SHA": ""},
-        }.items():
-            with self.subTest(case=name):
-                self.assertEqual(self.proof(head, **case), "")
-
-    def test_no_proof_when_main_moved(self):
-        # The pull request run recorded the test merge of its head into the main of that time, which was the head's
-        # own tree. The landing also holds a later change to main.
-        self.commit({REAL_RECORD: b" "})
-        tested = self.tree("topic")
-        self.git(self.root, "switch", "-q", "main")
-        self.commit({"CONTRIBUTING.md": "Other text.\n"})
-        head = self.merge()
-        self.assertNotEqual(tested, self.tree())
-        self.assertEqual(self.proof(head, tree=tested), "")
-
-    def test_main_that_moved_without_changing_the_landed_tree(self):
-        # The pull request already holds the change that moved main, as another commit, so every test merge of its
-        # head had the landed tree, and a run that recorded it proves the landing.
-        self.commit({REAL_RECORD: b" ", "CONTRIBUTING.md": "Other text.\n"})
-        self.git(self.root, "switch", "-q", "main")
-        self.commit({"CONTRIBUTING.md": "Other text.\n"})
-        head = self.merge()
-        self.assertEqual(self.git(self.root, "diff", "HEAD", head), "")
-        self.assertEqual(self.proof(head, tree=self.tree(head)), "5")
-
-
 class Result(unittest.TestCase):
     """The step of the Lens retrieval job that turns the plan and the job results into one result."""
 
     def result(self, **values):
-        env = {"PLAN_RESULT": "success", "SUITES": "false", "TESTED_RUN": "", "SUITES_RESULT": "skipped",
+        env = {"PLAN_RESULT": "success", "SUITES": "false", "SUITES_RESULT": "skipped",
                "MODULES": "", "MODULES_RESULT": "skipped", "EXAMPLES": "", "HELP": "false",
                "EXAMPLES_RESULT": "skipped", **values}
         done = subprocess.run(["bash", "--noprofile", "--norc", "-e", "-c",
@@ -368,13 +234,11 @@ class Result(unittest.TestCase):
         self.assertTrue(self.result())
         self.assertTrue(self.result(**everything))
         self.assertTrue(self.result(HELP="true", EXAMPLES_RESULT="success"))
-        self.assertTrue(self.result(SUITES="true", TESTED_RUN="5"))  # passed on the same tree before the merge
         for name, change in {
             "plan failed": {"PLAN_RESULT": "failure", "SUITES": "", "HELP": ""},
             "plan cancelled": {"PLAN_RESULT": "cancelled"},
             "suites skipped": {"SUITES_RESULT": "skipped"}, "suites failed": {"SUITES_RESULT": "failure"},
             "modules cancelled": {"MODULES_RESULT": "cancelled"}, "examples skipped": {"EXAMPLES_RESULT": "skipped"},
-            "suites ran after a proof": {"TESTED_RUN": "5"},
         }.items():
             with self.subTest(case=name):
                 self.assertFalse(self.result(**{**everything, **change}))
