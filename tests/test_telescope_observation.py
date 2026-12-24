@@ -6,6 +6,7 @@ import math
 import os
 import shutil
 import subprocess
+import sys
 import unittest
 from pathlib import Path
 from corpus_samples import record_dir, samples
@@ -44,10 +45,10 @@ def engine_binary():
     candidate = os.environ.get("OS_OPTICS_BIN")
     if candidate and Path(candidate).is_file():
         return candidate
-    for name in ("os-optics",):
-        found = shutil.which(name)
-        if found:
-            return found
+    # The command of this Python environment first: PATH may hold another version of the engine.
+    found = shutil.which("os-optics", path=str(Path(sys.executable).parent)) or shutil.which("os-optics")
+    if found:
+        return found
     for path in ("/opt/venv-os/bin/os-optics",):
         if Path(path).is_file():
             return path
