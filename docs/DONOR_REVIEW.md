@@ -76,11 +76,11 @@ from os_optics_lens.store import open_index
 
 with open_index() as index:
     record_id = "lens-00219ae7141e"
-    review = inspect_donor(index, record_id, revision=2)
+    review = inspect_donor(index, record_id, revision=3)
     gap = review["result"]["media"][0]
-    data = project_bytes(index, record_id, revision=2)
+    data = project_bytes(index, record_id, revision=3)
     report = audit_material_substitution(
-        index, record_id, revision=2, model_id=gap["model_id"],
+        index, record_id, revision=3, model_id=gap["model_id"],
         from_surface_id=gap["from_surface_id"], requested_material_id=gap["material_id"],
         candidate_project=data,
     )
