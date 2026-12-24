@@ -13,7 +13,7 @@ its own rule: it runs only on a commit installed from the engine repository, not
 
 A selection file holds `commits.os-optics`, a commit or `{"commit", "repo", "path", "tree", "local_edits"}`, and
 optionally `builds.os-optics`, `{"commit", "version", "path", "sha256"}` of a wheel, which is then installed.
-Standard library only.
+A relative `path` starts from the folder of the file. Standard library only.
 """
 
 from __future__ import annotations
@@ -118,6 +118,9 @@ def read_selection(path: Path) -> tuple[dict[str, Any] | None, dict[str, Any] | 
         raise SourceError(f"{path}: commits.{NAME} names no full commit")
     if source and build and build.get("commit") != source["commit"]:
         raise SourceError(f"{path}: builds.{NAME} was built from {build.get('commit')}, not from {source['commit']}")
+    for entry in (source, build):
+        if entry and entry.get("path"):
+            entry["path"] = str(path.absolute().parent / entry["path"])  # an absolute path stays as it is
     return source, build
 
 

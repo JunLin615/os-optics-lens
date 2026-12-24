@@ -70,6 +70,9 @@ class EngineSource(unittest.TestCase):
         build = {"commit": COMMIT, "path": str(wheel), "sha256": hashlib.sha256(b"wheel").hexdigest()}
         sources = self.selection(commits={"os-optics": COMMIT}, builds={"os-optics": build})
         self.assertEqual(self.url(sources), wheel.as_uri())
+        relative = self.root / "relative.json"
+        relative.write_text(json.dumps({"builds": {"os-optics": {**build, "path": wheel.name}}}))
+        self.assertEqual(self.url(relative), wheel.as_uri())
         wheel.write_bytes(b"tampered")
         target = self.root / "env"
         with self.assertRaises(SystemExit) as stopped, contextlib.redirect_stderr(io.StringIO()) as errors:
