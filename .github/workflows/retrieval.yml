@@ -21,8 +21,9 @@ env:
 #   against an index built from the checkout, the fact keys they name and the README links (test_docs_examples).
 #   This job runs only without the retrieval suites. It also runs the tests that read a changed RETRIEVAL.md
 #   request, help page or documented band term.
-# - A change to ENGINE_REPOSITORY or ENGINE_REF in scripts/check_intake.py runs the regression modules that use the
-#   engine, on the new engine source. Lens intake re-checks every record on it.
+# - A change to the source that decides which os-optics is installed (ENGINE_REPOSITORY, ENGINE_REF,
+#   engine_requirement, resolve_engine_commit and what they use, in scripts/check_intake.py) runs the regression
+#   modules that use the engine, on the new engine source. Lens intake re-checks every record on it.
 # A manual run has no comparison base. Run all suites and report the actual results.
 # Keep the comparison logic callable for targeted selector tests.
 
@@ -58,7 +59,8 @@ jobs:
           blocks() { git show "$1:$2" 2>/dev/null | awk '/^```/ { inside = !inside; print; next } inside' || true; }
           links() { git show "$1:$2" 2>/dev/null | grep -o '\]([^)[:space:]]*)' || true; }
           terms() { git show "$1:$2" 2>/dev/null | grep -o '`[^`]*`' | sort -u || true; }
-          pin() { git show "$1:$2" 2>/dev/null | grep -E '^ENGINE_(REPOSITORY|REF)[[:space:]]*=' || true; }
+          # The source that decides which os-optics the checks install (scripts/select_record_tests.py --engine-source).
+          pin() { git show "$1:$2" 2>/dev/null | python3 scripts/select_record_tests.py --engine-source; }
           changed() { [[ "$("$1" "$base" "$2")" != "$("$1" HEAD "$2")" ]]; }
 
           if [[ -z "$base" ]]; then
@@ -156,10 +158,11 @@ jobs:
           if [[ "$engine" == true && "$full_suite" == false ]]; then
             # The modules that use os-optics, by import or through its command (OS_OPTICS_BIN). They skip without it,
             # so only a run on the new engine source tests them.
+            uses='os_optics([."'"'"']|$)|(import|from)[[:blank:]]+os_optics([[:blank:],]|$)|OS_OPTICS_BIN'
             while IFS= read -r path; do
               module=${path##*/}
               modules+=("${module%.py}")
-            done < <(git grep -lE 'os_optics([."'"'"']|$)|OS_OPTICS_BIN' -- 'tests/test_*.py' ':!tests/test_contribution_check.py')
+            done < <(git grep -lE "$uses" -- 'tests/test_*.py' ':!tests/test_contribution_check.py')
             mapfile -t modules < <(printf '%s\n' "${modules[@]}" | sort -u)
           fi
 
