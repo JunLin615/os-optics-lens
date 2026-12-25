@@ -130,6 +130,8 @@ The intake report's `paraxial_aperture.samples` supplies `PROJECT_DERIVED` f-num
 
 Both facts carry `conditions.method: axial_paraxial_clear_apertures`, `field: on_axis`, the `conjugate`, `convention` and numerical vacuum `wavelength_nm`. The finite-conjugate fact also gives `object_distance_mm`, from the configured axial Gaussian waist to the first optical surface vertex. Its f-number is the reciprocal of twice the magnitude of the reduced paraxial image-space marginal-ray angle. A centered lens rim can limit the admitted cone and support these two facts.
 
+A stop plate whose outline ends at its opening blocks no light outside it, so the calculation leaves it out. The Engine does not follow a pupil ray that passes outside such a plate, so its trace can admit a slower cone. Where counting the plate changes the f-number, the sample gives `flush_stop_limit` with the plate's `limiting_aperture` and that `value`, and the check reports `FLUSH_STOP_LIMITS_ENGINE_CONE` as a warning. Extend the plate beyond its opening when it is meant to block light.
+
 Record printed targets as `aperture.nominal_f_number` with `basis: SOURCE_STATED`. Supply a verified per-configuration fact for new or changed native Projects when the checker can compute it and a nominal value is recorded. If the checker reports `UNCONFIRMED`, leave the calculated field absent. A nominal target alone leaves a hard f-number constraint unconfirmed. The checker compares a stored Project fact with the recomputed result under the same conditions.
 
 ### Stop validity: `design.aperture_validity`
