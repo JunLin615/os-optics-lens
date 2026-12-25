@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-1905553fcb68",
- "record_revision": 3,
+ "record_revision": 4,
  "title": "194 mm f/2.06 full-frame short telephoto",
  "design": {
   "lens_type": "camera_lens",
@@ -37,8 +37,8 @@
  },
  "native_project": {
   "path": "records/19/lens-1905553fcb68/project.json",
-  "sha256": "2dc932ecf1d1fc746934314b9749c13c3df0fba87296f5ed587df47254b6bbc6",
-  "engine_version": "0.17.0",
+  "sha256": "5816feae60c5c380d29c6bd105e32481ada3ce70891874162f698285282b5b8d",
+  "engine_version": "0.19.0",
   "catalog_version": null,
   "instance_id": "LENS",
   "model_id": "LENS",
@@ -173,7 +173,7 @@
   }
  },
  "materials": {
-  "basis": "each glass is modelled from the printed nd and vd: a three-term Sellmeier at fixed poles, sampled from a published catalog glass of the same (nd, vd) region and corrected to reproduce nd and vd exactly",
+  "basis": "each glass is modelled from the printed nd and vd: a three-term Sellmeier at fixed poles, sampled from a published catalog glass of the same (nd, vd) region and corrected to reproduce nd and vd exactly; surface 20 is modelled at vd 49.09 where the source prints 9.09 (see its model_glasses entry)",
   "model_glasses": [
    {
     "model_id": "SIG-1.48749-70.44",
@@ -536,13 +536,13 @@
     "basis": "three-term Sellmeier at fixed poles, sampled from the shape donor HOYA_FDS18 corrected to the printed nd and vd (max residual 2.22e-16)"
    },
    {
-    "model_id": "SIG-1.76450-9.09",
+    "model_id": "SIG-1.76450-49.09",
     "dispersion": {
      "kind": "SELLMEIER",
      "b": [
-      -13.827864841110081,
-      15.489822065613255,
-      -3.413776961436076
+      -0.010734689381271801,
+      2.052367479318122,
+      0.8892620907687294
      ],
      "c_um2": [
       0.0035,
@@ -559,9 +559,9 @@
      "abbe_vd": 9.09
     },
     "shape_donor": {
-     "material_id": "CSI_LI1976",
-     "nd": 1.787569243,
-     "vd": 24.017409673051024
+     "material_id": "HIKARI_J-LASF016",
+     "nd": 1.772981265,
+     "vd": 49.6015013127711
     },
     "samples_vacuum_nm": [
      656.4481862902226,
@@ -569,11 +569,15 @@
      486.26347536895526
     ],
     "indices_absolute": [
-     1.7400842735831543,
+     1.7602780960068345,
      1.7649806878945113,
-     1.8242160879422935
+     1.7758611821307206
     ],
-    "basis": "three-term Sellmeier at fixed poles, sampled from the shape donor CSI_LI1976 corrected to the printed nd and vd (max residual 8.88e-16)"
+    "basis": "three-term Sellmeier at fixed poles, sampled from the shape donor HIKARI_J-LASF016 corrected to nd 1.76450 and vd 49.09 (max residual 2.22e-16). The source prints vd 9.09 for this glass (surface 20). That value contradicts the PgF 0.5528 printed beside it (a lanthanum-crown value; a glass with vd near 9 would have PgF near 0.63 on the normal line) and the design: with vd 9.09 the paraxial EFL is 223.8, 193.6 and 183.4 mm at F, d and C, while with vd 49.09 it is 193.59, 193.59 and 193.67 mm, matching the under-0.1 % spread of the other examples of the same patent. The digit 4 is taken as lost in print; the F-C focal difference vanishes at vd 48.6.",
+    "modelled": {
+     "index_nd": 1.7645,
+     "abbe_vd": 49.09
+    }
    },
    {
     "model_id": "SIG-1.77250-49.63",
@@ -741,7 +745,7 @@
  "approximations": [
   {
    "code": "GLASS_MODEL_FROM_ND_VD",
-   "description": "the prescription states nd and vd only; those two numbers do not define a dispersion curve. Each glass is a three-term Sellmeier at the fixed poles (0.0035, 0.0125, 90) um^2 solved to a published catalog glass of the same (nd, vd) region, corrected with an affine term so it reproduces the printed nd and vd exactly. The index at the d line is the source's; the dispersion between the F, d and C lines is a model and the partial dispersion PgF is not reproduced."
+   "description": "the prescription states nd and vd only; those two numbers do not define a dispersion curve. Each glass is a three-term Sellmeier at the fixed poles (0.0035, 0.0125, 90) um^2 solved to a published catalog glass of the same (nd, vd) region, corrected with an affine term so it reproduces the printed nd and vd exactly. The index at the d line is the source's; the dispersion between the F, d and C lines is a model and the partial dispersion PgF is not reproduced. Surface 20 is modelled at vd 49.09 instead of the printed 9.09; see materials.model_glasses[SIG-1.76450-49.09]."
   },
   {
    "code": "INDEX_ABSOLUTE_FROM_AIR_REFERENCE",
@@ -776,10 +780,10 @@
  "validation": {
   "project_check": "ACCEPTED",
   "optical_solids": "VALID",
-  "engine_version": "0.17.0",
+  "engine_version": "0.19.0",
   "solids_findings": [],
   "evidence_notes": []
  },
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline.",
- "record_hash": "0db576a9295dfeedc521d05bf98692a3bfd587663cc13f8d4374dbd201737bc7"
+ "record_hash": "9eefcbfe70619bae27c40794d53a929991ea3e0a1a79ebb579211ec0dd657bf3"
 }
