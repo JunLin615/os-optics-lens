@@ -267,7 +267,8 @@ check of the current revision:
 - A value kept from an earlier trace carries `trace_conditions` on the value itself:
   - `method_basis: HISTORICAL`;
   - `project_revision` and `project_sha256` of the Project that was traced;
-  - `wavelength_nm` and `wavelength_medium`;
+  - `wavelength_nm` and `wavelength_medium`. `os-optics` reads source lines as vacuum wavelengths,
+    so a trace's medium is `vacuum` even when its numbers are the air F, d and C values;
   - any reference quantity it used, such as `paraxial_reference_efl_mm`;
   - `traced_by`;
   - `retraced_at_project_wavelengths: false`.
