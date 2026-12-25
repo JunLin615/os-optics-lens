@@ -10,7 +10,8 @@ A fact is one quantity at one location of a configuration view, named by a dotte
   a state), `spectrum.sampling_wavelengths_nm`, `spectrum.primary_wavelength_nm`;
 * `performance.<metric>` per performance entry, e.g. `performance.mtf_field_minimum`,
   `performance.relative_illumination`, `performance.cra`, `performance.distortion_range`;
-* `analysis_evidence.tolerance`, `analysis_evidence.ghost` (one fact per study).
+* `analysis_evidence.<study>`, one fact per study, e.g. `analysis_evidence.tolerance`,
+  `analysis_evidence.ghost`, `analysis_evidence.material_dispersion`.
 
 Units come from the key suffix: `_mm` mm, `_deg` deg, `_nm` nm, `_um` um, `_percent` percent,
 `_lp_mm` lp/mm; f-numbers, numerical apertures, counts, fractions and weights are `1`.

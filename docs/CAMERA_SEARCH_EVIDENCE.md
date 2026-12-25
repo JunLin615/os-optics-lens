@@ -43,6 +43,9 @@ An isolated point or a sparser sweep leaves the interval unconfirmed.
   whether the study exists. The acceptance case requires both studies and sets no
   numerical gate for either. The native ghost trace for the 18 mm design is partial and the
   two complementary screens cover their stated modeled paths.
+- `analysis_evidence.material_dispersion` states how far the glass data of a
+  record can be recovered and the effect of the remaining material uncertainty
+  on image quality, with its material sets, image plane and field conditions.
 - These camera records link to compact `evidence.json` extracts.
   A fact's `source` identifies the repository-relative file `path`, its SHA-256
   over committed bytes and the entry under `sections`. For retrieval, use the

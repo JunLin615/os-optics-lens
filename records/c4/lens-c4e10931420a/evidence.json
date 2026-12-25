@@ -1,7 +1,7 @@
 {
  "schema": "opensci.lens.evidence_extract",
  "record_id": "lens-c4e10931420a",
- "record_revision": 3,
+ "record_revision": 4,
  "native_project_sha256": "3c72f31f07d81fb935e0d201da7f8a651ef7e5bc6214c336f125d2ae48aacab6",
  "sections": {
   "material_dispersion": {
@@ -174,7 +174,7 @@
    "strehl_definition": "The engine Strehl ratio: the peak of the point spread function on the image plane through the ray centroid, against that of the same rays without their phase.",
    "threshold": 0.8,
    "coverage_definition": "radial_fraction: share of the 0-21.635 mm image-height interval in sampled segments whose two ends pass (lower) or that have an end passing or unresolved (upper). frame_area_fraction: the same segments weighted by the share of the 36 x 24 mm frame area between their radii.",
-   "polychromatic_bound_definition": "Upper bound on the F/d/C polychromatic Strehl ratio with the Project incident weights 1:2:1: the weighted mean of the line Strehl ratios with weights w/lambda^2 (each line's diffraction-limited peak on the same pupil), an unresolved line counted as 1."
+   "polychromatic_bound_definition": "Upper bound on the F/d/C polychromatic Strehl ratio with the record's spectrum.incident_weights 1:2:1 (the Project's three sources emit equal power, 0.001 W each): the weighted mean of the line Strehl ratios with weights w/lambda^2 (each line's diffraction-limited peak on the same pupil), an unresolved line counted as 1."
   },
   "common_plane_strehl": {
    "columns": ["field_fraction", "image_height_mm", "g_strehl", "g_opd_rms_waves", "g_spot_rms_um", "F_strehl", "F_opd_rms_waves", "F_spot_rms_um", "d_strehl", "d_opd_rms_waves", "d_spot_rms_um", "C_strehl", "C_opd_rms_waves", "C_spot_rms_um"],
@@ -578,6 +578,12 @@
     "A_refocused": 0.4788,
     "B_committed_plane": 0.0354,
     "B_refocused": 0.4774
+   },
+   "max_polychromatic_fdc_upper_bound_equal_weights": {
+    "A_committed_plane": 0.0722,
+    "A_refocused": 0.5378,
+    "B_committed_plane": 0.0386,
+    "B_refocused": 0.5369
    },
    "material_effect": "B moves the refocused plane by -0.03 mm and changes no resolved Strehl ratio by more than 0.01 at the refocused planes; the P_g,F envelope changes only g. No material set brings any field to 0.8.",
    "interpretation": "The deficit is monochromatic and chromatic in the committed geometry: the on-axis d-line Strehl ratio peaks near 0.29 over the focus scan (A: -0.22 to -0.08 mm, B: -0.31 to -0.08 mm), and the paraxial F-C focus difference is about 0.41 mm in both sets. Material recovery cannot close it; focus, clear apertures and the prescription geometry are the next things to check."
