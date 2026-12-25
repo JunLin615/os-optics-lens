@@ -714,8 +714,10 @@ class ContinuationRanking(unittest.TestCase):
     def test_kept_pages_equal_freshly_ranked_pages(self) -> None:
         requests = [dict(self.REQUEST, limit=50, max_output_bytes=262144),
                     dict(self.REQUEST, limit=40, detail="full", fields=["first_order.total_track_mm"]),
-                    {"mode": "specification", "limit": 20,
-                     "constraints": [{"fact": "aperture.f_number", "op": "lte", "value": 5}],
+                    # A fact the corpus has, listing every outcome, so that the pages compared in specification mode
+                    # mix MATCH, DOES_NOT_MATCH and UNCONFIRMED configurations (issue #200).
+                    {"mode": "specification", "limit": 20, "include": ["MATCH", "UNCONFIRMED", "DOES_NOT_MATCH"],
+                     "constraints": [{"fact": "aperture.entrance_pupil_f_number", "op": "lte", "value": 5}],
                      "preferences": [{"fact": "design.powered_element_count", "direction": "ascending"}]}]
         for request in requests:
             with self.subTest(request=request):
@@ -723,14 +725,29 @@ class ContinuationRanking(unittest.TestCase):
                 listed, limit = first["total"]["listed"], first["page"]["limit"]
                 self.assertGreater(listed, 3 * limit)
                 digest = query.normalize_request(INDEX, request)["query_digest"]
-                cursors = [output.encode_cursor(INDEX.snapshot_id, digest, offset)
-                           for offset in (limit, listed // 2, listed - 1)]
+                # The pages after the first, in the middle and at the end, and the pages that start just before each
+                # change of outcome in the listed order (MATCH, UNCONFIRMED, DOES_NOT_MATCH: docs/RETRIEVAL.md).
+                offsets = {limit, listed // 2, listed - 1}
+                if request["mode"] == "specification":
+                    for outcome in ("MATCH", "DOES_NOT_MATCH", "UNCONFIRMED"):
+                        self.assertGreater(first["total"][outcome], 0, outcome)
+                    boundary = 0
+                    for outcome in ("MATCH", "UNCONFIRMED", "DOES_NOT_MATCH"):
+                        boundary += first["total"][outcome]
+                        if 0 < boundary < listed:
+                            offsets.add(max(boundary - limit // 2, 0))
+                cursors = [output.encode_cursor(INDEX.snapshot_id, digest, offset) for offset in sorted(offsets)]
+                outcomes = set()
                 for cursor in cursors:
                     page_request = dict(request, cursor=cursor)
-                    kept = output.serialize(query.run_request(INDEX, page_request))
+                    response = query.run_request(INDEX, page_request)
+                    outcomes.update(candidate["outcome"] for candidate in response["result"]["candidates"])
+                    kept = output.serialize(response)
                     query.clear_ranking_cache()
                     fresh = output.serialize(query.run_request(INDEX, page_request))
                     self.assertEqual(kept, fresh)
+                if request["mode"] == "specification":
+                    self.assertEqual(outcomes, {"MATCH", "DOES_NOT_MATCH", "UNCONFIRMED"})
                 batch = {"queries": [dict(request, cursor=cursors[0]), dict(request, cursor=cursors[-1])]}
                 query.run_request(INDEX, dict(batch, queries=[request, request]))
                 kept = output.serialize(query.run_request(INDEX, batch))

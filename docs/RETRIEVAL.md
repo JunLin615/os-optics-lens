@@ -359,7 +359,21 @@ structure counts depend on which equal titles share the returned page and its av
 A process that keeps one index open, such as a program calling `os_optics_lens.query.run_request`,
 keeps the ranking of its four most recent queries per index, so a continuation page of one of them
 builds only its own candidates instead of evaluating the whole scope again. Each CLI call is a
-new process and evaluates the scope again.
+new process and evaluates the scope again, so for more than a few pages of one query, open the
+index once in Python and follow the cursors there (`open_index()` without a path finds the index
+as the CLI does):
+
+```python
+from os_optics_lens.query import run_request
+from os_optics_lens.store import open_index
+
+request = {"mode": "starting_point", "limit": 50,
+           "targets": [{"fact": "first_order.effective_focal_length_mm", "target": 24}]}
+with open_index() as index:
+    pages = [run_request(index, request)]
+    while (cursor := pages[-1]["result"]["page"]["next_cursor"]) and len(pages) < 10:
+        pages.append(run_request(index, dict(request, cursor=cursor)))
+```
 After an upgrade that changes the query code or the vocabulary, an older cursor
 is `CURSOR_SEMANTICS_MISMATCH` (a version 1 cursor is `CURSOR_INVALID`): restart the search without
 a cursor. See [Reader compatibility](INDEX_SCHEMA.md#reader-compatibility).
@@ -528,8 +542,12 @@ preferences.
 3. **Record-state guards on the present fact.** `STOP_NOT_ELIGIBLE` comes first, with the stop
    state in `details`. Like the path gate in step 4, it needs a value: a present fact whose
    compared value (the predicate path, or the value member of a target or preference) is null
-   or absent in every entry is not `STOP_NOT_ELIGIBLE` but `VALUE_MISSING` in step 4. A value
-   that is an object, compared as a whole, counts as present. Then come `CONDITIONS_DIFFER`,
+   or absent in every entry that `select` keeps is not `STOP_NOT_ELIGIBLE` but `VALUE_MISSING`
+   in step 4. The compared value of `has_source` is `source`, and of `has_sourced_method`
+   `methods`, unless the predicate names another path: a value without a source is
+   `VALUE_MISSING`. A value that is an object, compared as a whole, counts as present. When
+   `select` keeps no entry, nothing is gated and the next guard reports `CONDITIONS_DIFFER`.
+   After the stop gate come `CONDITIONS_DIFFER`,
    `AMBIGUOUS_FACTS`, a `DISCOVERY_ONLY`
    marker on the fact, `SAMPLING_DIFFERS` and `EVIDENCE_MISSING`/`EVIDENCE_UNRESOLVED`.
 4. **Predicate paths inside the fact**, in the same order. The path's request guards come
