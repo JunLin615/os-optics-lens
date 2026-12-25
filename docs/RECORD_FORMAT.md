@@ -216,10 +216,25 @@ A stop-centred check gives its per-point results in one of two forms:
   - the chief-ray image height;
   - the first-order height and relative difference;
   - the chief-ray angle to the plane normal;
-  - the stop offset.
+  - the stop offset;
+  - `within_declared_aperture`, whether the hit point lies inside the plane's declared active area.
 
   The section also gives the aim and plane conditions, the command that reruns the trace and, for a
-  point that does not arrive, where its chief ray stops.
+  point that does not arrive, where its chief ray stops. Its rows do not list the surfaces each chief
+  ray met.
+
+  An optional `field_verification_lines` section, named by `field.verification.wavelength_aggregation`,
+  repeats the trace once per sampling wavelength, with the chief ray aimed at the stop centre at that
+  wavelength. It gives `surface_sequence`, the surfaces the on-axis chief ray meets in order, which are
+  every surface of the Project's compound model. Each row gives the wavelength, field value,
+  `outcome` (`TRANSMITTED` when the chief ray meets every surface of that sequence in order and
+  reaches the image plane, else `NOT_TRANSMITTED`), image height, first-order height at that
+  wavelength, relative difference, stop offset, `within_declared_aperture`, `surfaces_met` and, for a
+  ray that is not transmitted, `stopped_at_surface`. `tool` names the `os-optics-kit` source commit
+  and the `os-optics` version and commit. `reproduces_field_verification` compares its d-line rows
+  with the `field_verification` section. Both commands are meant to be rerun on demand with the
+  `os-optics` `main` selected for the work. Inspection or release qualification compares the traces
+  with the recorded values and names the engine commit used.
 
 Both forms are check members, so they add no search facts.
 
@@ -248,7 +263,11 @@ transmitted has no such value.
 
 A record `MATCHED` by this check may state `image_format.image_circle_diameter_mm` as twice the
 chief-ray image height of the largest stated field at the native image plane. It carries `basis:
-PROJECT_DERIVED`, `eligible_for: DISCOVERY_ONLY` and the field, plane and wavelength conditions. The
+PROJECT_DERIVED`, `eligible_for: DISCOVERY_ONLY` and the field, plane and wavelength conditions in
+`conditions`, which the index reads as comparison conditions. `calculation_conditions` instead
+records how a value was calculated without a ray trace, such as a paraxial estimate (see [Evidence
+carried over from an earlier revision](#evidence-carried-over-from-an-earlier-revision)). When the
+trace widened the plane's active area beyond its declared radius, the circle's `definition` says so. The
 value is geometric chief-ray coverage of the stated field. Illumination and edge image quality stay
 unconfirmed. A `CLIPPED`, `DIFFERS` or `NOT_CHECKED` record gains no `PROJECT_DERIVED` image circle
 from this check. An image circle such a record carries rests on another basis, such as a
