@@ -99,6 +99,15 @@ def search_all(request: dict) -> list[dict]:
 
 
 class Facets(unittest.TestCase):
+    def test_every_committed_lens_type_has_an_optical_classification(self) -> None:
+        # A lens type without a mapping gets UNKNOWN_TERM and no design_type facet (#276).
+        vocab = load_vocabulary()
+        lens_types = {record["design"]["lens_type"] for record in committed_records()
+                      if record["design"].get("lens_type")}
+        self.assertEqual({t for t in lens_types if vocab.map_lens_type(t) is None}, set())
+        mapping = vocab.map_lens_type("machine_vision_lens")
+        self.assertEqual((mapping.design_type, tuple(mapping.applications)), ("camera_lens", ("machine_vision",)))
+
     def test_counts_match_committed_records(self) -> None:
         vocab = load_vocabulary()
         records = committed_records()
