@@ -320,6 +320,27 @@ class ParaxialApertureCheck(unittest.TestCase):
         self.assertNotIn("flush_stop_limit", sample)
         self.assertNotIn("FLUSH_STOP_LIMITS_ENGINE_CONE", {f["code"] for f in blocking["findings"]})
 
+    def test_flush_stop_warning_is_one_per_fact_and_plate_and_skips_small_changes(self):
+        # One warning per configuration fact and plate, naming every wavelength; under 1 % none (#302).
+        record = SimpleNamespace(record_id="lens-ab000000000e", file="records/ab/lens-ab000000000e/record.json")
+
+        def sample(wavelength, value, flush):
+            return {"fact": "entrance_pupil_f_number", "limiting_aperture": "LENS/S1",
+                    "data": {"value": value, "conditions": {"wavelength_nm": wavelength}},
+                    "flush_stop_limit": {"limiting_aperture": "STOP", "value": flush}}
+
+        report = {"samples": [sample(486.3, 5.0, 5.2), sample(587.7, 5.0, 5.3), sample(656.5, 5.0, 5.25),
+                              {"fact": "entrance_pupil_f_number", "limiting_aperture": "STOP",
+                               "data": {"value": 5.0, "conditions": {"wavelength_nm": 700.0}}}]}
+        [warning] = check_intake.flush_stop_warnings(record, "wide", report)
+        self.assertEqual((warning.code, warning.field), ("FLUSH_STOP_LIMITS_ENGINE_CONE",
+                                                         "configuration wide: aperture.entrance_pupil_f_number"))
+        self.assertIn("At 486.3, 587.7, 656.5 nm stop STOP", warning.message)
+        self.assertIn("largest change is at 587.7 nm", warning.message)
+        self.assertIn("(6.0%)", warning.message)
+        small = {"samples": [sample(587.7, 5.634, 5.636), sample(656.5, 5.634, 5.6345)]}
+        self.assertEqual(check_intake.flush_stop_warnings(record, None, small), [])
+
     def test_working_f_number_tracks_configured_object_and_leaves_unknown_open(self):
         project = axial_project()
         source = project["components"][0]["source_model"]
@@ -643,6 +664,22 @@ class ModelBands(unittest.TestCase):
         project["numerical_settings"] = {"design_point": {"single_wavelength_rel": 0.001}}
         self.assertEqual([v[1] for v in self.fields(project)], ["P", "Q"])
 
+    def test_a_configuration_checks_under_its_own_design_point(self):
+        # The engine merges a configuration's numerical_settings over the Project's (#297).
+        project = self.project()
+        project["optical_models"][0]["model"]["valid_band_nm"] = {"min_nm": "600", "max_nm": "600"}
+        project["components"] = [{"instance_id": "P", "source_model": {"wavelength_nm": 601.8}}]
+        project["numerical_settings"] = {"design_point": {"single_wavelength_rel": 0.005, "multi_order_retarder_rel": 0.1}}
+        project["configurations"] = [
+            {"configuration_id": "loose"},
+            {"configuration_id": "tight", "numerical_settings": {"design_point": {"single_wavelength_rel": 1e-4}}},
+            {"configuration_id": "unstated", "numerical_settings": {"design_point": {"single_wavelength_rel": None}}},
+        ]
+        self.assertEqual(self.fields(project), [("components[0].source_model.wavelength_nm", "P", "M")])
+        project["configurations"].pop(1)
+        self.assertEqual(self.fields(project), [])
+        self.assertEqual(check_intake.design_point_of({"numerical_settings": {"design_point": "x"}}), {})
+
     def test_configuration_source_models_replace_the_base_sources(self):
         project = self.project()
         project["components"][1]["source_model"]["spectral_lines"].pop()
@@ -785,6 +822,22 @@ class SurfaceGeometry(unittest.TestCase):
         tilted = self.unit(z_min="4", quaternion=(0.9998477, 0.0, 0.0174524, 0.0))
         self.assertEqual(check_intake.envelope_overshoots(tilted), [])  # not read: a rotated member
 
+    def test_a_rectangular_outline_reaches_its_corner(self):
+        # A surface without its own edge reaches the element outline; a rectangle's reaches its corner (#298).
+        sag = 18.125 - math.sqrt(18.125 ** 2 - 9)  # 0.25 mm at r = 3 mm, the corner of 2.4 x 1.8 mm half widths
+        project = self.unit(z_min=f"{4 - sag + 2e-6:.9f}")
+        singlet = project["optical_models"][1]["model"]
+        del singlet["edge_radius_mm"]
+        singlet["edge_half_widths_mm"] = ["2.4", "1.8"]
+        for surface in singlet["surfaces"]:
+            del surface["edge_radius_mm"]
+        [found] = check_intake.envelope_overshoots(project)
+        self.assertEqual((found["surface_id"], found["plane"]), ("S1", "z_min_mm"))
+        self.assertAlmostEqual(found["reached_mm"], 4 - sag, places=9)
+        self.assertEqual(check_intake.outline_corner({"edge_half_widths_mm": ["3", "4"]}), 5.0)
+        self.assertIsNone(check_intake.outline_corner({"edge_half_widths_mm": ["3"]}))
+        self.assertIsNone(check_intake.outline_corner({}))
+
     def test_an_interior_asphere_extreme_is_found(self):
         # z(r) = 1e-3 r^4 - 1e-4 r^6 (A4, A6) peaks at r^2 = 20/3, inside the 3 mm reach; its least value is z(0) = 0.
         surface = {"surface_id": "S1", "vertex_z_mm": "0", "aspheric_coefficients": ["1e-3", "-1e-4"],
@@ -804,6 +857,23 @@ class SurfaceGeometry(unittest.TestCase):
             ("error", "MEMBER_SAG_OUTSIDE_ENVELOPE", "optical_models[0].model.envelope.z_min_mm")])
         record.project_bytes = b"[]"
         self.assertEqual(check_intake.check_surface_geometry(record), [])
+
+
+class SolidsFindings(unittest.TestCase):
+    """The report sets the checked engine's optical-solids findings beside the stored ones (#249)."""
+
+    def test_keys_are_distinct_sorted_and_ignore_messages(self):
+        issues = [{"code": "EDGE_THICKNESS_IMPLAUSIBLE", "member_id": "L4", "surface_id": "S2", "other_surface_id": "S3",
+                   "message": "a", "value_mm": 1.0},
+                  {"code": "EDGE_THICKNESS_IMPLAUSIBLE", "member_id": "L1", "surface_id": "S2", "other_surface_id": "S3",
+                   "message": "b"},
+                  {"code": "EDGE_THICKNESS_IMPLAUSIBLE", "member_id": "L4", "surface_id": "S2", "other_surface_id": "S3",
+                   "message": "c"},
+                  {"code": "OTHER"}, "not an issue"]
+        self.assertEqual(check_intake.solids_finding_keys(issues), [
+            ["EDGE_THICKNESS_IMPLAUSIBLE", "L1", "S2", "S3"], ["EDGE_THICKNESS_IMPLAUSIBLE", "L4", "S2", "S3"],
+            ["OTHER", None, None, None]])
+        self.assertEqual(check_intake.solids_finding_keys(None), [])
 
 
 class ShardedRun(unittest.TestCase):
@@ -834,6 +904,10 @@ class ShardedRun(unittest.TestCase):
         self.assertEqual(self.serial["selection"], {"full_sweep": "no comparison base", "records": 6})
         self.assertTrue(any(c.get("paraxial_aperture", {}).get("samples")
                             for p in self.serial["projects"] for c in p["configurations"]))
+        for project in self.serial["projects"]:
+            if "engine_error" not in project:
+                self.assertIsInstance(project["solids_findings_differ"], bool)
+                self.assertIsInstance(project["stored_solids_findings"], list)
 
     def test_corpus_level_findings_appear_in_exactly_one_shard(self):
         corpus = load_corpus(self.root)
@@ -956,6 +1030,24 @@ class IntakePlan(unittest.TestCase):
         self.commit("add plan-d")
         self.assertPlan(self.plan("HEAD~1"), corpus_records=4, records=1, shards=1)
         self.assertPlan(self.plan("HEAD~2"), records=2, shards=1, full_sweep=None)
+
+    def test_a_branch_behind_its_base_is_compared_from_the_merge_base(self):
+        # Files the base changed after the branch point are not the branch's change (#303).
+        self.git("branch", "work")
+        self.append("scripts/check_intake.py", "# moved on main\n")
+        self.commit("main changes the checker")
+        main = self.git("rev-parse", "HEAD")
+        self.git("checkout", "-q", "work")
+        record = json.loads((self.root / "records/ab/lens-ab0000000009/record.json").read_text(encoding="utf-8"))
+        record["title"] = "Revised prescription"
+        self.corpus.rewrite("lens-ab0000000009", record)
+        self.commit("revise one record")
+        branch_point = self.git("merge-base", main, "HEAD")
+        self.assertEqual(check_intake.comparison_commit(self.root, main), branch_point)
+        self.assertNotIn("scripts/check_intake.py", check_intake.changed_paths(self.root, main))
+        self.assertPlan(self.plan(main), base=branch_point, full_sweep=None, records=1, unit=False)
+        self.assertIsNone(check_intake.base_text(self.root, main, "src/os_optics_lens/missing.py"))
+        self.assertEqual(check_intake.base_text(self.root, main, "scripts/check_intake.py"), "")
 
     def test_deleted_record_runs_the_corpus_level_shard(self):
         self.git("rm", "-q", "-r", "records/ab/lens-ab000000000a")
