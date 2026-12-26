@@ -20,6 +20,27 @@ def load(record_id):
     return folder, record, evidence, evidence["sections"]["field_verification"]
 
 
+def compound_surface_sequence(project):
+    """Every surface of the Project's one compound unit, in member order, named as the field check names them."""
+    models = {entry["model_id"]: entry["model"] for entry in project["optical_models"]}
+    [(unit, model)] = [(c["instance_id"], models[c["optical_model_id"]]) for c in project["components"]
+                       if models.get(c.get("optical_model_id"), {}).get("model_kind") == "COMPOUND"]
+    members = model["members"]
+    positions = [member["pose"]["position_mm"][2] for member in members]
+    if positions != sorted(positions):
+        raise AssertionError(f"compound members are not listed in axial order: {positions}")
+    sequence = []
+    for member in members:
+        member_model = models[member["model_id"]]
+        if member_model["model_kind"] == "APERTURE_STOP":
+            sequence.append(f"{unit}/{member['member_id']}-stop")
+        elif member_model["model_kind"] == "SURFACE_SEQUENCE":
+            sequence.extend(f"{unit}/{member['member_id']}-{surface['surface_id']}" for surface in member_model["surfaces"])
+        else:
+            raise AssertionError(f"member {member['member_id']} is a {member_model['model_kind']}")
+    return sequence
+
+
 def rows(section):
     return [dict(zip(section["columns"], row)) for row in section["rows"]]
 
@@ -195,6 +216,15 @@ class FieldVerificationLines(unittest.TestCase):
                         self.assertEqual(row["outcome"], "NOT_TRANSMITTED")
                         self.assertLess(row["surfaces_met"], count)
                         self.assertEqual(row["stopped_at_surface"], lines["surface_sequence"][row["surfaces_met"]])
+
+    def test_surface_sequence_is_every_surface_of_the_committed_compound_model(self):
+        # Re-derived offline from project.json (#301): the compound unit's members in order, each surface of a
+        # surface-sequence member as UNIT/MEMBER-SURFACE and an aperture-stop member as UNIT/MEMBER-stop.
+        for record_id in PILOT:
+            with self.subTest(record=record_id):
+                folder, _, _, _ = load(record_id)
+                _, _, lines = self.lines(record_id)
+                self.assertEqual(lines["surface_sequence"], compound_surface_sequence(read_json(folder / "project.json")))
 
     def test_matched_records_transmit_within_tolerance_at_every_line(self):
         for record_id in MATCHED:
