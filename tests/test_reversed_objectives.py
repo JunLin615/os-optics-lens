@@ -11,7 +11,7 @@ LEAD = "The Project runs opposite to the objective's use: collimated light enter
 REVERSED = {
     # source describes an objective delivering collimated light to the tube or zoom optics
     "lens-3550fadd9509": "afocal", "lens-b2c29c524e02": "afocal", "lens-9fcd4abd325e": "afocal",
-    "lens-338912a2b997": "afocal", "lens-df730bf03d6b": "afocal",
+    "lens-338912a2b997": "afocal", "lens-df730bf03d6b": "afocal", "lens-a30b625d7a66": "afocal",
     "lens-d04978d7dfd2": "infinity",
     # source states neither a tube length nor infinity correction
     "lens-80aaea27fdbf": "unstated", "lens-efd7c9a51436": "unstated",
