@@ -2,7 +2,7 @@
  "schema": "opensci.lens.evidence_extract",
  "record_id": "lens-1056945d282d",
  "native_project_sha256": "6b594f20268297c08fe012f5554292e6729019aa7d74df05127d40940e50ef28",
- "record_revision": 2,
+ "record_revision": 3,
  "sections": {
   "field_verification": {
    "state": "MATCHED",
@@ -99,6 +99,177 @@
    "maximum_absolute_relative_difference": 0.01949407515604456,
    "chief_ray_angle": "angle of the arriving chief ray to the image-plane normal, ENGINE_COMPUTED at the field points above; not a record fact",
    "mtf": "not evaluated"
+  },
+  "field_verification_lines": {
+   "method": "stop_aimed_chief_ray",
+   "scope": "the stated field points traced once per sampling wavelength, with the chief ray aimed at the aperture-stop centre at that wavelength; TRANSMITTED when the chief ray meets every surface of surface_sequence in order and reaches the native image plane",
+   "tool": {
+    "command": "os-optics-kit field-points",
+    "kit_source_commit": "b611e10",
+    "engine_version": "0.19.0",
+    "engine_commit": "d1c3d60",
+    "engine_build_id": "0.19.0+918f42f607d50d15"
+   },
+   "rerun": "os-optics-kit field-points records/10/lens-1056945d282d/project.json --plane image_plane --angles-deg 0,30,45 --expect-field-kind ANGULAR --wavelengths-nm 486.26647615134164,587.7220645720764,656.4511870828724 --chief-ray-wavelength-nm W --write-run --out DIR, once for each W in wavelengths_nm; `os-optics results paths DIR/run` lists each chief ray's surface lineage",
+   "wavelengths_nm": [
+    486.26647615134164,
+    587.7220645720764,
+    656.4511870828724
+   ],
+   "wavelength_medium": "vacuum",
+   "aim": {
+    "aimed_at": "APERTURE_STOP_CENTRE",
+    "tolerance_mm": 0.001
+   },
+   "image_plane": {
+    "observation_id": "image_plane",
+    "pose": "native, unchanged",
+    "declared_radius_mm": 2.995951,
+    "note": "only the active area is widened for the trace"
+   },
+   "surface_sequence": [
+    "LENS/L1-S1",
+    "LENS/L1-S2",
+    "LENS/L2-S1",
+    "LENS/L2-S2",
+    "LENS/STOP-stop",
+    "LENS/L3-S1",
+    "LENS/L3-S2",
+    "LENS/L4-S1",
+    "LENS/L4-S2"
+   ],
+   "first_order_reference": {
+    "kind": "EFL_TAN_THETA",
+    "note": "EFL at the row wavelength"
+   },
+   "relative_tolerance": 0.05,
+   "columns": [
+    "wavelength_nm",
+    "field_deg",
+    "outcome",
+    "chief_ray_image_height_mm",
+    "first_order_height_mm",
+    "relative_difference",
+    "stop_offset_mm",
+    "within_declared_aperture",
+    "surfaces_met",
+    "stopped_at_surface"
+   ],
+   "rows": [
+    [
+     486.26647615134164,
+     0.0,
+     "TRANSMITTED",
+     0.0,
+     0.0,
+     null,
+     0.0,
+     true,
+     9,
+     null
+    ],
+    [
+     486.26647615134164,
+     30.0,
+     "TRANSMITTED",
+     38.73943481056135,
+     38.325823069697925,
+     0.010791985865802397,
+     8.082207238579997e-05,
+     false,
+     9,
+     null
+    ],
+    [
+     486.26647615134164,
+     45.0,
+     "TRANSMITTED",
+     67.82923729466401,
+     66.38227279861226,
+     0.021797453371948987,
+     6.0966181400168296e-05,
+     false,
+     9,
+     null
+    ],
+    [
+     587.7220645720764,
+     0.0,
+     "TRANSMITTED",
+     0.0,
+     0.0,
+     null,
+     0.0,
+     true,
+     9,
+     null
+    ],
+    [
+     587.7220645720764,
+     30.0,
+     "TRANSMITTED",
+     38.715365779438734,
+     38.380247237568575,
+     0.008731536818817769,
+     7.719842981401825e-05,
+     false,
+     9,
+     null
+    ],
+    [
+     587.7220645720764,
+     45.0,
+     "TRANSMITTED",
+     67.77243685545781,
+     66.47653822252389,
+     0.019494075166730695,
+     5.398070536877242e-05,
+     false,
+     9,
+     null
+    ],
+    [
+     656.4511870828724,
+     0.0,
+     "TRANSMITTED",
+     0.0,
+     0.0,
+     null,
+     0.0,
+     true,
+     9,
+     null
+    ],
+    [
+     656.4511870828724,
+     30.0,
+     "TRANSMITTED",
+     38.704277931106475,
+     38.434893856470644,
+     0.007008841383608472,
+     7.552442138170079e-05,
+     false,
+     9,
+     null
+    ],
+    [
+     656.4511870828724,
+     45.0,
+     "TRANSMITTED",
+     67.74666415057435,
+     66.57118894292412,
+     0.017657416463720293,
+     5.1013073188777014e-05,
+     false,
+     9,
+     null
+    ]
+   ],
+   "reproduces_field_verification": {
+    "wavelength_nm": 587.7220645720764,
+    "maximum_absolute_height_difference_mm": 1.8391688172414433e-10,
+    "note": "the d-line rows against the field_verification section traced with os-optics 0.18.0"
+   }
   }
  }
 }

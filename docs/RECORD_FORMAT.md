@@ -41,7 +41,7 @@ the conditions for a comparable camera result.
 | `record_hash` | SHA-256 over the parsed record with `record_hash` and `record_hash_method` removed. Serialize with `json.dumps(body, sort_keys=True, ensure_ascii=False)` as UTF-8 with no trailing newline. |
 | `record_hash_method` | The serialization above in prose. |
 | `native_project.sha256` | SHA-256 of the committed native Project bytes. Normalize checkout line endings to the repository's LF form when recomputing from a Windows worktree. |
-| `native_project.engine_version` | The `os-optics` release that checked this Project revision. `validation.engine_version`, `first_order.engine_check.engine_version` and `field.verification.engine_version` name the release that produced those results; an inline field check names it in `traced_by`. A revision that recomputes them names the release it used; evidence kept from an earlier revision names its own release in its conditions. |
+| `native_project.engine_version` | The `os-optics` version that checked this Project revision. `validation.engine_version`, `first_order.engine_check.engine_version` and `field.verification.engine_version` name the version that produced those results; an inline field check names it in `traced_by`. A revision that recomputes them names the version it used; evidence kept from an earlier revision names its own version in its conditions. Between joint releases the intake check runs on a commit of the `os-optics` `main` branch, and the version string of that build does not identify it: `main` keeps one version string across many commits, and the string can equal that of a release built from other code. The intake report gives both (`engine_version`, `engine_commit`); the pull request that revises a Project names the commit. A version string names a released engine only when the Project was checked with that published release. |
 
 `design.design_family_id` associates variants with one neutral `fam-<12 lowercase hexadecimal digits>` ID.
 Family membership follows a documented design relationship. Optical classification is independent of
@@ -216,10 +216,25 @@ A stop-centred check gives its per-point results in one of two forms:
   - the chief-ray image height;
   - the first-order height and relative difference;
   - the chief-ray angle to the plane normal;
-  - the stop offset.
+  - the stop offset;
+  - `within_declared_aperture`, whether the hit point lies inside the plane's declared active area.
 
   The section also gives the aim and plane conditions, the command that reruns the trace and, for a
-  point that does not arrive, where its chief ray stops.
+  point that does not arrive, where its chief ray stops. Its rows do not list the surfaces each chief
+  ray met.
+
+  An optional `field_verification_lines` section, named by `field.verification.wavelength_aggregation`,
+  repeats the trace once per sampling wavelength, with the chief ray aimed at the stop centre at that
+  wavelength. It gives `surface_sequence`, the surfaces the on-axis chief ray meets in order, which are
+  every surface of the Project's compound model. Each row gives the wavelength, field value,
+  `outcome` (`TRANSMITTED` when the chief ray meets every surface of that sequence in order and
+  reaches the image plane, else `NOT_TRANSMITTED`), image height, first-order height at that
+  wavelength, relative difference, stop offset, `within_declared_aperture`, `surfaces_met` and, for a
+  ray that is not transmitted, `stopped_at_surface`. `tool` names the `os-optics-kit` source commit
+  and the `os-optics` version and commit. `reproduces_field_verification` compares its d-line rows
+  with the `field_verification` section. Both commands are meant to be rerun on demand with the
+  `os-optics` `main` selected for the work. Inspection or release qualification compares the traces
+  with the recorded values and names the engine commit used.
 
 Both forms are check members, so they add no search facts.
 
@@ -246,9 +261,20 @@ A value taken from that trace, such as a distortion sample, carries `trace_condi
 `paraxial_reference_efl_mm`, and the same `traced_by`. A field whose ray at that wavelength is not
 transmitted has no such value.
 
+The reference height of a traced point uses the angle the field source's pose sets, the angle its
+chief ray is traced at. The records of intake manifests 4 to 10 do not yet do this: their
+`paraxial_image_height_mm` and distortion values use the declared `field_deg`, rounded to 4
+decimals, while each source sits at the unrounded angle. Over their 261 distortion samples the
+stored value differs from the value at the traced angle by a median of 0.0002 and at most 0.0024
+percentage points.
+
 A record `MATCHED` by this check may state `image_format.image_circle_diameter_mm` as twice the
 chief-ray image height of the largest stated field at the native image plane. It carries `basis:
-PROJECT_DERIVED`, `eligible_for: DISCOVERY_ONLY` and the field, plane and wavelength conditions. The
+PROJECT_DERIVED`, `eligible_for: DISCOVERY_ONLY` and the field, plane and wavelength conditions in
+`conditions`, which the index reads as comparison conditions. `calculation_conditions` instead
+records how a value was calculated without a ray trace, such as a paraxial estimate (see [Evidence
+carried over from an earlier revision](#evidence-carried-over-from-an-earlier-revision)). When the
+trace widened the plane's active area beyond its declared radius, the circle's `definition` says so. The
 value is geometric chief-ray coverage of the stated field. Illumination and edge image quality stay
 unconfirmed. A `CLIPPED`, `DIFFERS` or `NOT_CHECKED` record gains no `PROJECT_DERIVED` image circle
 from this check. An image circle such a record carries rests on another basis, such as a
@@ -267,7 +293,8 @@ check of the current revision:
 - A value kept from an earlier trace carries `trace_conditions` on the value itself:
   - `method_basis: HISTORICAL`;
   - `project_revision` and `project_sha256` of the Project that was traced;
-  - `wavelength_nm` and `wavelength_medium`;
+  - `wavelength_nm` and `wavelength_medium`. `os-optics` reads source lines as vacuum wavelengths,
+    so a trace's medium is `vacuum` even when its numbers are the air F, d and C values;
   - any reference quantity it used, such as `paraxial_reference_efl_mm`;
   - `traced_by`;
   - `retraced_at_project_wavelengths: false`.
@@ -360,7 +387,15 @@ chromatic correction. Preserve material model limits when evaluating color or sp
 ## Approximations and unsupported constructs
 
 `approximations` lists every modelling decision that changes the optics or its interpretation,
-with a stable `code`. `unsupported_constructs` lists what the source contains and this record does
+with a stable `code`.
+
+`design.conjugate` and a configuration's `conjugate` describe the native Project, in the direction
+light travels through it. A Project traced opposite to the design's use keeps that conjugate and
+lists `REVERSED_OBJECTIVE_MODEL`. It applies to a microscope or stereo microscope objective modelled
+from the tube side, with collimated light entering there and the specimen plane as the image plane,
+so the Project is `INFINITE_TO_FINITE`. Its `detail` says whether the source describes an
+infinity-corrected or afocal objective, whose use is the reverse of the Project, or states neither,
+in which case the collimated input is a modelling choice. `unsupported_constructs` lists what the source contains and this record does
 not represent. An accepted record has no construct in that list that affects the design.
 
 ## Verification

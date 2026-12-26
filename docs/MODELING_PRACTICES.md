@@ -12,6 +12,14 @@ rear focus. For a finite object, state the plane used for the conjugate. In an o
 cover glass, measure the specimen distance from the stated surface and count the glass once.
 Keep working distance, focal distance and mechanical clearance distinct.
 
+A printed back focal length can be measured from a surface other than the last one in the table,
+such as the last lens surface in front of a cover plate, and it can be an air-converted length.
+Identify its reference surface and convention before comparing it with a Project value. A printed
+zero spacing between a curved surface and a plate or another element is a contact on the axis. Two
+separate bodies cannot meet at a point in the trace, so keep a negligible air gap taken from an
+adjacent space, or join the bodies in one surface sequence where they share the surface, and state
+the choice in the record.
+
 If a design is a zoom or a focusing system, use native configurations when the geometry defines
 their relationship. A single verified position supports only that position. A straight optical
 train alone cannot establish that a module is folded.
@@ -22,7 +30,9 @@ Record vacuum wavelengths of native sources at computational precision. If a lin
 in air, convert it once at the modeled atmospheric conditions. Check the Project's illumination
 wavelengths against each material and optical model's valid band after rounding.
 
-Keep the index reference (air or vacuum), dispersion law and wavelength basis explicit. A single
+Keep the index reference (air or vacuum), dispersion law and wavelength basis explicit. An index
+printed in a patent or glass catalogue, such as nd, is normally relative to air at the glass's
+reference conditions; declare it with an air index reference rather than as an absolute index. A single
 refractive index supports a constant-index model at that wavelength. Two glass parameters alone
 cannot determine broadband dispersion. Identify any fitted or approximate law and the interval
 over which its error is known. A spectral sampling span alone cannot establish continuous coverage

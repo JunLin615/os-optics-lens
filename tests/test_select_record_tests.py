@@ -107,6 +107,23 @@ class Selection(unittest.TestCase):
         self.assertEqual(self.modules(f"records/0a/{A}/record.json", f"records/0c/{C}/evidence/rays.json"),
                          ["test_batch_four", "test_named", "test_unreadable"])
 
+    def test_modules_that_read_every_record_run_for_any_record_change(self):
+        tests = self.root / "tests"
+        (tests / "test_every_indexed.py").write_text("with open_index(path) as index:\n    list(index.iter_records())\n")
+        (tests / "test_every_file.py").write_text('sorted((ROOT / "records").glob("*/*/record.json"))\n')
+        (tests / "test_one_file.py").write_text('(ROOT / "records").glob("0a/x/record.json")\n')
+        for path in (f"records/0b/{B}/record.json", f"maintenance/provenance/0c/{C}.json"):
+            with self.subTest(path=path):
+                self.assertIn("test_every_indexed", self.modules(path))
+                self.assertIn("test_every_file", self.modules(path))
+                self.assertNotIn("test_one_file", self.modules(path))
+        self.assertEqual(self.modules("README.md"), [])
+
+    def test_real_modules_that_check_every_record(self):
+        selected = select.record_test_modules(["maintenance/provenance/03/lens-0339c4819554.json"], ROOT)
+        self.assertIn("test_project_provenance", selected)  # every record's original source in the index
+        self.assertIn("test_search_optical_facts", selected)  # the first camera records in sorted order
+
     def test_changes_without_a_record_select_nothing(self):
         self.assertEqual(self.modules("README.md", "maintenance/manifests/intake-0004.json", "tests/helper.py"), [])
 
@@ -115,7 +132,29 @@ class Selection(unittest.TestCase):
         (self.root / "tests" / "test_importer.py").write_text(importer)
         (self.root / "tests" / "test_near_name.py").write_text("from test_shared_more import x\n")
         self.assertEqual(select.importing_modules(["tests/test_shared.py", "README.md"], self.root), ["test_importer"])
-        self.assertEqual(select.importing_modules(["tests/helper.py", "docs/test_shared.py"], self.root), [])
+        self.assertEqual(select.importing_modules(["docs/test_shared.py", "tests/data/helper.py"], self.root), [])
+
+    def test_helpers_and_scripts_loaded_by_path_or_imported(self):
+        tests = self.root / "tests"
+        sources = {
+            "test_fuzzed": 'fuzz = _load("_fuzz", ROOT / "tests/helper.py")\n',
+            "test_split_path": 'spec_from_file_location("h", ROOT / "tests" / "helper.py")\n',
+            "test_wheel": 'wheel = _load("_wheel", ROOT / "scripts/verify_wheel.py")\n',
+            "test_package": "from scripts import engine_env, verify_wheel as wheel\n",
+            "test_dotted": "from scripts.verify_wheel import main\n",
+            "test_mentions": 'DOC = "tests/helper.py and scripts/verify_wheel.py"\nwork / "tests/helper.py"\n',
+            "test_other_script": 'ROOT / "scripts/verify_wheel_more.py"\nfrom scripts import verify_wheels\n',
+        }
+        for name, source in sources.items():
+            (tests / f"{name}.py").write_text(source)
+        self.assertEqual(select.importing_modules(["tests/helper.py"], self.root), ["test_fuzzed", "test_split_path"])
+        self.assertEqual(select.importing_modules(["scripts/verify_wheel.py"], self.root),
+                         ["test_dotted", "test_package", "test_wheel"])
+
+    def test_real_path_loaders(self):
+        self.assertIn("test_intake_review", select.importing_modules(["tests/intake_fuzz.py"], ROOT))
+        self.assertIn("test_intake_review", select.importing_modules(["scripts/verify_wheel.py"], ROOT))
+        self.assertIn("test_configurations", select.importing_modules(["tests/test_build_foundation.py"], ROOT))
 
     def test_all_prints_every_module_no_other_job_runs(self):
         result = subprocess.run([sys.executable, str(ROOT / "scripts" / "select_record_tests.py"), "--all"],
@@ -134,6 +173,54 @@ class Selection(unittest.TestCase):
         body = re.search(r"^  suites:\n(.*?)(?=^  \w+:\n|\Z)", workflow, re.M | re.S).group(1)
         suites = set(re.findall(r"\btest_[a-z0-9_]+\b", body.split("run: >-", 1)[1]))
         self.assertEqual(select.RUN_ELSEWHERE, suites | {"test_contribution_check"})
+
+
+class EngineSource(unittest.TestCase):
+    SOURCE = textwrap.dedent("""
+        ENGINE_REPOSITORY = "https://example.invalid/engine"
+        ENGINE_REF = "main"
+        OTHER = 1
+
+        def engine_requirement(revision: str = ENGINE_REF) -> str:
+            return f"engine @ git+{ENGINE_REPOSITORY}@{revision}"
+
+        def resolve_engine_commit(ref: str = ENGINE_REF) -> str:
+            return _checked(ref)
+
+        def _checked(text):
+            return text
+
+        def unrelated():
+            return OTHER
+    """)
+
+    def digest(self, old=None, new=None):
+        return select.engine_source(self.SOURCE if old is None else self.SOURCE.replace(old, new))
+
+    def test_engine_definitions_and_what_they_use_count(self):
+        for old, new in (('"main"', '"next"'), ("example.invalid/engine", "example.invalid/fork"),
+                         ("git+{ENGINE_REPOSITORY}", "git+{ENGINE_REPOSITORY}.git"),
+                         ("return text", "return text.strip()"), ("return _checked(ref)", "return ref")):
+            with self.subTest(new=new):
+                self.assertIn(old, self.SOURCE)
+                self.assertNotEqual(self.digest(old, new), self.digest())
+
+    def test_formatting_comments_and_other_definitions_do_not(self):
+        for old, new in (("revision: str = ENGINE_REF", "revision: str=ENGINE_REF"),
+                         ('ENGINE_REF = "main"', 'ENGINE_REF = "main"  # the branch'),
+                         ("return OTHER", "return OTHER + 1"), ("OTHER = 1", "OTHER = 2")):
+            with self.subTest(new=new):
+                self.assertEqual(self.digest(old, new), self.digest())
+
+    def test_missing_or_unparsable_source_differs(self):
+        self.assertNotEqual(self.digest("def resolve_engine_commit", "def resolve_commit"), self.digest())
+        self.assertNotEqual(select.engine_source("def ("), select.engine_source(""))
+        self.assertTrue(select.engine_source("def (").startswith("unparsable "))
+
+    def test_command_prints_the_digest_of_standard_input(self):
+        result = subprocess.run([sys.executable, str(ROOT / "scripts" / "select_record_tests.py"), "--engine-source"],
+                                input=self.SOURCE, capture_output=True, text=True, check=True)
+        self.assertEqual(result.stdout, self.digest() + "\n")
 
 
 if __name__ == "__main__":

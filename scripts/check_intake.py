@@ -22,7 +22,7 @@ sys.path.insert(0, str(CHECKOUT / "src"))
 
 from os_optics_lens.canonical import is_number  # noqa: E402
 from os_optics_lens.corpus import NormalizedRecord, load_corpus, original_source_path  # noqa: E402
-from os_optics_lens.errors import ERROR, Finding, finding  # noqa: E402
+from os_optics_lens.errors import ERROR, WARNING, Finding, finding  # noqa: E402
 from os_optics_lens.normalize import configuration_views  # noqa: E402
 from os_optics_lens.paraxial_aperture import calculate  # noqa: E402
 from os_optics_lens.project_facts import (  # noqa: E402
@@ -78,6 +78,8 @@ NOMINAL_F_NUMBER_FIELDS = {
 DEFAULT_POINT_REL = Decimal("0.005")
 """The engine's default relative tolerance for a single-wavelength (min == max) band
 (`os_optics.local.validity`, `design_point_wavelength_rel`)."""
+DEFAULT_RETARDER_POINT_REL = Decimal("0.0005")
+"""The engine's default for a multi-order retarder's single-wavelength band (`design_point_retarder_wavelength_rel`)."""
 
 
 def resolve_commit(root: Path, base: str) -> str:
@@ -595,16 +597,51 @@ def in_band(band: dict[str, Any], wavelength: Decimal, point_rel: Decimal) -> bo
     return low == high and abs(wavelength - low) <= point_rel * low
 
 
+def point_tolerance(design_point: Any, key: str, default: Decimal) -> Decimal:
+    """The `numerical_settings.design_point` tolerance `key`: `default` when absent or null, the value when the engine
+    reads it as a number in [0, 1) (a number or numeric text, not a bool), and otherwise 0, an exact match: the
+    strictest reading of a value the engine refuses, which it reports as a refused Project."""
+    value = design_point.get(key) if isinstance(design_point, dict) else None
+    if value is None:
+        return default
+    try:
+        number = Decimal(str(value)) if isinstance(value, (int, float, str)) and not isinstance(value, bool) else None
+    except ArithmeticError:
+        number = None
+    return number if number is not None and number.is_finite() and 0 <= number < 1 else Decimal(0)
+
+
+def band_tolerance(model: dict[str, Any], wavelength_rel: Decimal, retarder_rel: Decimal) -> Decimal:
+    """The relative tolerance within which the engine matches a single-wavelength `valid_band_nm` of a declared model
+    (`os_optics.local.validity.wavelength_tolerance` without a coating): `retarder_rel` for a multi-order retarder (a
+    `POLARIZATION_ELEMENT` with `retardance_waves` and without the `RETARDANCE_INVERSE_WAVELENGTH` approximation),
+    else `wavelength_rel`. The engine's exact match for filters keys on a catalog product's category, which a declared
+    model does not have."""
+    approximations = model.get("approximations")
+    if (model.get("model_kind") == "POLARIZATION_ELEMENT" and model.get("retardance_waves") is not None
+            and "RETARDANCE_INVERSE_WAVELENGTH" not in (approximations if isinstance(approximations, list) else [])):
+        return retarder_rel
+    return wavelength_rel
+
+
 def band_violations(project: dict[str, Any]) -> list[dict[str, Any]]:
-    """Each source line, in the base Project or a configuration's replacement source models, that lies outside a
-    declared optical-model band. Every declared band counts, whatever its status: the engine checks each one."""
+    """Each source line, in a source state the engine runs, that lies outside a declared optical-model band.
+
+    The engine runs the base Project when it has no configurations, and otherwise each configuration: the base sources
+    with the configuration's `source_models` in place of theirs. Every declared band counts, whatever its status and
+    whether or not that state's light reaches the model, so this is a superset of the engine's run check
+    (`MODEL_WAVELENGTH_OUTSIDE_BAND`), which stays authoritative. It reads only the bands of declared optical models, not
+    those of catalog products or coatings. A single-wavelength band admits the engine's tolerance (`band_tolerance`)."""
     settings = project.get("numerical_settings") or {}
-    rel = (settings.get("design_point") or {}).get("single_wavelength_rel") if isinstance(settings, dict) else None
-    point_rel = DEFAULT_POINT_REL if not is_number(rel) else Decimal(str(rel))
+    design_point = settings.get("design_point") if isinstance(settings, dict) else None
+    wavelength_rel = point_tolerance(design_point, "single_wavelength_rel", DEFAULT_POINT_REL)
+    retarder_rel = point_tolerance(design_point, "multi_order_retarder_rel", DEFAULT_RETARDER_POINT_REL)
     components = [c for c in project.get("components", []) if isinstance(c, dict)]
     base = {c.get("instance_id"): (f"components[{i}].source_model", c.get("source_model"))
             for i, c in enumerate(components) if isinstance(c.get("source_model"), dict)}
-    states = [base]
+    configurations = project.get("configurations")
+    configurations = [c for c in configurations if isinstance(c, dict)] if isinstance(configurations, list) else []
+    states = [] if configurations else [base]
     for ci, configuration in enumerate(project.get("configurations") or []):
         if not isinstance(configuration, dict):
             continue
@@ -616,14 +653,15 @@ def band_violations(project: dict[str, Any]) -> list[dict[str, Any]]:
         states.append(replaced)
     bands = []
     for entry in project.get("optical_models", []):
-        band = (entry.get("model") or {}).get("valid_band_nm") if isinstance(entry, dict) else None
+        model = entry.get("model") if isinstance(entry, dict) else None
+        band = model.get("valid_band_nm") if isinstance(model, dict) else None
         if isinstance(band, dict) and is_number_text(band.get("min_nm")) and is_number_text(band.get("max_nm")):
-            bands.append((entry.get("model_id"), band))
+            bands.append((entry.get("model_id"), band, band_tolerance(model, wavelength_rel, retarder_rel)))
     violations, seen = [], set()
     for sources in states:
         for instance_id, (field, model) in sources.items():
             for line_field, wavelength in source_lines(model, field):
-                for model_id, band in bands:
+                for model_id, band, point_rel in bands:
                     key = (line_field, model_id)
                     if key in seen or in_band(band, wavelength, point_rel):
                         continue
@@ -655,6 +693,156 @@ def air_line_sources(project: dict[str, Any]) -> list[dict[str, Any]]:
             for line_field, wavelength in source_lines(model, field) if wavelength in AIR_LINES_NM]
 
 
+CONIC_SLIP_LIMIT = Decimal("1e-6")
+"""A conic constant this small (but not zero) has no visible optical effect: a likely column slip (#157, #210)."""
+
+
+def conic_slips(project: dict[str, Any]) -> list[dict[str, Any]]:
+    """Each surface of a declared surface model whose nonzero `conic` equals one of its own `aspheric_coefficients` or
+    is smaller in magnitude than `CONIC_SLIP_LIMIT`: the signature of an aspheric term transcribed into the conic column.
+    Such a conic passes the engine because it barely changes the surface."""
+    slips = []
+    for mi, entry in enumerate(project.get("optical_models") or []):
+        model = entry.get("model") if isinstance(entry, dict) else None
+        surfaces = model.get("surfaces") if isinstance(model, dict) else None
+        for si, surface in enumerate(surfaces if isinstance(surfaces, list) else []):
+            if not isinstance(surface, dict) or not is_number_text(surface.get("conic")):
+                continue
+            conic = Decimal(str(surface["conic"]))
+            terms = surface.get("aspheric_coefficients")
+            terms = [Decimal(str(t)) for t in terms if is_number_text(t)] if isinstance(terms, list) else []
+            if conic == 0:
+                continue
+            reason = ("equals aspheric coefficient A{}".format(4 + 2 * terms.index(conic)) if conic in terms
+                      else f"is nonzero but smaller in magnitude than {CONIC_SLIP_LIMIT}"
+                      if abs(conic) < CONIC_SLIP_LIMIT else None)
+            if reason:
+                slips.append({"field": f"optical_models[{mi}].model.surfaces[{si}].conic",
+                              "model_id": entry.get("model_id"), "surface_id": surface.get("surface_id"),
+                              "conic": conic, "reason": reason})
+    return slips
+
+
+ENVELOPE_TOLERANCE_MM = 1e-6
+"""The engine's distance tolerance for a member reaching outside its unit's envelope (`optical_solids.checks`)."""
+SAG_SAMPLES = 512
+"""Radial samples per surface before the extremes are refined."""
+
+
+def _even_asphere_sag(surface: dict[str, Any], radius: float) -> float | None:
+    """The sag of a conic or even-asphere surface at `radius` (A4, A6, ... on r^4, r^6, ...), or None beyond the conic's
+    reach."""
+    sag = 0.0
+    if surface.get("radius_mm") is not None:
+        curvature = 1.0 / float(surface["radius_mm"])
+        conic = float(surface.get("conic") or 0)
+        root = 1.0 - (1.0 + conic) * curvature * curvature * radius * radius
+        if root < 0:
+            return None
+        sag = curvature * radius * radius / (1.0 + math.sqrt(root))
+    for index, term in enumerate(surface.get("aspheric_coefficients") or ()):
+        sag += float(term) * radius ** (4 + 2 * index)
+    return sag
+
+
+def _sag_extremes(surface: dict[str, Any], reach: float) -> tuple[float, float] | None:
+    """The smallest and largest sag over radii 0 to `reach`: the larger of `SAG_SAMPLES` samples, refined by a
+    golden-section search between the neighbours of each extreme sample. None when a sample has no sag."""
+    radii = [reach * i / SAG_SAMPLES for i in range(SAG_SAMPLES + 1)]
+    values = [_even_asphere_sag(surface, r) for r in radii]
+    if any(v is None for v in values):
+        return None
+    found = []
+    for sign in (1.0, -1.0):
+        best = max(range(len(values)), key=lambda i: sign * values[i])
+        low, high = radii[max(best - 1, 0)], radii[min(best + 1, SAG_SAMPLES)]
+        value = sign * values[best]
+        ratio = (math.sqrt(5) - 1) / 2
+        for _ in range(60):
+            a, b = high - ratio * (high - low), low + ratio * (high - low)
+            fa, fb = (sign * _even_asphere_sag(surface, x) for x in (a, b))  # inside the sampled reach
+            value = max(value, fa, fb)
+            if fa >= fb:
+                high = b
+            else:
+                low = a
+        found.append(sign * value)
+    return found[1], found[0]
+
+
+PLAIN_PROFILE = frozenset({"surface_id", "vertex_z_mm", "radius_mm", "conic", "aspheric_coefficients",
+                           "clear_radius_mm", "edge_radius_mm", "coating_id", "traced", "status"})
+"""The surface fields of a rotationally symmetric conic or even asphere centred on the axis."""
+
+
+def envelope_overshoots(project: dict[str, Any]) -> list[dict[str, Any]]:
+    """Each member surface of a compound unit whose sag reaches past the unit envelope's `z_min_mm` or `z_max_mm` by
+    more than `ENVELOPE_TOLERANCE_MM`, without the engine (#248).
+
+    It reads members placed on the unit axis without rotation, and their surface models' rotationally symmetric conic
+    and even-asphere surfaces, over the radius each surface reaches (its `edge_radius_mm`, else the model's, else its
+    clear radius). The engine's optical-solids check (`MEMBER_OUTSIDE_ENVELOPE`) samples the whole member body and
+    stays authoritative; this finds an axial overshoot of a surface it reads to well under a nanometre."""
+    models = {entry.get("model_id"): entry.get("model") for entry in project.get("optical_models") or []
+              if isinstance(entry, dict) and isinstance(entry.get("model"), dict)}
+    overshoots = []
+    for ui, entry in enumerate(project.get("optical_models") or []):
+        unit = entry.get("model") if isinstance(entry, dict) else None
+        envelope = unit.get("envelope") if isinstance(unit, dict) and unit.get("model_kind") == "COMPOUND" else None
+        if not (isinstance(envelope, dict) and is_number_text(envelope.get("z_min_mm"))
+                and is_number_text(envelope.get("z_max_mm"))):
+            continue
+        z_min, z_max = float(envelope["z_min_mm"]), float(envelope["z_max_mm"])
+        for member in unit.get("members") or []:
+            pose = member.get("pose") if isinstance(member, dict) else None
+            position = pose.get("position_mm") if isinstance(pose, dict) else None
+            model = models.get(member.get("model_id")) if isinstance(member, dict) else None
+            if (not isinstance(position, list) or len(position) != 3 or not all(map(is_number, position))
+                    or position[0] or position[1] or pose.get("quaternion_wxyz", [1, 0, 0, 0]) != [1, 0, 0, 0]
+                    or not isinstance(model, dict) or model.get("model_kind") != "SURFACE_SEQUENCE"):
+                continue
+            for surface in model.get("surfaces") or []:
+                if not isinstance(surface, dict) or not set(surface) <= PLAIN_PROFILE:
+                    continue
+                reach = surface.get("edge_radius_mm") or model.get("edge_radius_mm") or surface.get("clear_radius_mm")
+                if not (is_number_text(reach) and is_number_text(surface.get("vertex_z_mm", 0))
+                        and all(map(is_number_text, [surface.get("radius_mm", 0), surface.get("conic", 0),
+                                                     *(surface.get("aspheric_coefficients") or ())]))):
+                    continue
+                extremes = _sag_extremes(surface, float(reach))
+                if extremes is None:
+                    continue
+                offset = float(position[2]) + float(surface.get("vertex_z_mm") or 0)
+                for plane, limit, reached in (("z_min_mm", z_min, offset + extremes[0]),
+                                              ("z_max_mm", z_max, offset + extremes[1])):
+                    beyond = limit - reached if plane == "z_min_mm" else reached - limit
+                    if beyond > ENVELOPE_TOLERANCE_MM:
+                        overshoots.append({"field": f"optical_models[{ui}].model.envelope.{plane}",
+                                           "unit_id": entry.get("model_id"), "member_id": member.get("member_id"),
+                                           "surface_id": surface.get("surface_id"), "plane": plane,
+                                           "limit_mm": limit, "reached_mm": reached, "beyond_mm": beyond})
+    return overshoots
+
+
+def check_surface_geometry(record: NormalizedRecord) -> list[Finding]:
+    """A warning for each likely conic column slip and an error for each member surface outside its unit envelope."""
+    try:
+        project = json.loads(record.project_bytes)
+    except ValueError:
+        return []  # the corpus loader reports an unreadable Project
+    if not isinstance(project, dict):
+        return []
+    return [finding(WARNING, "CONIC_SUSPECT", record.record_id, record.project_path, item["field"],
+                    f"Surface {item['surface_id']} of optical model {item['model_id']} has conic {item['conic']}, "
+                    f"which {item['reason']}. Check the source table for an aspheric term read as the conic.")
+            for item in conic_slips(project)] + [
+        finding(ERROR, "MEMBER_SAG_OUTSIDE_ENVELOPE", record.record_id, record.project_path, item["field"],
+                f"Surface {item['surface_id']} of member {item['member_id']} reaches {item['reached_mm']:.9f} mm, "
+                f"{item['beyond_mm'] * 1e6:.1f} nm beyond the envelope's {item['plane']} {item['limit_mm']:g} mm of "
+                f"unit {item['unit_id']}. Move the envelope plane and its port out to the surface extreme.")
+            for item in envelope_overshoots(project)]
+
+
 def check_model_bands(record: NormalizedRecord) -> list[Finding]:
     """A finding for each native source line outside one of the Project's declared optical-model bands, and for each
     source line set to an air F, d or C wavelength."""
@@ -679,7 +867,7 @@ def check_native(record: NormalizedRecord, require_aperture_fact: bool = False) 
     from os_optics.local import load_project
     from os_optics.local.json_api import check_project, paraxial_analysis
 
-    bands = check_model_bands(record)
+    bands = check_model_bands(record) + check_surface_geometry(record)
     result = check_project(record.project_bytes)
     report = {"record_id": record.record_id, "project_sha256": record.project_sha256, "configurations": []}
     if not result["ok"]:
