@@ -213,7 +213,7 @@ class EvaluationSource(unittest.TestCase):
                 (arrival,) = session.evaluate(project).results().monitor("exit_collimation")["arrivals"]
                 self.assertGreater(arrival["pupil_ray_count"], 0)
                 self.assertEqual(arrival["pupil_rays_arrived"], arrival["pupil_ray_count"])
-        self.assertEqual(checked, 7)
+        self.assertEqual(checked, 8)
 
 
 if __name__ == "__main__":
