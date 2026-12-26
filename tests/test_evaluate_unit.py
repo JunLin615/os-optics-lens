@@ -38,6 +38,20 @@ def load_record(record_id: str) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+NONBLOCKING_STOP = {"state": "STOP_NOT_BLOCKING", "stop_blocks_light": False,
+                    "eligible_for_stop_dependent_evaluation": False,
+                    "satisfies_stop_dependent_constraints": False}
+
+
+def nonblocking_stop_record() -> dict:
+    """US7821720 endoscope objective with its stop forced non-blocking. No committed record has a
+    non-blocking stop and stores working, image-space f-numbers or the entrance pupil, and this
+    record's own stop blocks light since #231 group A (issue #350), so the gate tests copy it."""
+    record = load_record("lens-1509bddc863d")
+    record["design"]["aperture_validity"] = dict(NONBLOCKING_STOP)
+    return record
+
+
 def as_view(record: dict) -> dict:
     view = copy.deepcopy(record)
     view.pop("configurations", None)
@@ -251,7 +265,7 @@ class StopGates(unittest.TestCase):
         self.assertNotIn("aperture.property_list_comparison", names)
 
     def test_nonblocking_stop_is_not_eligible(self):
-        record = load_record("lens-1509bddc863d")
+        record = nonblocking_stop_record()
         for constraint in (
             {"id": "n", "fact": "aperture.image_space_f_number", "op": "lte", "value": 3},
             {"id": "d", "fact": "aperture.entrance_pupil_diameter_mm", "op": "gte", "value": 0.4},
@@ -271,7 +285,7 @@ class StopGates(unittest.TestCase):
     def test_path_guard_stop_prefix(self):
         guard = {"id": "b", "scope": ["aperture"],
                  "predicates": [{"path": "working_f_number.value", "op": "lte", "value": 3}]}
-        record = load_record("lens-1509bddc863d")
+        record = nonblocking_stop_record()
         self.assertEqual(reference.evaluate(record, guard), "MATCH")
         result = run(record, guard)
         self.assertEqual((result["outcome"], result["reason"]), ("UNCONFIRMED", "STOP_NOT_ELIGIBLE"))
@@ -901,7 +915,7 @@ class TargetsAndPreferences(unittest.TestCase):
         value, reason, _ = ev.target_value(as_view(load_record("lens-2fd04ee9c066")),
                                            {"fact": "aperture.working_f_number", "target": 4}, CTX)
         self.assertEqual((value, reason), (4.511507, None))
-        self.assertEqual(ev.target_value(as_view(load_record("lens-1509bddc863d")),
+        self.assertEqual(ev.target_value(as_view(nonblocking_stop_record()),
                                          {"fact": "aperture.working_f_number", "target": 4}, CTX)[1],
                          "STOP_NOT_ELIGIBLE")
 
