@@ -444,6 +444,10 @@ class SearchTest(EnvelopeTest):
         batch = TMP / "batch.json"
         batch.write_text(json.dumps({"queries": [{"mode": "starting_point"}]}), encoding="utf-8")
         self.assert_error(run_cli("search", "--request", str(batch), "--limit", "2"), "INVALID_REQUEST")
+        error = self.assert_error(run_cli("search", "--request", str(batch), "--per-family", "1"), "INVALID_REQUEST")
+        self.assertEqual(error["details"]["flags"], ["--per-family"])
+        capped = self.assert_ok(run_cli("search", "--request", str(request), "--per-family", "1", "--explain-request"))
+        self.assertIn('"per_family": 1', json.dumps(capped))
         self.assert_error(run_cli("search", "--request", str(request), "--fixture", str(FIXTURE_PATH)),
                           "INVALID_REQUEST")
 
