@@ -38,7 +38,7 @@
  },
  "native_project": {
   "path": "records/24/lens-2449810c8b3d/project.json",
-  "sha256": "c4597d78773c1e91055bede6ba9fa42e05b268b94ad89618d471f4eac9bd5a93",
+  "sha256": "3c275cdbc61ec1363579e54aac93ebe331a642b0eb6df2d62bf69f123cc8ecfa",
   "engine_version": "0.14.0",
   "catalog_version": "2026-11-25.1",
   "instance_id": "LENS",
@@ -185,8 +185,8 @@
   "basis_note": "DERIVED: the FX diagonal (43.27 mm) at the design focal length",
   "projection": "RECTILINEAR",
   "verification": {
-   "state": "CLIPPED",
-   "basis": "Stop-centred check: MATCHED when the stop-centred chief ray of every declared field passes every surface of the Project in order and reaches the image plane at each sampling wavelength; CLIPPED when one does not, and verified_half_field_deg is then the largest declared field up to which every one does. The difference from the paraxial height is the modelled distortion, not a mismatch. Revision 3 re-aims the off-axis field sources so that each beam axis crosses the aperture-stop plane at the stop centre at its own wavelength (the largest launch-height change is 0.2658 mm); the previous check accepted a chief ray reaching the image plane at some sampling wavelength, with no stop centring or surface-order test.",
+   "state": "MATCHED",
+   "basis": "Stop-centred check: MATCHED when the stop-centred chief ray of every declared field passes every surface of the Project in order and reaches the image plane at each sampling wavelength; CLIPPED when one does not, and verified_half_field_deg is then the largest declared field up to which every one does. The difference from the paraxial height is the modelled distortion, not a mismatch. Revision 3 re-aims the off-axis field sources so that each beam axis crosses the aperture-stop plane at the stop centre at its own wavelength (the largest launch-height change is 0.2658 mm); the previous check accepted a chief ray reaching the image plane at some sampling wavelength, with no stop centring or surface-order test. Revision 3 also enlarges the clear semi-diameters that the stop-centred chief ray met outside them (see APERTURES_DERIVED).",
    "wavelength_aggregation": "every sampling wavelength traced separately; distortion is taken at the d line",
    "wavelength_nm": [
     486.266176,
@@ -197,7 +197,6 @@
    "project_revision": 3,
    "paraxial_reference": "image height = EFL * tan(theta) for a rectilinear projection",
    "traced_by": "os-optics 0.19.0 (main d1c3d60) run of this revision's Project: each field source's beam axis, moved in launch height by a meridional real-ray solve through the surfaces' profiles until it crosses the aperture-stop plane at the stop centre (within 1e-06 mm) at its own wavelength, is traced as that source's chief path; a field with no such ray is reported with stop_centred false and the surface where the committed source's own beam axis stops.",
-   "verified_half_field_deg": 25.8386,
    "fields": [
     {
      "field_deg": 0.0,
@@ -249,24 +248,21 @@
      "chief_rays": [
       {
        "wavelength_nm": 486.266176,
-       "outcome": "CLIPPED",
-       "surface_id": "LENS/L2-S1",
-       "stop_centred": false
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 20.678488
       },
       {
        "wavelength_nm": 587.721865,
-       "outcome": "CLIPPED",
-       "surface_id": "LENS/L2-S1",
-       "stop_centred": false
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 20.682902
       },
       {
        "wavelength_nm": 656.450687,
-       "outcome": "CLIPPED",
-       "surface_id": "LENS/L2-S1",
-       "stop_centred": false
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 20.698713
       }
      ],
-     "distortion_percent": null
+     "distortion_percent": -4.4983
     }
    ]
   }
@@ -422,7 +418,7 @@
  "approximations": [
   {
    "code": "APERTURES_DERIVED",
-   "description": "the prescription file states one outline per element and no clear aperture. the stop is sized for the stated f-number; every surface of one element shares one clear semi-diameter, the smaller of (the unvignetted aperture for the axial marginal ray plus the chief ray of the stated half field) and (the radius at which the steepest surface of that element has a sag of half the adjacent glass thickness), never below 1.02 x the marginal ray height"
+   "description": "the prescription file states one outline per element and no clear aperture. the stop is sized for the stated f-number; every surface of one element shares one clear semi-diameter, the smaller of (the unvignetted aperture for the axial marginal ray plus the chief ray of the stated half field) and (the radius at which the steepest surface of that element has a sag of half the adjacent glass thickness), never below 1.02 x the marginal ray height The rule's chief-ray term is met at every stated field: each surface the stop-centred chief ray met outside its clear semi-diameter at the F, d or C line is enlarged to 1.02 times its largest height there, inside the element outline: L2-S1 18.290 to 20.402 mm, L2-S2 16.555 to 17.268 mm."
   },
   {
    "code": "GLASS_MATCHED_BY_ND_VD",
@@ -463,8 +459,25 @@
     "paraxial_reference_efl_mm": 28.83165344366964,
     "traced_by": "os-optics 0.19.0 (main d1c3d60) run of this revision's Project: each field source's beam axis, moved in launch height by a meridional real-ray solve through the surfaces' profiles until it crosses the aperture-stop plane at the stop centre (within 1e-06 mm) at its own wavelength, is traced as that source's chief path; a field with no such ray is reported with stop_centred false and the surface where the committed source's own beam axis stops."
    }
+  },
+  {
+   "metric": "distortion",
+   "basis": "DERIVED",
+   "field_deg": 36.9123,
+   "value_percent": -4.4983,
+   "definition": "signed radial distortion at the stated field angle: the traced chief ray's image height against the paraxial reference, positive outward",
+   "reference_projection": "RECTILINEAR",
+   "condition": "nominal configuration, object at infinity, at the image plane the Project places",
+   "trace_conditions": {
+    "method_basis": "TRACED",
+    "project_revision": 3,
+    "wavelength_nm": 587.721865,
+    "wavelength_medium": "vacuum",
+    "paraxial_reference_efl_mm": 28.83165344366964,
+    "traced_by": "os-optics 0.19.0 (main d1c3d60) run of this revision's Project: each field source's beam axis, moved in launch height by a meridional real-ray solve through the surfaces' profiles until it crosses the aperture-stop plane at the stop centre (within 1e-06 mm) at its own wavelength, is traced as that source's chief path; a field with no such ray is reported with stop_centred false and the surface where the committed source's own beam axis stops."
+   }
   }
  ],
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline.",
- "record_hash": "6b1da722ee7a876d6e5a5c8346b17c4ce9233f386f61286194a34716f53f80bf"
+ "record_hash": "b1b79dadaad6991f51ee66537a6efa9c7c56665fd3f4269c8e4ac069c7897f9d"
 }
