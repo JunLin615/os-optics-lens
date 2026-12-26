@@ -903,6 +903,20 @@ def stop_state_problem(record_data: Any, project: Any) -> str | None:
     return None
 
 
+def solved_opening_problem(record_data: Any) -> bool:
+    """Whether a record whose note says its stop opening was solved from the f-number (approximation
+    `STOP_FROM_DERIVED_APERTURE`) still labels `aperture.stop_opening_diameter_mm` SOURCE_STATED (#308)."""
+    if not isinstance(record_data, dict):
+        return False
+    notes = record_data.get("approximations")
+    if not isinstance(notes, list) or not any(isinstance(n, dict) and n.get("code") == "STOP_FROM_DERIVED_APERTURE"
+                                              for n in notes):
+        return False
+    aperture = record_data.get("aperture")
+    fact = aperture.get("stop_opening_diameter_mm") if isinstance(aperture, dict) else None
+    return isinstance(fact, dict) and _basis(fact.get("basis")) == "SOURCE_STATED"
+
+
 def check_stop_state(record: NormalizedRecord) -> list[Finding]:
     """An error when the record states a stop the Project does not declare."""
     try:
@@ -917,11 +931,22 @@ def check_stop_state(record: NormalizedRecord) -> list[Finding]:
                     "eligible_for_stop_dependent_evaluation false, or model the stop.")]
 
 
+def check_solved_opening(record: NormalizedRecord) -> list[Finding]:
+    """An error when a stop opening solved from the printed f-number is labelled as stated by the source."""
+    if not solved_opening_problem(record.record):
+        return []
+    return [finding(ERROR, "SOLVED_STOP_OPENING_SOURCE_STATED", record.record_id, record.file,
+                    "aperture.stop_opening_diameter_mm",
+                    "The approximation STOP_FROM_DERIVED_APERTURE says the stop opening was solved from the printed "
+                    "f-number, so the source does not state it. Label it DERIVED.")]
+
+
 def check_native(record: NormalizedRecord, require_aperture_fact: bool = False) -> tuple[dict[str, Any], list[Finding]]:
     from os_optics.local import load_project
     from os_optics.local.json_api import check_project, paraxial_analysis
 
-    bands = check_model_bands(record) + check_surface_geometry(record) + check_stop_state(record)
+    bands = (check_model_bands(record) + check_surface_geometry(record) + check_stop_state(record)
+             + check_solved_opening(record))
     result = check_project(record.project_bytes)
     report = {"record_id": record.record_id, "project_sha256": record.project_sha256, "configurations": []}
     if not result["ok"]:

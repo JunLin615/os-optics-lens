@@ -845,6 +845,22 @@ class StopState(unittest.TestCase):
         self.assertEqual(self.check(record, []), [])
 
 
+class SolvedStopOpening(unittest.TestCase):
+    """A stop opening solved from the printed f-number is not SOURCE_STATED (#308)."""
+
+    def test_a_solved_opening_labelled_source_stated_is_an_error(self):
+        def record(basis, code="STOP_FROM_DERIVED_APERTURE"):
+            return SimpleNamespace(record_id="lens-ab0000000009", file="records/ab/lens-ab0000000009/record.json",
+                                   record={"approximations": [{"code": code}],
+                                           "aperture": {"stop_opening_diameter_mm": {"value": 4.0, "basis": basis}}})
+        [found] = [f.to_dict() for f in check_intake.check_solved_opening(record("SOURCE_STATED"))]
+        self.assertEqual((found["severity"], found["code"], found["field"]),
+                         ("error", "SOLVED_STOP_OPENING_SOURCE_STATED", "aperture.stop_opening_diameter_mm"))
+        self.assertEqual(check_intake.check_solved_opening(record("DERIVED")), [])
+        self.assertEqual(check_intake.check_solved_opening(record("SOURCE_STATED", "STOP_FROM_DECLARED_DIAMETER")), [])
+        self.assertEqual(check_intake.check_solved_opening(SimpleNamespace(record=None)), [])
+
+
 class ShardedRun(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
