@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-1aa9de1288eb",
- "record_revision": 2,
+ "record_revision": 3,
  "title": "Camera lens 85 mm f/1.4",
  "design": {
   "lens_type": "camera_lens",
@@ -38,7 +38,7 @@
  },
  "native_project": {
   "path": "records/1a/lens-1aa9de1288eb/project.json",
-  "sha256": "3fc95708108f165fe82aebaa13ea75181b09897db1d68a0a3cfac07e1afc4197",
+  "sha256": "a756650fef5d9770fb1c8e8b2be9b772626bef5a592f303dce3709426b37b7df",
   "engine_version": "0.14.0",
   "catalog_version": "2026-11-25.1",
   "instance_id": "LENS",
@@ -94,7 +94,7 @@
    "definition": "Twice the paraxial image height at the outer modeled angle. Geometric coverage remains unconfirmed.",
    "calculation_conditions": {
     "method_basis": "PARAXIAL",
-    "project_revision": 2,
+    "project_revision": 3,
     "wavelength_nm": 587.721865,
     "wavelength_medium": "vacuum",
     "efl_mm": 84.88173553222653,
@@ -186,55 +186,83 @@
   "projection": "RECTILINEAR",
   "verification": {
    "state": "MATCHED",
-   "basis": "MATCHED when the chief ray of every declared field reaches the image plane at some sampling wavelength; the difference from the paraxial height is the lens's distortion, not a mismatch",
-   "wavelength_aggregation": "every sampling wavelength traced separately; each field's measured height is the mean of its chief-ray arrivals",
+   "basis": "Stop-centred check: MATCHED when the stop-centred chief ray of every declared field passes every surface of the Project in order and reaches the image plane at each sampling wavelength; CLIPPED when one does not, and verified_half_field_deg is then the largest declared field up to which every one does. The difference from the paraxial height is the modelled distortion, not a mismatch. Revision 3 re-aims the off-axis field sources so that each beam axis crosses the aperture-stop plane at the stop centre at its own wavelength (the largest launch-height change is 0.1544 mm); the previous check accepted a chief ray reaching the image plane at some sampling wavelength, with no stop centring or surface-order test.",
+   "wavelength_aggregation": "every sampling wavelength traced separately; distortion is taken at the d line",
    "wavelength_nm": [
     486.266176,
     587.721865,
     656.450687
    ],
    "wavelength_medium": "vacuum",
-   "paraxial_reference": "image height = EFL * tan(theta) for a rectilinear projection, EFL * theta for an equidistant fish eye",
-   "maximum_absolute_distortion_percent": 0.1738,
+   "project_revision": 3,
+   "paraxial_reference": "image height = EFL * tan(theta) for a rectilinear projection",
+   "traced_by": "os-optics 0.19.0 (main d1c3d60) run of this revision's Project: each field source's beam axis, moved in launch height by a meridional real-ray solve through the surfaces' profiles until it crosses the aperture-stop plane at the stop centre (within 1e-06 mm) at its own wavelength, is traced as that source's chief path; a field with no such ray is reported with stop_centred false and the surface where the committed source's own beam axis stops.",
    "fields": [
     {
      "field_deg": 0.0,
      "paraxial_image_height_mm": 0.0,
-     "measured_image_heights_mm": [
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0
+     "chief_rays": [
+      {
+       "wavelength_nm": 486.266176,
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 0.0
+      },
+      {
+       "wavelength_nm": 587.721865,
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 0.0
+      },
+      {
+       "wavelength_nm": 656.450687,
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 0.0
+      }
      ],
      "distortion_percent": 0.0
     },
     {
      "field_deg": 9.9954,
      "paraxial_image_height_mm": 14.959914,
-     "measured_image_heights_mm": [
-      14.963973,
-      14.963973,
-      14.957506,
-      14.957506,
-      14.94741,
-      14.94741
+     "chief_rays": [
+      {
+       "wavelength_nm": 486.266176,
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 14.964035
+      },
+      {
+       "wavelength_nm": 587.721865,
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 14.957498
+      },
+      {
+       "wavelength_nm": 656.450687,
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 14.947447
+      }
      ],
-     "distortion_percent": -0.0242
+     "distortion_percent": -0.0161
     },
     {
      "field_deg": 14.2792,
      "paraxial_image_height_mm": 21.60327,
-     "measured_image_heights_mm": [
-      21.576242,
-      21.576242,
-      21.567745,
-      21.567745,
-      21.553208,
-      21.553208
+     "chief_rays": [
+      {
+       "wavelength_nm": 486.266176,
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 21.576562
+      },
+      {
+       "wavelength_nm": 587.721865,
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 21.567648
+      },
+      {
+       "wavelength_nm": 656.450687,
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 21.553072
+      }
      ],
-     "distortion_percent": -0.1738
+     "distortion_percent": -0.1649
     }
    ]
   }
@@ -369,25 +397,39 @@
  "performance": [
   {
    "metric": "distortion",
-   "basis": "ENGINE_COMPUTED",
+   "basis": "DERIVED",
    "field_deg": 9.9954,
-   "value_percent": -0.0242,
-   "definition": "signed radial distortion at the stated field angle: the chief ray's measured image height against the paraxial reference, positive outward",
+   "value_percent": -0.0161,
+   "definition": "signed radial distortion at the stated field angle: the traced chief ray's image height against the paraxial reference, positive outward",
    "reference_projection": "RECTILINEAR",
-   "wavelength_aggregation": "mean over the three sampling wavelengths",
-   "condition": "nominal configuration, object at infinity, at the image plane the Project places"
+   "condition": "nominal configuration, object at infinity, at the image plane the Project places",
+   "trace_conditions": {
+    "method_basis": "TRACED",
+    "project_revision": 3,
+    "wavelength_nm": 587.721865,
+    "wavelength_medium": "vacuum",
+    "paraxial_reference_efl_mm": 84.88173553222653,
+    "traced_by": "os-optics 0.19.0 (main d1c3d60) run of this revision's Project: each field source's beam axis, moved in launch height by a meridional real-ray solve through the surfaces' profiles until it crosses the aperture-stop plane at the stop centre (within 1e-06 mm) at its own wavelength, is traced as that source's chief path; a field with no such ray is reported with stop_centred false and the surface where the committed source's own beam axis stops."
+   }
   },
   {
    "metric": "distortion",
-   "basis": "ENGINE_COMPUTED",
+   "basis": "DERIVED",
    "field_deg": 14.2792,
-   "value_percent": -0.1738,
-   "definition": "signed radial distortion at the stated field angle: the chief ray's measured image height against the paraxial reference, positive outward",
+   "value_percent": -0.1649,
+   "definition": "signed radial distortion at the stated field angle: the traced chief ray's image height against the paraxial reference, positive outward",
    "reference_projection": "RECTILINEAR",
-   "wavelength_aggregation": "mean over the three sampling wavelengths",
-   "condition": "nominal configuration, object at infinity, at the image plane the Project places"
+   "condition": "nominal configuration, object at infinity, at the image plane the Project places",
+   "trace_conditions": {
+    "method_basis": "TRACED",
+    "project_revision": 3,
+    "wavelength_nm": 587.721865,
+    "wavelength_medium": "vacuum",
+    "paraxial_reference_efl_mm": 84.88173553222653,
+    "traced_by": "os-optics 0.19.0 (main d1c3d60) run of this revision's Project: each field source's beam axis, moved in launch height by a meridional real-ray solve through the surfaces' profiles until it crosses the aperture-stop plane at the stop centre (within 1e-06 mm) at its own wavelength, is traced as that source's chief path; a field with no such ray is reported with stop_centred false and the surface where the committed source's own beam axis stops."
+   }
   }
  ],
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline.",
- "record_hash": "88cc4fcc2658a6d2f933701e7707caf72add7fc1ee5791f2d159dc3e4f089575"
+ "record_hash": "81fc1ed0e87dbf632e57066eeee52dd40fa62a6ece0f82120cf3a70fbbe3cf77"
 }
