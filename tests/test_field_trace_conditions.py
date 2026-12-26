@@ -160,7 +160,8 @@ class CarriedOverFieldTrace(unittest.TestCase):
                 self.assertEqual(historical["state"], "MATCHED")
                 self.assertEqual(historical["wavelength_nm"], AIR_LINES)
                 self.assertEqual(historical["wavelength_nm"], record["spectrum"]["sampling_wavelengths_air_nm"])
-                self.assertIsInstance(historical["wavelength_medium"], str)
+                # os-optics read the air-line numbers as vacuum wavelengths (#218).
+                self.assertEqual(historical["wavelength_medium"], "vacuum")
                 self.assertLess(historical["project_revision"], record["record_revision"])
                 self.assertNotEqual(historical["project_sha256"], record["native_project"]["sha256"])
                 self.assertTrue(historical["traced_by"])
