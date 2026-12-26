@@ -225,7 +225,7 @@ def build_parser() -> JsonArgumentParser:
     paging.add_argument("--limit", type=int, metavar="N", help="candidates per page, 1..50 (default 10)")
     paging.add_argument("--cursor", metavar="CURSOR", help="continue with page.next_cursor from a previous response")
     paging.add_argument("--per-family", type=int, metavar="N",
-                        help="records listed per design family, 0..50 (default 3; 0 lists all)")
+                        help="records listed per design family, 0..50 (default 3, or 0 with --filter family=...; 0 lists all)")
     _budget_option(paging)
     p.set_defaults(handler=_cmd_search)
 

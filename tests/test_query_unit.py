@@ -482,6 +482,23 @@ class DesignFamilies(unittest.TestCase):
                 self.assertEqual({c["record_id"] for c in listed if "family_hidden" in c},
                                  {firsts[f] for f in hidden})
 
+    def test_a_family_filter_lists_every_member_by_default(self) -> None:
+        everything = search_all(dict(self.REQUEST, per_family=0))
+        family, size = Counter(c["family"] for c in everything).most_common(1)[0]
+        self.assertGreater(size, 3, "the corpus needs a family of more than 3 here")
+        members = [c["record_id"] for c in everything if c["family"] == family]
+        request = dict(self.REQUEST, filters={"facets": {"family": [family]}})
+        listed = search_all(request)
+        self.assertEqual([c["record_id"] for c in listed], members)
+        self.assertFalse(any("family_hidden" in c for c in listed))
+        total = query.run_request(INDEX, request)["result"]["total"]
+        self.assertEqual((total["listed"], total["excluded"]["per_family"]), (size, 0))
+        self.assertIn('"per_family": 0', json.dumps(query.normalize_request(INDEX, request)))
+        # An explicit cap still applies under a family filter.
+        capped = search_all(dict(request, per_family=2))
+        self.assertEqual([c["record_id"] for c in capped], members[:2])
+        self.assertEqual(capped[0]["family_hidden"], size - 2)
+
     def test_the_cap_is_part_of_the_query_and_checked(self) -> None:
         first = query.run_request(INDEX, dict(self.REQUEST, limit=1))
         cursor = first["result"]["page"]["next_cursor"]

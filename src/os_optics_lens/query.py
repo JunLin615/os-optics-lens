@@ -91,7 +91,9 @@ SPECIFICATION, STARTING_POINT = MODES
 DEFAULT_LIMIT = 10
 MAX_LIMIT = 50
 DEFAULT_PER_FAMILY = 3
-"""Records of one design family a search lists unless `per_family` says otherwise; 0 lists all (#305)."""
+"""Records of one design family a search lists unless `per_family` says otherwise; 0 lists all (#305).
+
+A query that filters on the `family` facet defaults to 0, so it lists the family's every member."""
 MAX_BATCH_QUERIES = 20
 MAX_SUMMARY_FIELDS = 12
 MAX_COMPARE_REFS = 10
@@ -712,9 +714,11 @@ def _normalize_query(s: _Session, raw: Any, base: str, warnings: list[dict[str, 
         raise _invalid("evaluation_scope accepts only one_nominal_configuration", _ptr(base, "evaluation_scope"),
                        allowed=list(EVALUATION_SCOPES))
     normalized["evaluation_scope"] = scope
-    # Part of the query (and its digest): the cap decides which records are listed (#305).
+    # Part of the query (and its digest): the cap decides which records are listed (#305). A query that
+    # filters on the `family` facet asks for a family's members, so its default lists them all.
+    family_filtered = "family" in normalized["filters"].get("facets", {})
     normalized["per_family"] = _check_int(raw.get("per_family"), _ptr(base, "per_family"), "per_family",
-                                          0, MAX_LIMIT, DEFAULT_PER_FAMILY)
+                                          0, MAX_LIMIT, 0 if family_filtered else DEFAULT_PER_FAMILY)
 
     field_list = None
     if "fields" in raw:
