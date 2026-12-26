@@ -264,11 +264,8 @@ A value taken from that trace, such as a distortion sample, carries `trace_condi
 transmitted has no such value.
 
 The reference height of a traced point uses the angle the field source's pose sets, the angle its
-chief ray is traced at. The records of intake manifests 4 to 10 do not yet do this: their
-`paraxial_image_height_mm` and distortion values use the declared `field_deg`, rounded to 4
-decimals, while each source sits at the unrounded angle. Over their 261 distortion samples the
-stored value differs from the value at the traced angle by a median of 0.0002 and at most 0.0024
-percentage points.
+chief ray is traced at. A Project without a field source of its own is traced at the declared
+`field_deg`.
 
 A record `MATCHED` by this check may state `image_format.image_circle_diameter_mm` as twice the
 chief-ray image height of the largest stated field at the native image plane. It carries `basis:

@@ -1,5 +1,6 @@
 """Check the conditions of chief-ray field evidence: current stop-centred traces and evidence carried over."""
 
+import json
 import math
 import unittest
 
@@ -18,6 +19,29 @@ def distortion_samples(record):
 def primary_index(record):
     spectrum = record["spectrum"]
     return spectrum["sampling_wavelengths_nm"].index(spectrum["primary_wavelength_nm"])
+
+
+def _beam_axis(quaternion):
+    w, x, y, z = quaternion
+    return (2 * (x * z + w * y), 2 * (y * z - w * x), 1 - 2 * (x * x + y * y))
+
+
+def traced_angle_deg(folder, field_deg):
+    """The angle the Project's field source for `field_deg` sets: its beam axis against the lens axis
+    (RECORD_FORMAT, the reference of a traced point). A Project with no field source of its own is traced at the
+    declared angle."""
+    project = json.loads((folder / "project.json").read_text(encoding="utf-8"))
+    [lens] = [c for c in project["components"] if c.get("optical_role") == "lens"]
+    lens_axis = _beam_axis(lens["nominal_pose"]["quaternion_wxyz"])
+    angles = set()
+    for component in project["components"]:
+        if "source_model" in component:
+            axis = _beam_axis(component["nominal_pose"]["quaternion_wxyz"])
+            cosine = sum(a * b for a, b in zip(axis, lens_axis)) / math.sqrt(
+                sum(a * a for a in axis) * sum(b * b for b in lens_axis))
+            angles.add(math.degrees(math.acos(max(-1.0, min(1.0, cosine)))))
+    near = [angle for angle in angles if abs(angle - field_deg) <= 5e-5]
+    return near[0] if len(near) == 1 else field_deg
 
 
 def stop_centred(record):
@@ -88,7 +112,7 @@ class StopCentredFieldTrace(unittest.TestCase):
                     field = fields[entry["field_deg"]]
                     ray = field["chief_rays"][index]
                     self.assertEqual(ray["outcome"], TRANSMITTED)
-                    paraxial = efl * math.tan(math.radians(entry["field_deg"]))
+                    paraxial = efl * math.tan(math.radians(traced_angle_deg(folder, entry["field_deg"])))
                     self.assertAlmostEqual(field["paraxial_image_height_mm"], paraxial, delta=1e-6)
                     expected = (ray["image_height_mm"] - paraxial) / paraxial * 100
                     self.assertAlmostEqual(entry["value_percent"], expected, delta=1e-3)
