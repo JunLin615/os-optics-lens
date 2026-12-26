@@ -715,10 +715,12 @@ def _normalize_query(s: _Session, raw: Any, base: str, warnings: list[dict[str, 
                        allowed=list(EVALUATION_SCOPES))
     normalized["evaluation_scope"] = scope
     # Part of the query (and its digest): the cap decides which records are listed (#305). A query that
-    # filters on the `family` facet asks for a family's members, so its default lists them all.
-    family_filtered = "family" in normalized["filters"].get("facets", {})
+    # filters on the `family` facet asks for a family's members, and one that names records with
+    # `record_ids` asks for exactly those records, so either default lists them all.
+    filters = normalized["filters"]
+    uncapped = "family" in filters.get("facets", {}) or bool(filters.get("record_ids"))
     normalized["per_family"] = _check_int(raw.get("per_family"), _ptr(base, "per_family"), "per_family",
-                                          0, MAX_LIMIT, 0 if family_filtered else DEFAULT_PER_FAMILY)
+                                          0, MAX_LIMIT, 0 if uncapped else DEFAULT_PER_FAMILY)
 
     field_list = None
     if "fields" in raw:

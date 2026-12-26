@@ -40,7 +40,7 @@ code (`os-optics-lens help errors`).
 `total` counts records: `evaluated` after filters, per best-configuration outcome, `listed` in the
 ordered list being paged; `excluded` says why the others are absent (`outcome`: not in `include`;
 `hard_shortfall`: starting_point configurations with a hard DOES_NOT_MATCH; `per_family`: ranked
-records past the `per_family` cap of their design family, 3 by default, 0 with a family filter).
+records past the `per_family` cap of their design family, 3 by default, 0 with a family filter or `record_ids`).
 
 A candidate (one record, at its best configuration):
 

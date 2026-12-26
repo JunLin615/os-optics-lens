@@ -210,7 +210,7 @@ is `INVALID_REQUEST` with the pointer of the repeated member (it never silently 
 | `preferences` | list, applied in order: `{fact, direction: ascending\|descending, conditions?, select?, path?, required_sampled_field_fractions?}` or the fixture's cost form |
 | `include` | outcomes listed: default `MATCH`, `UNCONFIRMED` (specification), all three (starting_point) |
 | `hard_shortfall` | starting_point: `exclude` (default) drops configurations with a hard DOES_NOT_MATCH; `allow` keeps and ranks them |
-| `per_family` | records listed per design family, 0..50 (default 3, or 0 when `filters` sets the `family` facet); 0 lists every member. See [Design families](#design-families) |
+| `per_family` | records listed per design family, 0..50 (default 3, or 0 when `filters` sets the `family` facet or `record_ids`); 0 lists every member. See [Design families](#design-families) |
 | `evaluation_scope` | only `one_nominal_configuration` (default) |
 | `fields` | up to 12 summary facts per candidate. By default, show the optical facts used by the constraints, targets, preferences and range or spectral-span filters. If discovery names no quantity, show at most two available optical descriptors. Explicit `fields` selects the summary keys |
 | `detail` | `compact` (default) or `full` (per-constraint fact, conditions, source and resolution status) |
@@ -468,7 +468,8 @@ listed record carries `family_hidden`, the number of its ranked records the cap 
 `total.excluded.per_family` counts them all. To see every member of a family, repeat the query
 with the `family` facet filter (`--filter family=fam-...`): a query that filters on `family`
 defaults to `per_family: 0` and lists every member (an explicit `per_family` still applies).
-`per_family: 0` lifts the cap for any query. `compare` and
+A query that names records with `filters.record_ids` (`--record-id`) asks for exactly those
+records, so it defaults to `per_family: 0` too. `per_family: 0` lifts the cap for any query. `compare` and
 `inspect` are not capped.
 
 ### Batch result

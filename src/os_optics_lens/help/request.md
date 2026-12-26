@@ -19,8 +19,8 @@ every level: an unknown key is `INVALID_REQUEST` with `details.pointer` (a JSON 
                                                      starting_point default all three)
  "hard_shortfall": "exclude" | "allow",              starting_point only (default exclude)
  "per_family": 3,                                    records listed per design family, 0..50
-                                                     (default 3, or 0 with a family filter;
-                                                     0 lists every member)
+                                                     (default 3, or 0 with a family filter or
+                                                     record_ids; 0 lists every member)
  "evaluation_scope": "one_nominal_configuration",    the only accepted value (default)
  "fields": ["first_order.effective_focal_length_mm"],summary facts per candidate (<= 12)
  "detail": "compact" | "full",                       full adds per-constraint fact evidence
