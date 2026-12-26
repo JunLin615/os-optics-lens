@@ -1164,7 +1164,8 @@ def _locate(view: Mapping[str, Any], c: Mapping[str, Any], ctx: EvalContext, *,
     3. Record-state guards on the present fact: STOP_NOT_ELIGIBLE first, then CONDITIONS_DIFFER,
        AMBIGUOUS_FACTS, a DISCOVERY_ONLY marker, SAMPLING_DIFFERS and EVIDENCE_*. The stop gate
        needs a value at a compared path (`value_paths`, default the predicate paths) in some
-       entry of the fact that `select` keeps; without one, the predicate reports VALUE_MISSING.
+       entry of the fact that `select` keeps and whose conditions match `conditions`; without one,
+       the predicate reports VALUE_MISSING, or the conditions guard CONDITIONS_DIFFER.
 
     Ranking uses a requested grid to narrow entries before checking for ambiguity. The caller
     applies the stop satisfaction policy and validates the selected value.
@@ -1206,10 +1207,15 @@ def _locate(view: Mapping[str, Any], c: Mapping[str, Any], ctx: EvalContext, *,
     # (issues #150, #161). The predicate-path gate in `_path_guards` uses the same value rule.
     # The values compared are those of the entries a `select` keeps (issue #216): an unselected entry's
     # value says nothing about the requested one, and no selected entry leaves CONDITIONS_DIFFER below.
+    # Likewise for `conditions` (issue #292): only an entry whose conditions match is compared, and
+    # when none matches nothing is gated and the conditions guard below reports CONDITIONS_DIFFER.
     if metric is not None and c.get("select"):
         pool = [entry for _, entry in _metric_entries(view, scope, metric, c["select"])]
     else:
         pool = [entry for _, entry in entries] if metric is not None else [obj]
+    if c.get("conditions"):
+        pool = [entry for entry in pool
+                if isinstance(entry, dict) and _conditions_match(entry.get("conditions"), c["conditions"])]
     paths = list(value_paths) if value_paths is not None else [p.get("path", "") for p in predicates]
     if required and not stop["eligible"] and _has_compared_value(pool, paths or [""]):
         located.reason = STOP_NOT_ELIGIBLE

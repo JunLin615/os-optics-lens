@@ -32,20 +32,23 @@ code (`os-optics-lens help errors`).
 {"mode": "specification",
  "total": {"evaluated": 22, "MATCH": 1, "UNCONFIRMED": 0, "DOES_NOT_MATCH": 21, "listed": 1,
            "excluded": {"filters": 19, "missing_fact": 0, "out_of_range": 0,
-                        "hard_shortfall": 0, "outcome": 21}},
+                        "hard_shortfall": 0, "outcome": 21, "per_family": 0}},
  "candidates": [ ... ],
  "page": {"limit": 10, "offset": 0, "returned": 1, "next_cursor": null}}
 ```
 
 `total` counts records: `evaluated` after filters, per best-configuration outcome, `listed` in the
 ordered list being paged; `excluded` says why the others are absent (`outcome`: not in `include`;
-`hard_shortfall`: starting_point configurations with a hard DOES_NOT_MATCH).
+`hard_shortfall`: starting_point configurations with a hard DOES_NOT_MATCH; `per_family`: ranked
+records past the `per_family` cap of their design family, 3 by default, 0 with a family filter or `record_ids`).
 
 A candidate (one record, at its best configuration):
 
 ```
 {"record_id": "lens-6d2d03b5ab3c", "revision": 5, "title": "...",
  "family": "fam-b488bef4d007",
+ "family_hidden"?: 4,                          on the family's best listed record: members the
+                                               per_family cap left out; filter family=<id> to list them
  "configuration_id": null,                     null = the Project as written
  "outcome": "MATCH",
  "counts": {"MATCH": 2, "UNCONFIRMED": 0, "DOES_NOT_MATCH": 0},

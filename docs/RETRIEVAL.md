@@ -210,6 +210,7 @@ is `INVALID_REQUEST` with the pointer of the repeated member (it never silently 
 | `preferences` | list, applied in order: `{fact, direction: ascending\|descending, conditions?, select?, path?, required_sampled_field_fractions?}` or the fixture's cost form |
 | `include` | outcomes listed: default `MATCH`, `UNCONFIRMED` (specification), all three (starting_point) |
 | `hard_shortfall` | starting_point: `exclude` (default) drops configurations with a hard DOES_NOT_MATCH; `allow` keeps and ranks them |
+| `per_family` | records listed per design family, 0..50 (default 3, or 0 when `filters` sets the `family` facet or `record_ids`); 0 lists every member. See [Design families](#design-families) |
 | `evaluation_scope` | only `one_nominal_configuration` (default) |
 | `fields` | up to 12 summary facts per candidate. By default, show the optical facts used by the constraints, targets, preferences and range or spectral-span filters. If discovery names no quantity, show at most two available optical descriptors. Explicit `fields` selects the summary keys |
 | `detail` | `compact` (default) or `full` (per-constraint fact, conditions, source and resolution status) |
@@ -290,8 +291,8 @@ values share a comparable grid and conditions. To pin a specific grid, set
 `required_sampled_field_fractions` in a JSON target or shorthand preference and pass
 `--request FILE`.
 
-`--fields`, `--detail`, `--limit`, `--cursor` and `--max-output-bytes` also work with a
-single-query document. The flags that build a query cannot be combined with a document.
+`--fields`, `--detail`, `--limit`, `--cursor`, `--per-family N` and `--max-output-bytes` also work
+with a single-query document. The flags that build a query cannot be combined with a document.
 `--explain-request` prints the normalized query (aliases resolved, defaults and ids filled in,
 shorthands as written) and its `query_digest` without searching. With a cursor it also checks
 the cursor against the reader, the index snapshot and the query (`CURSOR_INVALID`,
@@ -353,7 +354,7 @@ os-optics-lens search --request brief.json --limit 15 --cursor eyJvIjoxNSwicSI6I
 
 In a batch, put each sub-query's cursor into that sub-query. A cursor binds to the reader's query
 code and vocabulary, to the index snapshot and to the query's mode, filters, constraints, targets, preferences, include,
-hard_shortfall and evaluation scope. `limit`, `fields` and `detail` may change between pages.
+hard_shortfall, per_family and evaluation scope. `limit`, `fields` and `detail` may change between pages.
 Following the cursors returns the same ordered list of candidates across page sizes. Optional
 structure counts depend on which equal titles share the returned page and its available bytes.
 A process that keeps one index open, such as a program calling `os_optics_lens.query.run_request`,
@@ -411,7 +412,8 @@ and `shortfalls` and `unknowns` identify the requirements that remain unmet or u
 - one count per outcome of each record's best configuration;
 - `listed`: the ordered list being paged;
 - `excluded`: why the other records are absent (filters, a missing ranged fact, out of range,
-  a hard shortfall in starting_point, or an outcome not in `include`).
+  a hard shortfall in starting_point, an outcome not in `include`, or `per_family`: past the cap
+  of the record's design family).
 
 **Candidate members:**
 
@@ -448,10 +450,27 @@ and `shortfalls` and `unknowns` identify the requirements that remain unmet or u
 
   A preference entry is `[0, v]` ascending, `[0, -v]` descending, or `[1, null]` when unknown,
   which ranks last. `rank.explanation` restates the key in English.
+- **`family_hidden`**, on the best-ranked listed record of a design family, counts the family's
+  ranked records that `per_family` left out.
 - **`other_configurations`** lists a multi-configuration record's other configurations with
   their outcome counts.
 - **`compacted: true`** marks the budget fallback form: no summary facts or details, used when a
   page's first candidate would not fit otherwise.
+
+### Design families
+
+Records that share `design.design_family_id` are variants of one design, and a family can hold
+many near-identical prescriptions. So that one family cannot fill a page and push other designs
+out, a search lists at most `per_family` records of each family (default 3), the best-ranked ones
+in rank order; a record without a family stands alone. The cap applies to the whole ordered list
+before paging, so pages stay deterministic and continue the same list. The family's best-ranked
+listed record carries `family_hidden`, the number of its ranked records the cap left out, and
+`total.excluded.per_family` counts them all. To see every member of a family, repeat the query
+with the `family` facet filter (`--filter family=fam-...`): a query that filters on `family`
+defaults to `per_family: 0` and lists every member (an explicit `per_family` still applies).
+A query that names records with `filters.record_ids` (`--record-id`) asks for exactly those
+records, so it defaults to `per_family: 0` too. `per_family: 0` lifts the cap for any query. `compare` and
+`inspect` are not capped.
 
 ### Batch result
 
@@ -542,11 +561,12 @@ preferences.
 3. **Record-state guards on the present fact.** `STOP_NOT_ELIGIBLE` comes first, with the stop
    state in `details`. Like the path gate in step 4, it needs a value: a present fact whose
    compared value (the predicate path, or the value member of a target or preference) is null
-   or absent in every entry that `select` keeps is not `STOP_NOT_ELIGIBLE` but `VALUE_MISSING`
-   in step 4. The compared value of `has_source` is `source`, and of `has_sourced_method`
+   or absent in every entry that `select` keeps and whose `conditions` match is not
+   `STOP_NOT_ELIGIBLE` but `VALUE_MISSING` in step 4. The compared value of `has_source` is `source`, and of `has_sourced_method`
    `methods`, unless the predicate names another path: a value without a source is
    `VALUE_MISSING`. A value that is an object, compared as a whole, counts as present. When
-   `select` keeps no entry, nothing is gated and the next guard reports `CONDITIONS_DIFFER`.
+   `select` keeps no entry or no kept entry matches the `conditions`, nothing is gated and the
+   next guard reports `CONDITIONS_DIFFER`.
    After the stop gate come `CONDITIONS_DIFFER`,
    `AMBIGUOUS_FACTS`, a `DISCOVERY_ONLY`
    marker on the fact, `SAMPLING_DIFFERS` and `EVIDENCE_MISSING`/`EVIDENCE_UNRESOLVED`.

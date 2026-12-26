@@ -12,6 +12,7 @@ import json
 import re
 import tempfile
 import unittest
+from collections import Counter
 from pathlib import Path
 from unittest import mock
 
@@ -276,7 +277,7 @@ class Specification(unittest.TestCase):
         request = {"mode": "specification",
                    "constraints": [{"fact": "first_order.effective_focal_length_mm", "op": "lte", "value": 30}],
                    "preferences": [{"fact": "first_order.total_track_mm", "direction": "descending"}],
-                   "limit": 50, "include": ["MATCH", "UNCONFIRMED", "DOES_NOT_MATCH"], "max_output_bytes": 262144}
+                   "limit": 50, "per_family": 0, "include": ["MATCH", "UNCONFIRMED", "DOES_NOT_MATCH"], "max_output_bytes": 262144}
         # The corpus grows with new batches and can exceed one page: follow the cursors.
         candidates = search_all(request)
         total = query.run_request(INDEX, request)["result"]["total"]
@@ -444,6 +445,89 @@ class StartingPoint(unittest.TestCase):
         error = raises(self, "INVALID_REQUEST", query.run_request, INDEX,
                        {"mode": "starting_point", "filters": {"record_ids": [P2B]}, "targets": heavy})
         self.assertEqual(error.details["pointer"], "/targets")
+
+
+class DesignFamilies(unittest.TestCase):
+    """A search lists at most `per_family` records of each design family and counts the rest (#305)."""
+
+    REQUEST = {"mode": "starting_point",
+               "targets": [{"fact": "first_order.effective_focal_length_mm", "target": 8.2, "tolerance": 1}],
+               "limit": 50, "max_output_bytes": 262144}
+
+    def test_the_cap_keeps_the_best_members_in_rank_order_and_counts_the_rest(self) -> None:
+        everything = search_all(dict(self.REQUEST, per_family=0))
+        families = Counter(c["family"] for c in everything)
+        self.assertTrue(any(n > 3 for n in families.values()), "the corpus needs a family of more than 3 here")
+        for cap in (None, 1, 3):
+            with self.subTest(cap=cap):
+                request = dict(self.REQUEST) if cap is None else dict(self.REQUEST, per_family=cap)
+                cap = 3 if cap is None else cap
+                listed = search_all(request)
+                seen: Counter = Counter()
+                expected = []
+                for candidate in everything:
+                    if seen[candidate["family"]] < cap:
+                        expected.append(candidate["record_id"])
+                    seen[candidate["family"]] += 1
+                self.assertEqual([c["record_id"] for c in listed], expected)
+                self.assertEqual([c["rank"]["position"] for c in listed], list(range(1, len(listed) + 1)))
+                hidden = {c["family"]: c["family_hidden"] for c in listed if "family_hidden" in c}
+                self.assertEqual(hidden, {f: n - cap for f, n in families.items() if n > cap})
+                total = query.run_request(INDEX, request)["result"]["total"]
+                self.assertEqual(total["excluded"]["per_family"], sum(hidden.values()))
+                self.assertEqual(total["listed"] + total["excluded"]["per_family"], len(everything))
+                firsts = {}
+                for c in listed:
+                    firsts.setdefault(c["family"], c["record_id"])
+                self.assertEqual({c["record_id"] for c in listed if "family_hidden" in c},
+                                 {firsts[f] for f in hidden})
+
+    def test_a_family_filter_lists_every_member_by_default(self) -> None:
+        everything = search_all(dict(self.REQUEST, per_family=0))
+        family, size = Counter(c["family"] for c in everything).most_common(1)[0]
+        self.assertGreater(size, 3, "the corpus needs a family of more than 3 here")
+        members = [c["record_id"] for c in everything if c["family"] == family]
+        request = dict(self.REQUEST, filters={"facets": {"family": [family]}})
+        listed = search_all(request)
+        self.assertEqual([c["record_id"] for c in listed], members)
+        self.assertFalse(any("family_hidden" in c for c in listed))
+        total = query.run_request(INDEX, request)["result"]["total"]
+        self.assertEqual((total["listed"], total["excluded"]["per_family"]), (size, 0))
+        self.assertIn('"per_family": 0', json.dumps(query.normalize_request(INDEX, request)))
+        # An explicit cap still applies under a family filter.
+        capped = search_all(dict(request, per_family=2))
+        self.assertEqual([c["record_id"] for c in capped], members[:2])
+        self.assertEqual(capped[0]["family_hidden"], size - 2)
+
+    def test_named_record_ids_are_all_listed_by_default(self) -> None:
+        everything = search_all(dict(self.REQUEST, per_family=0))
+        family, size = Counter(c["family"] for c in everything).most_common(1)[0]
+        self.assertGreater(size, 3, "the corpus needs a family of more than 3 here")
+        members = [c["record_id"] for c in everything if c["family"] == family]
+        request = dict(self.REQUEST, filters={"record_ids": members})
+        listed = search_all(request)
+        self.assertEqual([c["record_id"] for c in listed], members)
+        self.assertFalse(any("family_hidden" in c for c in listed))
+        total = query.run_request(INDEX, request)["result"]["total"]
+        self.assertEqual((total["listed"], total["excluded"]["per_family"]), (size, 0))
+        self.assertIn('"per_family": 0', json.dumps(query.normalize_request(INDEX, request)))
+        # An explicit cap still applies to named records.
+        capped = search_all(dict(request, per_family=2))
+        self.assertEqual([c["record_id"] for c in capped], members[:2])
+        self.assertEqual(capped[0]["family_hidden"], size - 2)
+
+    def test_the_cap_is_part_of_the_query_and_checked(self) -> None:
+        first = query.run_request(INDEX, dict(self.REQUEST, limit=1))
+        cursor = first["result"]["page"]["next_cursor"]
+        with self.assertRaises(LensError) as caught:
+            query.run_request(INDEX, dict(self.REQUEST, limit=1, per_family=2, cursor=cursor))
+        self.assertEqual(caught.exception.code, "CURSOR_MISMATCH")
+        for value in (-1, 51, 2.5, True, "3"):
+            with self.subTest(value=value), self.assertRaises(LensError) as caught:
+                query.run_request(INDEX, dict(self.REQUEST, per_family=value))
+            self.assertEqual(caught.exception.code, "INVALID_REQUEST")
+        normalized = query.normalize_request(INDEX, self.REQUEST)
+        self.assertIn('"per_family": 3', json.dumps(normalized))
 
 
 class SameTitleCandidates(unittest.TestCase):

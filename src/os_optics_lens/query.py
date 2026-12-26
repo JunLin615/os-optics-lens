@@ -90,6 +90,10 @@ MODES = ("specification", "starting_point")
 SPECIFICATION, STARTING_POINT = MODES
 DEFAULT_LIMIT = 10
 MAX_LIMIT = 50
+DEFAULT_PER_FAMILY = 3
+"""Records of one design family a search lists unless `per_family` says otherwise; 0 lists all (#305).
+
+A query that filters on the `family` facet defaults to 0, so it lists the family's every member."""
 MAX_BATCH_QUERIES = 20
 MAX_SUMMARY_FIELDS = 12
 MAX_COMPARE_REFS = 10
@@ -106,7 +110,7 @@ PRESCRIPTION_LEVELS = ("summary", "full")
 
 _QUERY_KEYS = frozenset({
     "mode", "filters", "constraints", "targets", "preferences", "include", "fields", "detail", "limit",
-    "cursor", "evaluation_scope", "hard_shortfall", "max_output_bytes",
+    "cursor", "evaluation_scope", "hard_shortfall", "per_family", "max_output_bytes",
 })
 _SUB_QUERY_KEYS = _QUERY_KEYS - {"max_output_bytes"}
 _BATCH_KEYS = frozenset({"queries", "max_output_bytes"})
@@ -710,6 +714,13 @@ def _normalize_query(s: _Session, raw: Any, base: str, warnings: list[dict[str, 
         raise _invalid("evaluation_scope accepts only one_nominal_configuration", _ptr(base, "evaluation_scope"),
                        allowed=list(EVALUATION_SCOPES))
     normalized["evaluation_scope"] = scope
+    # Part of the query (and its digest): the cap decides which records are listed (#305). A query that
+    # filters on the `family` facet asks for a family's members, and one that names records with
+    # `record_ids` asks for exactly those records, so either default lists them all.
+    filters = normalized["filters"]
+    uncapped = "family" in filters.get("facets", {}) or bool(filters.get("record_ids"))
+    normalized["per_family"] = _check_int(raw.get("per_family"), _ptr(base, "per_family"), "per_family",
+                                          0, MAX_LIMIT, 0 if uncapped else DEFAULT_PER_FAMILY)
 
     field_list = None
     if "fields" in raw:
@@ -1217,6 +1228,7 @@ class _Ranking:
     total: dict[str, Any]
     ranked: list[tuple[dict[str, Any], _ConfigResult, list[_ConfigResult]]]
     warnings: list[dict[str, Any]]
+    hidden_by_family: dict[str, int]
 
 
 # Continuation pages of one query reuse its ranking instead of evaluating the whole scope again
@@ -1290,8 +1302,38 @@ def _rank_scope(s: _Session, q: dict[str, Any], base: str) -> _Ranking:
         others = [r for r in per_record[record_pk] if r is not best]
         ranked.append((best.sort_key, record, best, others))
     ranked.sort(key=lambda item: item[0])
-    total["listed"] = len(ranked)
-    return _Ranking(scope, total, [(record, best, others) for _, record, best, others in ranked], warnings)
+    listed = [(record, best, others) for _, record, best, others in ranked]
+    hidden: dict[str, int] = {}
+    if q["per_family"]:
+        listed, hidden = _cap_families(listed, q["per_family"])
+    total["excluded"]["per_family"] = sum(hidden.values())
+    total["listed"] = len(listed)
+    return _Ranking(scope, total, listed, warnings, hidden)
+
+
+def _cap_families(ranked: list[tuple[dict[str, Any], _ConfigResult, list[_ConfigResult]]], cap: int
+                  ) -> tuple[list[tuple[dict[str, Any], _ConfigResult, list[_ConfigResult]]], dict[str, int]]:
+    """Keep the first `cap` listed records of each design family in rank order (#305). A record without a
+    family stands alone. Returns the kept records and, per family, how many ranked records it hid."""
+    kept, seen, hidden = [], Counter(), Counter()
+    for item in ranked:
+        family = item[0]["family_id"]
+        if family is not None and seen[family] >= cap:
+            hidden[family] += 1
+            continue
+        seen[family] += 1
+        kept.append(item)
+    return kept, dict(hidden)
+
+
+def _with_family_hidden(form: dict[str, Any], hidden: int) -> dict[str, Any]:
+    """The candidate with `family_hidden` placed after its `family`."""
+    out: dict[str, Any] = {}
+    for key, value in form.items():
+        out[key] = value
+        if key == "family":
+            out["family_hidden"] = hidden
+    return out
 
 
 def _prepare_query(s: _Session, raw: Any, base: str, warnings: list[dict[str, Any]], *,
@@ -1312,9 +1354,19 @@ def _prepare_query(s: _Session, raw: Any, base: str, warnings: list[dict[str, An
     full: list[dict[str, Any]] = []
     compact: list[dict[str, Any]] = []
     page = ranking.ranked[offset: offset + options.limit]
-    for position, (record, best, others) in enumerate(page, start=offset + 1):
+    first_of_family: set[str] = set()
+    for position, (record, best, others) in enumerate(ranking.ranked[:offset + len(page)], start=1):
+        family = record["family_id"]
+        is_first = family is not None and family not in first_of_family
+        first_of_family.add(family)
+        if position <= offset:
+            continue
         full_form, compact_form = _candidate_forms(s, q, options, named, record, best, others, position,
                                                    ranking.scope)
+        if is_first and ranking.hidden_by_family.get(family):
+            # The family's best-ranked listed record names how many of its members the cap left out.
+            full_form, compact_form = (_with_family_hidden(form, ranking.hidden_by_family[family])
+                                       for form in (full_form, compact_form))
         full.append(full_form)
         compact.append(compact_form)
     full, compact = copy.deepcopy((full, compact))

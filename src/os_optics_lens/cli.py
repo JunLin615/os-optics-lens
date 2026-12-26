@@ -224,6 +224,8 @@ def build_parser() -> JsonArgumentParser:
     paging.add_argument("--detail", choices=query.DETAILS, help="compact (default) or full per-constraint evidence")
     paging.add_argument("--limit", type=int, metavar="N", help="candidates per page, 1..50 (default 10)")
     paging.add_argument("--cursor", metavar="CURSOR", help="continue with page.next_cursor from a previous response")
+    paging.add_argument("--per-family", type=int, metavar="N",
+                        help="records listed per design family, 0..50 (default 3, or 0 with --filter family=... or --record-id; 0 lists all)")
     _budget_option(paging)
     p.set_defaults(handler=_cmd_search)
 
@@ -645,15 +647,15 @@ def _apply_overrides(request: Any, args: argparse.Namespace) -> Any:
     fields = _comma_list(args.fields)
     if fields is not None:
         overrides["fields"] = fields
-    for name in ("detail", "limit", "cursor"):
+    for name in ("detail", "limit", "cursor", "per_family"):
         if getattr(args, name) is not None:
             overrides[name] = getattr(args, name)
     if not overrides:
         return request
     if isinstance(request, dict) and "queries" in request:
-        flags = ["--" + name for name in overrides]
+        flags = ["--" + name.replace("_", "-") for name in overrides]
         raise _invalid(f"{', '.join(flags)} apply to a single query, not a batch",
-                       "Set limit, cursor, detail and fields inside each queries[i].", flags=flags)
+                       "Set limit, cursor, detail, fields and per_family inside each queries[i].", flags=flags)
     if isinstance(request, dict):
         request.update(overrides)
     return request

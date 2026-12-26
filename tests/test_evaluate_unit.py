@@ -528,9 +528,9 @@ class ReasonPrecedence(unittest.TestCase):
                 # requires_blocking_stop on a present, otherwise stop-independent fact.
                 {"fact": "first_order.effective_focal_length_mm", "op": "gt", "value": 0,
                  "requires_blocking_stop": True},
-                # The stop gate is a record-state guard and comes before CONDITIONS_DIFFER.
+                # The stop gate reads the entries whose conditions match (issue #292).
                 {"fact": "aperture.working_f_number", "op": "lte", "value": 4,
-                 "conditions": {"field": "off_axis"}}):
+                 "conditions": {"field": "on_axis"}}):
             with self.subTest(constraint=constraint):
                 result = ev.evaluate_constraint(view, dict(constraint, id="k"), CTX)
                 self.assertEqual((result["outcome"], result["reason"]), ("UNCONFIRMED", "STOP_NOT_ELIGIBLE"))
@@ -573,6 +573,39 @@ class ReasonPrecedence(unittest.TestCase):
         result = ev.evaluate_constraint(view, {"id": "k", "fact": fact, "op": "gte", "value": 0.3,
                                                "select": {"field": "edge"}}, CTX)
         self.assertEqual(result["outcome"], "MATCH")
+
+    def test_stop_gate_reads_the_entries_whose_conditions_match(self):
+        # Issue #292: like `select`, `conditions` narrows the entries whose values the stop gate reads. A
+        # comparable entry without a value is VALUE_MISSING even when a non-comparable entry has one, and
+        # with no comparable entry nothing is gated and CONDITIONS_DIFFER follows.
+        view = synthetic_view(blocking=False, with_facts=True)
+        view["performance"][-1:] = [
+            {"metric": "relative_illumination", "field": "edge", "value": None, "conditions": {"wavelength_nm": 550}},
+            {"metric": "relative_illumination", "field": "edge", "value": 0.4, "conditions": {"wavelength_nm": 650}}]
+        fact = "performance.relative_illumination"
+        cases = (({"wavelength_nm": 550}, None, ("UNCONFIRMED", "VALUE_MISSING")),
+                 ({"wavelength_nm": 550}, {"field": "edge"}, ("UNCONFIRMED", "VALUE_MISSING")),
+                 ({"wavelength_nm": 650}, {"field": "edge"}, ("UNCONFIRMED", "STOP_NOT_ELIGIBLE")),
+                 ({"wavelength_nm": 450}, None, ("UNCONFIRMED", "CONDITIONS_DIFFER")))
+        for conditions, select, expected in cases:
+            with self.subTest(conditions=conditions, select=select):
+                constraint = {"id": "k", "fact": fact, "op": "gte", "value": 0.3, "conditions": conditions}
+                if select:
+                    constraint["select"] = select
+                result = ev.evaluate_constraint(view, constraint, CTX)
+                self.assertEqual((result["outcome"], result["reason"]), expected)
+        self.assertEqual(ev.evaluate_constraint(view, {"id": "k", "fact": "aperture.working_f_number", "op": "lte",
+                                                       "value": 4, "conditions": {"field": "off_axis"}}, CTX)["reason"],
+                         "CONDITIONS_DIFFER")
+        self.assertEqual(ev.target_value(view, {"fact": fact, "target": 0.5,
+                                                "conditions": {"wavelength_nm": 550}}, CTX)[1], "VALUE_MISSING")
+        # With a blocking, eligible stop the same request is VALUE_MISSING: the stop was never the gate.
+        view["design"]["aperture_validity"].update(state="STOP_BLOCKING", stop_blocks_light=True,
+                                                   eligible_for_stop_dependent_evaluation=True,
+                                                   satisfies_stop_dependent_constraints=True)
+        result = ev.evaluate_constraint(view, {"id": "k", "fact": fact, "op": "gte", "value": 0.3,
+                                               "conditions": {"wavelength_nm": 550}}, CTX)
+        self.assertEqual((result["outcome"], result["reason"]), ("UNCONFIRMED", "VALUE_MISSING"))
 
     def test_source_operators_compare_the_source(self):
         # Issue #216: the compared value of has_source is `source` (of has_sourced_method, `methods`), so a

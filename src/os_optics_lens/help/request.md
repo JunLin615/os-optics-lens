@@ -18,6 +18,9 @@ every level: an unknown key is `INVALID_REQUEST` with `details.pointer` (a JSON 
  "include": ["MATCH", "UNCONFIRMED"],                outcomes listed (spec default MATCH+UNCONFIRMED,
                                                      starting_point default all three)
  "hard_shortfall": "exclude" | "allow",              starting_point only (default exclude)
+ "per_family": 3,                                    records listed per design family, 0..50
+                                                     (default 3, or 0 with a family filter or
+                                                     record_ids; 0 lists every member)
  "evaluation_scope": "one_nominal_configuration",    the only accepted value (default)
  "fields": ["first_order.effective_focal_length_mm"],summary facts per candidate (<= 12)
  "detail": "compact" | "full",                       full adds per-constraint fact evidence
@@ -138,7 +141,7 @@ last.
 ## Continuation
 
 When `page.next_cursor` is a string, send the same query (same mode, filters, constraints,
-targets, preferences, include, hard_shortfall) with `"cursor": "<next_cursor>"` (or
+targets, preferences, include, hard_shortfall, per_family) with `"cursor": "<next_cursor>"` (or
 `--cursor`). `limit`, `fields` and `detail` may change between pages. A cursor from another
 index snapshot is `SNAPSHOT_MISMATCH`; from another query, `CURSOR_MISMATCH`; from a reader with
 other query code or vocabulary (after an upgrade), `CURSOR_SEMANTICS_MISMATCH`, and a version 1
@@ -163,7 +166,7 @@ cursor is `CURSOR_INVALID`: then restart without a cursor.
 `--target` and `--prefer` can rank values from a shared, comparable sampling grid. To pin an
 exact grid, use `--request FILE` and set `required_sampled_field_fractions` in the JSON request.
 
-`--fields`, `--detail`, `--limit`, `--cursor` and `--max-output-bytes` also combine with a
+`--fields`, `--detail`, `--limit`, `--cursor`, `--per-family` and `--max-output-bytes` also combine with a
 single-query `--request FILE`. `--fixture FILE` runs an acceptance fixture (specification mode,
 its record id, its constraints and ranking preference, detail full). `--explain-request` prints
 the normalized request and its `query_digest` without searching; a cursor is checked as the
