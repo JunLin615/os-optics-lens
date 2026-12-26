@@ -205,8 +205,15 @@ A stop-centred check gives its per-point results in one of two forms:
   wavelength in `wavelength_nm` order. Each ray has an `outcome`: `TRANSMITTED` with
   `image_height_mm`, `BYPASSES_SURFACE` (the ray passes outside that surface's element) or `CLIPPED`
   (it meets an opaque rim or wall). A ray that is not transmitted names the `surface_id` where it
-  left the sequence. `stop_centred: false` marks a ray stopped before the stop plane, which is then
-  the field source's own beam axis. `wavelength_nm`, `wavelength_medium`, `project_revision` and
+  left the sequence. `stop_centred` says how the ray was aimed, not where it was cut. A ray without
+  it, or with `true`, is the stop-centred chief ray: aimed through the surfaces' profiles, without
+  their rims and walls, it crosses the stop plane at the stop centre, so a rim that cuts it in front
+  of or behind the stop leaves it the chief ray. `stop_centred: false` marks a field for which no ray
+  through the profiles reaches the stop centre; the reported ray is then the field source's own beam
+  axis. Rays traced before this definition carry `stop_centred: false` also where the source was
+  aimed by moving it and a rim cut the ray before the stop plane (#313); there, too, the flag says
+  only that the reported ray is the source's beam axis, which can differ from the stop-centred chief
+  ray. `wavelength_nm`, `wavelength_medium`, `project_revision` and
   `traced_by` state the conditions. `traced_by` names the `os-optics` release and how the ray was
   aimed.
 - Evidence extract: `field.verification` gives `method`, `engine_version`, `wavelength_nm`,
