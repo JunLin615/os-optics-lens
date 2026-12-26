@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-77b02000e230",
- "record_revision": 2,
+ "record_revision": 3,
  "title": "12-element f/5.88 lens, 193.23 mm, 4.04 deg half field, zoom position 3",
  "design": {
   "lens_type": "camera_lens",
@@ -30,7 +30,7 @@
   "element_count_basis": "Counted from the transcribed surface table: a run of surfaces that carries an index is one element, a cemented interface stays inside its element.",
   "aspheric_element_count": 2,
   "aperture_validity": {
-   "state": "stop_blocking",
+   "state": "STOP_BLOCKING",
    "stop_blocks_light": true,
    "basis": "The imported aperture stop is an opaque plate with a finite opening.",
    "eligible_for_stop_dependent_evaluation": true,
@@ -41,8 +41,8 @@
  },
  "native_project": {
   "path": "records/77/lens-77b02000e230/project.json",
-  "sha256": "52d5be4c52b6bd38bc4c3838b1d7f8b770d6bc01b5e8eda3f5866645edbf7e70",
-  "engine_version": "0.14.0",
+  "sha256": "b5f6310383afa74fd2c00eaa55e69bc35dae22810767a14ba2e90fcd2f3924ba",
+  "engine_version": "0.19.0",
   "catalog_version": null,
   "instance_id": "LENS",
   "model_id": "LENS",
@@ -353,6 +353,10 @@
   {
    "code": "STOP_FROM_DERIVED_APERTURE",
    "description": "the prescription states the f-number but not the stop diameter. The modelled stop opening is solved so that the paraxial marginal ray reproduces the printed f-number."
+  },
+  {
+   "code": "STOP_PLATE_OUTER_RADIUS",
+   "description": "the source gives no stop-plate outer radius; the plate reaches the larger outline of the elements beside the stop, so it blocks light outside its opening"
   }
  ],
  "unsupported_constructs": [],
@@ -371,6 +375,6 @@
   "basis": "SOURCE_STATED",
   "definition": "Half angle of view as printed for the example"
  },
- "record_hash": "a9e910818c5b8c152e1bcdda9318e92c5eacd12935fa36df51e9ecd9fd1e4e6b",
+ "record_hash": "01dd96c37ef7995f0550756263e90d6560597cfb916bac03f54d6c1992ac3171",
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline."
 }

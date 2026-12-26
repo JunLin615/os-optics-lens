@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-3d955f1f8656",
- "record_revision": 2,
+ "record_revision": 3,
  "title": "9-element f/1.86 lens, 24.8 mm, 41.87 deg half field, zoom position 1",
  "design": {
   "lens_type": "camera_lens",
@@ -30,7 +30,7 @@
   "element_count_basis": "Counted from the transcribed surface table: a run of surfaces that carries an index is one element, a cemented interface stays inside its element.",
   "aspheric_element_count": 4,
   "aperture_validity": {
-   "state": "stop_blocking",
+   "state": "STOP_BLOCKING",
    "stop_blocks_light": true,
    "basis": "The imported aperture stop is an opaque plate with a finite opening.",
    "eligible_for_stop_dependent_evaluation": true,
@@ -41,8 +41,8 @@
  },
  "native_project": {
   "path": "records/3d/lens-3d955f1f8656/project.json",
-  "sha256": "00adca5edbe24686334a36754a8bbf7960951f3564f8549c92579a0df1452ef0",
-  "engine_version": "0.14.0",
+  "sha256": "4ea65ece778a7bce11d6057e6c2d4d09c9b76bc849990eee587764ba0ecaa04e",
+  "engine_version": "0.19.0",
   "catalog_version": null,
   "instance_id": "LENS",
   "model_id": "LENS",
@@ -125,7 +125,7 @@
    "system_aperture": true
   },
   "stop_opening_diameter_mm": {
-   "value": 18.652,
+   "value": 20.171052,
    "basis": "DERIVED",
    "definition": "Diameter of the modelled stop opening that reproduces the stated f-number.",
    "system_aperture": false
@@ -374,6 +374,10 @@
   {
    "code": "STOP_FROM_DERIVED_APERTURE",
    "description": "the prescription states the f-number but not the stop diameter. The modelled stop opening is solved so that the paraxial marginal ray reproduces the printed f-number."
+  },
+  {
+   "code": "STOP_PLATE_OUTER_RADIUS",
+   "description": "the source gives no stop-plate outer radius; the plate reaches the larger outline of the elements beside the stop, so it blocks light outside its opening"
   }
  ],
  "unsupported_constructs": [],
@@ -400,6 +404,6 @@
   "height_mm": 24.0,
   "basis": "SOURCE_STATED: the stated image height is the 36 x 24 mm frame diagonal."
  },
- "record_hash": "8a95f08414ec634ed421613b7bfc46a2a2c3c97e923efd73042ef5c545a3ddd6",
+ "record_hash": "a2e2703209dd1ecde63960cd94e716e9d62f96a39f0c26a35eb6e9ba69770bb4",
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline."
 }

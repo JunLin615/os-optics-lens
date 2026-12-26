@@ -834,10 +834,28 @@ class StopState(unittest.TestCase):
         self.assertEqual(self.check(self.record("NO_STOP"), lens), [])
         self.assertEqual(self.check(self.record("no_stop"), []), [])
 
+    @staticmethod
+    def stop(edge):
+        return [{"model_id": "STOP", "model": {"model_kind": "APERTURE_STOP", "opening_radius_mm": "1",
+                                               "edge_radius_mm": edge}}]
+
+    def test_one_stop_state_follows_its_plate(self):
+        """With one stop the stored state, stop_blocks_light and eligibility follow the plate, as the index
+        derives them (#212)."""
+        self.assertEqual(self.check(self.record("STOP_BLOCKING", True, True), self.stop("3")), [])
+        self.assertEqual(self.check(self.record("STOP_NOT_BLOCKING"), self.stop("1")), [])
+        for record, edge in ((self.record("STOP_BLOCKING", True, True), "1"),
+                             (self.record("STOP_NOT_BLOCKING"), "3"),
+                             (self.record("stop_blocking", True, True), "3"),
+                             (self.record("STOP_BLOCKING", True, False), "3"),
+                             (self.record("NO_STOP"), "1")):
+            with self.subTest(state=record.record["design"]["aperture_validity"], edge=edge):
+                found = self.check(record, self.stop(edge))
+                self.assertEqual([(i["severity"], i["code"]) for i in found], [("error", "STOP_STATE_MISMATCH")])
+        two = self.stop("1") + self.stop("3")
+        self.assertEqual(self.check(self.record("NO_STOP"), two), [])  # several stops: not compared
+
     def test_a_declared_stop_or_an_unreadable_input_is_not_reported(self):
-        stop = [{"model_id": "STOP", "model": {"model_kind": "APERTURE_STOP", "opening_radius_mm": "1",
-                                               "edge_radius_mm": "1"}}]
-        self.assertEqual(self.check(self.record("STOP_BLOCKING", True, True), stop), [])
         record = self.record("STOP_BLOCKING", True, True)
         record.project_bytes = b"not json"
         self.assertEqual(check_intake.check_stop_state(record), [])
@@ -859,6 +877,29 @@ class SolvedStopOpening(unittest.TestCase):
         self.assertEqual(check_intake.check_solved_opening(record("DERIVED")), [])
         self.assertEqual(check_intake.check_solved_opening(record("SOURCE_STATED", "STOP_FROM_DECLARED_DIAMETER")), [])
         self.assertEqual(check_intake.check_solved_opening(SimpleNamespace(record=None)), [])
+class FlushStopWarning(unittest.TestCase):
+    """One FLUSH_STOP_LIMITS_ENGINE_CONE warning per configuration and fact, naming the largest change (#302)."""
+
+    @staticmethod
+    def sample(nm, value, flush):
+        sample = {"fact": "entrance_pupil_f_number", "limiting_aperture": "L2/S1",
+                  "data": {"value": value, "conditions": {"wavelength_nm": nm}}}
+        if flush is not None:
+            sample["flush_stop_limit"] = {"limiting_aperture": "STOP", "value": flush}
+        return sample
+
+    def test_wavelengths_share_one_warning_with_the_largest_change(self):
+        record = SimpleNamespace(record_id="lens-ab0000000009", file="records/ab/lens-ab0000000009/record.json")
+        report = {"samples": [self.sample(486.27, 2.0, 2.02), self.sample(587.72, 2.0, 2.1),
+                              self.sample(656.45, 2.0, None)]}
+        [warning] = [f.to_dict() for f in check_intake.flush_stop_warnings(record, "Wide", report)]
+        self.assertEqual((warning["severity"], warning["code"], warning["field"]),
+                         ("warning", "FLUSH_STOP_LIMITS_ENGINE_CONE", "configuration Wide: aperture.entrance_pupil_f_number"))
+        self.assertIn("At 2 wavelength(s) (486.27, 587.72 nm)", warning["message"])
+        self.assertIn("+5 %", warning["message"])
+        self.assertIn("becomes 2.1 at 587.72 nm", warning["message"])
+        self.assertEqual(check_intake.flush_stop_warnings(record, None, {"samples": [self.sample(587.72, 2.0, None)]}),
+                         [])
 
 
 class ShardedRun(unittest.TestCase):

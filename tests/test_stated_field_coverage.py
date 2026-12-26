@@ -187,7 +187,7 @@ class StatedFieldCoverage(unittest.TestCase):
 
     def test_stop_plate_blocks_and_limits_the_axial_beam(self):
         self.assertGreater(self.stop["outer"], max(s["edge"] for s in self.surfaces if not s["stop"]))
-        self.assertEqual(self.record["design"]["aperture_validity"]["state"], "stop_blocking")
+        self.assertEqual(self.record["design"]["aperture_validity"]["state"], "STOP_BLOCKING")
         # Real axial rays through the stop rim pass every other clear aperture.
         for azimuth in range(0, 360, 45):
             for fraction in (0.5, 0.9, 0.999):

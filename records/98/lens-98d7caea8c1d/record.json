@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-98d7caea8c1d",
- "record_revision": 1,
+ "record_revision": 2,
  "title": "Camera lens 85.08 mm f/1.5",
  "design": {
   "lens_type": "camera_lens",
@@ -25,11 +25,11 @@
   "powered_group_count": 4,
   "aspheric_element_count": 1,
   "aperture_validity": {
-   "state": "STOP_NOT_BLOCKING",
-   "stop_blocks_light": false,
-   "basis": "The file marks this surface as the stop, but another surface's clear semi-diameter is smaller, so the plate does not limit the beam.",
-   "consequence": "The Project is not eligible for stop-dependent evaluation; its first-order geometry remains usable as a reference.",
-   "eligible_for_stop_dependent_evaluation": false,
+   "state": "STOP_BLOCKING",
+   "stop_blocks_light": true,
+   "basis": "The aperture stop's plate extends beyond its opening, so it blocks light outside the opening.",
+   "consequence": "The Project is eligible for stop-dependent evaluation; a stop-dependent match also needs the result for the requested metric, such as a pupil sample or an illumination calculation.",
+   "eligible_for_stop_dependent_evaluation": true,
    "satisfies_stop_dependent_constraints": false,
    "satisfaction_basis": "The stop opening is not the smallest aperture in the system."
   }
@@ -232,5 +232,5 @@
   "evidence_notes": []
  },
  "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline",
- "record_hash": "383bb0868bea6ecb3ba4ee337cb5582fb5028f2c1f97f8ef006c1349e10fb21a"
+ "record_hash": "7d20caa8619329f8dc9ea7173e4df0c4e493613cb8ae8e65b7877f9a1011bb2a"
 }

@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-2979865b44f6",
- "record_revision": 2,
+ "record_revision": 3,
  "title": "4-element f/1.8 lens, 50 mm, 23.40 deg half field",
  "design": {
   "lens_type": "camera_lens",
@@ -28,7 +28,7 @@
   "element_count_basis": "Counted from the transcribed surface table: a run of surfaces that carries an index is one element, a cemented interface stays inside its element.",
   "aspheric_element_count": 0,
   "aperture_validity": {
-   "state": "stop_blocking",
+   "state": "STOP_BLOCKING",
    "stop_blocks_light": true,
    "basis": "The imported aperture stop is an opaque plate with a finite opening.",
    "eligible_for_stop_dependent_evaluation": true,
@@ -39,8 +39,8 @@
  },
  "native_project": {
   "path": "records/29/lens-2979865b44f6/project.json",
-  "sha256": "f310b9cf6eed831447ed0d957762e93e35d137a462f401a3ed95930fb143fc0f",
-  "engine_version": "0.14.0",
+  "sha256": "5c206b91a5273d81f0940dbc13b30c6ea04c3bc40b510095c5644950828d1973",
+  "engine_version": "0.19.0",
   "catalog_version": null,
   "instance_id": "LENS",
   "model_id": "LENS",
@@ -246,6 +246,10 @@
   {
    "code": "STOP_FROM_DERIVED_APERTURE",
    "description": "the prescription states the f-number but not the stop diameter. The modelled stop opening is solved so that the paraxial marginal ray reproduces the printed f-number."
+  },
+  {
+   "code": "STOP_PLATE_OUTER_RADIUS",
+   "description": "the source gives no stop-plate outer radius; the plate reaches the neighbouring element where that element meets the stop plane (a larger plate would overlap it), so it blocks light outside its opening"
   }
  ],
  "unsupported_constructs": [],
@@ -272,6 +276,6 @@
   "height_mm": 24.0,
   "basis": "SOURCE_STATED: the stated image height is the 36 x 24 mm frame diagonal."
  },
- "record_hash": "baf1cef9cb8a01bdae53d74c7601ebe37ff34602b6469e4d0f371bcc2a3e3e0d",
+ "record_hash": "9a8b979891267587999e910f4a8a22d32a5b89eb155131cafcd6b94eff7234b8",
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline."
 }

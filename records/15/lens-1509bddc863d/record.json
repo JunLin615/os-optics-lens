@@ -2,18 +2,18 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-1509bddc863d",
- "record_revision": 1,
+ "record_revision": 2,
  "title": "Endoscope objective 1.277 mm",
  "design": {
   "lens_type": "endoscope_objective",
   "design_family_id": "fam-4fdca810a9e7",
   "design_scope": "COMPLETE_SYSTEM",
   "aperture_validity": {
-   "state": "STOP_NOT_BLOCKING",
-   "stop_blocks_light": false,
-   "basis": "the source states no stop-plate outer radius, and a plate large enough to block light would meet a neighbouring element, so the plate equals the opening",
-   "consequence": "the Project is a first-order geometry reference; it does not enforce an aperture stop",
-   "eligible_for_stop_dependent_evaluation": false,
+   "state": "STOP_BLOCKING",
+   "stop_blocks_light": true,
+   "basis": "The aperture stop's plate extends beyond its opening, so it blocks light outside the opening.",
+   "consequence": "The Project is eligible for stop-dependent evaluation; a stop-dependent match also needs the result for the requested metric, such as a pupil sample or an illumination calculation.",
+   "eligible_for_stop_dependent_evaluation": true,
    "satisfies_stop_dependent_constraints": false,
    "satisfaction_basis": "the stop does not block light, so no stop-dependent constraint can be assessed"
   },
@@ -29,8 +29,8 @@
  },
  "native_project": {
   "path": "records/15/lens-1509bddc863d/project.json",
-  "sha256": "cc20d9b44640e56b262b9f39f8ad66fa4dd35a79a73672ed0ffb4ddc7c706ba3",
-  "engine_version": "0.14.0",
+  "sha256": "d7a4bbf14b22e74d247bd693df1e5e8b3a63fe3f122f103bf28687428599694c",
+  "engine_version": "0.19.0",
   "catalog_version": null,
   "model_id": "LENS",
   "opening_outcome": "ACCEPTED",
@@ -117,7 +117,7 @@
    "system_aperture": false
   },
   "entrance_pupil_f_number": {
-   "value": 2.198326777394958,
+   "value": 2.816881738731364,
    "basis": "PROJECT_DERIVED",
    "conditions": {
     "method": "axial_paraxial_clear_apertures",
@@ -221,7 +221,7 @@
  "approximations": [
   {
    "code": "STOP_PLATE_OUTER_RADIUS",
-   "detail": "the source gives no stop-plate outer radius, and a larger plate would meet a neighbouring element; the plate equals the opening, so it blocks no light"
+   "detail": "the source gives no stop-plate outer radius; the plate reaches the neighbouring element where that element meets the stop plane (a larger plate would overlap it), so it blocks light outside its opening"
   },
   {
    "code": "NO_MECHANICAL_EDGE_DATA",
@@ -240,6 +240,6 @@
   "field": "NOT_CHECKED",
   "notes": []
  },
- "record_hash": "aa5f816718705551a2fb10ec84db96eb430c5a9ecd1213ebb79c067474d30773",
+ "record_hash": "8b8058f3f450a4400ec4a4b0e465d112326cf643c10455287c6bdb04fe9ce258",
  "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(..., sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline. Recompute it from the committed record.json after parsing the JSON, not from the file's bytes."
 }

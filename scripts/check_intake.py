@@ -492,20 +492,28 @@ def native_first_order(project: Any, payload: dict[str, Any], configuration_id: 
 
 
 def flush_stop_warnings(record: NormalizedRecord, configuration_id: str | None, report: dict) -> list[Finding]:
-    """Warn where a stop plate that ends at its opening would set a slower cone in the Engine's trace."""
+    """Warn, once per configuration and f-number fact, where a stop plate that ends at its opening would set a
+    slower cone in the Engine's trace. The warning names the wavelengths and the largest change (#302)."""
     prefix = f"configuration {configuration_id}: " if configuration_id is not None else ""
-    problems = []
+    grouped: dict[str, list[dict]] = {}
     for sample in report.get("samples", []):
-        limit = sample.get("flush_stop_limit")
-        if limit is None:
-            continue
+        if sample.get("flush_stop_limit") is not None:
+            grouped.setdefault(sample["fact"], []).append(sample)
+    problems = []
+    for fact, samples in grouped.items():
+        def change(sample: dict) -> float:
+            return sample["flush_stop_limit"]["value"] / sample["data"]["value"] - 1
+        worst = max(samples, key=lambda s: abs(change(s)))
+        limit = worst["flush_stop_limit"]
+        wavelengths = ", ".join(f"{s['data']['conditions']['wavelength_nm']}" for s in samples)
         problems.append(finding(
-            WARNING, "FLUSH_STOP_LIMITS_ENGINE_CONE", record.record_id, record.file,
-            f"{prefix}aperture.{sample['fact']}",
-            f"At {sample['data']['conditions']['wavelength_nm']} nm the admitted cone gives {sample['data']['value']:.4g} "
-            f"(limited at {sample['limiting_aperture']}), but stop {limit['limiting_aperture']} ends at its opening and "
-            f"the Engine does not follow a pupil ray outside it, which gives {limit['value']:.4g}. Extend the plate "
-            "beyond its opening if it is meant to block light, or size the opening to the admitted pupil."))
+            WARNING, "FLUSH_STOP_LIMITS_ENGINE_CONE", record.record_id, record.file, f"{prefix}aperture.{fact}",
+            f"Stop {limit['limiting_aperture']} ends at its opening, and the Engine does not follow a pupil ray "
+            f"outside it. At {len(samples)} wavelength(s) ({wavelengths} nm) that changes the admitted cone; the "
+            f"largest change is {100 * change(worst):+.3g} %: {worst['data']['value']:.4g} (limited at "
+            f"{worst['limiting_aperture']}) becomes {limit['value']:.4g} at {worst['data']['conditions']['wavelength_nm']}"
+            " nm. Extend the plate beyond its opening if it is meant to block light, or size the opening to the "
+            "admitted pupil."))
     return problems
 
 
@@ -882,24 +890,44 @@ def check_model_bands(record: NormalizedRecord) -> list[Finding]:
 
 
 def stop_state_problem(record_data: Any, project: Any) -> str | None:
-    """Why the record's `design.aperture_validity` cannot describe a Project that declares no aperture stop,
-    or None. Without an `APERTURE_STOP` model no plate can block light, so the state must be `NO_STOP` and
-    neither `stop_blocks_light` nor `eligible_for_stop_dependent_evaluation` may be true (#243)."""
+    """Why the record's `design.aperture_validity` cannot describe its Project, or None.
+
+    Without an `APERTURE_STOP` model no plate can block light, so the state must be `NO_STOP` and neither
+    `stop_blocks_light` nor `eligible_for_stop_dependent_evaluation` may be true (#243). With exactly one stop
+    whose plate states an outline, the state, `stop_blocks_light` and the eligibility must follow the plate: it
+    blocks light when `edge_radius_mm` exceeds `opening_radius_mm`, as the index derives it (#212)."""
     if not isinstance(project, dict) or not isinstance(record_data, dict):
-        return None
-    models = project.get("optical_models")
-    if isinstance(models, list) and any(isinstance(m, dict) and isinstance(m.get("model"), dict)
-                                        and m["model"].get("model_kind") == "APERTURE_STOP" for m in models):
         return None
     design = record_data.get("design")
     validity = design.get("aperture_validity") if isinstance(design, dict) else None
     if not isinstance(validity, dict):
         return None
+    models = project.get("optical_models")
+    stops = [m["model"] for m in models if isinstance(m, dict) and isinstance(m.get("model"), dict)
+             and m["model"].get("model_kind") == "APERTURE_STOP"] if isinstance(models, list) else []
     state = validity.get("state")
-    claims = [key for key in ("stop_blocks_light", "eligible_for_stop_dependent_evaluation") if validity.get(key) is True]
-    if (isinstance(state, str) and state.upper() != "NO_STOP") or claims:
-        return (f"state {state!r}" + (f" with {' and '.join(claims)} true" if claims else "")
-                + ", but the Project declares no APERTURE_STOP model")
+    if not stops:
+        claims = [key for key in ("stop_blocks_light", "eligible_for_stop_dependent_evaluation")
+                  if validity.get(key) is True]
+        if (isinstance(state, str) and state.upper() != "NO_STOP") or claims:
+            return (f"state {state!r}" + (f" with {' and '.join(claims)} true" if claims else "")
+                    + ", but the Project declares no APERTURE_STOP model")
+        return None
+    if len(stops) != 1:
+        return None
+    try:
+        opening, edge = float(stops[0]["opening_radius_mm"]), float(stops[0]["edge_radius_mm"])
+    except (KeyError, TypeError, ValueError):
+        return None
+    blocking = edge > opening
+    expected = "STOP_BLOCKING" if blocking else "STOP_NOT_BLOCKING"
+    wrong = [key for key in ("stop_blocks_light", "eligible_for_stop_dependent_evaluation")
+             if validity.get(key) is not blocking]
+    if state != expected or wrong:
+        plate = (f"the stop plate reaches {edge:g} mm beyond its {opening:g} mm opening" if blocking
+                 else f"the stop plate ends at its {opening:g} mm opening")
+        return (f"state {state!r}" + (f" with {' and '.join(wrong)} not {str(blocking).lower()}" if wrong else "")
+                + f", but {plate}, so the state is {expected}")
     return None
 
 
@@ -918,7 +946,7 @@ def solved_opening_problem(record_data: Any) -> bool:
 
 
 def check_stop_state(record: NormalizedRecord) -> list[Finding]:
-    """An error when the record states a stop the Project does not declare."""
+    """An error when the record's stop state does not follow the Project's aperture stop."""
     try:
         project = json.loads(record.project_bytes)
     except ValueError:
@@ -926,9 +954,13 @@ def check_stop_state(record: NormalizedRecord) -> list[Finding]:
     problem = stop_state_problem(record.record, project)
     if problem is None:
         return []
-    return [finding(ERROR, "STOP_STATE_WITHOUT_STOP", record.record_id, record.file, "design.aperture_validity",
-                    f"design.aperture_validity gives {problem}. Use state NO_STOP with stop_blocks_light and "
-                    "eligible_for_stop_dependent_evaluation false, or model the stop.")]
+    if "no APERTURE_STOP" in problem:
+        return [finding(ERROR, "STOP_STATE_WITHOUT_STOP", record.record_id, record.file, "design.aperture_validity",
+                        f"design.aperture_validity gives {problem}. Use state NO_STOP with stop_blocks_light and "
+                        "eligible_for_stop_dependent_evaluation false, or model the stop.")]
+    return [finding(ERROR, "STOP_STATE_MISMATCH", record.record_id, record.file, "design.aperture_validity",
+                    f"design.aperture_validity gives {problem}. Make the state, stop_blocks_light and "
+                    "eligible_for_stop_dependent_evaluation follow the plate, or change the plate.")]
 
 
 def check_solved_opening(record: NormalizedRecord) -> list[Finding]:

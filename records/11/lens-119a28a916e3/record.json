@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-119a28a916e3",
- "record_revision": 1,
+ "record_revision": 2,
  "title": "Camera lens zoom position at 72.41 mm, admitted f/4.12",
  "design": {
   "lens_type": "camera_lens",
@@ -25,11 +25,11 @@
   "powered_group_count": 9,
   "aspheric_element_count": 3,
   "aperture_validity": {
-   "state": "STOP_NOT_BLOCKING",
-   "stop_blocks_light": false,
-   "basis": "The file marks this surface as the stop, but another surface's clear semi-diameter is smaller, so the plate does not limit the beam.",
-   "consequence": "The Project is not eligible for stop-dependent evaluation; its first-order geometry remains usable as a reference.",
-   "eligible_for_stop_dependent_evaluation": false,
+   "state": "STOP_BLOCKING",
+   "stop_blocks_light": true,
+   "basis": "The aperture stop's plate extends beyond its opening, so it blocks light outside the opening.",
+   "consequence": "The Project is eligible for stop-dependent evaluation; a stop-dependent match also needs the result for the requested metric, such as a pupil sample or an illumination calculation.",
+   "eligible_for_stop_dependent_evaluation": true,
    "satisfies_stop_dependent_constraints": false,
    "satisfaction_basis": "The stop opening is not the smallest aperture in the system."
   }
@@ -280,5 +280,5 @@
   "evidence_notes": []
  },
  "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline",
- "record_hash": "79f313e65b2db31e5d5a5c35f61a73d078bf010d1dd827b1a21fdfd5dc3bb74a"
+ "record_hash": "7581bef1592fe554b4a654666267657e6a012625f38b50b36986298f0c01431a"
 }
