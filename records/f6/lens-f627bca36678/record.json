@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-f627bca36678",
- "record_revision": 1,
+ "record_revision": 2,
  "title": "131.0 mm f/3.854 full-frame imaging lens",
  "design": {
   "lens_type": "camera_lens",
@@ -26,19 +26,19 @@
   "powered_group_count": 14,
   "aspheric_element_count": 1,
   "aperture_validity": {
-   "state": "STOP_NOT_BLOCKING",
-   "stop_blocks_light": false,
-   "basis": "the prescription states no clear or mechanical semi-diameter, so the transcription uses one uniform clear semi-diameter; the stop row is then the same size as its neighbours and does not bound the beam.",
-   "eligible_for_stop_dependent_evaluation": false,
+   "state": "STOP_BLOCKING",
+   "stop_blocks_light": true,
+   "basis": "the stop plate reaches 9.6694 mm against an opening of 7.7365 mm",
+   "eligible_for_stop_dependent_evaluation": true,
    "satisfies_stop_dependent_constraints": false,
-   "satisfaction_basis": "No pupil or field evidence is recorded, and the modelled stop does not bound the beam, so no stop-dependent match is claimed.",
-   "consequence": "The record supports first-order and structural queries only; a stop-dependent constraint stays unconfirmed."
+   "satisfaction_basis": "no field-dependent MTF, relative-illumination or pupil measurement is recorded, so a stop-dependent match is not claimed",
+   "consequence": "the record may be evaluated against a stop-dependent constraint but cannot satisfy one until pupil or field evidence is added"
   }
  },
  "native_project": {
   "path": "records/f6/lens-f627bca36678/project.json",
-  "sha256": "cf3f1624fd3ac6b37a38f44e7005abb1bd42c7f42995911876e28e594ace19ed",
-  "engine_version": "0.14.0",
+  "sha256": "467fc5e54368565fbabfe84434fbe7c9cc09bd4cabd00d22ce38560861689b58",
+  "engine_version": "0.19.0",
   "catalog_version": null,
   "instance_id": "OPTIC",
   "model_id": "OPTIC",
@@ -91,7 +91,56 @@
   "basis": "SOURCE_STATED",
   "definition": "Object-space half angle printed for the cited example.",
   "max_image_height_mm": 21.633,
-  "image_height_basis": "SOURCE_STATED: image height Y printed for the cited example."
+  "image_height_basis": "SOURCE_STATED: image height Y printed for the cited example.",
+  "verification": {
+   "state": "MATCHED",
+   "basis": "MATCHED when the stop-centred chief ray of every traced field passes every surface of the Project in order and reaches the image plane; CLIPPED when one does not, and verified_half_field_deg is then the largest traced field up to which every one does. The traced fields are 0, 0.7 and 1.0 of the stated half field, and the chief ray also passes at every 0.05 step from 0 to 1.0. The difference from the paraxial height is the modelled distortion, not a mismatch.",
+   "wavelength_nm": [
+    587.720064
+   ],
+   "wavelength_medium": "vacuum",
+   "project_revision": 2,
+   "paraxial_reference": "image height = EFL * tan(theta) for a rectilinear projection",
+   "traced_by": "os-optics 0.19.0 (main d1c3d60) run of this revision's Project: each field source moved across its beam until its chief ray crosses the aperture-stop plane at the stop centre (within 1e-06 mm), at the reference wavelength.",
+   "fields": [
+    {
+     "field_deg": 0.0,
+     "paraxial_image_height_mm": 0.0,
+     "chief_rays": [
+      {
+       "wavelength_nm": 587.720064,
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 0.0
+      }
+     ],
+     "distortion_percent": 0.0
+    },
+    {
+     "field_deg": 6.566,
+     "paraxial_image_height_mm": 15.103629,
+     "chief_rays": [
+      {
+       "wavelength_nm": 587.720064,
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 15.103963
+      }
+     ],
+     "distortion_percent": 0.0022
+    },
+    {
+     "field_deg": 9.38,
+     "paraxial_image_height_mm": 21.676074,
+     "chief_rays": [
+      {
+       "wavelength_nm": 587.720064,
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 21.720528
+      }
+     ],
+     "distortion_percent": 0.2051
+    }
+   ]
+  }
  },
  "first_order": {
   "effective_focal_length_mm": {
@@ -136,8 +185,14 @@
    "system_aperture": true,
    "definition": "image-space f-number; this is the system aperture the record declares, taken from the value the source states for the example"
   },
+  "stop_opening_diameter_mm": {
+   "value": 15.473022,
+   "basis": "DERIVED",
+   "definition": "diameter of the modelled stop opening that reproduces the stated f-number",
+   "system_aperture": false
+  },
   "entrance_pupil_f_number": {
-   "value": 5.046876695964419,
+   "value": 3.8539997640322956,
    "basis": "PROJECT_DERIVED",
    "conditions": {
     "method": "axial_paraxial_clear_apertures",
@@ -272,8 +327,20 @@
    "statement": "Each element uses its printed d-line refractive index as a constant at the reference wavelength. The printed Abbe numbers are outside the material model."
   },
   {
-   "code": "CLEAR_APERTURE_ASSUMED",
-   "statement": "the prescription states no semi-diameters; the Project uses one uniform 13.0 mm clear semi-diameter for every surface, which does not affect first-order properties."
+   "code": "CLEAR_APERTURES_DERIVED",
+   "statement": "the prescription states no clear or mechanical semi-diameters. Each surface's clear semi-diameter is the real-ray beam envelope at the reference wavelength (the chief ray through the stop centre and the meridional rays through the stop rim, at 0 to 1.0 of the stated half field), and at least the paraxial marginal ray that the stop admits, plus 4 percent and 0.20 mm. A surface is made smaller where needed so that its profile does not cross the other surface of its glass inside its clear aperture, 0.40 mm of glass remains across each glass out to the element's outline, and 0.15 mm of air separates the element from every other element and the stop plate at the same radius (0.02 mm for the exact axial cone where the prescription's own air space closes at that height). Within those limits a surface is first sized to the axial cone, then to the axial cone with the margin, then to the full beam. The element's outline is its largest clear semi-diameter; a smaller surface is edged at its own clear semi-diameter and held flat beyond it. Every surface passes the paraxial marginal ray and the real ray through the stop rim, so the stop limits the axial cone."
+  },
+  {
+   "code": "STOP_FROM_DERIVED_APERTURE",
+   "statement": "the prescription states the f-number but not the stop diameter. The modelled stop opening is solved so that the paraxial entrance pupil reproduces the printed f-number at the reference wavelength."
+  },
+  {
+   "code": "STOP_PLATE_OUTER_RADIUS",
+   "statement": "the prescription states no stop-plate outer radius; the plate reaches the larger outline of the two elements beside the stop."
+  },
+  {
+   "code": "APERTURE_CLIPPED_BY_OUTLINE",
+   "statement": "With os-optics 0.19.0 (main d1c3d60), the meridional rays through 0.98 of the stop radius pass every surface in order at 0, 0.5, 0.7, 0.85 and 1.0 of the stated half field."
   },
   {
    "code": "SINGLE_FOCUS_STATE",
@@ -285,6 +352,6 @@
   "project_check": "ACCEPTED",
   "optical_solids": "VALID"
  },
- "record_hash": "a67ea52b6cc996628620aaed37868830132905f000ee1892c5f39405dd8dfb6e",
+ "record_hash": "7a9a2c2443ffba33215d14925ff72c1b4ae482ee7780b2d4a82b5103031c9aa7",
  "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline"
 }

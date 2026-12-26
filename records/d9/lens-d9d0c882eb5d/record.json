@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-d9d0c882eb5d",
- "record_revision": 2,
+ "record_revision": 3,
  "title": "46.2 mm f/1.85 full-frame imaging lens",
  "design": {
   "lens_type": "camera_lens",
@@ -25,19 +25,19 @@
   "powered_group_count": 9,
   "aspheric_element_count": 2,
   "aperture_validity": {
-   "state": "STOP_NOT_BLOCKING",
-   "stop_blocks_light": false,
-   "basis": "the prescription states no clear or mechanical semi-diameter, so the transcription uses one uniform clear semi-diameter; the stop row is then the same size as its neighbours and does not bound the beam.",
-   "eligible_for_stop_dependent_evaluation": false,
+   "state": "STOP_BLOCKING",
+   "stop_blocks_light": true,
+   "basis": "the stop plate reaches 15.7703 mm against an opening of 12.7856 mm",
+   "eligible_for_stop_dependent_evaluation": true,
    "satisfies_stop_dependent_constraints": false,
-   "satisfaction_basis": "No pupil or field evidence is recorded, and the modelled stop does not bound the beam, so no stop-dependent match is claimed.",
-   "consequence": "The record supports first-order and structural queries only; a stop-dependent constraint stays unconfirmed."
+   "satisfaction_basis": "no field-dependent MTF, relative-illumination or pupil measurement is recorded, so a stop-dependent match is not claimed",
+   "consequence": "the record may be evaluated against a stop-dependent constraint but cannot satisfy one until pupil or field evidence is added"
   }
  },
  "native_project": {
   "path": "records/d9/lens-d9d0c882eb5d/project.json",
-  "sha256": "6bf7dfab30397e5cf109b46359d494353b677423d86c6e6411dad5e486d491c7",
-  "engine_version": "0.14.0",
+  "sha256": "46e830c2ccc4d6880fc75da583d0acb69b7647ed68a8ecc48e6518c8a4b64c8d",
+  "engine_version": "0.19.0",
   "catalog_version": null,
   "instance_id": "OPTIC",
   "model_id": "OPTIC",
@@ -90,7 +90,56 @@
   "basis": "SOURCE_STATED",
   "definition": "Object-space half angle printed for the cited example.",
   "max_image_height_mm": 21.834,
-  "image_height_basis": "DERIVED: source-only estimate f tan(omega) from the printed focal length and half field."
+  "image_height_basis": "DERIVED: source-only estimate f tan(omega) from the printed focal length and half field.",
+  "verification": {
+   "state": "MATCHED",
+   "basis": "MATCHED when the stop-centred chief ray of every traced field passes every surface of the Project in order and reaches the image plane; CLIPPED when one does not, and verified_half_field_deg is then the largest traced field up to which every one does. The traced fields are 0, 0.7 and 1.0 of the stated half field, and the chief ray also passes at every 0.05 step from 0 to 1.0. The difference from the paraxial height is the modelled distortion, not a mismatch.",
+   "wavelength_nm": [
+    587.720064
+   ],
+   "wavelength_medium": "vacuum",
+   "project_revision": 3,
+   "paraxial_reference": "image height = EFL * tan(theta) for a rectilinear projection",
+   "traced_by": "os-optics 0.19.0 (main d1c3d60) run of this revision's Project: each field source moved across its beam until its chief ray crosses the aperture-stop plane at the stop centre (within 1e-06 mm), at the reference wavelength.",
+   "fields": [
+    {
+     "field_deg": 0.0,
+     "paraxial_image_height_mm": 0.0,
+     "chief_rays": [
+      {
+       "wavelength_nm": 587.720064,
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 0.0
+      }
+     ],
+     "distortion_percent": 0.0
+    },
+    {
+     "field_deg": 17.71,
+     "paraxial_image_height_mm": 14.762301,
+     "chief_rays": [
+      {
+       "wavelength_nm": 587.720064,
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 14.643765
+      }
+     ],
+     "distortion_percent": -0.803
+    },
+    {
+     "field_deg": 25.3,
+     "paraxial_image_height_mm": 21.852133,
+     "chief_rays": [
+      {
+       "wavelength_nm": 587.720064,
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 21.632739
+      }
+     ],
+     "distortion_percent": -1.004
+    }
+   ]
+  }
  },
  "first_order": {
   "effective_focal_length_mm": {
@@ -135,8 +184,14 @@
    "system_aperture": true,
    "definition": "image-space f-number; this is the system aperture the record declares, taken from the value the source states for the example"
   },
+  "stop_opening_diameter_mm": {
+   "value": 25.571264,
+   "basis": "DERIVED",
+   "definition": "diameter of the modelled stop opening that reproduces the stated f-number",
+   "system_aperture": false
+  },
   "entrance_pupil_f_number": {
-   "value": 1.9744076299624256,
+   "value": 1.8499999356241617,
    "basis": "PROJECT_DERIVED",
    "conditions": {
     "method": "axial_paraxial_clear_apertures",
@@ -236,8 +291,20 @@
    "statement": "Each element uses its printed d-line refractive index as a constant at the reference wavelength. The printed Abbe numbers are outside the material model."
   },
   {
-   "code": "CLEAR_APERTURE_ASSUMED",
-   "statement": "the prescription states no semi-diameters; the Project uses one uniform 13.0 mm clear semi-diameter for every surface, which does not affect first-order properties."
+   "code": "CLEAR_APERTURES_DERIVED",
+   "statement": "the prescription states no clear or mechanical semi-diameters. Each surface's clear semi-diameter is the real-ray beam envelope at the reference wavelength (the chief ray through the stop centre and the meridional rays through the stop rim, at 0 to 1.0 of the stated half field), and at least the paraxial marginal ray that the stop admits, plus 4 percent and 0.20 mm. A surface is made smaller where needed so that its profile does not cross the other surface of its glass inside its clear aperture, 0.40 mm of glass remains across each glass out to the element's outline, and 0.15 mm of air separates the element from every other element and the stop plate at the same radius (0.02 mm for the exact axial cone where the prescription's own air space closes at that height). Within those limits a surface is first sized to the axial cone, then to the axial cone with the margin, then to the full beam. The element's outline is its largest clear semi-diameter; a smaller surface is edged at its own clear semi-diameter and held flat beyond it. Every surface passes the paraxial marginal ray and the real ray through the stop rim, so the stop limits the axial cone."
+  },
+  {
+   "code": "STOP_FROM_DERIVED_APERTURE",
+   "statement": "the prescription states the f-number but not the stop diameter. The modelled stop opening is solved so that the paraxial entrance pupil reproduces the printed f-number at the reference wavelength."
+  },
+  {
+   "code": "STOP_PLATE_OUTER_RADIUS",
+   "statement": "the prescription states no stop-plate outer radius; the plate reaches the larger outline of the two elements beside the stop."
+  },
+  {
+   "code": "APERTURE_CLIPPED_BY_OUTLINE",
+   "statement": "The full-field beam exceeds the largest clear semi-diameter that the glass and spacing allow on 12 surface(s), so the outer field is vignetted there: L1-S2 (beam 15.21 mm, clear 13.89 mm), L2-S1 (beam 15.27 mm, clear 13.40 mm), L2-S2 (beam 16.21 mm, clear 15.96 mm), L2-S3 (beam 16.19 mm, clear 14.97 mm), L5-S1 (beam 13.70 mm, clear 13.61 mm), L5-S2 (beam 13.92 mm, clear 13.61 mm), L6-S1 (beam 18.49 mm, clear 17.23 mm), L6-S2 (beam 18.84 mm, clear 14.97 mm), L7-S1 (beam 17.06 mm, clear 16.47 mm), L8-S1 (beam 15.23 mm, clear 13.26 mm), L8-S2 (beam 17.21 mm, clear 13.26 mm), L8-S3 (beam 17.13 mm, clear 13.26 mm). With os-optics 0.19.0 (main d1c3d60), a meridional ray through 0.98 of the stop radius passes every surface in order at 0 of the half field; 0.5 of the half field: the lower rim ray is clipped at L2-S1; 0.7 of the half field: the upper rim ray is clipped at L6-S2, the lower rim ray is clipped at L1-S2; 0.85 of the half field: the upper rim ray passes outside L6-S1, the lower rim ray is clipped at L1-S2; 1.0 of the half field: the upper rim ray is clipped at L5-S2, the lower rim ray is clipped at L1-S2."
   },
   {
    "code": "SINGLE_FOCUS_STATE",
@@ -249,6 +316,6 @@
   "project_check": "ACCEPTED",
   "optical_solids": "VALID"
  },
- "record_hash": "047dba34ec7870bb8155b9979ab3b4d5c544b68173ec0dfecdd473aff9c639ed",
+ "record_hash": "8a9d21364c213c1d820f1db9eede9a1631c15babd3511309a94963c3fb4265a1",
  "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline"
 }
