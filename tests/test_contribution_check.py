@@ -4,6 +4,7 @@ import argparse
 import copy
 import importlib.util
 import json
+import math
 import os
 import random
 import subprocess
@@ -628,6 +629,49 @@ class ModelBands(unittest.TestCase):
         self.assertEqual(self.fields(project),
                          [("configurations[0].source_models[0].source_model.wavelength_nm", "A", "M")])
 
+    def test_a_configured_project_checks_only_its_configured_states(self):
+        project = self.project()
+        project["components"][1]["source_model"]["spectral_lines"].pop()
+        project["components"][0]["source_model"]["wavelength_nm"] = 700.0
+        self.assertEqual([v[1] for v in self.fields(project)], ["A"])
+        # Every configuration replaces A, so the engine never runs the base source of A.
+        project["configurations"] = [
+            {"configuration_id": c, "source_models": [{"instance_id": "A", "source_model": {"wavelength_nm": 600.0}}]}
+            for c in ("near", "far")]
+        self.assertEqual(self.fields(project), [])
+        project["configurations"][1]["source_models"] = []
+        self.assertEqual(self.fields(project), [("components[0].source_model.wavelength_nm", "A", "M")])
+
+    def test_a_multi_order_retarder_band_has_the_retarder_tolerance(self):
+        project = self.project()
+        retarder = {"model_kind": "POLARIZATION_ELEMENT", "retardance_waves": "10.5", "approximations": ["IDEAL"],
+                    "valid_band_nm": {"min_nm": "600", "max_nm": "600"}}
+        project["optical_models"] = [{"model_id": "W", "model": retarder}]
+        project["components"] = [{"instance_id": "P", "source_model": {"wavelength_nm": 600.2}},  # 3.3e-4
+                                 {"instance_id": "Q", "source_model": {"wavelength_nm": 600.4}}]  # 6.7e-4
+        self.assertEqual([v[1] for v in self.fields(project)], ["Q"])
+        project["numerical_settings"] = {"design_point": {"multi_order_retarder_rel": 0.001}}
+        self.assertEqual(self.fields(project), [])
+        project["numerical_settings"] = {"design_point": {"single_wavelength_rel": 0.0001}}
+        self.assertEqual([v[1] for v in self.fields(project)], ["Q"])
+        retarder["approximations"] = ["RETARDANCE_INVERSE_WAVELENGTH"]  # zero order: the ordinary tolerance
+        self.assertEqual([v[1] for v in self.fields(project)], ["P", "Q"])
+        del project["numerical_settings"]
+        self.assertEqual(self.fields(project), [])
+        retarder["approximations"], retarder["retardance_waves"] = ["IDEAL"], None  # a polarizer
+        self.assertEqual(self.fields(project), [])
+
+    def test_design_point_tolerances_the_engine_refuses_match_exactly(self):
+        project = self.project()
+        project["optical_models"][0]["model"]["valid_band_nm"] = {"min_nm": "600", "max_nm": "600"}
+        project["components"] = [{"instance_id": "P", "source_model": {"wavelength_nm": 600.0}},
+                                 {"instance_id": "Q", "source_model": {"wavelength_nm": 600.3}}]
+        for value, outside in (("0.001", []), (None, []), ("0.0001", ["Q"]), (True, ["Q"]), (1, ["Q"]),
+                               (-0.01, ["Q"]), ("wide", ["Q"]), ([0.01], ["Q"]), (float("nan"), ["Q"])):
+            with self.subTest(value=value):
+                project["numerical_settings"] = {"design_point": {"single_wavelength_rel": value}}
+                self.assertEqual([v[1] for v in self.fields(project)], outside)
+
     def test_check_reports_each_violation_against_the_project_file(self):
         record = SimpleNamespace(record_id="lens-ab0000000009", project_path="records/ab/lens-ab0000000009/project.json",
                                  project_bytes=json.dumps(self.project()).encode())
@@ -659,6 +703,82 @@ class ModelBands(unittest.TestCase):
         self.assertEqual(len(found), 3)
         self.assertIn("587.5618 nm, the air d line", found[0]["message"])
         self.assertEqual(check_intake.air_line_sources(self.project()), [])
+
+
+class SurfaceGeometry(unittest.TestCase):
+    """Engine-free checks of declared surfaces: likely conic column slips (#210) and member sag beyond a unit's
+    envelope planes (#248)."""
+
+    @staticmethod
+    def lens(*surfaces, edge="5"):
+        return {"model_kind": "SURFACE_SEQUENCE", "edge_radius_mm": edge, "surfaces": list(surfaces)}
+
+    def test_a_conic_equal_to_an_aspheric_term_or_near_zero_is_suspect(self):
+        terms = ["1.5e-5", "-2.25e-8", "3e-11"]
+        cases = {"3E-11": "equals aspheric coefficient A8", "-0.0000000225": "equals aspheric coefficient A6",
+                 "4e-7": "is nonzero but smaller in magnitude than 0.000001", "-1": None, "0": None, "0.0": None,
+                 "0.000001": None, "-2.5e-8": "is nonzero but smaller in magnitude than 0.000001"}
+        for conic, reason in cases.items():
+            with self.subTest(conic=conic):
+                surface = {"surface_id": "S1", "radius_mm": "20", "conic": conic, "aspheric_coefficients": terms}
+                project = {"optical_models": [{"model_id": "STOP", "model": {}},
+                                              {"model_id": "L1", "model": self.lens(surface)}]}
+                found = check_intake.conic_slips(project)
+                self.assertEqual([item["reason"] for item in found], [reason] if reason else [])
+                if reason:
+                    self.assertEqual(found[0]["field"], "optical_models[1].model.surfaces[0].conic")
+        self.assertEqual(check_intake.conic_slips({"optical_models": [{"model": self.lens(
+            {"surface_id": "S1", "conic": None}, {"surface_id": "S2"}, "text")}]}), [])
+
+    def unit(self, z_min="0", z_max="10", position=4.0, quaternion=(1.0, 0.0, 0.0, 0.0)):
+        # A biconcave singlet: S1 at z = position, sag down to -0.25 mm at its edge radius r = 3 mm; S2 2 mm behind it,
+        # sag up to +0.25 mm. Its extremes lie at the edges, beyond the 2.5 mm clear radius.
+        singlet = self.lens({"surface_id": "S1", "vertex_z_mm": "0", "radius_mm": "-18.125", "clear_radius_mm": "2.5",
+                             "edge_radius_mm": "3"},
+                            {"surface_id": "S2", "vertex_z_mm": "2", "radius_mm": "18.125", "clear_radius_mm": "2.5",
+                             "edge_radius_mm": "3"})
+        return {"optical_models": [
+            {"model_id": "UNIT", "model": {"model_kind": "COMPOUND", "envelope": {
+                "kind": "CYLINDER", "diameter_mm": "8", "z_min_mm": z_min, "z_max_mm": z_max},
+                "members": [{"member_id": "L1", "model_id": "SINGLET", "pose": {
+                    "position_mm": [0.0, 0.0, position], "quaternion_wxyz": list(quaternion)}}]}},
+            {"model_id": "SINGLET", "model": singlet}]}
+
+    def test_member_sag_beyond_an_envelope_plane(self):
+        sag = 18.125 - math.sqrt(18.125 ** 2 - 9)  # 0.25 mm, either face at r = 3 mm
+        self.assertEqual(check_intake.envelope_overshoots(self.unit()), [])
+        # S1 reaches forward to z = 4 - sag at its edge, S2 back to z = 6 + sag.
+        front = check_intake.envelope_overshoots(self.unit(z_min=f"{4 - sag + 2e-6:.9f}"))
+        self.assertEqual([(i["member_id"], i["surface_id"], i["plane"]) for i in front], [("L1", "S1", "z_min_mm")])
+        self.assertAlmostEqual(front[0]["reached_mm"], 4 - sag, places=9)
+        self.assertAlmostEqual(front[0]["beyond_mm"], 2e-6, delta=1e-9)
+        self.assertEqual(front[0]["field"], "optical_models[0].model.envelope.z_min_mm")
+        back = check_intake.envelope_overshoots(self.unit(z_max=f"{6 + sag - 5e-6:.9f}"))
+        self.assertEqual([(i["surface_id"], i["plane"]) for i in back], [("S2", "z_max_mm")])
+        within = self.unit(z_min=f"{4 - sag + 5e-7:.9f}", z_max=f"{6 + sag - 5e-7:.9f}")
+        self.assertEqual(check_intake.envelope_overshoots(within), [])  # inside the engine's 1e-6 mm tolerance
+        tilted = self.unit(z_min="4", quaternion=(0.9998477, 0.0, 0.0174524, 0.0))
+        self.assertEqual(check_intake.envelope_overshoots(tilted), [])  # not read: a rotated member
+
+    def test_an_interior_asphere_extreme_is_found(self):
+        # z(r) = 1e-3 r^4 - 1e-4 r^6 (A4, A6) peaks at r^2 = 20/3, inside the 3 mm reach; its least value is z(0) = 0.
+        surface = {"surface_id": "S1", "vertex_z_mm": "0", "aspheric_coefficients": ["1e-3", "-1e-4"],
+                   "clear_radius_mm": "3"}
+        low, high = check_intake._sag_extremes(surface, 3.0)
+        self.assertAlmostEqual(high, 1e-3 * (20 / 3) ** 2 - 1e-4 * (20 / 3) ** 3, places=14)
+        self.assertEqual(low, 0.0)
+
+    def test_findings_name_the_project_file(self):
+        project = self.unit(z_min="3.8")
+        project["optical_models"][1]["model"]["surfaces"][0]["conic"] = "5e-9"
+        record = SimpleNamespace(record_id="lens-ab0000000009", project_path="records/ab/lens-ab0000000009/project.json",
+                                 project_bytes=json.dumps(project).encode())
+        found = [item.to_dict() for item in check_intake.check_surface_geometry(record)]
+        self.assertEqual([(item["severity"], item["code"], item["field"]) for item in found], [
+            ("warning", "CONIC_SUSPECT", "optical_models[1].model.surfaces[0].conic"),
+            ("error", "MEMBER_SAG_OUTSIDE_ENVELOPE", "optical_models[0].model.envelope.z_min_mm")])
+        record.project_bytes = b"[]"
+        self.assertEqual(check_intake.check_surface_geometry(record), [])
 
 
 class ShardedRun(unittest.TestCase):

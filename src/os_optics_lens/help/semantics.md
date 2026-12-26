@@ -48,10 +48,13 @@ verify.
 Precedence, for every constraint, target and preference form: (1) request guards that depend on
 the requested fact alone (`COMPARISON_ONLY`, then `DISCOVERY_ONLY` for a discovery-only fact,
 checked before a shorthand fact is expanded, so an interval without `path` is not
-`INVALID_REQUEST` there); (2) presence (`FACT_MISSING`; a null or absent compared value is
-`VALUE_MISSING`); (3) guards on the present value, `STOP_NOT_ELIGIBLE` first. A record without
-the fact is `FACT_MISSING`, and one whose compared value is null is `VALUE_MISSING`, whatever its
-stop state.
+`INVALID_REQUEST` there); (2) presence (`FACT_MISSING`); (3) guards on the present fact,
+`STOP_NOT_ELIGIBLE` first, then `CONDITIONS_DIFFER` and the other record-state guards; (4) the
+predicate path, where a null or absent compared value is `VALUE_MISSING`. A record without the
+fact is `FACT_MISSING`. One whose compared value is null in every entry that `select` keeps is not
+`STOP_NOT_ELIGIBLE` but `VALUE_MISSING`, unless step 3 reports another guard such as
+`CONDITIONS_DIFFER`. The compared value of `has_source` is `source`, of `has_sourced_method`
+`methods`.
 
 ## Stop gates
 
