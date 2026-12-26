@@ -106,7 +106,14 @@ The initial calculation covers forward, coaxial sequential imaging with centered
 
 ### Size the evaluation source
 
-`os-optics` launches pupil rays on rings out to about 1.18 times the Gaussian beam radius at the source plane (the waist radius when the waist is at the source). It launches none from a Gaussian whose far-field half angle exceeds 0.3 rad (`GAUSSIAN_HIGH_NA`). For an infinite object, give the collimated source a waist radius below the admitted entrance-pupil radius at its wavelength; 0.8 times that radius keeps every ring inside the pupil. Count a stop plate whose outline ends at its opening: the intake check's admitted pupil leaves out such a plate, but the engine does not follow a pupil ray that passes outside it. For a finite object, keep the waist at the object plane, size it so its far-field half angle is 0.8 times the admitted object-side cone, and start the source a short distance downstream of the waist. If that angle would exceed 0.3 rad, the Gaussian source cannot represent the object cone; say so in the PR. Check that `os-optics results rays <run> --monitor image_plane` reports arriving pupil rays.
+`os-optics` launches pupil rays on rings out to about 1.18 times the Gaussian beam radius at the source plane (the waist radius when the waist is at the source). It launches none from a Gaussian whose far-field half angle exceeds 0.3 rad (`GAUSSIAN_HIGH_NA`). For an infinite object, give the collimated source a waist radius below the admitted entrance-pupil radius at its wavelength; 0.8 times that radius keeps every ring inside the pupil. Count a stop plate whose outline ends at its opening: the intake check's admitted pupil leaves out such a plate, but the engine does not follow a pupil ray that passes outside it. For a finite object, keep the waist at the object plane, size it so its far-field half angle is 0.8 times the admitted object-side cone, and start the source a short distance downstream of the waist. The outermost ring's far-field angle is then about 0.94 of the cone.
+
+Two limits apply to a finite object:
+
+- **Wide cone.** The engine accepts a far-field half angle of at most 0.3 rad. When 0.8 times the cone exceeds that, use the largest factor from 0.75 to 0.8 that keeps the angle at or below 0.3 rad, and state the factor in the PR; at 0.75 the outermost ring's far-field angle is still about 0.89 of the cone. A cone above 0.4 rad needs a factor below 0.75, and the Gaussian source cannot represent it; say so in the PR.
+- **Narrow cone.** A Gaussian whose waist lies a distance `z` before the entrance pupil is at least `sqrt(2 λ z / π)` in radius there, whatever its waist. When that exceeds the admitted entrance-pupil radius, the finite-object rule sends the pupil rays outside the pupil, and no Gaussian source can represent the cone. Keep the waist at the object plane and size it like an infinite object, at 0.8 times the entrance-pupil radius. Its pupil rays then leave the waist parallel to the axis, so the rays model an object at infinity. The paraxial image of the real object lies about `f² / z` farther from the lens. Use this sizing only when that shift is inside the depth of focus, about ±2 λ N² for working f-number `N`, and give both values in the PR. Otherwise, say in the PR that the configuration cannot be evaluated with rays.
+
+Check that `os-optics results rays <run> --monitor image_plane` reports arriving pupil rays.
 
 ### Compare with source values
 
@@ -121,6 +128,10 @@ scale = max(|BFL|, |EFL|)   for the back focal length
 ```
 
 For a dimensionless value such as an f-number, use the source value's magnitude as the scale and drop the 1e-5 mm term. A batch may use a wider rule when a known cause moves the values, such as catalog-glass substitution or a different wavelength or medium convention. State that rule and its cause in the pull request and apply it to the whole batch.
+
+Compare at the wavelength the source's values refer to. A source usually states them at the d or e line in air; the Project samples that line at its vacuum wavelength (about 587.722 nm for d and 546.219 nm for e in standard air). When the Project samples it, compare there and keep the rule above. A different wavelength convention justifies a wider rule only when the Project does not sample the source's reference wavelength.
+
+A nominal f-number is often a marked value from a full- or third-stop series, such as 1.4, 2.8 or 3.5, rather than a calculation rounded to its last printed digit. Adjacent third stops differ by a factor of about 1.12, so a Project value within about 6 % of such a marked value is expected. Report the difference against the rule above and name the stop series as its cause.
 
 For each compared quantity, report the printed source value, the Project value, the absolute difference, the tolerance and which term set it. When the difference exceeds the tolerance, give its cause when known. Correct a transcription error that the comparison reveals. Do not widen the tolerance or adjust the Project to make a comparison pass. A difference beyond the tolerance is a finding for review, not a failure.
 
