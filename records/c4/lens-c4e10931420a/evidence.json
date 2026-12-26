@@ -174,7 +174,7 @@
    "strehl_definition": "The engine Strehl ratio: the peak of the point spread function on the image plane through the ray centroid, against that of the same rays without their phase.",
    "threshold": 0.8,
    "coverage_definition": "radial_fraction: share of the 0-21.635 mm image-height interval in sampled segments whose two ends pass (lower) or that have an end passing or unresolved (upper). frame_area_fraction: the same segments weighted by the share of the 36 x 24 mm frame area between their radii.",
-   "polychromatic_bound_definition": "Upper bound on the F/d/C polychromatic Strehl ratio with the record's spectrum.incident_weights 1:2:1 (the Project's three sources emit equal power, 0.001 W each): the weighted mean of the line Strehl ratios with weights w/lambda^2 (each line's diffraction-limited peak on the same pupil), an unresolved line counted as 1. It uses the same line values as polychromatic_fdc (F from the grid-256 convergence run, d and C from grid 128), so it equals polychromatic_fdc wherever F, d and C all resolve.",
+   "polychromatic_bound_definition": "Upper bound on the F/d/C polychromatic Strehl ratio with the record's spectrum.incident_weights 1:2:1 (the Project's three sources emit equal power, 0.001 W each): the weighted mean of the line Strehl ratios with weights w/lambda^2 (vacuum line wavelengths; each line's diffraction-limited peak on the same pupil), an unresolved line counted as 1. Each line Strehl ratio is the peak of that line's own point spread function wherever it lies, so the mean is not a combination of registered point spread functions: the weighted sum of the line PSFs peaks no higher than the weighted sum of their peaks, and off axis the F, d and C peaks do not coincide (lateral colour), so the polychromatic Strehl ratio of the combined PSF is at most this value and can be well below it there. A registered-PSF combination is not computed here. The line values are F from the grid-256 convergence run and d and C from grid 128; every line resolves, so no line is counted as 1.",
    "imaging_request_g_F": {
     "launch_grid": 256,
     "convergence": true,
@@ -184,8 +184,7 @@
     "reference": "CENTROID",
     "engine": "os-optics 0.19.0 (GitHub main d1c3d60), CLI: project run, results imaging",
     "scope": "g and F Strehl ratios of the four common-plane sets; same fields, planes, sources, material sets and widened model bands as above (set B re-tabulated from the committed laws by the stated rule, largest interpolation error 7.9e-8), checked by reproducing grid-128 d and C rows of A and B. The engine caps launch_grid at 256; convergence true traces the doubled 512 grid."
-   },
-   "polychromatic_definition": "Registered F/d/C polychromatic Strehl ratio with the record's spectrum.incident_weights 1:2:1: the weighted mean of the resolved line Strehl ratios with weights w/lambda^2 (vacuum line wavelengths), i.e. each line normalised to its own diffraction-limited peak on the same pupil; it equals the polychromatic_bound_definition with every line resolved."
+   }
   },
   "common_plane_strehl": {
    "columns": ["field_fraction", "image_height_mm", "g_strehl", "g_opd_rms_waves", "g_spot_rms_um", "F_strehl", "F_opd_rms_waves", "F_spot_rms_um", "d_strehl", "d_opd_rms_waves", "d_spot_rms_um", "C_strehl", "C_opd_rms_waves", "C_spot_rms_um"],
@@ -573,10 +572,6 @@
      "polychromatic_fdc_upper_bound": {
       "per_field": [0.0683, 0.0582, 0.0478, 0.0487, 0.0366, 0.0245, 0.0243, 0.0242, 0.0193, 0.0191, 0.0203],
       "max": 0.0683
-     },
-     "polychromatic_fdc": {
-      "per_field": [0.0683, 0.0582, 0.0478, 0.0487, 0.0366, 0.0245, 0.0243, 0.0242, 0.0193, 0.0191, 0.0203],
-      "max": 0.0683
      }
     },
     "A_refocused": {
@@ -605,10 +600,6 @@
       "max_resolved_strehl": 0.0795
      },
      "polychromatic_fdc_upper_bound": {
-      "per_field": [0.1578, 0.1398, 0.1005, 0.0605, 0.0654, 0.0401, 0.0426, 0.0439, 0.0324, 0.038, 0.0359],
-      "max": 0.1578
-     },
-     "polychromatic_fdc": {
       "per_field": [0.1578, 0.1398, 0.1005, 0.0605, 0.0654, 0.0401, 0.0426, 0.0439, 0.0324, 0.038, 0.0359],
       "max": 0.1578
      }
@@ -641,10 +632,6 @@
      "polychromatic_fdc_upper_bound": {
       "per_field": [0.0354, 0.0354, 0.0254, 0.0313, 0.0252, 0.0274, 0.0217, 0.0187, 0.0187, 0.0174, 0.0184],
       "max": 0.0354
-     },
-     "polychromatic_fdc": {
-      "per_field": [0.0354, 0.0354, 0.0254, 0.0313, 0.0252, 0.0274, 0.0217, 0.0187, 0.0187, 0.0174, 0.0184],
-      "max": 0.0354
      }
     },
     "B_refocused": {
@@ -675,10 +662,6 @@
      "polychromatic_fdc_upper_bound": {
       "per_field": [0.1518, 0.1338, 0.0961, 0.0625, 0.0662, 0.039, 0.0466, 0.0437, 0.0332, 0.0373, 0.0371],
       "max": 0.1518
-     },
-     "polychromatic_fdc": {
-      "per_field": [0.1518, 0.1338, 0.0961, 0.0625, 0.0662, 0.039, 0.0466, 0.0437, 0.0332, 0.0373, 0.0371],
-      "max": 0.1518
      }
     }
    }
@@ -705,13 +688,7 @@
    },
    "material_effect": "B moves the refocused plane by -0.03 mm and changes no resolved Strehl ratio by more than 0.01 at the refocused planes; the P_g,F envelope changes only g. No material set brings any field to 0.8.",
    "interpretation": "The deficit is monochromatic and chromatic in the committed geometry: the on-axis d-line Strehl ratio peaks near 0.29 over the focus scan (A: -0.22 to -0.08 mm, B: -0.31 to -0.08 mm), and the paraxial F-C focus difference is about 0.41 mm in both sets. Material recovery cannot close it; focus, clear apertures and the prescription geometry are the next things to check.",
-   "max_polychromatic_fdc": {
-    "A_committed_plane": 0.0683,
-    "A_refocused": 0.1578,
-    "B_committed_plane": 0.0354,
-    "B_refocused": 0.1518
-   },
-   "g_F_resolution": "At launch grid 256 with the convergence repeat every g and F sample of the four sets resolves; the largest 256-512 difference is 0.0008, and 4 small samples miss the engine's 1 percent relative tolerance (common_plane_strehl.g_F_convergence.not_converged). No F or g Strehl ratio exceeds 0.064, so no line or polychromatic value reaches 0.8 anywhere in the field."
+   "g_F_resolution": "At launch grid 256 with the convergence repeat every g and F sample of the four sets resolves; the largest 256-512 difference is 0.0008, and 4 small samples miss the engine's 1 percent relative tolerance (common_plane_strehl.g_F_convergence.not_converged). No F or g Strehl ratio exceeds 0.064, and no upper bound on the F/d/C polychromatic Strehl ratio exceeds 0.1578, so no line or polychromatic Strehl ratio reaches 0.8 anywhere in the field."
   }
  }
 }
