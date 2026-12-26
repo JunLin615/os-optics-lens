@@ -145,7 +145,9 @@ A single record or correction can come directly in a focused pull request. Descr
 
 A requested [intake run](.github/workflows/intake.yml) checks every record and reports one **Lens intake** result. It attaches the `lens-intake-plan` JSON artifact. Each shard attaches its `lens-intake-shard-K` report and **Lens intake** attaches the merged `lens-intake-report`. Maintainers review external changes to the retrieval code, record contract or validation rules. A draft data PR can show a representative Project when a format or validation change is under discussion.
 
-Owner-authorized Developers can [manage issues within their assignment](AGENTS.md#github-issues) without further approval.
+Owner-authorized Developers can [decide architecture and technical versions](AGENTS.md#developer-authority)
+and [manage issues within their assignment](AGENTS.md#github-issues) without further approval.
+Release numbering and publication require separate authorization.
 
 ## Choose the checks
 
