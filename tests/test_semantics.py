@@ -83,9 +83,10 @@ class StopGates(unittest.TestCase):
                 self.assertEqual(entry["details"]["state"], "NO_STOP")
 
     def test_missing_stop_dependent_fact_is_fact_missing_whatever_the_stop(self) -> None:
-        # Issue #150: 7821720c's stop does not block light, and its Project fact view carries only
-        # the stop opening, so the source-stated f-numbers and pupil are absent from the view. A
-        # missing fact is FACT_MISSING (the record cannot answer), never STOP_NOT_ELIGIBLE.
+        # Issue #150: 7821720c's Project fact view carries only the stop opening and the derived
+        # entrance-pupil f-number, so the source-stated f-numbers and pupil are absent from the view.
+        # A missing fact is FACT_MISSING (the record cannot answer), never a stop gate, whether or
+        # not the stop blocks light (it does since #231 group A).
         record_id = "lens-1509bddc863d"
         aperture = query.inspect(INDEX, record_id, sections=["aperture"])["result"]["sections"]["aperture"]
         for fact, op, value in (("aperture.image_space_f_number", "lte", 3),
@@ -198,7 +199,7 @@ class PathGuards(unittest.TestCase):
 
     def test_property_list_comparison_is_never_a_value(self) -> None:
         # Comparison-only checks (RECORD_FORMAT.md) never satisfy or refute a
-        # constraint, whatever the stop state: 7821720c's stop is not eligible, 6016226 stores an
+        # constraint, whatever the stop state: 7821720c's stop blocks light, 6016226 stores an
         # object height (1.673) under its angular field.
         cases = (
             ("lens-1509bddc863d", {"fact": "aperture.property_list_comparison", "op": "lte", "value": 3}),

@@ -2,19 +2,20 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-e8b73f437d1f",
- "record_revision": 1,
+ "record_revision": 2,
  "title": "Endoscope objective lens",
  "design": {
   "lens_type": "endoscope_objective",
   "design_family_id": "fam-07f921f7c697",
   "design_scope": "COMPLETE_SYSTEM",
   "aperture_validity": {
-   "state": "STOP_BLOCKING",
-   "stop_blocks_light": true,
-   "basis": "surface 6 of the source table, which the prescription marks (S), is the aperture stop: the flat rear face of the second lens. Its clear radius (0.150 mm) is far smaller than the mechanical radius of the element beside it (0.357 mm), so the surface's opaque rim blocks the light outside the opening. The os-optics importer carries a stop as a surface's clear radius rather than as a separate stop object, so conversion.counts.aperture_stops is 0 while the geometry blocks",
-   "eligible_for_stop_dependent_evaluation": true,
+   "state": "NO_STOP",
+   "stop_blocks_light": false,
+   "basis": "The Project declares no aperture-stop model, so no stop plate blocks light outside an opening; the clear apertures of the optical surfaces limit the beam.",
+   "eligible_for_stop_dependent_evaluation": false,
    "satisfies_stop_dependent_constraints": false,
-   "satisfaction_basis": "Stop-dependent matching requires a field point or pupil sample."
+   "satisfaction_basis": "No aperture stop is declared, so no stop-dependent match is claimed.",
+   "consequence": "The record is not eligible for stop-dependent evaluation; a stop-dependent constraint stays unconfirmed. First-order and structural facts, and paraxial aperture facts computed from the clear apertures, remain usable."
   },
   "structure_tags": [
    "fixed_focal_length",
@@ -230,10 +231,6 @@
    "detail": "the source states no f-number, so the aperture stop's opening cannot be derived from it. It is set to 0.150 mm, the largest round value below the geometric limit of 0.156 mm: that limit is where the derived front-element clear semi-diameter (the chief ray for the stated image height plus the axial beam) plus its 0.02 mm mechanical margin reaches surface 2's radius of curvature, 0.8514 mm. It is a conversion parameter, not a source value, and no aperture field is recorded"
   },
   {
-   "code": "STOP_PLATE_OUTER_RADIUS",
-   "detail": "the source gives no stop-plate outer radius; the plate reaches the mechanical semi-diameter of the element beside it (0.357 mm at surface 5, 0.466 mm at surface 7)"
-  },
-  {
    "code": "SURFACE_FIGURE_NOMINAL",
    "detail": "nominal prescription surfaces; no figure, centring or surface-roughness error is modelled"
   }
@@ -246,6 +243,6 @@
   "field": "NOT_CHECKED",
   "notes": []
  },
- "record_hash": "76ca82bca53a9a71837213fb7c5175d1fdd7b7db3709ed8a36b2f2824df6bcad",
+ "record_hash": "c2ceb3cd66f428b6820e5f0d27f479a61c423e352d22c2859bb98aabac2584b9",
  "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(..., sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline. Recompute it from the committed record.json after parsing the JSON, not from the file's bytes."
 }
