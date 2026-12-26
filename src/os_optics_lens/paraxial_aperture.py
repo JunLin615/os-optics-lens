@@ -18,6 +18,8 @@ from .project_facts import (
 
 CONJUGATE_FACT = {"infinite_to_finite": ENTRANCE_PUPIL_F_NUMBER, "finite_to_finite": PARAXIAL_WORKING_F_NUMBER}
 AXIS_TOLERANCE_MM = 1e-6
+FLUSH_STOP_TOLERANCE = 1e-6
+"""Relative f-number change above which a flush stop plate is reported as limiting the Engine's cone."""
 
 
 def is_checked_paraxial_fact(key: str, fact: Any) -> bool:
@@ -74,8 +76,12 @@ def axial_sources(payload: dict, origin: tuple, direction: tuple, first_z: float
     return sources
 
 
-def sequence_planes(lowered: Any, payload: dict) -> tuple[list[Plane], tuple, tuple]:
-    """Use the Engine's resolved element and material models, in its local +Z convention."""
+def sequence_planes(lowered: Any, payload: dict, flush_stops: bool = False) -> tuple[list[Plane], tuple, tuple]:
+    """Use the Engine's resolved element and material models, in its local +Z convention.
+
+    A stop plate whose outline ends at its opening blocks no light outside it, so it is left out unless
+    `flush_stops` asks for the Engine's trace, which does not follow a pupil ray that passes outside the plate.
+    """
     if not lowered.elements:
         raise Unconfirmed("No optical elements in the Project.")
     poses = {c["instance_id"]: c["nominal_pose"] for c in payload["components"]}
@@ -91,12 +97,12 @@ def sequence_planes(lowered: Any, payload: dict) -> tuple[list[Plane], tuple, tu
             member_z = z
             if member.member_pose is not None:
                 member_z += axial_position(member.member_pose.model_dump(mode="json"), (0, 0, 0), (0, 0, 1))
-            planes.extend(element_planes(member, member_z))
+            planes.extend(element_planes(member, member_z, flush_stops))
     planes.sort(key=lambda plane: plane.z)
     return planes, origin, direction
 
 
-def element_planes(element: Any, z: float) -> list[Plane]:
+def element_planes(element: Any, z: float, flush_stops: bool = False) -> list[Plane]:
     from os_optics.contracts.materials import AxialGradientIndexMaterial, GradientIndexMaterial, UniaxialMaterial
     from os_optics.local.compile import _media
 
@@ -110,7 +116,7 @@ def element_planes(element: Any, z: float) -> list[Plane]:
             raise Unconfirmed(f"{name}: expected a centered circular stop with a clear opening.")
         opening = float(model.opening_radius_mm)
         return ([Plane(z + float(model.plane_z_mm), name, opening)]
-                if float(model.edge_radius_mm) > opening else [])
+                if flush_stops or float(model.edge_radius_mm) > opening else [])
     if model.model_kind != "SURFACE_SEQUENCE":
         raise Unconfirmed(f"{name}: unsupported optical model {model.model_kind}.")
     if any(isinstance(m, (AxialGradientIndexMaterial, GradientIndexMaterial, UniaxialMaterial))
@@ -202,6 +208,8 @@ def calculate(project: Any, payload: dict, conjugate: str, wavelengths: list[flo
     try:
         lowered = lower_project(project, check_solids=False, inspect_solids=False)
         planes, origin, direction = sequence_planes(lowered, payload)
+        flush_planes = sequence_planes(lowered, payload, flush_stops=True)[0]
+        flush_planes = flush_planes if len(flush_planes) > len(planes) else None
         if not planes or image_position(payload, origin, direction) < planes[-1].z - AXIS_TOLERANCE_MM:
             raise Unconfirmed("The native image observation must follow the optical train.")
         sources = axial_sources(payload, origin, direction, planes[0].z)
@@ -251,6 +259,12 @@ def calculate(project: Any, payload: dict, conjugate: str, wavelengths: list[flo
                 extra = {}
             if not math.isfinite(value) or value <= 0:
                 raise Unconfirmed("The admitted cone has no finite positive f-number.")
+            if flush_planes is not None:
+                # The Engine stops a pupil ray outside a flush plate, so such a plate can admit a slower cone.
+                flush_radius, flush_limit, flush_angle = trace_aperture(flush_planes, indices, object_z)
+                flush_value = (indices["air"] if object_z is None else 1.0) / (2.0 * flush_radius * abs(flush_angle))
+                if not math.isclose(flush_value, value, rel_tol=FLUSH_STOP_TOLERANCE):
+                    extra["flush_stop_limit"] = {"limiting_aperture": flush_limit.label, "value": flush_value}
             samples.append({"fact": name, "data": {"value": value, "basis": "PROJECT_DERIVED", "conditions": conditions,
                                                   "definition": definition},
                             "limiting_aperture": limiting.label, **extra})

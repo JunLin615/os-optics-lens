@@ -295,6 +295,31 @@ class ParaxialApertureCheck(unittest.TestCase):
         self.assertEqual(self.search(sample["fact"], 13)["outcome"], "MATCH")
         self.assertEqual(self.search(sample["fact"], 13, requires_blocking_stop=True)["outcome"], "UNCONFIRMED")
 
+    def test_flush_stop_plate_is_left_out_and_reported_where_the_engine_would_stop_rays(self):
+        project = axial_project()
+        stop = project["optical_models"][1]["model"]
+        stop["edge_radius_mm"] = stop["opening_radius_mm"]
+        record = self.add(project)
+        result = check_intake.run(self.root, None)
+        [sample] = result["projects"][0]["configurations"][0]["paraxial_aperture"]["samples"]
+        self.assertEqual(sample["limiting_aperture"], "LENS/S1")
+        self.assertAlmostEqual(sample["data"]["value"], 50 / 20)
+        self.assertEqual(sample["flush_stop_limit"]["limiting_aperture"], "STOP")
+        self.assertAlmostEqual(sample["flush_stop_limit"]["value"], 50 / 7.5)
+        record["aperture"][sample["fact"]] = sample["data"]
+        self.corpus.rewrite("lens-ab000000000e", record)
+        checked = check_intake.run(self.root, None)
+        self.assertTrue(checked["ok"], checked["findings"])
+        [warning] = [f for f in checked["findings"] if f["code"] == "FLUSH_STOP_LIMITS_ENGINE_CONE"]
+        self.assertEqual((warning["severity"], warning["field"]), ("warning", "aperture.entrance_pupil_f_number"))
+
+        stop["edge_radius_mm"] = "12"
+        self.add(project)
+        blocking = check_intake.run(self.root, None)
+        [sample] = blocking["projects"][0]["configurations"][0]["paraxial_aperture"]["samples"]
+        self.assertNotIn("flush_stop_limit", sample)
+        self.assertNotIn("FLUSH_STOP_LIMITS_ENGINE_CONE", {f["code"] for f in blocking["findings"]})
+
     def test_working_f_number_tracks_configured_object_and_leaves_unknown_open(self):
         project = axial_project()
         source = project["components"][0]["source_model"]

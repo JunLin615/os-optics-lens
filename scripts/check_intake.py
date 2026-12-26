@@ -491,6 +491,24 @@ def native_first_order(project: Any, payload: dict[str, Any], configuration_id: 
     return results
 
 
+def flush_stop_warnings(record: NormalizedRecord, configuration_id: str | None, report: dict) -> list[Finding]:
+    """Warn where a stop plate that ends at its opening would set a slower cone in the Engine's trace."""
+    prefix = f"configuration {configuration_id}: " if configuration_id is not None else ""
+    problems = []
+    for sample in report.get("samples", []):
+        limit = sample.get("flush_stop_limit")
+        if limit is None:
+            continue
+        problems.append(finding(
+            WARNING, "FLUSH_STOP_LIMITS_ENGINE_CONE", record.record_id, record.file,
+            f"{prefix}aperture.{sample['fact']}",
+            f"At {sample['data']['conditions']['wavelength_nm']} nm the admitted cone gives {sample['data']['value']:.4g} "
+            f"(limited at {sample['limiting_aperture']}), but stop {limit['limiting_aperture']} ends at its opening and "
+            f"the Engine does not follow a pupil ray outside it, which gives {limit['value']:.4g}. Extend the plate "
+            "beyond its opening if it is meant to block light, or size the opening to the admitted pupil."))
+    return problems
+
+
 def check_aperture(record: NormalizedRecord, configuration_id: str | None, raw_view: dict,
                    report: dict, require_fact: bool) -> list[Finding]:
     aperture = raw_view.get("aperture") or {}
@@ -900,6 +918,7 @@ def check_native(record: NormalizedRecord, require_aperture_fact: bool = False) 
         aperture = calculate(configured, payload, conjugate.lower(), wavelengths)
         row["paraxial_aperture"] = aperture
         problems.extend(check_aperture(record, cid, raw_view, aperture, require_aperture_fact))
+        problems.extend(flush_stop_warnings(record, cid, aperture))
     return report, problems
 
 
