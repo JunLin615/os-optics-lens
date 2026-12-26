@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-66f65af2ff63",
- "record_revision": 4,
+ "record_revision": 5,
  "title": "15.29 mm f/1.26 full-frame diagonal fisheye",
  "design": {
   "lens_type": "camera_lens",
@@ -734,6 +734,10 @@
   {
    "code": "APERTURE_CLIPPED_BY_OUTLINE",
    "description": "The beam envelope exceeds the element outline on 2 surface(s), so the clear aperture is set to the outline and the extreme field is vignetted there: surface 3 (beam 33.30 mm, outline 25.61 mm), surface 4 (beam 31.24 mm, outline 25.61 mm). Every outline passes the real ray through the stop rim at the F, d and C lines, so the stop limits the real axial cone."
+  },
+  {
+   "code": "REAL_RAY_PUPIL_SMALLER",
+   "description": "The stored entrance_pupil_f_number is paraxial (its stated method), the convention of the printed f-number. Pupil spherical aberration in front of the stop makes the real-ray pupil smaller: at 587.722 nm (vacuum) the real axial ray through the stop rim enters 5.6851 mm from the axis, 0.937 of the paraxial admitted entrance-pupil radius (6.0692 mm), and every axial ray entering higher, out to 1.5 times that radius, is stopped. The effective focal length over the real entrance diameter is f/1.345. Meridional real-ray trace through the Project's surface profiles and clear radii with the os-optics 0.19.0 indices; the evaluation source's waist is sized inside this real pupil."
   }
  ],
  "unsupported_constructs": [],
@@ -745,5 +749,5 @@
   "evidence_notes": []
  },
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline.",
- "record_hash": "7415acec7a25832871efbfa68a1839cbd8f53de02d668328af9d7f67de6c325c"
+ "record_hash": "c9e026dff1a1e9d710e7425b32f36ef40c57cfa94809631b408e51d297563dd9"
 }
