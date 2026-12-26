@@ -140,7 +140,7 @@ A record's eligibility for stop-dependent evaluation is machine-readable, not pr
 
 | Field | Meaning |
 |---|---|
-| `state` | `STOP_BLOCKING`, `STOP_NOT_BLOCKING` or `NO_STOP`. |
+| `state` | `STOP_BLOCKING`, `STOP_NOT_BLOCKING` or `NO_STOP`. A Project without an `APERTURE_STOP` model is `NO_STOP`, with `stop_blocks_light` and `eligible_for_stop_dependent_evaluation` false, even when its source's stop is carried as a surface's clear aperture. |
 | `stop_blocks_light` | Whether the Project's stop plate actually blocks light outside its opening. |
 | `basis` | Why the state holds. |
 | `consequence` | What the state means for the record, in prose. |

@@ -806,6 +806,45 @@ class SurfaceGeometry(unittest.TestCase):
         self.assertEqual(check_intake.check_surface_geometry(record), [])
 
 
+class StopState(unittest.TestCase):
+    """A record may not state a stop that its Project does not declare (#243)."""
+
+    @staticmethod
+    def record(state, blocks=False, eligible=False):
+        return SimpleNamespace(
+            record_id="lens-ab0000000009", file="records/ab/lens-ab0000000009/record.json",
+            record={"design": {"aperture_validity": {"state": state, "stop_blocks_light": blocks,
+                                                     "eligible_for_stop_dependent_evaluation": eligible}}},
+            project_bytes=b"")
+
+    def check(self, record, models):
+        record.project_bytes = json.dumps({"optical_models": models}).encode()
+        return [item.to_dict() for item in check_intake.check_stop_state(record)]
+
+    def test_a_stop_state_without_a_stop_model_is_an_error(self):
+        lens = [{"model_id": "L1", "model": {"model_kind": "SURFACE_SEQUENCE"}}]
+        for state, blocks, eligible in (("STOP_BLOCKING", True, True), ("STOP_NOT_BLOCKING", False, False),
+                                        ("stop_blocking", True, True), ("NO_STOP", True, False),
+                                        ("NO_STOP", False, True)):
+            with self.subTest(state=state, blocks=blocks, eligible=eligible):
+                found = self.check(self.record(state, blocks, eligible), lens)
+                self.assertEqual([(i["severity"], i["code"], i["file"], i["field"]) for i in found],
+                                 [("error", "STOP_STATE_WITHOUT_STOP", "records/ab/lens-ab0000000009/record.json",
+                                   "design.aperture_validity")])
+        self.assertEqual(self.check(self.record("NO_STOP"), lens), [])
+        self.assertEqual(self.check(self.record("no_stop"), []), [])
+
+    def test_a_declared_stop_or_an_unreadable_input_is_not_reported(self):
+        stop = [{"model_id": "STOP", "model": {"model_kind": "APERTURE_STOP", "opening_radius_mm": "1",
+                                               "edge_radius_mm": "1"}}]
+        self.assertEqual(self.check(self.record("STOP_BLOCKING", True, True), stop), [])
+        record = self.record("STOP_BLOCKING", True, True)
+        record.project_bytes = b"not json"
+        self.assertEqual(check_intake.check_stop_state(record), [])
+        record.record = {"design": {}}
+        self.assertEqual(self.check(record, []), [])
+
+
 class ShardedRun(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

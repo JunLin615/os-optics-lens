@@ -2,20 +2,20 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-370a083ea48a",
- "record_revision": 1,
+ "record_revision": 2,
  "title": "Objective optical system for endoscope",
  "design": {
   "lens_type": "endoscope_objective",
   "design_family_id": "fam-3d4c87ddbd76",
   "design_scope": "COMPLETE_SYSTEM",
   "aperture_validity": {
-   "state": "STOP_NOT_BLOCKING",
+   "state": "NO_STOP",
    "stop_blocks_light": false,
-   "basis": "the source marks surface 7 as the stop with a zero spacing to surface 8, so the opening coincides with surface 8's clear aperture; the engine carries it as that surface's aperture and builds no separate plate (conversion counts report aperture_stops 0)",
-   "consequence": "the stop-dependent aperture is present as the clear aperture of surface 8, but there is no opaque plate outside it, so the record is not eligible for stop-dependent evaluation",
+   "basis": "The Project declares no aperture-stop model, so no stop plate blocks light outside an opening; the clear apertures of the optical surfaces limit the beam. The source's aperture stop is carried as the clear aperture of a refracting surface (approximation STOP_MERGED_INTO_REFRACTING_SURFACE).",
+   "consequence": "The record is not eligible for stop-dependent evaluation; a stop-dependent constraint stays unconfirmed. First-order and structural facts, and paraxial aperture facts computed from the clear apertures, remain usable.",
    "eligible_for_stop_dependent_evaluation": false,
    "satisfies_stop_dependent_constraints": false,
-   "satisfaction_basis": "Stop-dependent matching requires a field point or pupil sample."
+   "satisfaction_basis": "No aperture stop is declared, so no stop-dependent match is claimed."
   },
   "structure_tags": [
    "fixed_focal_length",
@@ -202,7 +202,7 @@
   },
   {
    "code": "STOP_MERGED_INTO_REFRACTING_SURFACE",
-   "detail": "the source's stop (surface 7) has a zero spacing to surface 8. A zero spacing cannot be represented, and a nominal gap would invent geometry, so the stop is carried as surface 8's clear aperture. The opening is preserved; the opaque plate outside it is not modelled, and the record states STOP_NOT_BLOCKING"
+   "detail": "the source's stop (surface 7) has a zero spacing to surface 8. A zero spacing cannot be represented, and a nominal gap would invent geometry, so the stop is carried as surface 8's clear aperture. The opening is preserved; the opaque plate outside it is not modelled, and the record states NO_STOP"
   },
   {
    "code": "SEMI_DIAMETER_DERIVED",
@@ -211,10 +211,6 @@
   {
    "code": "OBJECT_AT_INFINITY",
    "detail": "the source states no object distance; the Project is built for an object at infinity"
-  },
-  {
-   "code": "STOP_PLATE_OUTER_RADIUS",
-   "detail": "the source gives no stop-plate outer radius; the plate reaches the largest clear semi-diameter beside the stop"
   },
   {
    "code": "SURFACE_FIGURE_NOMINAL",
@@ -229,6 +225,6 @@
   "field": "NOT_CHECKED",
   "notes": []
  },
- "record_hash": "2e857dae0938bcb282f8ac7c93620673c3a428c744539b982fdbf5906e6cfd7c",
+ "record_hash": "ef99fd5fcbda3cdc0ca333e7025943252649bb00b5dd6082242162ecae2a9e8a",
  "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(..., sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline. Recompute it from the committed record.json after parsing the JSON, not from the file's bytes."
 }

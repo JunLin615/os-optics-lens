@@ -2,20 +2,20 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-b90dfd47be54",
- "record_revision": 1,
+ "record_revision": 2,
  "title": "Endoscope objective optical system",
  "design": {
   "lens_type": "endoscope_objective",
   "design_family_id": "fam-84a8659bdbaa",
   "design_scope": "COMPLETE_SYSTEM",
   "aperture_validity": {
-   "state": "STOP_NOT_BLOCKING",
+   "state": "NO_STOP",
    "stop_blocks_light": false,
-   "basis": "the source's aperture stop (surface 11) sits at the same plane as surface 10, the flat image-side face of the planoconcave negative lens L4: the prescription states 'the aperture stop S is positioned at an apex of an image-side surface of the planoconcave negative lens L4'. A zero-thickness stop row cannot be expressed, so the opening (0.0879 mm, derived from the stated Fno 5.63) is carried as that surface's clear aperture. The import reports no separate aperture-stop member and no stop plate of the design's own is modelled",
-   "consequence": "the opening is preserved exactly and the model limits light at that plane by the element's rim, but the record carries no stop plate and is therefore not eligible for stop-dependent evaluation",
+   "basis": "The Project declares no aperture-stop model, so no stop plate blocks light outside an opening; the clear apertures of the optical surfaces limit the beam. The source's aperture stop is carried as the clear aperture of a refracting surface (approximation STOP_MERGED_INTO_REFRACTING_SURFACE).",
+   "consequence": "The record is not eligible for stop-dependent evaluation; a stop-dependent constraint stays unconfirmed. First-order and structural facts, and paraxial aperture facts computed from the clear apertures, remain usable.",
    "eligible_for_stop_dependent_evaluation": false,
    "satisfies_stop_dependent_constraints": false,
-   "satisfaction_basis": "no modelled stop plate and no stop-dependent evidence: a stop-dependent match is not available"
+   "satisfaction_basis": "No aperture stop is declared, so no stop-dependent match is claimed."
   },
   "structure_tags": [
    "variable_focus",
@@ -248,7 +248,7 @@
   },
   {
    "code": "STOP_MERGED_INTO_REFRACTING_SURFACE",
-   "detail": "the source's stop (surface 11) sits at the apex of the flat image-side face of L4 (source surface 10), so a zero-thickness stop row cannot be expressed and the stop's opening is carried as that surface's clear aperture (0.0879 mm). The opening is preserved exactly; no opaque plate of the stop's own is modelled, which is why design.aperture_validity states STOP_NOT_BLOCKING"
+   "detail": "the source's stop (surface 11) sits at the apex of the flat image-side face of L4 (source surface 10), so a zero-thickness stop row cannot be expressed and the stop's opening is carried as that surface's clear aperture (0.0879 mm). The opening is preserved exactly; no opaque plate of the stop's own is modelled, which is why design.aperture_validity states NO_STOP"
   },
   {
    "code": "SEMI_DIAMETER_DERIVED",
@@ -267,6 +267,6 @@
   "field": "NOT_CHECKED",
   "notes": []
  },
- "record_hash": "06d0c80fc07af897e5655b9a99a313b47d51fdecf571a9e27e482ba4ea30ebfe",
+ "record_hash": "90eb430fd660cc6f3952483e275c804b2ce48f4ee566f04930f9e3720a2b94bc",
  "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(..., sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline. Recompute it from the committed record.json after parsing the JSON, not from the file's bytes."
 }

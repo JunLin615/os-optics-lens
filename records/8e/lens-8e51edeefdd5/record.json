@@ -2,19 +2,20 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-8e51edeefdd5",
- "record_revision": 1,
+ "record_revision": 2,
  "title": "Endoscope objective optical system",
  "design": {
   "lens_type": "endoscope_objective",
   "design_family_id": "fam-fac1c29efeaa",
   "design_scope": "COMPLETE_SYSTEM",
   "aperture_validity": {
-   "state": "STOP_BLOCKING",
-   "stop_blocks_light": true,
-   "basis": "the aperture stop is a plane that coincides with the image-side surface of the plane-parallel plate (source surfaces 6 and 7 coincide, a zero spacing). The stop's clear semi-diameter (0.2149 mm) is smaller than the plate's outline (0.36 mm), so the plate blocks light outside its opening",
-   "eligible_for_stop_dependent_evaluation": true,
+   "state": "NO_STOP",
+   "stop_blocks_light": false,
+   "basis": "The Project declares no aperture-stop model, so no stop plate blocks light outside an opening; the clear apertures of the optical surfaces limit the beam.",
+   "eligible_for_stop_dependent_evaluation": false,
    "satisfies_stop_dependent_constraints": false,
-   "satisfaction_basis": "Stop-dependent matching requires a field point or pupil sample."
+   "satisfaction_basis": "No aperture stop is declared, so no stop-dependent match is claimed.",
+   "consequence": "The record is not eligible for stop-dependent evaluation; a stop-dependent constraint stays unconfirmed. First-order and structural facts, and paraxial aperture facts computed from the clear apertures, remain usable."
   },
   "structure_tags": [
    "fixed_focal_length",
@@ -222,10 +223,6 @@
    "detail": "the source states no object distance; the Project is built for an object at infinity, which is the source's own 'focused from a near point up to a far point' reading with the near point not stated"
   },
   {
-   "code": "STOP_PLATE_OUTER_RADIUS",
-   "detail": "the source gives no stop-plate outer radius; the stop coincides with the image-side surface of the plane-parallel plate, and the plate's outline (0.36 mm semi-diameter) extends beyond the opening, so the plate blocks light outside it"
-  },
-  {
    "code": "SURFACE_FIGURE_NOMINAL",
    "detail": "nominal prescription surfaces; no figure, centring or surface-roughness error is modelled"
   }
@@ -238,6 +235,6 @@
   "field": "NOT_CHECKED",
   "notes": []
  },
- "record_hash": "e9523bf554993faf5339a355c9ca2119783f88e1d2b681362f466ef250e7b2d0",
+ "record_hash": "6f8f598437dccb770e17e8109e58dd561e7aecb0553eb211ba7307afb4a732f3",
  "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(..., sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline. Recompute it from the committed record.json after parsing the JSON, not from the file's bytes."
 }
