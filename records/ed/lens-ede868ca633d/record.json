@@ -2,20 +2,20 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-ede868ca633d",
- "record_revision": 1,
+ "record_revision": 2,
  "title": "Endoscope objective optical system",
  "design": {
   "lens_type": "endoscope_objective",
   "design_family_id": "fam-7d6ad88f7f32",
   "design_scope": "COMPLETE_SYSTEM",
   "aperture_validity": {
-   "state": "STOP_BLOCKING",
-   "stop_blocks_light": true,
-   "basis": "the source marks surface 7 as the aperture stop, and that same row carries 0.30 mm of glass (nd 1.52113): the stop is the clear aperture of that refracting surface, the plane front face of a plane-parallel plate. The row's clear semi-diameter (0.25 mm, a derived nominal opening) is smaller than the plate's edged outline (0.52 mm), so light outside the opening meets the plate's opaque rim",
-   "consequence": "the opening limits the beam, so the record is eligible for stop-dependent evaluation; the engine carries the stop as that surface's clear aperture and builds no separate plate (conversion counts report aperture_stops 0)",
-   "eligible_for_stop_dependent_evaluation": true,
+   "state": "NO_STOP",
+   "stop_blocks_light": false,
+   "basis": "The Project declares no aperture-stop model, so no stop plate blocks light outside an opening; the clear apertures of the optical surfaces limit the beam. The source's aperture stop is carried as the clear aperture of a refracting surface (approximation STOP_MERGED_INTO_REFRACTING_SURFACE).",
+   "consequence": "The record is not eligible for stop-dependent evaluation; a stop-dependent constraint stays unconfirmed. First-order and structural facts, and paraxial aperture facts computed from the clear apertures, remain usable.",
+   "eligible_for_stop_dependent_evaluation": false,
    "satisfies_stop_dependent_constraints": false,
-   "satisfaction_basis": "Stop-dependent matching requires a field point or pupil sample."
+   "satisfaction_basis": "No aperture stop is declared, so no stop-dependent match is claimed."
   },
   "structure_tags": [
    "fixed_focal_length",
@@ -257,6 +257,6 @@
   "field": "NOT_CHECKED",
   "notes": []
  },
- "record_hash": "06629916ace2db17f7dd88d90ce12fae6c02d4eaec26d848d74e8649e3ea28e8",
+ "record_hash": "2f1250539c1f0f190bdf0d473c3ce03467d692ca9805f559b9a075f096fbd5b8",
  "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(..., sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline. Recompute it from the committed record.json after parsing the JSON, not from the file's bytes."
 }

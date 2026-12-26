@@ -2,20 +2,20 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-b09ae02d9092",
- "record_revision": 1,
+ "record_revision": 2,
  "title": "Endoscope objective 1.002 mm",
  "design": {
   "lens_type": "endoscope_objective",
   "design_family_id": "fam-4e41da29f47d",
   "design_scope": "COMPLETE_SYSTEM",
   "aperture_validity": {
-   "state": "STOP_NOT_BLOCKING",
+   "state": "NO_STOP",
    "stop_blocks_light": false,
-   "basis": "the source's surface 8 is an aperture stop at a zero spacing in front of surface 9. The format refuses a zero thickness and a nominal gap would move the stop relative to the glass, so the stop is carried as surface 9's clear aperture; the opening is preserved and the opaque plate outside it is not modelled",
-   "consequence": "the Project has no APERTURE_STOP member, so no stop-dependent quantity can be evaluated against it",
+   "basis": "The Project declares no aperture-stop model, so no stop plate blocks light outside an opening; the clear apertures of the optical surfaces limit the beam. The source's aperture stop is carried as the clear aperture of a refracting surface (approximation STOP_MERGED_INTO_REFRACTING_SURFACE).",
+   "consequence": "The record is not eligible for stop-dependent evaluation; a stop-dependent constraint stays unconfirmed. First-order and structural facts, and paraxial aperture facts computed from the clear apertures, remain usable.",
    "eligible_for_stop_dependent_evaluation": false,
    "satisfies_stop_dependent_constraints": false,
-   "satisfaction_basis": "Stop-dependent matching requires a field point or pupil sample."
+   "satisfaction_basis": "No aperture stop is declared, so no stop-dependent match is claimed."
   },
   "structure_tags": [
    "zoom",
@@ -229,7 +229,7 @@
   },
   {
    "code": "STOP_MERGED_INTO_REFRACTING_SURFACE",
-   "detail": "source surface 8 is an aperture stop at a zero spacing in front of surface 9. A zero thickness is refused by the format and a nominal gap would move the stop relative to the glass, so the stop is carried as surface 9's clear aperture (0.2970 mm), as this model's import note prescribes. The opening is preserved; the opaque plate outside it is not modelled, so the record states STOP_NOT_BLOCKING"
+   "detail": "source surface 8 is an aperture stop at a zero spacing in front of surface 9. A zero thickness is refused by the format and a nominal gap would move the stop relative to the glass, so the stop is carried as surface 9's clear aperture (0.2970 mm), as this model's import note prescribes. The opening is preserved; the opaque plate outside it is not modelled, so the record states NO_STOP"
   },
   {
    "code": "SURFACE_FIGURE_NOMINAL",
@@ -248,6 +248,6 @@
   "field": "NOT_CHECKED",
   "notes": []
  },
- "record_hash": "868f20a8bffeba967d9f44458f66bbaa6aba2c370af435117d05bd8d2a922d1f",
+ "record_hash": "56e2c691d91bb18f7d0b880f3324e5689d533ec3c4c8f4c02ba2b3a05012a490",
  "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(..., sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline. Recompute it from the committed record.json after parsing the JSON, not from the file's bytes."
 }

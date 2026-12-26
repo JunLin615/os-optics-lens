@@ -926,11 +926,47 @@ def check_model_bands(record: NormalizedRecord) -> list[Finding]:
         for item in air_line_sources(project)]
 
 
+def stop_state_problem(record_data: Any, project: Any) -> str | None:
+    """Why the record's `design.aperture_validity` cannot describe a Project that declares no aperture stop,
+    or None. Without an `APERTURE_STOP` model no plate can block light, so the state must be `NO_STOP` and
+    neither `stop_blocks_light` nor `eligible_for_stop_dependent_evaluation` may be true (#243)."""
+    if not isinstance(project, dict) or not isinstance(record_data, dict):
+        return None
+    models = project.get("optical_models")
+    if isinstance(models, list) and any(isinstance(m, dict) and isinstance(m.get("model"), dict)
+                                        and m["model"].get("model_kind") == "APERTURE_STOP" for m in models):
+        return None
+    design = record_data.get("design")
+    validity = design.get("aperture_validity") if isinstance(design, dict) else None
+    if not isinstance(validity, dict):
+        return None
+    state = validity.get("state")
+    claims = [key for key in ("stop_blocks_light", "eligible_for_stop_dependent_evaluation") if validity.get(key) is True]
+    if (isinstance(state, str) and state.upper() != "NO_STOP") or claims:
+        return (f"state {state!r}" + (f" with {' and '.join(claims)} true" if claims else "")
+                + ", but the Project declares no APERTURE_STOP model")
+    return None
+
+
+def check_stop_state(record: NormalizedRecord) -> list[Finding]:
+    """An error when the record states a stop the Project does not declare."""
+    try:
+        project = json.loads(record.project_bytes)
+    except ValueError:
+        return []  # the corpus loader reports an unreadable Project
+    problem = stop_state_problem(record.record, project)
+    if problem is None:
+        return []
+    return [finding(ERROR, "STOP_STATE_WITHOUT_STOP", record.record_id, record.file, "design.aperture_validity",
+                    f"design.aperture_validity gives {problem}. Use state NO_STOP with stop_blocks_light and "
+                    "eligible_for_stop_dependent_evaluation false, or model the stop.")]
+
+
 def check_native(record: NormalizedRecord, require_aperture_fact: bool = False) -> tuple[dict[str, Any], list[Finding]]:
     from os_optics.local import load_project
     from os_optics.local.json_api import check_project, paraxial_analysis
 
-    bands = check_model_bands(record) + check_surface_geometry(record)
+    bands = check_model_bands(record) + check_surface_geometry(record) + check_stop_state(record)
     result = check_project(record.project_bytes)
     report = {"record_id": record.record_id, "project_sha256": record.project_sha256, "configurations": []}
     if not result["ok"]:

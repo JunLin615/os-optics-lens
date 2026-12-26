@@ -2,19 +2,20 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-d04978d7dfd2",
- "record_revision": 4,
+ "record_revision": 5,
  "title": "Microscope objective 1.004 mm",
  "design": {
   "lens_type": "microscope_objective",
   "design_family_id": "fam-d04978d7dfd2",
   "design_scope": "COMPLETE_SYSTEM",
   "aperture_validity": {
-   "state": "STOP_BLOCKING",
-   "stop_blocks_light": true,
-   "basis": "the aperture stop's plate extends beyond its opening",
-   "eligible_for_stop_dependent_evaluation": true,
+   "state": "NO_STOP",
+   "stop_blocks_light": false,
+   "basis": "The Project declares no aperture-stop model, so no stop plate blocks light outside an opening; the clear apertures of the optical surfaces limit the beam.",
+   "eligible_for_stop_dependent_evaluation": false,
    "satisfies_stop_dependent_constraints": false,
-   "satisfaction_basis": "Stop-dependent matching requires a field point or pupil sample."
+   "satisfaction_basis": "No aperture stop is declared, so no stop-dependent match is claimed.",
+   "consequence": "The record is not eligible for stop-dependent evaluation; a stop-dependent constraint stays unconfirmed. First-order and structural facts, and paraxial aperture facts computed from the clear apertures, remain usable."
   },
   "structure_tags": [
    "fixed_focal_length"
@@ -421,10 +422,6 @@
  },
  "approximations": [
   {
-   "code": "STOP_PLATE_OUTER_RADIUS",
-   "detail": "the source gives no stop-plate outer radius; the plate reaches the largest clear semi-diameter beside the stop"
-  },
-  {
    "code": "NO_MECHANICAL_EDGE_DATA",
    "detail": "the source gives clear semi-diameters only, so each surface is edged at its own clear semi-diameter"
   },
@@ -445,6 +442,6 @@
   "field": "NOT_CHECKED",
   "notes": []
  },
- "record_hash": "02252deda73296143572b2ccce102fbcf498f754bb94a3c0ee3c0df44079465f",
+ "record_hash": "177e1088733fe5d58661e8379ba67c322ec8b030353b8445534c8eb527143e6c",
  "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(..., sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline. Recompute it from the committed record.json after parsing the JSON, not from the file's bytes."
 }
