@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-ae04159f5bf5",
- "record_revision": 4,
+ "record_revision": 5,
  "title": "Camera lens 20 mm f/2.8",
  "design": {
   "lens_type": "camera_lens",
@@ -38,7 +38,7 @@
  },
  "native_project": {
   "path": "records/ae/lens-ae04159f5bf5/project.json",
-  "sha256": "d9d9f4ced85b295d63d27fb35e2e4c4be8bca8af6c534f0a57ec1922ae0077ae",
+  "sha256": "7a96aab18dde0e4c9e9e1cdf18e72ba5ea26e3d93be1c368ae13b344d83e418d",
   "engine_version": "0.19.0",
   "catalog_version": "2026-11-25.1",
   "instance_id": "LENS",
@@ -94,7 +94,7 @@
    "definition": "Twice the paraxial image height at the outer modeled angle. Geometric coverage remains unconfirmed.",
    "calculation_conditions": {
     "method_basis": "PARAXIAL",
-    "project_revision": 4,
+    "project_revision": 5,
     "wavelength_nm": 587.721865,
     "wavelength_medium": "vacuum",
     "efl_mm": 20.010159387991994,
@@ -185,8 +185,8 @@
   "basis_note": "DERIVED: the FX diagonal (43.27 mm) at the design focal length",
   "projection": "RECTILINEAR",
   "verification": {
-   "state": "CLIPPED",
-   "basis": "Stop-centred check: MATCHED when the stop-centred chief ray of every declared field passes every surface of the Project in order and reaches the image plane at each sampling wavelength; CLIPPED when one does not, and verified_half_field_deg is then the largest declared field up to which every one does. The difference from the paraxial height is the modelled distortion, not a mismatch. Retraced at the vacuum sampling wavelengths of this revision with each field's chief ray aimed at the stop centre. The committed 47.2466 deg field sources are not stop-centred: their beam axis crosses the stop plane 4.98 to 5.26 mm off axis, inside the 6.249 mm opening, and then meets the side wall of L7-S3. The stop-centred chief ray at 47.2466 deg meets L2-S1 at 12.35 to 12.53 mm, outside its 9.814 mm clear semi-diameter, at each sampling wavelength; it also passes outside the clear semi-diameters of L3-S2 (6.93 mm against 6.644 mm at the d line) and L4-S1 (6.30 mm against 5.831 mm), and at the C line that of L2-S2 (9.067 mm against 9.045 mm). Traced with those rims opened out for the test only, it lands at 21.13 to 21.14 mm (21.131 mm at the d line). The revision 1 trace with os-optics 0.14.0 (23.68 to 24.13 mm, +10.5 % from the paraxial height) is therefore not reproduced, and the derived full-frame corner is not transmitted through the prescription as modelled.",
+   "state": "MATCHED",
+   "basis": "Stop-centred check: MATCHED when the stop-centred chief ray of every declared field passes every surface of the Project in order and reaches the image plane at each sampling wavelength; CLIPPED when one does not, and verified_half_field_deg is then the largest declared field up to which every one does. The difference from the paraxial height is the modelled distortion, not a mismatch. Retraced at the vacuum sampling wavelengths of this revision with each field's chief ray aimed at the stop centre. The committed 47.2466 deg field sources are not stop-centred: their beam axis crosses the stop plane 4.98 to 5.26 mm off axis, inside the 6.249 mm opening, and then meets the side wall of L7-S3 (#289). The revision 1 trace with os-optics 0.14.0 (23.68 to 24.13 mm, +10.5 % from the paraxial height) is not reproduced by this stop-centred trace. Revision 5 enlarges the L2-S1, L2-S2, L3-S2 and L4-S1 clear semi-diameters to pass this ray (see APERTURES_DERIVED).",
    "wavelength_aggregation": "every sampling wavelength traced separately; distortion is taken at the d line",
    "wavelength_nm": [
     486.266176,
@@ -194,10 +194,9 @@
     656.450687
    ],
    "wavelength_medium": "vacuum",
-   "project_revision": 4,
+   "project_revision": 5,
    "paraxial_reference": "image height = EFL * tan(theta) for a rectilinear projection",
    "traced_by": "os-optics 0.19.0 (main d1c3d60) run of this revision's Project: each field's chief ray launched as a narrow beam, its height moved until it crosses the aperture-stop plane at the stop centre (within 1e-06 mm) by a meridional real-ray solve through the surfaces' profiles, traced separately at each sampling wavelength; a field with no such ray is reported with stop_centred false and the surface where the committed field source's own beam axis stops.",
-   "verified_half_field_deg": 33.0726,
    "fields": [
     {
      "field_deg": 0.0,
@@ -249,21 +248,21 @@
      "chief_rays": [
       {
        "wavelength_nm": 486.266176,
-       "outcome": "CLIPPED",
-       "surface_id": "LENS/L2-S1"
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 21.140315
       },
       {
        "wavelength_nm": 587.721865,
-       "outcome": "CLIPPED",
-       "surface_id": "LENS/L2-S1"
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 21.131054
       },
       {
        "wavelength_nm": 656.450687,
-       "outcome": "CLIPPED",
-       "surface_id": "LENS/L2-S1"
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 21.135894
       }
      ],
-     "distortion_percent": null
+     "distortion_percent": -2.3712
     }
    ]
   }
@@ -364,7 +363,7 @@
  "approximations": [
   {
    "code": "APERTURES_DERIVED",
-   "description": "the prescription file states one outline per element and no clear aperture. the stop is sized for the stated f-number; every surface of one element shares one clear semi-diameter, the smaller of (the unvignetted aperture for the axial marginal ray plus the chief ray of the stated half field) and (the radius at which the steepest surface of that element has a sag of half the adjacent glass thickness), never below 1.02 x the marginal ray height. Where a surface was smaller than the axial cone needs, it is enlarged to 1.02 times the larger of the paraxial marginal ray that the stop admits and the real ray through the stop rim, at the F, d and C lines, as far as 0.40 mm of glass across each element out to its outline and 0.15 mm of air to the neighbouring members allow (0.02 mm of air for the exact cone where the prescription's own air space closes there); a surface whose profile would cross the other surface of its glass inside its clear aperture is not enlarged past that point. Enlarged: L7-S3 5.764 to 6.485 mm, L8-S1 5.880 to 6.635 mm. The stop plate now reaches the larger outline of the elements beside it (7.195 mm). Every surface passes the paraxial marginal ray that the stop admits and the real ray through the stop rim, so the stop limits the axial cone at the F, d and C lines."
+   "description": "the prescription file states one outline per element and no clear aperture. the stop is sized for the stated f-number; every surface of one element shares one clear semi-diameter, the smaller of (the unvignetted aperture for the axial marginal ray plus the chief ray of the stated half field) and (the radius at which the steepest surface of that element has a sag of half the adjacent glass thickness), never below 1.02 x the marginal ray height. Where a surface was smaller than the axial cone needs, it is enlarged to 1.02 times the larger of the paraxial marginal ray that the stop admits and the real ray through the stop rim, at the F, d and C lines, as far as 0.40 mm of glass across each element out to its outline and 0.15 mm of air to the neighbouring members allow (0.02 mm of air for the exact cone where the prescription's own air space closes there); a surface whose profile would cross the other surface of its glass inside its clear aperture is not enlarged past that point. Enlarged: L7-S3 5.764 to 6.485 mm, L8-S1 5.880 to 6.635 mm. The stop plate now reaches the larger outline of the elements beside it (7.195 mm). Every surface passes the paraxial marginal ray that the stop admits and the real ray through the stop rim, so the stop limits the axial cone at the F, d and C lines. The rule's chief-ray term is met at the full stated half field: each surface the stop-centred 47.2466 deg chief ray met outside its clear semi-diameter at the F, d or C line is enlarged to 1.02 times its largest height there, inside the element outline: L2-S1 9.814 to 12.777 mm, L2-S2 9.045 to 9.249 mm, L3-S2 6.644 to 7.091 mm, L4-S1 5.831 to 6.452 mm."
   },
   {
    "code": "GLASS_MATCHED_BY_ND_VD",
@@ -399,7 +398,24 @@
    "condition": "nominal configuration, object at infinity, at the image plane the Project places",
    "trace_conditions": {
     "method_basis": "TRACED",
-    "project_revision": 4,
+    "project_revision": 5,
+    "wavelength_nm": 587.721865,
+    "wavelength_medium": "vacuum",
+    "paraxial_reference_efl_mm": 20.010159387991994,
+    "traced_by": "os-optics 0.19.0 (main d1c3d60) run of this revision's Project: each field's chief ray launched as a narrow beam, its height moved until it crosses the aperture-stop plane at the stop centre (within 1e-06 mm) by a meridional real-ray solve through the surfaces' profiles, traced separately at each sampling wavelength; a field with no such ray is reported with stop_centred false and the surface where the committed field source's own beam axis stops."
+   }
+  },
+  {
+   "metric": "distortion",
+   "basis": "DERIVED",
+   "field_deg": 47.2466,
+   "value_percent": -2.3712,
+   "definition": "signed radial distortion at the stated field angle: the traced chief ray's image height against the paraxial reference, positive outward",
+   "reference_projection": "RECTILINEAR",
+   "condition": "nominal configuration, object at infinity, at the image plane the Project places",
+   "trace_conditions": {
+    "method_basis": "TRACED",
+    "project_revision": 5,
     "wavelength_nm": 587.721865,
     "wavelength_medium": "vacuum",
     "paraxial_reference_efl_mm": 20.010159387991994,
@@ -408,5 +424,5 @@
   }
  ],
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline.",
- "record_hash": "d8203072432ef64119947afe9fed670ddb6c19fe52bed0215b60ae3986fd087b"
+ "record_hash": "f5ac590b42be59d460870a6a1579b0bad08bd81a911dc8e1e34a85a2efda8c91"
 }

@@ -414,13 +414,9 @@ class _FactBuilder:
         return self.section_context(section, content, member)[0]
 
     def section_state(self, section: str, own: Any) -> str | None:
-        if isinstance(own, str):
-            return own
-        if section == "field":
-            verification = self.view.get("field", {}).get("verification")
-            if isinstance(verification, dict) and isinstance(verification.get("state"), str):
-                return verification["state"]
-        return None
+        # A section member's own state. A field check's state (`field.verification.state`) stays in the
+        # record: the view never carries `field.verification` (#274, docs/INDEX_SCHEMA.md `state`).
+        return own if isinstance(own, str) else None
 
     def section(self, section: str, content: dict[str, Any]) -> None:
         # A scalar member resolves to its section object, so the section's grid (if any) is its grid.
