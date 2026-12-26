@@ -484,6 +484,24 @@ at the top level and are shared.
 - `design.configuration_count`, when present, must equal the number of entries.
 - `record_hash` covers `configurations` like any other member.
 
+### Zoom positions and focus states
+
+Keep the zoom positions and focus states of one prescription in one Project. Give each group that
+moves its own components, because a configuration overrides component poses, observation poses
+and source models, not the members of a compound unit or an optical model's parameters such as a
+stop opening. A configuration moves every component of a moving group by the same distance. Name
+zoom positions and focus states apart in `configuration_id` and `label`, for example `Tele` and
+`TeleNear`. Give each focus state its own `conjugate`. A finite object state gets the object
+distance in its source pose.
+
+The intake check recomputes `first_order` effective and back focal lengths only for a
+configuration with one lens component. In a Project whose groups are separate components, it
+reports `first_order_unconfirmed` for each configuration and does not check stored
+`ENGINE_COMPUTED` first-order values. Compute them with the `os-optics` paraxial analysis of the
+configured Project over every lens and filter component in the order light meets them, and state
+that method in the fact's `definition`. The axial paraxial f-number covers such a Project, so store
+its sample in every configuration.
+
 ### Compatibility
 
 A record without `configurations` (every `1.0`
