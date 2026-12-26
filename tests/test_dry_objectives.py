@@ -107,6 +107,87 @@ class FamilyAndManifest(unittest.TestCase):
             self.assertEqual(len(ids), len(set(ids)))
 
 
+def _index(material, wavelength_um):
+    d = material["dispersion"]
+    if d["kind"] == "CONSTANT_INDEX":
+        return float(d["refractive_index"])
+    l2 = wavelength_um * wavelength_um
+    return math.sqrt(1 + sum(float(b) * l2 / (l2 - float(c)) for b, c in zip(d["b"], d["c_um2"])))
+
+
+def marginal_ray_clips(project, na, n_air=1.000273):
+    """Meridional real ray from the axial object point at the given object-side NA through the LENS unit's spherical
+    and plane surfaces; the first surface whose clear radius it passes, or None."""
+    materials = {m["material_id"]: m for m in project["model_materials"]}
+    models = {m["model_id"]: m["model"] for m in project["optical_models"]}
+    (source,) = [c for c in project["components"] if c["optical_role"] == "source"]
+    (lens,) = [c for c in project["components"] if c["instance_id"] == "LENS"]
+    wavelength_um = source["source_model"]["wavelength_nm"] / 1000
+    z = (source["nominal_pose"]["position_mm"][0] + source["source_model"]["waist_position_mm"]
+         - lens["nominal_pose"]["position_mm"][0])
+    y, u = 0.0, math.asin(na / n_air)
+    dy, dz, n = math.sin(u), math.cos(u), n_air
+    for member in models["LENS"]["members"]:
+        model = models[member["model_id"]]
+        if model["model_kind"] != "SURFACE_SEQUENCE":
+            continue
+        z0 = member["pose"]["position_mm"][2]
+        for i, surface in enumerate(model["surfaces"]):
+            self_z = z0 + float(surface["vertex_z_mm"])
+            radius = surface.get("radius_mm")
+            if radius is None:
+                t = (self_z - z) / dz
+                y, z, ny, nz = y + t * dy, self_z, 0.0, 1.0
+            else:
+                r = float(radius)
+                oz = z - (self_z + r)
+                b = oz * dz + y * dy
+                disc = b * b - (oz * oz + y * y - r * r)
+                if disc < 0:
+                    return member["member_id"] + "/" + surface["surface_id"]
+                t = min((-b - math.sqrt(disc), -b + math.sqrt(disc)), key=lambda t: abs(z + t * dz - self_z))
+                y, z = y + t * dy, z + t * dz
+                nz, ny = (z - self_z - r) / r, y / r
+            if abs(y) > float(surface["clear_radius_mm"]):
+                return member["member_id"] + "/" + surface["surface_id"]
+            n2 = _index(materials[model["media"][i]], wavelength_um) if i < len(model["media"]) else n_air
+            if nz * dz + ny * dy < 0:
+                nz, ny = -nz, -ny
+            cosi, mu = nz * dz + ny * dy, n / n2
+            cost = math.sqrt(1 - mu * mu * (1 - cosi * cosi))
+            dz, dy, n = mu * dz + (cost - mu * cosi) * nz, mu * dy + (cost - mu * cosi) * ny, n2
+    return None
+
+
+class StatedAperture(unittest.TestCase):
+    def test_derived_clear_apertures_admit_the_stated_na(self):
+        checked = 0
+        for d in record_dirs():
+            record = load(d / "record.json")
+            if record["design"]["design_family_id"] != "fam-6c8c73dce041":
+                continue
+            checked += 1
+            na = record["aperture"]["object_numerical_aperture"]
+            self.assertEqual((na["value"], na["basis"]), (0.4, "SOURCE_STATED"), d.name)
+            project = load(d / "project.json")
+            self.assertIsNone(marginal_ray_clips(project, 0.4), d.name)
+            self.assertIsNotNone(marginal_ray_clips(project, 0.45), d.name)
+        self.assertEqual(checked, 8)
+
+    def test_a_face_smaller_than_its_outline_is_held_flat_beyond_its_clear_aperture(self):
+        for d in record_dirs():
+            if load(d / "record.json")["design"]["design_family_id"] != "fam-6c8c73dce041":
+                continue
+            for entry in load(d / "project.json")["optical_models"]:
+                model = entry["model"]
+                if model["model_kind"] != "SURFACE_SEQUENCE":
+                    continue
+                for surface in model["surfaces"]:
+                    if float(surface["clear_radius_mm"]) < float(model["edge_radius_mm"]):
+                        self.assertEqual(surface.get("edge_radius_mm"), surface["clear_radius_mm"],
+                                         f"{d.name} {entry['model_id']} {surface['surface_id']}")
+
+
 # The engine launches no pupil rays from a Gaussian whose far-field half angle exceeds this (GAUSSIAN_HIGH_NA).
 GAUSSIAN_SCOPE_RAD = 0.3
 

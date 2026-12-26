@@ -41,7 +41,7 @@ the conditions for a comparable camera result.
 | `record_hash` | SHA-256 over the parsed record with `record_hash` and `record_hash_method` removed. Serialize with `json.dumps(body, sort_keys=True, ensure_ascii=False)` as UTF-8 with no trailing newline. |
 | `record_hash_method` | The serialization above in prose. |
 | `native_project.sha256` | SHA-256 of the committed native Project bytes. Normalize checkout line endings to the repository's LF form when recomputing from a Windows worktree. |
-| `native_project.engine_version` | The `os-optics` release that checked this Project revision. `validation.engine_version`, `first_order.engine_check.engine_version` and `field.verification.engine_version` name the release that produced those results; an inline field check names it in `traced_by`. A revision that recomputes them names the release it used; evidence kept from an earlier revision names its own release in its conditions. |
+| `native_project.engine_version` | The `os-optics` version that checked this Project revision. `validation.engine_version`, `first_order.engine_check.engine_version` and `field.verification.engine_version` name the version that produced those results; an inline field check names it in `traced_by`. A revision that recomputes them names the version it used; evidence kept from an earlier revision names its own version in its conditions. Between joint releases the intake check runs on a commit of the `os-optics` `main` branch, and the version string of that build does not identify it: `main` keeps one version string across many commits, and the string can equal that of a release built from other code. The intake report gives both (`engine_version`, `engine_commit`); the pull request that revises a Project names the commit. A version string names a released engine only when the Project was checked with that published release. |
 
 `design.design_family_id` associates variants with one neutral `fam-<12 lowercase hexadecimal digits>` ID.
 Family membership follows a documented design relationship. Optical classification is independent of
@@ -247,6 +247,13 @@ A value taken from that trace, such as a distortion sample, carries `trace_condi
 `wavelength_medium` of the ray it uses, any reference quantity such as
 `paraxial_reference_efl_mm`, and the same `traced_by`. A field whose ray at that wavelength is not
 transmitted has no such value.
+
+The reference height of a traced point uses the angle the field source's pose sets, the angle its
+chief ray is traced at. The records of intake manifests 4 to 10 do not yet do this: their
+`paraxial_image_height_mm` and distortion values use the declared `field_deg`, rounded to 4
+decimals, while each source sits at the unrounded angle. Over their 261 distortion samples the
+stored value differs from the value at the traced angle by a median of 0.0002 and at most 0.0024
+percentage points.
 
 A record `MATCHED` by this check may state `image_format.image_circle_diameter_mm` as twice the
 chief-ray image height of the largest stated field at the native image plane. It carries `basis:

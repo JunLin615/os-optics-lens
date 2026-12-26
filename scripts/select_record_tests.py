@@ -7,9 +7,18 @@ A changed record is one whose directory under `records/` or whose original-sourc
 
 - the modules that read the record's collection: an intake manifest `maintenance/manifests/intake-NNNN.json`
   that accepts the record, read through `corpus_samples` as `samples(N)` or `sample_ids(N)`;
-- the modules that name the record ID.
+- the modules that name the record ID;
+- the modules that read every record: those that iterate over the records of a built index (`iter_records`) or
+  over the record files of the corpus (`glob("*/*/record.json")`), so a changed record can enter or alter what they
+  check.
 
-For a changed or deleted test module it selects the modules that import it.
+For a changed or deleted test module, test helper under `tests/` or script under `scripts/`, it selects the modules
+that import it or load its file by path (`spec_from_file_location(..., ROOT / "tests/helper.py")`).
+
+With `--engine-source`, read `scripts/check_intake.py` on standard input and print a digest of the source that
+decides which os-optics the checks install: `ENGINE_REPOSITORY`, `ENGINE_REF`, `engine_requirement`,
+`resolve_engine_commit` and the module-level names they use. The retrieval plan compares the digests of the base
+and the head to decide whether the engine-using modules need a run on the new engine source.
 
 The intake check owns `test_contribution_check`, and the retrieval suites run their own modules and the documented
 examples for every record change, so those modules are never printed (`RUN_ELSEWHERE`). A module whose collection
@@ -21,6 +30,7 @@ Standard library only: the retrieval plan job runs it before it installs anythin
 from __future__ import annotations
 
 import ast
+import hashlib
 import json
 import re
 import sys
@@ -37,7 +47,12 @@ RUN_ELSEWHERE = frozenset({
 """Modules that another job runs for every record change."""
 RECORD_PATH = re.compile(r"^(?:records/[0-9a-f]{2}/(lens-[0-9a-f]{12})(?:/|$)"
                          r"|maintenance/provenance/[0-9a-f]{2}/(lens-[0-9a-f]{12})\.json$)")
-TEST_MODULE = re.compile(r"^tests/(test_\w+)\.py$")
+LOADABLE = re.compile(r"^(tests|scripts)/(\w+)\.py$")
+"""A test module, test helper or script that a test module can import or load by path."""
+READS_EVERY_RECORD = re.compile(r"""\.iter_records\(|\.glob\(\s*["']\*/\*/record\.json["']""")
+"""A test module that iterates over every record of the index or the corpus."""
+ENGINE_SOURCE = ("ENGINE_REPOSITORY", "ENGINE_REF", "engine_requirement", "resolve_engine_commit")
+"""The module-level names of scripts/check_intake.py that decide which os-optics the checks install."""
 MANIFEST = re.compile(r"^intake-(\d{4})\.json$")
 EVERY_RECORD = None
 """The collections of a module whose collection numbers could not be read: it reads every record."""
@@ -165,7 +180,8 @@ def record_test_modules(paths: list[str], root: Path = ROOT) -> list[str]:
     for path in _modules(root):
         source = path.read_text(encoding="utf-8")
         read = read_collections(source)
-        if read is EVERY_RECORD or read & collections or names.search(source):
+        if (read is EVERY_RECORD or read & collections or names.search(source)
+                or READS_EVERY_RECORD.search(source)):
             selected.append(path.stem)
     return selected
 
@@ -175,15 +191,62 @@ def _modules(root: Path) -> list[Path]:
 
 
 def importing_modules(paths: list[str], root: Path = ROOT) -> list[str]:
-    """The test modules, by name, that import a changed or deleted test module of `paths`."""
-    changed = sorted(match.group(1) for match in map(TEST_MODULE.match, paths) if match)
+    """The test modules, by name, that import or load by path a changed or deleted module of `paths`.
+
+    A module is a test module or helper under `tests/` or a script under `scripts/`. A test imports a test module
+    or helper by its name (`import helper`, `from helper import x`) and a script as `scripts.name`; either can be
+    loaded by path from the repository root (`ROOT / "tests/helper.py"`).
+    """
+    changed = sorted({match.groups() for match in map(LOADABLE.match, paths) if match})
     if not changed:
         return []
-    imports = re.compile(r"^\s*(?:from|import)\s+(?:" + "|".join(changed) + r")\b", re.M)
-    return [path.stem for path in _modules(root) if imports.search(path.read_text(encoding="utf-8"))]
+    # A script is imported as scripts.name or from the scripts package, possibly after other names.
+    names = [rf"scripts(?:\.|\s+import\s+(?:\w+\s*,\s*)*){name}" if folder == "scripts" else name
+             for folder, name in changed]
+    imports = re.compile(r"^\s*(?:from|import)\s+(?:" + "|".join(names) + r")\b", re.M)
+    # A path from the repository root: ROOT / "tests/helper.py" or ROOT / "tests" / "helper.py".
+    loads = re.compile(r"""\bROOT\s*/\s*(?:["'][\w.-]+["']\s*/\s*)*["'](?:[\w.-]+/)*(?:"""
+                       + "|".join(rf"{re.escape(n)}\.py" for _, n in changed) + r""")["']""")
+    return [path.stem for path in _modules(root)
+            if imports.search(source := path.read_text(encoding="utf-8")) or loads.search(source)]
+
+
+def engine_source(text: str) -> str:
+    """A digest of the definitions in `text` (scripts/check_intake.py) that decide which os-optics is installed.
+
+    It covers `ENGINE_SOURCE` and, transitively, the module-level functions, classes and assignments whose names
+    they use. Formatting and comments do not change it. Text that does not parse yields a digest of its own.
+    """
+    try:
+        tree = ast.parse(text)
+    except (SyntaxError, ValueError):
+        return "unparsable " + hashlib.sha256(text.encode("utf-8", "surrogatepass")).hexdigest()
+    definitions: dict[str, list[ast.AST]] = {}
+    for node in tree.body:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            definitions.setdefault(node.name, []).append(node)
+        elif isinstance(node, (ast.Assign, ast.AnnAssign)):
+            for target in node.targets if isinstance(node, ast.Assign) else [node.target]:
+                for name in ast.walk(target):
+                    if isinstance(name, ast.Name):
+                        definitions.setdefault(name.id, []).append(node)
+    pending, seen = list(ENGINE_SOURCE), set()
+    while pending:
+        name = pending.pop()
+        if name in seen:
+            continue
+        seen.add(name)
+        for node in definitions.get(name, []):
+            pending.extend(n.id for n in ast.walk(node) if isinstance(n, ast.Name) and n.id in definitions)
+    dumps = sorted(f"{name}: {ast.dump(node)}" for name in seen for node in definitions.get(name, [None]) if node)
+    missing = sorted(set(ENGINE_SOURCE) - definitions.keys())
+    return hashlib.sha256("\n".join([*dumps, f"missing: {missing}"]).encode("utf-8")).hexdigest()
 
 
 def main() -> int:
+    if sys.argv[1:] == ["--engine-source"]:
+        print(engine_source(sys.stdin.read()))
+        return 0
     if sys.argv[1:] == ["--all"]:
         selected = {path.stem for path in _modules(ROOT)}
     else:

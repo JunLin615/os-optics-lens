@@ -29,7 +29,7 @@ REAL = "lens-0339c4819554"
 """A real record of the corpus, whose collection (intake-0004) optical regression modules read."""
 REAL_RECORD = f"records/03/{REAL}/record.json"
 REAL_SOURCE = f"maintenance/provenance/03/{REAL}.json"
-ENGINE_USE = re.compile(r"""os_optics([.\"']|$)|OS_OPTICS_BIN""", re.M)
+ENGINE_USE = re.compile(r"""os_optics([.\"']|$)|(?:import|from)[ \t]+os_optics(?:[ \t,]|$)|OS_OPTICS_BIN""", re.M)
 """The pattern of the plan's search for the modules that use os-optics."""
 
 
@@ -192,15 +192,41 @@ class Plan(Repository):
                  if ENGINE_USE.search(path.read_text(encoding="utf-8"))} - {"test_contribution_check"}
         self.assertIn("test_model_band_coverage", users)
         self.assertIn("test_telescope_observation", users)  # through OS_OPTICS_BIN
+        # The modules that import the intake check run for any change to it.
+        importers = set(select_record_tests.importing_modules(["scripts/check_intake.py"], ROOT))
         pin = (self.root / "scripts/check_intake.py").read_text(encoding="utf-8")
         for old, new in (('ENGINE_REF = "main"', 'ENGINE_REF = "next"'),
                          ('ENGINE_REPOSITORY = "https://github.com/JunLin615/os-optics"',
-                          'ENGINE_REPOSITORY = "https://github.com/JunLin615/os-optics-fork"')):
+                          'ENGINE_REPOSITORY = "https://github.com/JunLin615/os-optics-fork"'),
+                         ('return f"os-optics @ git+{ENGINE_REPOSITORY}@{revision}"',
+                          'return f"os-optics @ git+{ENGINE_REPOSITORY}@{revision}#egg=os-optics"'),
+                         ('len(text) == 40 and', 'len(text) in (40, 64) and')):  # used by resolve_engine_commit
             with self.subTest(new=new):
                 self.assertIn(old, pin)
                 self.setUp()
                 self.assertEqual(self.plan_change({"scripts/check_intake.py": pin.replace(old, new)}),
-                                 (False, users, [], False))
+                                 (False, users | importers, [], False))
+        with self.subTest("a module whose only use is a from-import"):
+            self.setUp()
+            changed = pin.replace('ENGINE_REF = "main"', 'ENGINE_REF = "next"')
+            self.assertEqual(self.plan_change({"scripts/check_intake.py": changed,
+                                               "tests/test_from_import.py": "from os_optics import trace\n"}),
+                             (False, users | importers | {"test_from_import"}, [], False))
+        with self.subTest("other intake source and formatting"):
+            self.setUp()
+            changed = pin.replace('def engine_requirement(revision: str = ENGINE_REF) -> str:',
+                                  'def engine_requirement(revision: str=ENGINE_REF) -> str:  # comment')
+            self.assertNotEqual(changed, pin)
+            changed += "\n\ndef unrelated() -> None:\n    pass\n"
+            self.assertEqual(self.plan_change({"scripts/check_intake.py": changed}), (False, importers, [], False))
+
+    def test_helpers_loaded_by_path_run_their_loaders(self):
+        for path in ("tests/intake_fuzz.py", "scripts/verify_wheel.py"):
+            with self.subTest(path=path):
+                self.setUp()
+                suites, modules, examples, helped = self.plan_change({path: b"\n"})
+                self.assertTrue(suites)
+                self.assertIn("test_intake_review", modules)
 
     def test_manual_dispatch_checks_the_full_ref(self):
         triggers = workflow_text().split("\non:\n", 1)[1].split("\n\n", 1)[0]

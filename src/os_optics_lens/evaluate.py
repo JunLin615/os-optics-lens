@@ -1164,7 +1164,7 @@ def _locate(view: Mapping[str, Any], c: Mapping[str, Any], ctx: EvalContext, *,
     3. Record-state guards on the present fact: STOP_NOT_ELIGIBLE first, then CONDITIONS_DIFFER,
        AMBIGUOUS_FACTS, a DISCOVERY_ONLY marker, SAMPLING_DIFFERS and EVIDENCE_*. The stop gate
        needs a value at a compared path (`value_paths`, default the predicate paths) in some
-       entry of the fact; without one, the predicate reports VALUE_MISSING.
+       entry of the fact that `select` keeps; without one, the predicate reports VALUE_MISSING.
 
     Ranking uses a requested grid to narrow entries before checking for ambiguity. The caller
     applies the stop satisfaction policy and validates the selected value.
@@ -1204,7 +1204,12 @@ def _locate(view: Mapping[str, Any], c: Mapping[str, Any], ctx: EvalContext, *,
     # and a present fact without a value at any compared path is left to the predicate as
     # VALUE_MISSING, whatever the stop state, because no stop repair would make it answerable
     # (issues #150, #161). The predicate-path gate in `_path_guards` uses the same value rule.
-    pool = [entry for _, entry in entries] if metric is not None else [obj]
+    # The values compared are those of the entries a `select` keeps (issue #216): an unselected entry's
+    # value says nothing about the requested one, and no selected entry leaves CONDITIONS_DIFFER below.
+    if metric is not None and c.get("select"):
+        pool = [entry for _, entry in _metric_entries(view, scope, metric, c["select"])]
+    else:
+        pool = [entry for _, entry in entries] if metric is not None else [obj]
     paths = list(value_paths) if value_paths is not None else [p.get("path", "") for p in predicates]
     if required and not stop["eligible"] and _has_compared_value(pool, paths or [""]):
         located.reason = STOP_NOT_ELIGIBLE
