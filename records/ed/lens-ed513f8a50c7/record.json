@@ -9,13 +9,12 @@
   "design_family_id": "fam-178eca359421",
   "design_scope": "COMPLETE_SYSTEM",
   "aperture_validity": {
-   "state": "NO_STOP",
-   "stop_blocks_light": false,
-   "basis": "The Project declares no aperture-stop model, so no stop plate blocks light outside an opening; the clear apertures of the optical surfaces limit the beam.",
-   "eligible_for_stop_dependent_evaluation": false,
+   "state": "STOP_BLOCKING",
+   "stop_blocks_light": true,
+   "basis": "the aperture stop's plate extends beyond its opening",
+   "eligible_for_stop_dependent_evaluation": true,
    "satisfies_stop_dependent_constraints": false,
-   "satisfaction_basis": "No aperture stop is declared, so no stop-dependent match is claimed.",
-   "consequence": "The record is not eligible for stop-dependent evaluation; a stop-dependent constraint stays unconfirmed. First-order and structural facts, and paraxial aperture facts computed from the clear apertures, remain usable."
+   "satisfaction_basis": "Stop-dependent matching requires a field point or pupil sample."
   },
   "structure_tags": [
    "fixed_focal_length"
@@ -29,8 +28,8 @@
  },
  "native_project": {
   "path": "records/ed/lens-ed513f8a50c7/project.json",
-  "sha256": "58d6b85f5fad9b8d64eac924e4223d8949fdaf696fb16f2b98b38398e5a626f1",
-  "engine_version": "0.14.0",
+  "sha256": "c7e70d18ba609e088ab7970b457ccf76dd47583fcd58dd1866220399ca6ecc83",
+  "engine_version": "0.19.0",
   "catalog_version": null,
   "model_id": "LENS",
   "opening_outcome": "ACCEPTED",
@@ -121,7 +120,7 @@
    "system_aperture": false
   },
   "entrance_pupil_f_number": {
-   "value": 2.589223103773483,
+   "value": 2.974335938570313,
    "basis": "PROJECT_DERIVED",
    "conditions": {
     "method": "axial_paraxial_clear_apertures",
@@ -261,12 +260,20 @@
  },
  "approximations": [
   {
+   "code": "STOP_PLATE_OUTER_RADIUS",
+   "detail": "the source gives no stop-plate outer radius; the plate reaches the largest clear semi-diameter beside the stop"
+  },
+  {
    "code": "NO_MECHANICAL_EDGE_DATA",
    "detail": "the source gives clear semi-diameters only, so each surface is edged at its own clear semi-diameter"
   },
   {
    "code": "SURFACE_FIGURE_NOMINAL",
    "detail": "nominal prescription surfaces; no figure, centring or surface-roughness error is modelled"
+  },
+  {
+   "code": "STOP_AT_FIRST_SURFACE",
+   "detail": "The source places the aperture stop on the object-side surface S1 of the first lens (\"S1(ST)\" in the lens data of Embodiment 3, f = 4.57 mm, FNo = 2.94). The Project carries it as an aperture-stop plate 0.001 mm in front of the L1 vertex, because the engine does not trace a surface that starts on the stop plane; the compound envelope and input port start there too. The opening radius is 0.77 mm, half the stated entrance-pupil diameter of 1.54 mm (the source's f / FNo gives 1.554 mm), and the plate reaches L1's outline. The stop, not the L1 rim, now sets the axial cone."
   }
  ],
  "unsupported_constructs": [],
@@ -277,6 +284,6 @@
   "field": "NOT_CHECKED",
   "notes": []
  },
- "record_hash": "98be5489c86b824fad277108d19273b9c77d9e62f0e5360a22143caafdfc5a83",
+ "record_hash": "d855f40d22ebffe6cef1b8575e5052c595149660148941f4b0a6b954a76597ad",
  "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(..., sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline. Recompute it from the committed record.json after parsing the JSON, not from the file's bytes."
 }

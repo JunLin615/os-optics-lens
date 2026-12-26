@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-e49ff4303da7",
- "record_revision": 3,
+ "record_revision": 4,
  "title": "24.7 mm f/1.24 full-frame ultra wide",
  "design": {
   "lens_type": "camera_lens",
@@ -730,6 +730,10 @@
   {
    "code": "APERTURE_CLIPPED_BY_OUTLINE",
    "description": "The beam envelope exceeds the element outline on 3 surface(s), so the clear aperture is set to the outline and the extreme field is vignetted there: surface 28 (beam 17.04 mm, outline 16.57 mm), surface 29 (beam 16.67 mm, outline 16.57 mm), surface 30 (beam 16.56 mm, outline 14.08 mm). Every outline passes the real ray through the stop rim at the F, d and C lines, so the stop limits the real axial cone."
+  },
+  {
+   "code": "REAL_RAY_PUPIL_SMALLER",
+   "description": "The stored entrance_pupil_f_number is paraxial (its stated method), the convention of the printed f-number. Pupil spherical aberration in front of the stop makes the real-ray pupil smaller: at 587.722 nm (vacuum) the real axial ray through the stop rim enters 9.2044 mm from the axis, 0.924 of the paraxial admitted entrance-pupil radius (9.9601 mm), and every axial ray entering higher, out to 1.5 times that radius, is stopped. The effective focal length over the real entrance diameter is f/1.342. Meridional real-ray trace through the Project's surface profiles and clear radii with the os-optics 0.19.0 indices; the evaluation source's waist is sized inside this real pupil."
   }
  ],
  "unsupported_constructs": [],
@@ -741,5 +745,5 @@
   "evidence_notes": []
  },
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline.",
- "record_hash": "4ea01a54090a2476aa75385c220a5827943ef0b5e8201e4fbd91f4c9cd62d6c0"
+ "record_hash": "75b7bd66e5222b50cd3e9778563f5f1368c66a30d9e8316065abed81730712ed"
 }

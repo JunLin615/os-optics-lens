@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-b29d883c082b",
- "record_revision": 2,
+ "record_revision": 3,
  "title": "35 mm f/1.80 fixed-focus machine-vision lens",
  "design": {
   "lens_type": "machine_vision_lens",
@@ -160,6 +160,10 @@
   {
    "code": "CLEAR_APERTURE_FROM_PARAXIAL_ENVELOPE",
    "description": "The source states no clear aperture. Each surface's clear semi-diameter is the largest paraxial footprint of the axial marginal ray at the stated aperture and, where an object field is stated, the chief ray of the widest sampled field plus half the off-axis beam radius; a mechanical value, not a source fact. Where a rim was smaller than the axial marginal ray that the stop admits at the stated aperture, it is 1.02 times that ray's paraxial height at the d line, so the stop sets the axial cone."
+  },
+  {
+   "code": "REAL_RAY_PUPIL_SMALLER",
+   "description": "The stored entrance_pupil_f_number is paraxial (its stated method), the convention of the printed f-number. Pupil spherical aberration in front of the stop makes the real-ray pupil smaller: at 587.760 nm (vacuum) the real axial ray through the stop rim enters 8.9916 mm from the axis, 0.925 of the paraxial admitted entrance-pupil radius (9.7173 mm), and every axial ray entering higher, out to 1.5 times that radius, is stopped. The effective focal length over the real entrance diameter is f/1.945. Meridional real-ray trace through the Project's surface profiles and clear radii with the os-optics 0.19.0 indices; the evaluation source's waist is sized inside this real pupil."
   }
  ],
  "unsupported_constructs": [],
@@ -170,6 +174,6 @@
   "engine_version": "0.19.0",
   "solids_findings": []
  },
- "record_hash": "973cc655707b764cbe6ed4089090ed2cca032cdc3c31fa875c2ae7b9b9ad7cc4",
+ "record_hash": "c914be9e005824c739f078ef4ead04219d0165d051adfbd50dc2a4d702c2b975",
  "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline"
 }

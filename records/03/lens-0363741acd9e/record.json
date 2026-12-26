@@ -23,19 +23,18 @@
   "conjugate": "INFINITE_TO_FINITE",
   "configuration_count": 1,
   "aperture_validity": {
-   "state": "NO_STOP",
-   "stop_blocks_light": false,
-   "basis": "The Project declares no aperture-stop model, so no stop plate blocks light outside an opening; the clear apertures of the optical surfaces limit the beam.",
-   "eligible_for_stop_dependent_evaluation": false,
+   "state": "STOP_BLOCKING",
+   "stop_blocks_light": true,
+   "basis": "the imported aperture stop is a plate whose opening is the stated stop semi-diameter",
+   "eligible_for_stop_dependent_evaluation": true,
    "satisfies_stop_dependent_constraints": false,
-   "satisfaction_basis": "No aperture stop is declared, so no stop-dependent match is claimed.",
-   "consequence": "The record is not eligible for stop-dependent evaluation; a stop-dependent constraint stays unconfirmed. First-order and structural facts, and paraxial aperture facts computed from the clear apertures, remain usable."
+   "satisfaction_basis": "eligibility only: this record asserts no field point, pupil sample or illumination measurement, so no stop-dependent match is claimed"
   }
  },
  "native_project": {
   "path": "records/03/lens-0363741acd9e/project.json",
-  "sha256": "9bbf5f61010da76a5b89f755718795ad105bc4b5fa87caac98428efe1d2e6bc4",
-  "engine_version": "0.14.0",
+  "sha256": "8a984f083380fda526ce1bfc3b86b2c858867653219ca8ef656344ae5b8feb61",
+  "engine_version": "0.19.0",
   "catalog_version": "2026-11-25.1",
   "model_id": "MVA1614",
   "opening_outcome": "ACCEPTED"
@@ -114,13 +113,13 @@
    "system_aperture": true
   },
   "stop_semi_diameter_mm": {
-   "value": 5.46422,
+   "value": 5.90291,
    "definition": "semi-diameter of the aperture stop the Project carries",
    "basis": "DERIVED: the paraxial stop height of the axial ray whose entrance pupil diameter is EFL / f-number",
    "system_aperture": false
   },
   "entrance_pupil_f_number": {
-   "value": 1.9315448720030355,
+   "value": 1.8399999073545141,
    "basis": "PROJECT_DERIVED",
    "conditions": {
     "method": "axial_paraxial_clear_apertures",
@@ -158,7 +157,11 @@
   },
   {
    "code": "CLEAR_APERTURE_FROM_PARAXIAL_ENVELOPE",
-   "description": "The source states no clear aperture. Each surface's clear semi-diameter is the largest paraxial footprint of the axial marginal ray at the stated aperture and, where an object field is stated, the chief ray of the widest sampled field plus half the off-axis beam radius; a mechanical value, not a source fact."
+   "description": "The source states no clear aperture. Each surface's clear semi-diameter is the largest paraxial footprint of the axial marginal ray at the stated aperture and, where an object field is stated, the chief ray of the widest sampled field plus half the off-axis beam radius; a mechanical value, not a source fact. Where a rim was smaller than the axial marginal ray that the stop admits at the stated aperture, or equal to it, it is 1.02 times that ray's paraxial height at the d line, so the stop sets the axial cone: L5-S1 5.464 to 5.574 mm and L6-S2 6.333 to 6.782 mm."
+  },
+  {
+   "code": "STOP_AT_PLANE_SURFACE",
+   "description": "The lens data table carries a plane air surface 10 (R infinite, 5.505 mm to surface 11) between the two lens groups and states no stop diameter. The Project places the aperture stop there, as the stop surface (St) of the same patent's Example 5 is a plane air surface between the groups: the text rendering read marks St on surface 11's row instead, but an iris on surface 11's vertex plane would lie inside that concave entrance face's glass at the stop radius. The opening is the paraxial height there of the axial marginal ray whose entrance-pupil diameter is EFL / f-number at the d line; the plate reaches the larger outline of the elements beside it."
   }
  ],
  "unsupported_constructs": [],
@@ -166,9 +169,9 @@
   "project_check": "ACCEPTED",
   "optical_solids": "VALID",
   "paraxial": "NOT_CHECKED",
-  "engine_version": "0.14.0",
+  "engine_version": "0.19.0",
   "solids_findings": []
  },
- "record_hash": "39ae6e2bd37c831986c7c82117f9aa4ab80644544ecc84c7fa778da23570bccc",
+ "record_hash": "a79ea1d27ee5d852aa98c755f370005fe5784a6fcbb07275c2107753f0c770dd",
  "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline"
 }

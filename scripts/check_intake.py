@@ -88,16 +88,25 @@ def resolve_commit(root: Path, base: str) -> str:
     ).strip()
 
 
-def changed_paths(root: Path, base: str) -> set[str]:
+def comparison_commit(root: Path, base: str) -> str:
+    """The commit a change is compared against: the merge base of `base` and HEAD (#303), so that a branch behind
+    `base` is not charged with the files `base` changed since the branch point. Without a merge base, `base` itself."""
     commit = resolve_commit(root, base)
+    found = subprocess.run(["git", "-C", str(root), "merge-base", commit, "HEAD"], capture_output=True, text=True)
+    return found.stdout.strip() if found.returncode == 0 and found.stdout.strip() else commit
+
+
+def changed_paths(root: Path, base: str) -> set[str]:
+    """The files that differ between the comparison commit of `base` and the working tree."""
+    commit = comparison_commit(root, base)
     data = subprocess.check_output(["git", "-C", str(root), "diff", "--name-only", "--no-renames", "-z", commit, "--"])
     return set(data.decode("utf-8").split("\0")) - {""}
 
 
 def base_text(root: Path, base: str, path: str) -> str | None:
-    """The file `path` as committed at `base`, or None when it is absent or unreadable."""
+    """The file `path` as committed at the comparison commit of `base`, or None when it is absent or unreadable."""
     try:
-        commit = resolve_commit(root, base)
+        commit = comparison_commit(root, base)
         data = subprocess.run(["git", "-C", str(root), "cat-file", "blob", f"{commit}:{path}"],
                               capture_output=True, check=True).stdout
         return data.decode("utf-8")
@@ -376,7 +385,7 @@ def plan(root: Path, paths: set[str] | None, base: str | None) -> dict[str, Any]
     shards = shard_count(selected, corpus_level)
     unit = unit_reason(paths, reason, root, base)
     return {
-        "base": resolve_commit(root, base) if base is not None else None,
+        "base": comparison_commit(root, base) if base is not None else None,
         "full_sweep": reason, "corpus_records": len(corpus.records), "records": selected,
         "corpus_check": corpus_level, "records_per_shard": RECORDS_PER_SHARD,
         "shards": shards, "matrix": list(range(1, shards + 1)),
@@ -491,21 +500,35 @@ def native_first_order(project: Any, payload: dict[str, Any], configuration_id: 
     return results
 
 
+FLUSH_STOP_WARNING_REL = 0.01
+"""Relative f-number change at or above which `FLUSH_STOP_LIMITS_ENGINE_CONE` warns (#302). A smaller change stays
+in the report as the sample's `flush_stop_limit`."""
+
+
 def flush_stop_warnings(record: NormalizedRecord, configuration_id: str | None, report: dict) -> list[Finding]:
-    """Warn where a stop plate that ends at its opening would set a slower cone in the Engine's trace."""
+    """Warn once per aperture fact and stop plate where a plate that ends at its opening would set a cone slower by at
+    least `FLUSH_STOP_WARNING_REL` in the Engine's trace, naming each wavelength sample and the largest change."""
     prefix = f"configuration {configuration_id}: " if configuration_id is not None else ""
-    problems = []
+    groups: dict[tuple[str, str], list[dict]] = {}
     for sample in report.get("samples", []):
         limit = sample.get("flush_stop_limit")
-        if limit is None:
+        if limit is not None:
+            groups.setdefault((sample["fact"], limit["limiting_aperture"]), []).append(sample)
+    problems = []
+    for (fact, plate), samples in groups.items():
+        changes = [abs(s["flush_stop_limit"]["value"] - s["data"]["value"]) / abs(s["data"]["value"]) for s in samples]
+        largest = max(range(len(samples)), key=changes.__getitem__)
+        if changes[largest] < FLUSH_STOP_WARNING_REL:
             continue
+        worst = samples[largest]
+        wavelengths = ", ".join(str(s["data"]["conditions"]["wavelength_nm"]) for s in samples)
         problems.append(finding(
-            WARNING, "FLUSH_STOP_LIMITS_ENGINE_CONE", record.record_id, record.file,
-            f"{prefix}aperture.{sample['fact']}",
-            f"At {sample['data']['conditions']['wavelength_nm']} nm the admitted cone gives {sample['data']['value']:.4g} "
-            f"(limited at {sample['limiting_aperture']}), but stop {limit['limiting_aperture']} ends at its opening and "
-            f"the Engine does not follow a pupil ray outside it, which gives {limit['value']:.4g}. Extend the plate "
-            "beyond its opening if it is meant to block light, or size the opening to the admitted pupil."))
+            WARNING, "FLUSH_STOP_LIMITS_ENGINE_CONE", record.record_id, record.file, f"{prefix}aperture.{fact}",
+            f"At {wavelengths} nm stop {plate} ends at its opening and the Engine does not follow a pupil ray outside "
+            f"it. The largest change is at {worst['data']['conditions']['wavelength_nm']} nm: the admitted cone gives "
+            f"{worst['data']['value']:.4g} (limited at {worst['limiting_aperture']}) and the plate "
+            f"{worst['flush_stop_limit']['value']:.4g} ({changes[largest]:.1%}). Extend the plate beyond its opening if "
+            "it is meant to block light, or size the opening to the admitted pupil."))
     return problems
 
 
@@ -642,6 +665,13 @@ def band_tolerance(model: dict[str, Any], wavelength_rel: Decimal, retarder_rel:
     return wavelength_rel
 
 
+def design_point_of(document: dict[str, Any]) -> dict[str, Any]:
+    """The `numerical_settings.design_point` block of a Project or configuration, or an empty one."""
+    settings = document.get("numerical_settings")
+    point = settings.get("design_point") if isinstance(settings, dict) else None
+    return point if isinstance(point, dict) else {}
+
+
 def band_violations(project: dict[str, Any]) -> list[dict[str, Any]]:
     """Each source line, in a source state the engine runs, that lies outside a declared optical-model band.
 
@@ -649,37 +679,41 @@ def band_violations(project: dict[str, Any]) -> list[dict[str, Any]]:
     with the configuration's `source_models` in place of theirs. Every declared band counts, whatever its status and
     whether or not that state's light reaches the model, so this is a superset of the engine's run check
     (`MODEL_WAVELENGTH_OUTSIDE_BAND`), which stays authoritative. It reads only the bands of declared optical models, not
-    those of catalog products or coatings. A single-wavelength band admits the engine's tolerance (`band_tolerance`)."""
-    settings = project.get("numerical_settings") or {}
-    design_point = settings.get("design_point") if isinstance(settings, dict) else None
-    wavelength_rel = point_tolerance(design_point, "single_wavelength_rel", DEFAULT_POINT_REL)
-    retarder_rel = point_tolerance(design_point, "multi_order_retarder_rel", DEFAULT_RETARDER_POINT_REL)
+    those of catalog products or coatings. A single-wavelength band admits the engine's tolerance (`band_tolerance`)
+under the design point of that state: the Project's, with a configuration's own `numerical_settings.design_point`
+values in place of the Project's where it states them, as `merge_numerical_settings` does."""
+    base_point = design_point_of(project)
     components = [c for c in project.get("components", []) if isinstance(c, dict)]
     base = {c.get("instance_id"): (f"components[{i}].source_model", c.get("source_model"))
             for i, c in enumerate(components) if isinstance(c.get("source_model"), dict)}
     configurations = project.get("configurations")
     configurations = [c for c in configurations if isinstance(c, dict)] if isinstance(configurations, list) else []
-    states = [] if configurations else [base]
+    states = [] if configurations else [(base, base_point)]
     for ci, configuration in enumerate(project.get("configurations") or []):
         if not isinstance(configuration, dict):
             continue
+        point = dict(base_point)
+        point.update({key: value for key, value in design_point_of(configuration).items() if value is not None})
         replaced = dict(base)
         for si, entry in enumerate(configuration.get("source_models") or []):
             if isinstance(entry, dict) and isinstance(entry.get("source_model"), dict):
                 replaced[entry.get("instance_id")] = (f"configurations[{ci}].source_models[{si}].source_model",
                                                      entry["source_model"])
-        states.append(replaced)
+        states.append((replaced, point))
     bands = []
     for entry in project.get("optical_models", []):
         model = entry.get("model") if isinstance(entry, dict) else None
         band = model.get("valid_band_nm") if isinstance(model, dict) else None
         if isinstance(band, dict) and is_number_text(band.get("min_nm")) and is_number_text(band.get("max_nm")):
-            bands.append((entry.get("model_id"), band, band_tolerance(model, wavelength_rel, retarder_rel)))
+            bands.append((entry.get("model_id"), band, model))
     violations, seen = [], set()
-    for sources in states:
+    for sources, point in states:
+        wavelength_rel = point_tolerance(point, "single_wavelength_rel", DEFAULT_POINT_REL)
+        retarder_rel = point_tolerance(point, "multi_order_retarder_rel", DEFAULT_RETARDER_POINT_REL)
         for instance_id, (field, model) in sources.items():
             for line_field, wavelength in source_lines(model, field):
-                for model_id, band, point_rel in bands:
+                for model_id, band, band_model in bands:
+                    point_rel = band_tolerance(band_model, wavelength_rel, retarder_rel)
                     key = (line_field, model_id)
                     if key in seen or in_band(band, wavelength, point_rel):
                         continue
@@ -793,13 +827,23 @@ PLAIN_PROFILE = frozenset({"surface_id", "vertex_z_mm", "radius_mm", "conic", "a
 """The surface fields of a rotationally symmetric conic or even asphere centred on the axis."""
 
 
+def outline_corner(model: dict[str, Any]) -> float | None:
+    """The corner radius sqrt(hx^2 + hy^2) of a model's rectangular `edge_half_widths_mm` outline, or None (#298). A
+    surface without its own edge reaches the element outline, and a rotationally symmetric sag takes every radius from
+    0 to the corner over a centred rectangle."""
+    widths = model.get("edge_half_widths_mm")
+    if not (isinstance(widths, list) and len(widths) == 2 and all(map(is_number_text, widths))):
+        return None
+    return math.hypot(float(widths[0]), float(widths[1])) or None
+
+
 def envelope_overshoots(project: dict[str, Any]) -> list[dict[str, Any]]:
     """Each member surface of a compound unit whose sag reaches past the unit envelope's `z_min_mm` or `z_max_mm` by
     more than `ENVELOPE_TOLERANCE_MM`, without the engine (#248).
 
     It reads members placed on the unit axis without rotation, and their surface models' rotationally symmetric conic
-    and even-asphere surfaces, over the radius each surface reaches (its `edge_radius_mm`, else the model's, else its
-    clear radius). The engine's optical-solids check (`MEMBER_OUTSIDE_ENVELOPE`) samples the whole member body and
+    and even-asphere surfaces, over the radius each surface reaches: its `edge_radius_mm`, else the model's outline (the
+    model's `edge_radius_mm`, or the corner radius of its rectangular `edge_half_widths_mm`), else its clear radius. The engine's optical-solids check (`MEMBER_OUTSIDE_ENVELOPE`) samples the whole member body and
     stays authoritative; this finds an axial overshoot of a surface it reads to well under a nanometre."""
     models = {entry.get("model_id"): entry.get("model") for entry in project.get("optical_models") or []
               if isinstance(entry, dict) and isinstance(entry.get("model"), dict)}
@@ -822,7 +866,8 @@ def envelope_overshoots(project: dict[str, Any]) -> list[dict[str, Any]]:
             for surface in model.get("surfaces") or []:
                 if not isinstance(surface, dict) or not set(surface) <= PLAIN_PROFILE:
                     continue
-                reach = surface.get("edge_radius_mm") or model.get("edge_radius_mm") or surface.get("clear_radius_mm")
+                reach = (surface.get("edge_radius_mm") or model.get("edge_radius_mm") or outline_corner(model)
+                         or surface.get("clear_radius_mm"))
                 if not (is_number_text(reach) and is_number_text(surface.get("vertex_z_mm", 0))
                         and all(map(is_number_text, [surface.get("radius_mm", 0), surface.get("conic", 0),
                                                      *(surface.get("aspheric_coefficients") or ())]))):
@@ -935,6 +980,8 @@ def check_native(record: NormalizedRecord, require_aperture_fact: bool = False) 
         cid = state.get("configuration_id")
         solids = state.get("optical_solids")
         row = {"configuration_id": cid, "solids": None if solids is None else solids["status"]}
+        if solids is not None:
+            row["solids_findings"] = solids_finding_keys(solids.get("issues"))
         report["configurations"].append(row)
         if not state["ok"] or (solids is not None and solids["status"] != "VALID"):
             row["engine_error"] = state.get("problems") or solids
@@ -955,7 +1002,24 @@ def check_native(record: NormalizedRecord, require_aperture_fact: bool = False) 
         row["paraxial_aperture"] = aperture
         problems.extend(check_aperture(record, cid, raw_view, aperture, require_aperture_fact))
         problems.extend(flush_stop_warnings(record, cid, aperture))
+    report["stored_solids_findings"] = solids_finding_keys(
+        (record.record.get("validation") or {}).get("solids_findings"))
+    checked = solids_finding_keys([dict(zip(SOLIDS_KEY, key)) for row in report["configurations"]
+                                   for key in row.get("solids_findings", [])])
+    report["solids_findings_differ"] = checked != report["stored_solids_findings"]
     return report, problems
+
+
+SOLIDS_KEY = ("code", "member_id", "surface_id", "other_surface_id")
+
+
+def solids_finding_keys(issues: Any) -> list[list[Any]]:
+    """The sorted, distinct [code, member_id, surface_id, other_surface_id] of optical-solids findings, as the engine
+    reports them (`optical_solids.issues`) or a record stores them (`validation.solids_findings`) (#249). The report
+    gives both so that a sweep on one selected engine commit lists the records whose stored findings differ."""
+    keys = {tuple(issue.get(name) for name in SOLIDS_KEY)
+            for issue in (issues if isinstance(issues, list) else []) if isinstance(issue, dict)}
+    return [list(key) for key in sorted(keys, key=lambda key: tuple("" if v is None else str(v) for v in key))]
 
 
 def engine_requirement(revision: str = ENGINE_REF) -> str:
@@ -1140,7 +1204,8 @@ def write_report(path: Path | None, result: dict[str, Any]) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--corpus", type=Path, default=CHECKOUT, help="directory containing records/")
-    parser.add_argument("--base", help="limit Engine checks to records changed since this Git commit")
+    parser.add_argument("--base", help="limit Engine checks to records changed since the merge base of this Git "
+                                       "commit and HEAD")
     parser.add_argument("--output", type=Path, help="write the full JSON report to this file")
     parser.add_argument("--jobs", type=int, default=1, metavar="N",
                         help="check records in N processes (0: one per CPU); the report does not change")

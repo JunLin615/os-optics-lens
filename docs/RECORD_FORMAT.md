@@ -130,7 +130,7 @@ The intake report's `paraxial_aperture.samples` supplies `PROJECT_DERIVED` f-num
 
 Both facts carry `conditions.method: axial_paraxial_clear_apertures`, `field: on_axis`, the `conjugate`, `convention` and numerical vacuum `wavelength_nm`. The finite-conjugate fact also gives `object_distance_mm`, from the configured axial Gaussian waist to the first optical surface vertex. Its f-number is the reciprocal of twice the magnitude of the reduced paraxial image-space marginal-ray angle. A centered lens rim can limit the admitted cone and support these two facts.
 
-A stop plate whose outline ends at its opening blocks no light outside it, so the calculation leaves it out. The Engine does not follow a pupil ray that passes outside such a plate, so its trace can admit a slower cone. Where counting the plate changes the f-number, the sample gives `flush_stop_limit` with the plate's `limiting_aperture` and that `value`, and the check reports `FLUSH_STOP_LIMITS_ENGINE_CONE` as a warning. Extend the plate beyond its opening when it is meant to block light.
+A stop plate whose outline ends at its opening blocks no light outside it, so the calculation leaves it out. The Engine does not follow a pupil ray that passes outside such a plate, so its trace can admit a slower cone. Where counting the plate changes the f-number, the sample gives `flush_stop_limit` with the plate's `limiting_aperture` and that `value`. Where the change is 1 % or more at any sampled wavelength, the check reports `FLUSH_STOP_LIMITS_ENGINE_CONE` as a warning, once for each configuration, aperture fact and plate, naming the sampled wavelengths and the largest change; a smaller change appears only in the sample. Extend the plate beyond its opening when it is meant to block light.
 
 Record printed targets as `aperture.nominal_f_number` with `basis: SOURCE_STATED`. Supply a verified per-configuration fact for new or changed native Projects when the checker can compute it and a nominal value is recorded. If the checker reports `UNCONFIRMED`, leave the calculated field absent. A nominal target alone leaves a hard f-number constraint unconfirmed. The checker compares a stored Project fact with the recomputed result under the same conditions.
 
@@ -205,8 +205,15 @@ A stop-centred check gives its per-point results in one of two forms:
   wavelength in `wavelength_nm` order. Each ray has an `outcome`: `TRANSMITTED` with
   `image_height_mm`, `BYPASSES_SURFACE` (the ray passes outside that surface's element) or `CLIPPED`
   (it meets an opaque rim or wall). A ray that is not transmitted names the `surface_id` where it
-  left the sequence. `stop_centred: false` marks a ray stopped before the stop plane, which is then
-  the field source's own beam axis. `wavelength_nm`, `wavelength_medium`, `project_revision` and
+  left the sequence. `stop_centred` says how the ray was aimed, not where it was cut. A ray without
+  it, or with `true`, is the stop-centred chief ray: aimed through the surfaces' profiles, without
+  their rims and walls, it crosses the stop plane at the stop centre, so a rim that cuts it in front
+  of or behind the stop leaves it the chief ray. `stop_centred: false` marks a field for which no ray
+  through the profiles reaches the stop centre; the reported ray is then the field source's own beam
+  axis. Rays traced before this definition carry `stop_centred: false` also where the source was
+  aimed by moving it and a rim cut the ray before the stop plane (#313); there, too, the flag says
+  only that the reported ray is the source's beam axis, which can differ from the stop-centred chief
+  ray. `wavelength_nm`, `wavelength_medium`, `project_revision` and
   `traced_by` state the conditions. `traced_by` names the `os-optics` release and how the ray was
   aimed.
 - Evidence extract: `field.verification` gives `method`, `engine_version`, `wavelength_nm`,
@@ -483,6 +490,24 @@ at the top level and are shared.
 
 - `design.configuration_count`, when present, must equal the number of entries.
 - `record_hash` covers `configurations` like any other member.
+
+### Zoom positions and focus states
+
+Keep the zoom positions and focus states of one prescription in one Project. Give each group that
+moves its own components, because a configuration overrides component poses, observation poses
+and source models, not the members of a compound unit or an optical model's parameters such as a
+stop opening. A configuration moves every component of a moving group by the same distance. Name
+zoom positions and focus states apart in `configuration_id` and `label`, for example `Tele` and
+`TeleNear`. Give each focus state its own `conjugate`. A finite object state gets the object
+distance in its source pose.
+
+The intake check recomputes `first_order` effective and back focal lengths only for a
+configuration with one lens component. In a Project whose groups are separate components, it
+reports `first_order_unconfirmed` for each configuration and does not check stored
+`ENGINE_COMPUTED` first-order values. Compute them with the `os-optics` paraxial analysis of the
+configured Project over every lens and filter component in the order light meets them, and state
+that method in the fact's `definition`. The axial paraxial f-number covers such a Project, so store
+its sample in every configuration.
 
 ### Compatibility
 
