@@ -151,5 +151,80 @@ class FieldVerificationPilot(unittest.TestCase):
                                      ("PROJECT_DERIVED", "DISCOVERY_ONLY"))
 
 
+LINE_COLUMNS = ["wavelength_nm", "field_deg", "outcome", "chief_ray_image_height_mm", "first_order_height_mm",
+                "relative_difference", "stop_offset_mm", "within_declared_aperture", "surfaces_met",
+                "stopped_at_surface"]
+
+
+class FieldVerificationLines(unittest.TestCase):
+    """The per-line retrace (#245): every sampling wavelength, the surface sequence and the d-line reproduction."""
+
+    def lines(self, record_id):
+        _, record, evidence, section = load(record_id)
+        return record, section, evidence["sections"]["field_verification_lines"]
+
+    def test_each_sampling_wavelength_traces_every_stated_point(self):
+        for record_id in PILOT:
+            with self.subTest(record=record_id):
+                record, _, lines = self.lines(record_id)
+                self.assertEqual(lines["columns"], LINE_COLUMNS)
+                self.assertEqual(lines["wavelengths_nm"], record["spectrum"]["sampling_wavelengths_nm"])
+                self.assertEqual(lines["wavelength_medium"], "vacuum")
+                self.assertEqual(lines["aim"]["aimed_at"], "APERTURE_STOP_CENTRE")
+                expected = [(w, f) for w in lines["wavelengths_nm"] for f in record["field"]["field_points_deg"]]
+                self.assertEqual([(row["wavelength_nm"], row["field_deg"]) for row in rows(lines)], expected)
+                self.assertIn("field_verification_lines", record["field"]["verification"]["wavelength_aggregation"])
+
+    def test_outcome_follows_the_surface_sequence(self):
+        for record_id in PILOT:
+            with self.subTest(record=record_id):
+                _, _, lines = self.lines(record_id)
+                count = len(lines["surface_sequence"])
+                self.assertEqual(len(set(lines["surface_sequence"])), count)
+                aim = lines["aim"]["tolerance_mm"]
+                for row in rows(lines):
+                    self.assertLessEqual(abs(row["stop_offset_mm"]), aim)
+                    if row["outcome"] == "TRANSMITTED":
+                        self.assertEqual(row["surfaces_met"], count)
+                        self.assertIsNone(row["stopped_at_surface"])
+                        if row["field_deg"] > 0:
+                            reference = row["first_order_height_mm"]
+                            relative = (row["chief_ray_image_height_mm"] - reference) / reference
+                            self.assertAlmostEqual(row["relative_difference"], relative, delta=1e-7)
+                    else:
+                        self.assertEqual(row["outcome"], "NOT_TRANSMITTED")
+                        self.assertLess(row["surfaces_met"], count)
+                        self.assertEqual(row["stopped_at_surface"], lines["surface_sequence"][row["surfaces_met"]])
+
+    def test_matched_records_transmit_within_tolerance_at_every_line(self):
+        for record_id in MATCHED:
+            with self.subTest(record=record_id):
+                _, _, lines = self.lines(record_id)
+                for row in rows(lines):
+                    self.assertEqual(row["outcome"], "TRANSMITTED")
+                    if row["relative_difference"] is not None:
+                        self.assertLessEqual(abs(row["relative_difference"]), lines["relative_tolerance"])
+
+    def test_the_clipped_point_stops_at_the_same_surface_at_every_line(self):
+        _, _, lines = self.lines("lens-4b0f1b325f72")
+        stopped = [(row["field_deg"], row["stopped_at_surface"]) for row in rows(lines)
+                   if row["outcome"] != "TRANSMITTED"]
+        self.assertEqual(stopped, [(30.0, "LENS/L3-S2")] * 3)
+
+    def test_d_line_rows_reproduce_the_field_verification(self):
+        for record_id in PILOT:
+            with self.subTest(record=record_id):
+                _, section, lines = self.lines(record_id)
+                d_line = lines["reproduces_field_verification"]["wavelength_nm"]
+                stored = {row["field_deg"]: row for row in rows(section)}
+                worst = 0.0
+                for row in rows(lines):
+                    if row["wavelength_nm"] == d_line and row["outcome"] == "TRANSMITTED":
+                        worst = max(worst, abs(row["chief_ray_image_height_mm"]
+                                               - stored[row["field_deg"]]["chief_ray_image_height_mm"]))
+                self.assertEqual(worst, lines["reproduces_field_verification"]["maximum_absolute_height_difference_mm"])
+                self.assertLess(worst, 1e-6)
+
+
 if __name__ == "__main__":
     unittest.main()
