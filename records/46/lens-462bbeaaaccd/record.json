@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-462bbeaaaccd",
- "record_revision": 3,
+ "record_revision": 4,
  "title": "5-element f/2.20 ultrawide lens, 67.0° half field",
  "design": {
   "lens_type": "camera_lens",
@@ -38,7 +38,7 @@
  "native_project": {
   "path": "records/46/lens-462bbeaaaccd/project.json",
   "sha256": "a4f5b1b9f31c307706d0825fcd79cb98896e3b228495215d88bd2d8dade85c11",
-  "engine_version": "0.17.0",
+  "engine_version": "0.19.0",
   "catalog_version": null,
   "instance_id": "LENS",
   "model_id": "LENS",
@@ -78,7 +78,7 @@
   "format_facets": [],
   "width_mm": null,
   "height_mm": null,
-  "image_circle_diameter_mm": 6.7198,
+  "image_circle_diameter_mm": 6.724,
   "basis": "DERIVED from the traced chief-ray image height at the largest field that the transcribed prescription traces cleanly; the source states field angles, not a sensor format.",
   "field_fraction_of_stated_half_field": 1.0
  },
@@ -105,7 +105,7 @@
    "definition": "Sum of the tabulated thicknesses from the first surface to the image plane in the committed Project; the thicknesses are the prescription's own values."
   },
   "engine_check": {
-   "engine_version": "0.14.0",
+   "engine_version": "0.19.0",
    "basis": "ENGINE_COMPUTED",
    "method": "Thick-lens ABCD through the committed Project at the reference wavelength.",
    "effective_focal_length_mm": 2.4610005700967856,
@@ -151,50 +151,51 @@
    {
     "field_fraction": 1.0,
     "field_deg": 67.0,
-    "image_height_mm": 3.3599,
-    "cra_deg": 33.681
+    "image_height_mm": 3.36201,
+    "cra_deg": 33.682
    },
    {
     "field_fraction": 0.95,
     "field_deg": 63.65,
-    "image_height_mm": 3.20545,
-    "cra_deg": 33.586
+    "image_height_mm": 3.20751,
+    "cra_deg": 33.588
    },
    {
     "field_fraction": 0.9,
     "field_deg": 60.3,
-    "image_height_mm": 3.03681,
-    "cra_deg": 33.152
+    "image_height_mm": 3.03879,
+    "cra_deg": 33.156
    },
    {
     "field_fraction": 0.85,
     "field_deg": 56.95,
-    "image_height_mm": 2.86112,
-    "cra_deg": 32.423
+    "image_height_mm": 2.86299,
+    "cra_deg": 32.429
    },
    {
     "field_fraction": 0.7,
     "field_deg": 46.9,
-    "image_height_mm": 2.32156,
-    "cra_deg": 28.754
+    "image_height_mm": 2.32311,
+    "cra_deg": 28.763
    },
    {
     "field_fraction": 0.5,
     "field_deg": 33.5,
-    "image_height_mm": 1.58986,
-    "cra_deg": 20.412
+    "image_height_mm": 1.59093,
+    "cra_deg": 20.424
    },
    {
     "field_fraction": 0.3,
     "field_deg": 20.1,
-    "image_height_mm": 0.9101,
-    "cra_deg": 11.117
+    "image_height_mm": 0.9107,
+    "cra_deg": 11.125
    }
   ],
   "verification": {
    "state": "TRACED",
-   "basis": "Chief rays traced through the committed prescription at the reference wavelength. the prescription states no image height, so there is no target to compare against; the traced heights are the evidence, not a match verdict.",
-   "wavelength_nm": 587.720064
+   "basis": "Chief rays traced with os-optics 0.19.0 through the committed prescription, each aimed at the stop centre, at the reference wavelength. the prescription states no image height, so there is no target to compare against; the traced heights are the evidence, not a match verdict.",
+   "wavelength_nm": 587.720064,
+   "engine_version": "0.19.0"
   }
  },
  "materials": {
@@ -297,7 +298,7 @@
   },
   {
    "code": "CLEAR_APERTURES_DERIVED",
-   "description": "the prescription states no clear apertures. Each semi-diameter is derived from the traced imaging-beam envelope over 0 to 1.0 of the stated half-field with a 2 % mechanical allowance and is capped where the aspheric polynomial stops being physically usable (slope beyond 72°). The envelope holds the chief ray through the stop centre and the meridional rays through the stop rim and half rim that stay within 0.05 mm, plus 5 % of the chief height, of the chief ray at the last surface, and no semi-diameter is smaller than in the previous revision. A surface whose profile reaches 72° inside its element's outline is held flat beyond that radius. The stop keeps its solved opening. L2-S1, the surface just behind it, is sized by the same rule, so the stop limits the axial cone and the entrance-pupil f-number reproduces the printed value. The stop plate keeps its 0.725 mm outline, where L2-S1 curves forward to meet it. The Engine's body checks refuse the full envelope where the continued profiles of an element's two surfaces cross, so L1 clears the chief ray by 1.3 % on S1 and 1.6 % on S2 instead of 2 %, and L5 is enlarged only part of the way. With os-optics 0.18.0 the chief ray through the stop centre reaches the image through every surface in order at 21 fields from 0 to 1.0 of the stated half-field; at 0.85 and 1.0 the outer pupil is vignetted by L1 and L3."
+   "description": "the prescription states no clear apertures. Each semi-diameter is derived from the traced imaging-beam envelope over 0 to 1.0 of the stated half-field with a 2 % mechanical allowance and is capped where the aspheric polynomial stops being physically usable (slope beyond 72°). The envelope holds the chief ray through the stop centre and the meridional rays through the stop rim and half rim that stay within 0.05 mm, plus 5 % of the chief height, of the chief ray at the last surface, and no semi-diameter is smaller than in the previous revision. A surface whose profile reaches 72° inside its element's outline is held flat beyond that radius. The stop keeps its solved opening. L2-S1, the surface just behind it, is sized by the same rule, so the stop limits the axial cone and the entrance-pupil f-number reproduces the printed value. The stop plate keeps its 0.725 mm outline, where L2-S1 curves forward to meet it. The Engine's body checks refuse the full envelope where the continued profiles of an element's two surfaces cross, so L1 clears the chief ray by 1.3 % on S1 and 1.6 % on S2 instead of 2 %, and L5 is enlarged only part of the way. With os-optics 0.19.0 the chief ray through the stop centre reaches the image through every surface in order at 21 fields from 0 to 1.0 of the stated half-field; at 0.85 and 1.0 the outer pupil is vignetted by L1 and L3."
   }
  ],
  "unsupported_constructs": [],
@@ -306,7 +307,7 @@
   "optical_solids": "VALID",
   "paraxial": "MATCHED",
   "paraxial_scope": "effective focal length only; the prescription prints no back focal length",
-  "engine_version": "0.17.0",
+  "engine_version": "0.19.0",
   "solids_findings": [
    {
     "code": "EDGE_THICKNESS_IMPLAUSIBLE",
@@ -321,10 +322,10 @@
   ],
   "evidence_notes": []
  },
- "record_hash": "235fe35f6a722ae0d34bd48c6f24260ba1e65c395fd6f0149d0b08f0c05641f0",
+ "record_hash": "8430d99453a99aa584267858a736e9c58b6e464e9937045b50e8b2e90605f59d",
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline.",
  "evidence_extract": {
   "path": "records/46/lens-462bbeaaaccd/evidence.json",
-  "sha256": "d5fea7280097e83a8d6e6da4343177cf644403dc3f8b36a841acb2ec9cdcc236"
+  "sha256": "9c49c6f44426cccd292f17323ee4ee1231caaa7acbdfe594129e0df9bd8efe32"
  }
 }

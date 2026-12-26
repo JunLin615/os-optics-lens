@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-29fb38e6a39f",
- "record_revision": 2,
+ "record_revision": 3,
  "title": "5-element f/2 lens, 35 mm, 31.10 deg half field",
  "design": {
   "lens_type": "camera_lens",
@@ -34,14 +34,14 @@
    "basis": "The aperture stop is an opaque plate: an 8.497 mm opening radius inside a 13.2 mm outer radius, the radius of the lens envelope.",
    "eligible_for_stop_dependent_evaluation": true,
    "satisfies_stop_dependent_constraints": false,
-   "satisfaction_basis": "No field-dependent MTF, relative-illumination or pupil measurement is recorded for this record, so a stop-dependent match is not claimed.",
+   "satisfaction_basis": "field.verification.transmitted_beam_fraction records the geometric vignetting of the beam over the stated field, but no field-dependent MTF or relative-illumination measurement is recorded, so a stop-dependent match is not claimed.",
    "consequence": "The record may be evaluated against a stop-dependent constraint, but it cannot satisfy one until pupil or field evidence is added."
   }
  },
  "native_project": {
   "path": "records/29/lens-29fb38e6a39f/project.json",
   "sha256": "481a4f01652bf8052d04529d125d93db15f48521fa9a31a5ac221509d5cbd2e4",
-  "engine_version": "0.14.0",
+  "engine_version": "0.19.0",
   "catalog_version": null,
   "instance_id": "LENS",
   "model_id": "LENS",
@@ -108,7 +108,7 @@
    "definition": "Sum of the tabulated thicknesses from the first surface to the image plane in the committed Project."
   },
   "engine_check": {
-   "engine_version": "0.14.0",
+   "engine_version": "0.19.0",
    "basis": "ENGINE_COMPUTED",
    "method": "Thick-lens ABCD through the committed Project at the reference wavelength.",
    "effective_focal_length_mm": 34.987398091619305,
@@ -125,8 +125,8 @@
   },
   "stop_opening_diameter_mm": {
    "value": 16.99399,
-   "basis": "SOURCE_STATED",
-   "definition": "Diameter of the modelled stop opening, from the source table.",
+   "basis": "DERIVED",
+   "definition": "Diameter of the modelled stop opening that reproduces the stated f-number.",
    "system_aperture": false
   },
   "entrance_pupil_f_number": {
@@ -282,7 +282,7 @@
  "validation": {
   "project_check": "ACCEPTED",
   "optical_solids": "VALID",
-  "engine_version": "0.14.0",
+  "engine_version": "0.19.0",
   "solids_findings": [],
   "evidence_notes": [],
   "paraxial": "DIFFERS"
@@ -398,6 +398,6 @@
   "height_mm": 24.0,
   "basis": "the prescription states no image format. The full-frame facet is a discovery classification: the source gives the ratios SO'/f' = 1.85 and SO'/YB = 3.08, a half image diagonal YB of about 0.60 f' (21.0 mm at this scale), and the full-field chief ray of the committed Project reaches 21.32 mm, 98.6 % of the 21.63 mm half diagonal of a 36 x 24 mm frame."
  },
- "record_hash": "4372d1daed735a2ad3f835263f0f9c21284fc8b971781bd9a21dc6023d45b47f",
+ "record_hash": "f38987ab1f3b27f8894fb04aff7fbc01274391aa8a6fd81367fe2b75a4af290d",
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline."
 }
