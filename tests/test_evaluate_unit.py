@@ -529,6 +529,50 @@ class ReasonPrecedence(unittest.TestCase):
             self.assertEqual(got[form][:2], (2.8, None), form)
         self.assertEqual(got["fixture_preference_member"][:2], (None, "VALUE_TYPE"))
 
+    def test_stop_gate_reads_the_selected_entries(self):
+        # Issue #216: `select` narrows the entries whose values the stop gate reads. A selected entry
+        # without a value is VALUE_MISSING even when an unselected entry has one.
+        view = synthetic_view(blocking=False, with_facts=True)
+        view["performance"][-1:] = [{"metric": "relative_illumination", "field": "edge", "value": None},
+                                    {"metric": "relative_illumination", "field": "corner", "value": 0.4}]
+        fact = "performance.relative_illumination"
+        cases = (({"field": "edge"}, ("UNCONFIRMED", "VALUE_MISSING")),
+                 ({"field": "corner"}, ("UNCONFIRMED", "STOP_NOT_ELIGIBLE")),
+                 (None, ("UNCONFIRMED", "STOP_NOT_ELIGIBLE")),  # some entry has a value
+                 ({"field": "center"}, ("UNCONFIRMED", "CONDITIONS_DIFFER")))  # no entry is selected
+        for select, expected in cases:
+            with self.subTest(select=select):
+                constraint = {"id": "k", "fact": fact, "op": "gte", "value": 0.3}
+                if select:
+                    constraint["select"] = select
+                result = ev.evaluate_constraint(view, constraint, CTX)
+                self.assertEqual((result["outcome"], result["reason"]), expected)
+        for select, expected in (({"field": "edge"}, "VALUE_MISSING"), ({"field": "corner"}, "STOP_NOT_ELIGIBLE")):
+            with self.subTest(target_select=select):
+                self.assertEqual(ev.target_value(view, {"fact": fact, "target": 0.5, "select": select}, CTX)[1],
+                                 expected)
+        for entry in view["performance"][-2:]:
+            entry["value"] = 0.4
+        view["design"]["aperture_validity"].update(state="STOP_BLOCKING", stop_blocks_light=True,
+                                                   eligible_for_stop_dependent_evaluation=True,
+                                                   satisfies_stop_dependent_constraints=True)
+        result = ev.evaluate_constraint(view, {"id": "k", "fact": fact, "op": "gte", "value": 0.3,
+                                               "select": {"field": "edge"}}, CTX)
+        self.assertEqual(result["outcome"], "MATCH")
+
+    def test_source_operators_compare_the_source(self):
+        # Issue #216: the compared value of has_source is `source` (of has_sourced_method, `methods`), so a
+        # stop-dependent fact with a value but no source is VALUE_MISSING, not STOP_NOT_ELIGIBLE, under
+        # a stop that does not block, and a sourced one is STOP_NOT_ELIGIBLE.
+        view = synthetic_view(blocking=False, with_facts=True)
+        result = ev.evaluate_constraint(view, {"id": "s", "fact": "aperture.working_f_number", "op": "has_source"},
+                                        CTX)
+        self.assertEqual((result["outcome"], result["reason"]), ("UNCONFIRMED", "VALUE_MISSING"))
+        view["aperture"]["working_f_number"]["source"] = {"kind": "ENGINE_COMPUTED"}
+        result = ev.evaluate_constraint(view, {"id": "s", "fact": "aperture.working_f_number", "op": "has_source"},
+                                        CTX)
+        self.assertEqual((result["outcome"], result["reason"]), ("UNCONFIRMED", "STOP_NOT_ELIGIBLE"))
+
     def test_null_value_is_value_missing_whatever_the_stop(self):
         # Issue #161: the stop gate needs the compared value, on every form. A present fact whose
         # value is null is VALUE_MISSING with or without a blocking stop, because no stop repair

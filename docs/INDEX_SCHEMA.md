@@ -155,7 +155,7 @@ table.** Both come from the same view, so they cannot disagree.
 | `conditions_text TEXT` | prose `conditions` string, verbatim (then `conditions_json` is NULL) |
 | `definition TEXT` | `definition` / `condition` prose, verbatim |
 | `eligible_for TEXT` | e.g. `DISCOVERY_ONLY` (`spectrum.sampling_span_nm`) |
-| `state TEXT` | e.g. `continuous_coverage_nm.state`, an inherited `field.verification.state`, or an analysis study's `status` |
+| `state TEXT` | `spectrum.continuous_coverage_nm.state` or an analysis study's `status`. A `field.*` fact would inherit `field.verification.state`, but no indexed field fact carries one. A field section's values are `SOURCE_STATED` or `DERIVED`, which the view admits only as members of a bound camera analysis, and `field.verification` itself never enters the view. The record's [chief-ray field check](RECORD_FORMAT.md#chief-ray-field-check) and its states (`MATCHED`, `CLIPPED`, `DIFFERS`, `NOT_CHECKED`, `TRACED`) stay in `record.json`; a `PROJECT_DERIVED` image circle is the indexed fact such a check supports |
 | `system_aperture INTEGER` | 1/0 for aperture facts that state it, else NULL |
 | `qualifiers_json TEXT` | performance-entry scalar/list members that qualify the value (e.g. `field_fraction`, `frequency_lp_mm`) |
 | `value_paths TEXT` | JSON list of numeric value-like members (`["value"]`, `["sagittal","tangential"]`, `["min_nm","max_nm"]`) |
