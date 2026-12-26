@@ -859,6 +859,23 @@ class SurfaceGeometry(unittest.TestCase):
         self.assertEqual(check_intake.check_surface_geometry(record), [])
 
 
+class SolidsFindings(unittest.TestCase):
+    """The report sets the checked engine's optical-solids findings beside the stored ones (#249)."""
+
+    def test_keys_are_distinct_sorted_and_ignore_messages(self):
+        issues = [{"code": "EDGE_THICKNESS_IMPLAUSIBLE", "member_id": "L4", "surface_id": "S2", "other_surface_id": "S3",
+                   "message": "a", "value_mm": 1.0},
+                  {"code": "EDGE_THICKNESS_IMPLAUSIBLE", "member_id": "L1", "surface_id": "S2", "other_surface_id": "S3",
+                   "message": "b"},
+                  {"code": "EDGE_THICKNESS_IMPLAUSIBLE", "member_id": "L4", "surface_id": "S2", "other_surface_id": "S3",
+                   "message": "c"},
+                  {"code": "OTHER"}, "not an issue"]
+        self.assertEqual(check_intake.solids_finding_keys(issues), [
+            ["EDGE_THICKNESS_IMPLAUSIBLE", "L1", "S2", "S3"], ["EDGE_THICKNESS_IMPLAUSIBLE", "L4", "S2", "S3"],
+            ["OTHER", None, None, None]])
+        self.assertEqual(check_intake.solids_finding_keys(None), [])
+
+
 class ShardedRun(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -887,6 +904,10 @@ class ShardedRun(unittest.TestCase):
         self.assertEqual(self.serial["selection"], {"full_sweep": "no comparison base", "records": 6})
         self.assertTrue(any(c.get("paraxial_aperture", {}).get("samples")
                             for p in self.serial["projects"] for c in p["configurations"]))
+        for project in self.serial["projects"]:
+            if "engine_error" not in project:
+                self.assertIsInstance(project["solids_findings_differ"], bool)
+                self.assertIsInstance(project["stored_solids_findings"], list)
 
     def test_corpus_level_findings_appear_in_exactly_one_shard(self):
         corpus = load_corpus(self.root)

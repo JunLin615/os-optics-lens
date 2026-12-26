@@ -944,6 +944,8 @@ def check_native(record: NormalizedRecord, require_aperture_fact: bool = False) 
         cid = state.get("configuration_id")
         solids = state.get("optical_solids")
         row = {"configuration_id": cid, "solids": None if solids is None else solids["status"]}
+        if solids is not None:
+            row["solids_findings"] = solids_finding_keys(solids.get("issues"))
         report["configurations"].append(row)
         if not state["ok"] or (solids is not None and solids["status"] != "VALID"):
             row["engine_error"] = state.get("problems") or solids
@@ -964,7 +966,24 @@ def check_native(record: NormalizedRecord, require_aperture_fact: bool = False) 
         row["paraxial_aperture"] = aperture
         problems.extend(check_aperture(record, cid, raw_view, aperture, require_aperture_fact))
         problems.extend(flush_stop_warnings(record, cid, aperture))
+    report["stored_solids_findings"] = solids_finding_keys(
+        (record.record.get("validation") or {}).get("solids_findings"))
+    checked = solids_finding_keys([dict(zip(SOLIDS_KEY, key)) for row in report["configurations"]
+                                   for key in row.get("solids_findings", [])])
+    report["solids_findings_differ"] = checked != report["stored_solids_findings"]
     return report, problems
+
+
+SOLIDS_KEY = ("code", "member_id", "surface_id", "other_surface_id")
+
+
+def solids_finding_keys(issues: Any) -> list[list[Any]]:
+    """The sorted, distinct [code, member_id, surface_id, other_surface_id] of optical-solids findings, as the engine
+    reports them (`optical_solids.issues`) or a record stores them (`validation.solids_findings`) (#249). The report
+    gives both so that a sweep on one selected engine commit lists the records whose stored findings differ."""
+    keys = {tuple(issue.get(name) for name in SOLIDS_KEY)
+            for issue in (issues if isinstance(issues, list) else []) if isinstance(issue, dict)}
+    return [list(key) for key in sorted(keys, key=lambda key: tuple("" if v is None else str(v) for v in key))]
 
 
 def engine_requirement(revision: str = ENGINE_REF) -> str:
