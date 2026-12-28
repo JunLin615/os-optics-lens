@@ -112,6 +112,22 @@ interpret it. Source targets and side-by-side numerical comparisons belong to co
 Record the wavelength and medium of each calculation. Use a geometric vertex-to-sensor measurement
 only with explicit endpoints and image plane.
 
+### Afocal output
+
+For an afocal telescope, `first_order.angular_magnification` is the signed ratio of the
+paraxial output angle to the object-space input angle in radians (unit `1`). Negative
+values indicate an inverted view. State the vacuum wavelength and conjugate. With
+the same medium on both ends, this ratio is the D coefficient of the complete afocal
+ray transfer matrix. A finite effective focal length of the objective alone belongs
+to that group.
+
+Give the object-space angular field and `aperture.entrance_pupil_diameter_mm`. The
+`aperture.exit_pupil_diameter_mm` is the diameter of the image of the aperture stop.
+Measure `aperture.exit_pupil_distance_mm` along the outgoing optical axis from the
+last optical surface vertex, positive downstream. Identify the pupil plane and
+wavelength. A monitor at this plane samples the outgoing bundle. The observer's
+retinal image and visual acuity require a separate eye model.
+
 ## Aperture
 
 Preserve each quantity's convention and conjugate. `f_number` denotes image-space f-number,

@@ -1,0 +1,134 @@
+{
+  "schema": "opensci.lens.record",
+  "record_schema_version": "1.0",
+  "record_id": "lens-b58090e2bd39",
+  "record_revision": 1,
+  "title": "50 mm aperture Keplerian telescope with 30× inverted view and symmetric eyepiece",
+  "native_project": {
+    "path": "records/b5/lens-b58090e2bd39/project.json",
+    "sha256": "67065af565ea28e45fa1015628304dce7a09743aaf53a6ae360c92bc66a13368",
+    "engine_version": "0.19.0",
+    "opening_outcome": "ACCEPTED"
+  },
+  "design": {
+    "design_scope": "COMPLETE_SYSTEM",
+    "lens_type": "telescope",
+    "design_family_id": "fam-b58090e2bd39",
+    "function_tags": [
+      "imaging"
+    ],
+    "application_tags": [
+      "astronomy"
+    ],
+    "structure_tags": [
+      "refractive",
+      "cemented_group",
+      "fixed_focal_length"
+    ],
+    "conjugate": "INFINITE_TO_INFINITE",
+    "configuration_count": 1,
+    "powered_element_count": 6,
+    "powered_group_count": 3,
+    "aperture_validity": {
+      "state": "STOP_BLOCKING",
+      "stop_blocks_light": true,
+      "basis": "A front diaphragm has a 25 mm opening radius and a 27 mm plate radius.",
+      "consequence": "The entrance pupil coincides with the front diaphragm.",
+      "eligible_for_stop_dependent_evaluation": true,
+      "satisfies_stop_dependent_constraints": true,
+      "satisfaction_basis": "The sampled entrance pupil passes through both eyepiece doublets at all three angular field points."
+    }
+  },
+  "spectrum": {
+    "sampling_wavelengths_nm": [
+      486.2661760731029,
+      587.7218645194317,
+      656.4506869507641
+    ],
+    "primary_wavelength_nm": 587.7218645194317,
+    "sampling_wavelengths_air_nm": [
+      486.1327,
+      587.5618,
+      656.2725
+    ],
+    "sampling_wavelengths_basis": "PROJECT_DECLARED",
+    "band_facets": [
+      "visible"
+    ]
+  },
+  "first_order": {
+    "angular_magnification": {
+      "value": -29.992594045598647,
+      "basis": "PROJECT_DERIVED",
+      "conditions": {
+        "method": "paraxial_abcd",
+        "wavelength_nm": 587.7218645194317,
+        "conjugate": "infinite_to_infinite",
+        "convention": "signed_output_over_input_angle"
+      },
+      "definition": "Signed paraxial output angle divided by the input angle in air, from the D coefficient for Objective, FieldPair and EyePair. The negative sign denotes inversion."
+    }
+  },
+  "aperture": {
+    "entrance_pupil_diameter_mm": {
+      "value": 50,
+      "basis": "PROJECT_DECLARED",
+      "system_aperture": true,
+      "definition": "Diameter of the circular front diaphragm, 2 mm ahead of the objective."
+    },
+    "exit_pupil_diameter_mm": {
+      "value": 1.6670782101736015,
+      "basis": "PROJECT_DERIVED",
+      "conditions": {
+        "method": "paraxial_abcd",
+        "wavelength_nm": 587.7218645194317,
+        "conjugate": "infinite_to_infinite"
+      },
+      "definition": "Diameter of the paraxial image of the front opening."
+    },
+    "exit_pupil_distance_mm": {
+      "value": 14.569140139987947,
+      "basis": "PROJECT_DERIVED",
+      "conditions": {
+        "method": "paraxial_abcd",
+        "wavelength_nm": 587.7218645194317,
+        "conjugate": "infinite_to_infinite",
+        "reference": "last_optical_surface_vertex"
+      },
+      "definition": "Signed distance along +Z from the last eyepiece vertex to the paraxial image of the front diaphragm."
+    }
+  },
+  "field": {
+    "kind": "ANGULAR",
+    "basis": "PROJECT_DECLARED",
+    "half_field_deg": 0.5,
+    "full_field_deg": 1.0,
+    "field_points_deg": [
+      0,
+      0.25,
+      0.5
+    ],
+    "definition": "Object-space angles in the XZ plane relative to +Z. Full field is twice the largest configured angle by rotational symmetry.",
+    "verification": {
+      "state": "MATCHED",
+      "engine_version": "0.19.0",
+      "basis": "At each field and wavelength the chief ray and five rings at 0.25, 0.5, 0.75, 0.9 and 0.999 entrance radius (16 azimuths each) crossed all nine refracting surfaces in order and reached the exit pupil monitor. A ring at 1.001 was blocked. The largest sampled output angle from its own chief ray was 4.0868 arcmin."
+    },
+    "half_field_basis": "PROJECT_DECLARED",
+    "field_points_basis": "PROJECT_DECLARED",
+    "full_field_basis": "PROJECT_DERIVED"
+  },
+  "approximations": [
+    {
+      "code": "PARAXIAL_AFOCAL_OUTPUT",
+      "detail": "The final observation samples the exit pupil. Collimation applies in the paraxial limit at the primary wavelength. No eye, accommodation or visual acuity model is included."
+    }
+  ],
+  "validation": {
+    "engine_version": "0.19.0",
+    "project_check": "ACCEPTED",
+    "field": "MATCHED"
+  },
+  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline.",
+  "record_hash": "0c76ae62f59a24ca3f6609f3044187bbbaa18bd99e823066c364a36229bb6649"
+}

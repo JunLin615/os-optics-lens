@@ -324,8 +324,8 @@ def _split(path: str) -> list[str]:
 def unit_for_name(name: str) -> str | None:
     """Unit implied by a member name (amendment 10.8): a name containing `_fraction_of_` is a
     ratio ("1"); else strip `_from_<word>`, then the longest suffix wins (`_lp_mm`, `_percent`,
-    `_deg`, `_um`, `_nm`, `_mm`); names ending in f_number, numerical_aperture, `_count`,
-    `_fraction` or `_weight` are dimensionless ("1")."""
+    `_deg`, `_um`, `_nm`, `_mm`); names ending in f_number, numerical_aperture,
+    angular_magnification, `_count`, `_fraction` or `_weight` are dimensionless ("1")."""
     if "_fraction_of_" in name:
         return "1"
     stem = re.sub(r"_from_[a-z0-9]+$", "", name)
@@ -333,7 +333,7 @@ def unit_for_name(name: str) -> str | None:
                          ("_um", "um"), ("_nm", "nm"), ("_mm", "mm")):
         if stem.endswith(suffix):
             return unit
-    if stem.endswith(("f_number", "numerical_aperture", "_count", "_fraction", "_weight")):
+    if stem.endswith(("f_number", "numerical_aperture", "angular_magnification", "_count", "_fraction", "_weight")):
         return "1"
     return None
 
