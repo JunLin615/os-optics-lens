@@ -1,0 +1,150 @@
+{
+  "schema": "opensci.lens.record",
+  "record_schema_version": "1.0",
+  "record_id": "lens-cc690f84a00d",
+  "record_revision": 1,
+  "title": "Condenser and field lens for a 3 × 2 mm target",
+  "native_project": {
+    "path": "records/cc/lens-cc690f84a00d/project.json",
+    "sha256": "787223e2a89b6af90d97545bc49f14731e54d88ddedb1d861f8b0f5d6a45adff",
+    "engine_version": "0.19.0",
+    "catalog_version": null,
+    "instance_id": "LENS",
+    "model_id": "LENS",
+    "opening_outcome": "ACCEPTED"
+  },
+  "design": {
+    "lens_type": "condenser",
+    "design_family_id": "fam-45b615b85e63",
+    "design_scope": "COMPLETE_SYSTEM",
+    "function_tags": [
+      "illumination"
+    ],
+    "structure_tags": [
+      "refractive"
+    ],
+    "conjugate": "INFINITE_TO_FINITE",
+    "configuration_count": 1,
+    "powered_element_count": 2,
+    "powered_group_count": 2,
+    "aspheric_element_count": 0,
+    "aperture_validity": {
+      "state": "STOP_BLOCKING",
+      "stop_blocks_light": true,
+      "eligible_for_stop_dependent_evaluation": true,
+      "satisfies_stop_dependent_constraints": true,
+      "basis": "The entrance diaphragm has a 3 mm opening radius within an opaque plate of radius 5 mm.",
+      "consequence": "The diaphragm limits axial transmission.",
+      "satisfaction_basis": "The sampled target irradiance accounts for the stop and both lenses."
+    }
+  },
+  "spectrum": {
+    "sampling_wavelengths_nm": [
+      550
+    ],
+    "primary_wavelength_nm": 550,
+    "band_facets": [
+      "visible"
+    ],
+    "wavelength_precision": "Single vacuum design wavelength in nm.",
+    "sampling_span_nm": {
+      "min_nm": 550,
+      "max_nm": 550,
+      "eligible_for": "DISCOVERY_ONLY"
+    },
+    "continuous_coverage_nm": {
+      "state": "UNCONFIRMED",
+      "min_nm": null,
+      "max_nm": null
+    }
+  },
+  "first_order": {
+    "effective_focal_length_mm": {
+      "value": 18.5383341024492,
+      "basis": "ENGINE_COMPUTED",
+      "definition": "Paraxial effective focal length in air.",
+      "conditions": {
+        "wavelength_nm": 550
+      }
+    },
+    "back_focal_length_mm": {
+      "value": 6.005055057753403,
+      "basis": "ENGINE_COMPUTED",
+      "definition": "Paraxial rear focus from the final vertex, positive downstream.",
+      "conditions": {
+        "wavelength_nm": 550,
+        "distance_kind": "paraxial_focal_distance",
+        "from": "final_optical_surface_vertex",
+        "to": "paraxial_rear_focal_point"
+      }
+    }
+  },
+  "aperture": {
+    "stop_opening_diameter_mm": {
+      "value": 6,
+      "definition": "Clear diameter of the entrance diaphragm.",
+      "basis": "PROJECT_DECLARED",
+      "system_aperture": true
+    },
+    "entrance_pupil_f_number": {
+      "value": 3.0897223504082008,
+      "basis": "PROJECT_DERIVED",
+      "conditions": {
+        "method": "axial_paraxial_clear_apertures",
+        "convention": "efl_over_admitted_entrance_pupil_diameter",
+        "conjugate": "infinite_to_finite",
+        "field": "on_axis",
+        "wavelength_nm": 550.0
+      },
+      "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
+    }
+  },
+  "performance": [
+    {
+      "metric": "target_irradiance_uniformity",
+      "value": 0.9865380176890846,
+      "definition": "Minimum over maximum direct irradiance at 25 target points on a regular 5 × 5 grid, including corners. Uniformity between grid points remains unconfirmed.",
+      "basis": "PROJECT_DERIVED",
+      "conditions": {
+        "wavelength_nm": 550,
+        "angular_half_width_deg": 7.5,
+        "illumination": "Uniform unpolarized radiance at infinity",
+        "entrance_diameter_mm": 6,
+        "target_width_mm": 3,
+        "target_height_mm": 2,
+        "stop_to_target_mm": 21.5,
+        "normalization": "Minimum divided by maximum sampled irradiance",
+        "method": "direct_incoherent_radiometry"
+      },
+      "source": {
+        "path": "records/cc/lens-cc690f84a00d/evidence.json",
+        "sha256": "c41c906b40cbcddbd9e677fb16890e82753d668ff310db00c5e81af3bc77c915",
+        "section": "target_irradiance"
+      }
+    }
+  ],
+  "evidence_extract": {
+    "path": "records/cc/lens-cc690f84a00d/evidence.json",
+    "sha256": "c41c906b40cbcddbd9e677fb16890e82753d668ff310db00c5e81af3bc77c915"
+  },
+  "approximations": [
+    {
+      "code": "MONOCHROMATIC_GLASS",
+      "detail": "Assume ideal surfaces and an isotropic absolute index of 1.52 with zero absorption at 550 nm in vacuum. Other wavelengths are unconfirmed."
+    },
+    {
+      "code": "RADIANCE_CONE",
+      "detail": "The Gaussian alignment probe is separate from the uniform 7.5 degree half-angle radiance cone. The rectangular target lies 3.5 mm beyond the last vertex. Absolute efficiency, diffraction, scatter, ghosts and Gaussian performance are unconfirmed."
+    }
+  ],
+  "unsupported_constructs": [],
+  "validation": {
+    "project_check": "ACCEPTED",
+    "optical_solids": "VALID",
+    "solids_findings": [],
+    "engine_version": "0.19.0",
+    "paraxial": "NOT_CHECKED"
+  },
+  "record_hash": "be99817d0cbc145736ced37791a84a19234e04c57d17e2bc7a6e7598215471a8",
+  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline."
+}
