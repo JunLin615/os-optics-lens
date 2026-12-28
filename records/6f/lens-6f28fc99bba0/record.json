@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-6f28fc99bba0",
- "record_revision": 2,
+ "record_revision": 3,
  "title": "7-element f/1.60 main-camera lens, 35.8° half field",
  "design": {
   "lens_type": "camera_lens",
@@ -31,14 +31,14 @@
    "basis": "The stop row is an opaque plate whose opening is narrower than the neighbouring elements.",
    "eligible_for_stop_dependent_evaluation": true,
    "satisfies_stop_dependent_constraints": false,
-   "satisfaction_basis": "No field-dependent MTF, relative-illumination or pupil measurement is recorded for this record, so a stop-dependent match is not claimed.",
-   "consequence": "The record may be evaluated against a stop-dependent constraint, but it cannot satisfy one until pupil or field evidence is added."
+   "satisfaction_basis": "Sampled geometric vignetting only. MTF and relative illumination remain unconfirmed.",
+   "consequence": "The physical stop supports further evaluation."
   }
  },
  "native_project": {
   "path": "records/6f/lens-6f28fc99bba0/project.json",
-  "sha256": "c7d8d8ae91c7b088aacb7e8bc45ee63b633147bd9c948e4e635cf899c7f63c66",
-  "engine_version": "0.14.0",
+  "sha256": "831981ebe7a05dbe2ffd7b4a5b70a989f2265cb1044331a88532c3c1cc1f34e3",
+  "engine_version": "0.19.0",
   "catalog_version": null,
   "instance_id": "LENS",
   "model_id": "LENS",
@@ -78,9 +78,9 @@
   "format_facets": [],
   "width_mm": null,
   "height_mm": null,
-  "image_circle_diameter_mm": 5.8139,
-  "basis": "DERIVED from the traced chief-ray image height at the largest field that the transcribed prescription traces cleanly; the source states field angles, not a sensor format.",
-  "field_fraction_of_stated_half_field": 1.0
+  "image_circle_diameter_mm": 5.8154,
+  "basis": "Geometric chief-ray span only. Sensor size, relative illumination and edge resolution are unconfirmed.",
+  "field_fraction_of_stated_half_field": 1
  },
  "first_order": {
   "effective_focal_length_mm": {
@@ -105,7 +105,7 @@
    "definition": "Sum of the tabulated thicknesses from the first surface to the image plane in the committed Project. Where the stop standoff was adjusted, the 0.05 mm stop gap is included, so the value is 0.05 mm longer than the prescription's own track."
   },
   "engine_check": {
-   "engine_version": "0.14.0",
+   "engine_version": "0.19.0",
    "basis": "ENGINE_COMPUTED",
    "method": "Thick-lens ABCD through the committed Project at the reference wavelength.",
    "effective_focal_length_mm": 3.8958233781736262,
@@ -143,59 +143,60 @@
   "kind": "ANGULAR",
   "half_field_deg": 35.8,
   "full_field_deg": 71.6,
-  "basis": "SOURCE_STATED",
-  "definition": "Half of the maximal field of view, the quantity the prescription prints as HFOV.",
+  "basis": "PROJECT_DERIVED",
+  "definition": "Half field and full field from stop-centred chief rays at infinity. Max image height on image_plane at 587.7200640456302 nm vacuum. At 35.8° only 22 of 32 pupil samples traverse every face.",
   "field_points_deg": null,
-  "field_points_basis": "the prescription prints one half field; it lists no field points.",
   "traced_chief_rays": [
    {
-    "field_fraction": 1.0,
+    "field_fraction": 1,
     "field_deg": 35.8,
-    "image_height_mm": 2.90697,
-    "cra_deg": 24.242
+    "image_height_mm": 2.90769945,
+    "cra_deg": 24.251715
    },
    {
     "field_fraction": 0.95,
     "field_deg": 34.01,
-    "image_height_mm": 2.71554,
-    "cra_deg": 24.968
+    "image_height_mm": 2.71615164,
+    "cra_deg": 24.974399
    },
    {
     "field_fraction": 0.9,
     "field_deg": 32.22,
-    "image_height_mm": 2.53908,
-    "cra_deg": 25.618
+    "image_height_mm": 2.53957501,
+    "cra_deg": 25.620163
    },
    {
     "field_fraction": 0.85,
     "field_deg": 30.43,
-    "image_height_mm": 2.37269,
-    "cra_deg": 26.407
+    "image_height_mm": 2.37312265,
+    "cra_deg": 26.406678
    },
    {
     "field_fraction": 0.7,
     "field_deg": 25.06,
-    "image_height_mm": 1.89174,
-    "cra_deg": 26.79
+    "image_height_mm": 1.89204005,
+    "cra_deg": 26.785643
    },
    {
     "field_fraction": 0.5,
     "field_deg": 17.9,
-    "image_height_mm": 1.30404,
-    "cra_deg": 23.547
+    "image_height_mm": 1.30423511,
+    "cra_deg": 23.541944
    },
    {
     "field_fraction": 0.3,
     "field_deg": 10.74,
-    "image_height_mm": 0.75856,
-    "cra_deg": 15.249
+    "image_height_mm": 0.7586821,
+    "cra_deg": 15.246593
    }
   ],
   "verification": {
    "state": "TRACED",
-   "basis": "Chief rays traced through the committed prescription at the reference wavelength. the prescription states no image height, so there is no target to compare against; the traced heights are the evidence, not a match verdict.",
-   "wavelength_nm": 587.720064
-  }
+   "basis": "os-optics 0.19.0 (b44a33d), collimated input at 587.7200640456302 nm vacuum. Chief ray aimed to within 1e-6 mm of stop centre. Each of four rings at 0.25, 0.5, 0.75 and 0.999 of the axial paraxial entrance radius around that launch samples eight azimuths 45° apart. Counts require every face in order and detection on image_plane. These samples show vignetting without measuring relative illumination. Pupil rays transmitted by object half angle (chief excluded) — 0° 32/32, 10.74° 32/32, 17.9° 29/32, 25.06° 29/32, 30.43° 28/32, 32.22° 28/32, 34.01° 28/32, 35.8° 22/32.",
+   "wavelength_nm": 587.7200640456302,
+   "project_revision": 3
+  },
+  "max_image_height_mm": 2.90769945
  },
  "materials": {
   "basis": "Each plastic or glass is modelled from the source's printed nd and Abbe number: a two-term Cauchy curve through (nd, Vd) is fitted by a three-term Sellmeier with fixed poles over 450-660 nm.",
@@ -276,7 +277,7 @@
   },
   {
    "code": "CLEAR_APERTURES_DERIVED",
-   "description": "the prescription states no clear apertures. Each semi-diameter is derived from the traced imaging-beam envelope over 0 to 1.0 of the stated half-field with a 2 % mechanical allowance and is capped where the aspheric polynomial stops being physically usable (slope beyond 72°). The stop and the aperture that limits the axial beam keep their solved values, so the f-number is unchanged. An element whose full envelope the Engine's body checks refuse is enlarged only as far as they accept. L3 and L6 are enlarged only part of the way. With os-optics 0.14.0 the chief ray reaches the image through every surface in order up to 0.95 of the stated half-field."
+   "description": "Modelled apertures. The original beam-envelope estimate included a 2% allowance subject to geometry and slope limits. Retain the solved stop and axial cone. At L6 cap the front profile and clear radius at 1.53 mm and assume an opaque flat land to a 1.95 mm cylindrical wall. This avoids extending the steep front polynomial under the wider rear face. The rear profile and clear radius reach that wall. Maximum sampled transmitted front and rear intercept radii are 1.49518 and 1.93391 mm. Minimum finite thickness is 0.444027 mm. The land and allowance are design choices."
   },
   {
    "code": "STOP_STANDOFF_ADJUSTED",
@@ -289,14 +290,14 @@
   "optical_solids": "VALID",
   "paraxial": "MATCHED",
   "paraxial_scope": "effective focal length only; the prescription prints no back focal length",
-  "engine_version": "0.14.0",
+  "engine_version": "0.19.0",
   "solids_findings": [],
   "evidence_notes": []
  },
- "record_hash": "2563d29490052529d18c546e4a71290deb282e722bab027b14047eb67aa98917",
+ "record_hash": "2b5e002d77ca51e6d95e727965b728f698cc424d836154716a7642560cceb45d",
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline.",
  "evidence_extract": {
   "path": "records/6f/lens-6f28fc99bba0/evidence.json",
-  "sha256": "fa4ad7324fa1c7f0214c252d7e95e7fa220931a6068bc3736ecd1e812d44ec54"
+  "sha256": "d14d3ce1f0f4104234074763c8499098b3b630fb8914818875590e9248230dd6"
  }
 }
