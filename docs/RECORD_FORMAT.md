@@ -357,6 +357,16 @@ check of the current revision:
 These members are review evidence. They sit inside `verification`, which is a check member, or on
 `DERIVED` values that the retrieval projection does not admit, so they add no search facts.
 
+## Area illumination
+
+`performance.target_irradiance_uniformity` gives the minimum divided by the maximum
+irradiance at the sampled target positions, in unit `1`. State the illumination geometry,
+wavelength, angular extent, entrance aperture, receiver position and target region in
+`conditions`. For a circularly symmetric disk, `sampled_field_fractions` gives the
+sample radii divided by the target radius. Record the irradiance profile, normalization,
+sampling settings and model assumptions in the evidence. The sampled ratio alone cannot
+establish continuous uniformity or absolute throughput.
+
 ## Gaussian beam expansion
 
 For an afocal beam expander, the following `performance` metrics refer to one input beam and
