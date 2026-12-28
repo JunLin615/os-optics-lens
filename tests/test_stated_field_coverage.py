@@ -16,10 +16,8 @@ from os_optics_lens.canonical import record_hash, sha256_lf
 
 RECORD_ID = "lens-29fb38e6a39f"
 FOLDER = ROOT / "records" / RECORD_ID[5:7] / RECORD_ID
-AIR = 1.0002772  # the engine's air at the d line; the model glasses are fitted to nd * AIR
+AIR = 1.0002724241238713  # 587.56 nm in vacuum, 20 C and 101325 Pa
 LAUNCH_Z_MM = -30.0
-# The chief-ray heights in the record come from os-optics; this independent trace uses the printed
-# air index, which moves the image by about 0.1 um.
 IMAGE_HEIGHT_TOLERANCE_MM = 0.001
 CRA_TOLERANCE_DEG = 0.01
 
@@ -184,6 +182,16 @@ class StatedFieldCoverage(unittest.TestCase):
         self.assertEqual(self.record["record_hash"], record_hash(self.record))
         self.assertEqual(self.record["native_project"]["sha256"],
                          sha256_lf((FOLDER / "project.json").read_bytes()))
+
+    def test_sampling_wavelength_uses_project_vacuum_line(self):
+        spectrum = self.record["spectrum"]
+        (source,) = [c["source_model"] for c in self.project["components"] if c.get("source_model")]
+        vacuum = source["wavelength_nm"]
+        self.assertEqual(vacuum, 587.56)
+        self.assertEqual(spectrum["sampling_wavelengths_nm"], [vacuum])
+        self.assertEqual(spectrum["sampling_wavelengths_air_nm"], [round(vacuum / AIR, 9)])
+        for bound in ("min_nm", "max_nm"):
+            self.assertEqual(spectrum["sampling_span_nm"][bound], vacuum)
 
     def test_stop_plate_blocks_and_limits_the_axial_beam(self):
         self.assertGreater(self.stop["outer"], max(s["edge"] for s in self.surfaces if not s["stop"]))
