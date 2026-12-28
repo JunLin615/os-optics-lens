@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-6439e520e9ee",
- "record_revision": 1,
+ "record_revision": 2,
  "title": "Camera lens zoom position at 10.33 mm, admitted f/4.09",
  "design": {
   "lens_type": "camera_lens",
@@ -36,51 +36,31 @@
  },
  "native_project": {
   "path": "records/64/lens-6439e520e9ee/project.json",
-  "sha256": "03356ae9866ac957516c3bcacc4a9fe415b1b5cb66d20a7f3a3e8dd877a5ccfd",
-  "engine_version": "0.14.0"
+  "sha256": "3c018208d5539be64f104a7e35b271b1dbd9d07f0141f66589b5691449e7a932",
+  "engine_version": "0.19.0"
  },
  "spectrum": {
   "sampling_wavelengths_nm": [
-   486.266178,
-   550.150192,
-   587.721866,
-   656.450688
+   486.266176,
+   550.150191,
+   587.721865,
+   656.450687
   ],
   "sampling_wavelengths_basis": "DERIVED: air wavelengths at the reference environment, converted to vacuum with the engine air model.",
   "sampling_wavelengths_air_nm": [
    486.1327,
-   587.5618000000001,
-   656.2725,
    550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0
+   587.5618,
+   656.2725
   ],
-  "primary_wavelength_nm": 587.721866,
+  "primary_wavelength_nm": 587.721865,
   "band_facets": [
    "visible"
   ],
-  "wavelength_precision": "Vacuum nanometres, full precision, as the engine evaluates them.",
+  "wavelength_precision": "Vacuum samples rounded to 0.000001 nm after iterating the air conversion at 20 C and 101325 Pa.",
   "sampling_span_nm": {
-   "min_nm": 486.266178,
-   "max_nm": 656.450688,
+   "min_nm": 486.266176,
+   "max_nm": 656.450687,
    "basis": "SPAN_OF_STATED_SAMPLING_WAVELENGTHS",
    "eligible_for": "DISCOVERY_ONLY"
   },
@@ -93,20 +73,20 @@
  },
  "first_order": {
   "effective_focal_length_mm": {
-   "value": 10.329447418773249,
+   "value": 10.329447418752087,
    "basis": "ENGINE_COMPUTED",
-   "definition": "Paraxial EFL at 587.721866 nm",
+   "definition": "Paraxial EFL at 587.721865 nm",
    "conditions": "Primary wavelength (vacuum), object at infinity."
   },
   "back_focal_length_mm": {
-   "value": 17.22376447164742,
+   "value": 17.223764471512105,
    "basis": "ENGINE_COMPUTED",
    "definition": "Paraxial distance from the final surface vertex to the rear focal point",
    "conditions": {
     "distance_kind": "paraxial_focal_distance",
     "from": "final_optical_surface_vertex",
     "to": "paraxial_rear_focal_point",
-    "wavelength_nm": 587.721866
+    "wavelength_nm": 587.721865
    }
   },
   "total_track_mm": {
@@ -119,12 +99,12 @@
    }
   },
   "engine_check": {
-   "engine_version": "0.14.0",
+   "engine_version": "0.19.0",
    "basis": "ENGINE_COMPUTED",
    "method": "Thick-lens ABCD through the committed Project at the primary wavelength",
-   "effective_focal_length_mm": 10.329447418773249,
-   "back_focal_length_mm": 17.22376447164742,
-   "wavelength_nm": 587.721866
+   "effective_focal_length_mm": 10.329447418752087,
+   "back_focal_length_mm": 17.223764471512105,
+   "wavelength_nm": 587.721865
   }
  },
  "aperture": {
@@ -135,14 +115,14 @@
    "definition": "Diameter of the aperture stop's clear opening as the file states it"
   },
   "entrance_pupil_f_number": {
-   "value": 4.086903216048349,
+   "value": 4.08690321622643,
    "basis": "PROJECT_DERIVED",
    "conditions": {
     "method": "axial_paraxial_clear_apertures",
     "convention": "efl_over_admitted_entrance_pupil_diameter",
     "conjugate": "infinite_to_finite",
     "field": "on_axis",
-    "wavelength_nm": 587.721866
+    "wavelength_nm": 587.721865
    },
    "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
   }
@@ -227,7 +207,7 @@
  "approximations": [
   {
    "code": "GLASS_ND_VD_SELLMEIER",
-   "description": "The file states model glasses by nd and vd only. Each is modelled as a three-term Sellmeier solved through the vacuum C, d and F lines with the stated Abbe number and a normal-glass partial dispersion of 0.60; the d-line index is exact."
+   "description": "For glasses specified by nd and Vd alone, the three-term Sellmeier model assumes a normal-glass partial dispersion of 0.60. It retains the original fit at vacuum F, d and C samples of 486.266178, 587.721866 and 656.450688 nm. Source wavelengths are evaluated independently."
   },
   {
    "code": "ASPHERE_EVEN_TERMS",
@@ -239,10 +219,10 @@
   "project_check": "ACCEPTED",
   "optical_solids": "VALID",
   "paraxial": "NOT_CHECKED",
-  "engine_version": "0.14.0",
+  "engine_version": "0.19.0",
   "solids_findings": [],
   "evidence_notes": []
  },
  "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline",
- "record_hash": "a3a680674657c503818d60725b0d08610246aa966023b0d34b4c441adcc5f4c2"
+ "record_hash": "a13d7b3c28e273364c3818413a570210f1de311c54b8a5a8a323ca9aec517b94"
 }

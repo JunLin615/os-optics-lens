@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-57e31145ea91",
- "record_revision": 3,
+ "record_revision": 4,
  "title": "Camera lens 82.87 mm f/1.9",
  "design": {
   "lens_type": "camera_lens",
@@ -38,8 +38,8 @@
  },
  "native_project": {
   "path": "records/57/lens-57e31145ea91/project.json",
-  "sha256": "16ea41b9cfcc570a085391c54995f6bc8a8010216bd1186553d0652d3f0d2eee",
-  "engine_version": "0.14.0",
+  "sha256": "3ba3abc366c9da04fddc43d599084c18f13d0e10d45426af811760c3d77f14be",
+  "engine_version": "0.19.0",
   "catalog_version": "2026-11-25.1",
   "instance_id": "LENS",
   "model_id": "LENS",
@@ -48,9 +48,9 @@
  },
  "spectrum": {
   "sampling_wavelengths_nm": [
-   486.266178,
-   587.721866,
-   656.450688
+   486.266176,
+   587.721865,
+   656.450687
   ],
   "sampling_wavelengths_basis": "DERIVED: the prescription states its glasses by nd and vd, which define the helium d line and the hydrogen F and C lines; those three vacuum wavelengths are the Project's sampling set",
   "incident_weights": [
@@ -58,14 +58,14 @@
    2,
    1
   ],
-  "primary_wavelength_nm": 587.721866,
+  "primary_wavelength_nm": 587.721865,
   "band_facets": [
    "visible"
   ],
-  "wavelength_precision": "Vacuum nanometres, full precision, as the engine evaluates them.",
+  "wavelength_precision": "Vacuum samples rounded to 0.000001 nm after iterating the air conversion at 20 C and 101325 Pa.",
   "sampling_span_nm": {
-   "min_nm": 486.266178,
-   "max_nm": 656.450688,
+   "min_nm": 486.266176,
+   "max_nm": 656.450687,
    "basis": "SPAN_OF_STATED_SAMPLING_WAVELENGTHS",
    "eligible_for": "DISCOVERY_ONLY"
   },
@@ -74,24 +74,29 @@
    "min_nm": null,
    "max_nm": null,
    "note": "the prescription states no operating band; only the three sampling wavelengths exist."
-  }
+  },
+  "sampling_wavelengths_air_nm": [
+   486.1327,
+   587.5618,
+   656.2725
+  ]
  },
  "first_order": {
   "effective_focal_length_mm": {
-   "value": 82.86893728679325,
+   "value": 82.86893728580758,
    "basis": "ENGINE_COMPUTED",
-   "definition": "Paraxial EFL at 587.721866 nm",
-   "conditions": "Primary wavelength 587.721866 nm (vacuum), object at infinity."
+   "definition": "Paraxial EFL at 587.721865 nm",
+   "conditions": "Primary wavelength 587.721865 nm (vacuum), object at infinity."
   },
   "back_focal_length_mm": {
-   "value": 0.980482258998869,
+   "value": 0.9804822582174896,
    "basis": "ENGINE_COMPUTED",
    "definition": "Paraxial distance from the final surface vertex to the rear focal point",
    "conditions": {
     "distance_kind": "paraxial_focal_distance",
     "from": "final_optical_surface_vertex",
     "to": "paraxial_rear_focal_point",
-    "wavelength_nm": 587.721866
+    "wavelength_nm": 587.721865
    }
   },
   "total_track_mm": {
@@ -105,12 +110,12 @@
   },
   "scale_factor_to_nominal": 1.0,
   "engine_check": {
-   "engine_version": "0.14.0",
+   "engine_version": "0.19.0",
    "basis": "ENGINE_COMPUTED",
    "method": "Thick-lens ABCD at the primary wavelength through the committed Project, composed from the members' poses",
-   "effective_focal_length_mm": 82.86893728679325,
-   "back_focal_length_mm": 0.980482258998869,
-   "wavelength_nm": 587.721866
+   "effective_focal_length_mm": 82.86893728580758,
+   "back_focal_length_mm": 0.9804822582174896,
+   "wavelength_nm": 587.721865
   }
  },
  "aperture": {
@@ -128,14 +133,14 @@
    "system_aperture": false
   },
   "entrance_pupil_f_number": {
-   "value": 1.8467141010770984,
+   "value": 1.8467141009893846,
    "basis": "PROJECT_DERIVED",
    "conditions": {
     "method": "axial_paraxial_clear_apertures",
     "convention": "efl_over_admitted_entrance_pupil_diameter",
     "conjugate": "infinite_to_finite",
     "field": "on_axis",
-    "wavelength_nm": 587.721866
+    "wavelength_nm": 587.721865
    },
    "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
   }
@@ -285,10 +290,70 @@
   "project_check": "ACCEPTED",
   "optical_solids": "VALID",
   "paraxial": "MATCHED",
-  "engine_version": "0.14.0",
-  "solids_findings": [],
+  "engine_version": "0.19.0",
+  "solids_findings": [
+   {
+    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+    "severity": "INFO",
+    "message": "element LENS member L7: the CDGM_D-QK3L-25 between S2 and S3 is 10.1034 mm thick at its edge, 68% of its clear diameter 14.8722 mm, above the review ratio 35%. For comparison, a typical mounted lens has an edge thickness of 4% to 12% of its clear diameter.",
+    "instance_id": "LENS",
+    "member_id": "L7",
+    "surface_id": "S2",
+    "other_surface_id": "S3"
+   },
+   {
+    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+    "severity": "INFO",
+    "message": "element LENS member L8: the CDGM_H-K10 between S1 and S2 is 3.6151 mm thick at its edge, 36% of its clear diameter 9.9674 mm, above the review ratio 35%. For comparison, a typical mounted lens has an edge thickness of 4% to 12% of its clear diameter.",
+    "instance_id": "LENS",
+    "member_id": "L8",
+    "surface_id": "S1",
+    "other_surface_id": "S2"
+   },
+   {
+    "code": "EDGE_FAR_BEYOND_CLEAR_APERTURE",
+    "severity": "WARNING",
+    "message": "surface S1's glass reaches 17.2 mm from the axis, 3.34 times its clear radius 5.1428 mm (more than 3 times); a surface edged smaller than the outline states its own edge_radius_mm",
+    "instance_id": "LENS",
+    "member_id": "L8",
+    "surface_id": "S1"
+   },
+   {
+    "code": "EDGE_FAR_BEYOND_CLEAR_APERTURE",
+    "severity": "WARNING",
+    "message": "surface S2's glass reaches 17.2 mm from the axis, 3.45 times its clear radius 4.9837 mm (more than 3 times); a surface edged smaller than the outline states its own edge_radius_mm",
+    "instance_id": "LENS",
+    "member_id": "L8",
+    "surface_id": "S2"
+   },
+   {
+    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+    "severity": "WARNING",
+    "message": "element LENS member L9: the OHARA_S-BSL7 between S1 and S2 is 2.5 mm thick at its edge, 453% of its clear diameter 0.5513 mm (more than 150%). For comparison, a typical mounted lens has an edge thickness of 4% to 12% of its clear diameter. A surface edged smaller than the outline states its own edge_radius_mm",
+    "instance_id": "LENS",
+    "member_id": "L9",
+    "surface_id": "S1",
+    "other_surface_id": "S2"
+   },
+   {
+    "code": "EDGE_FAR_BEYOND_CLEAR_APERTURE",
+    "severity": "WARNING",
+    "message": "surface S1's glass reaches 23.31 mm from the axis, 31.07 times its clear radius 0.7503 mm (more than 3 times); a surface edged smaller than the outline states its own edge_radius_mm",
+    "instance_id": "LENS",
+    "member_id": "L9",
+    "surface_id": "S1"
+   },
+   {
+    "code": "EDGE_FAR_BEYOND_CLEAR_APERTURE",
+    "severity": "WARNING",
+    "message": "surface S2's glass reaches 23.31 mm from the axis, 84.56 times its clear radius 0.2757 mm (more than 3 times); a surface edged smaller than the outline states its own edge_radius_mm",
+    "instance_id": "LENS",
+    "member_id": "L9",
+    "surface_id": "S2"
+   }
+  ],
   "evidence_notes": []
  },
  "record_hash_method": "SHA-256 over the parsed record with record_hash and record_hash_method removed, serialized as json.dumps(body, sort_keys=True, ensure_ascii=False) in UTF-8 with no trailing newline",
- "record_hash": "6162c97b38b505056a984d82c0a1d2d43f6e3d13f217a6e6be3ec11758c0c8e0"
+ "record_hash": "f95edaf00159922a7bf97bdd22df28b99f4493edb207afe5c275af0531839125"
 }

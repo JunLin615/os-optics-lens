@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-c4e10931420a",
- "record_revision": 6,
+ "record_revision": 7,
  "title": "Sonnar 100 mm f/2.8",
  "design": {
   "lens_type": "camera_lens",
@@ -38,8 +38,8 @@
  },
  "native_project": {
   "path": "records/c4/lens-c4e10931420a/project.json",
-  "sha256": "3c72f31f07d81fb935e0d201da7f8a651ef7e5bc6214c336f125d2ae48aacab6",
-  "engine_version": "0.14.0",
+  "sha256": "dfcad4801832c2b9da7fcc384502ff1ab62f3c15ab541f7450ec9a26118401d8",
+  "engine_version": "0.19.0",
   "catalog_version": "2026-11-25.1",
   "instance_id": "LENS",
   "model_id": "LENS",
@@ -48,9 +48,9 @@
  },
  "spectrum": {
   "sampling_wavelengths_nm": [
-   486.266178,
-   587.721866,
-   656.450688
+   486.266176,
+   587.721865,
+   656.450687
   ],
   "sampling_wavelengths_basis": "DERIVED: the prescription states its glasses by nd and vd, which define the helium d line and the hydrogen F and C lines; those three vacuum wavelengths are the Project's sampling set",
   "incident_weights": [
@@ -58,14 +58,14 @@
    2,
    1
   ],
-  "primary_wavelength_nm": 587.721866,
+  "primary_wavelength_nm": 587.721865,
   "band_facets": [
    "visible"
   ],
-  "wavelength_precision": "Vacuum nanometres, full precision, as the engine evaluates them.",
+  "wavelength_precision": "Vacuum samples rounded to 0.000001 nm after iterating the air conversion at 20 C and 101325 Pa.",
   "sampling_span_nm": {
-   "min_nm": 486.266178,
-   "max_nm": 656.450688,
+   "min_nm": 486.266176,
+   "max_nm": 656.450687,
    "basis": "SPAN_OF_STATED_SAMPLING_WAVELENGTHS",
    "eligible_for": "DISCOVERY_ONLY"
   },
@@ -74,24 +74,29 @@
    "min_nm": null,
    "max_nm": null,
    "note": "the prescription states no operating band; only the three sampling wavelengths exist."
-  }
+  },
+  "sampling_wavelengths_air_nm": [
+   486.1327,
+   587.5618,
+   656.2725
+  ]
  },
  "first_order": {
   "effective_focal_length_mm": {
-   "value": 100.48400835074987,
+   "value": 100.48400834777817,
    "basis": "ENGINE_COMPUTED",
-   "definition": "Paraxial EFL at 587.721866 nm",
-   "conditions": "Primary wavelength 587.721866 nm (vacuum), object at infinity."
+   "definition": "Paraxial EFL at 587.721865 nm",
+   "conditions": "Primary wavelength 587.721865 nm (vacuum), object at infinity."
   },
   "back_focal_length_mm": {
-   "value": 57.70367825842784,
+   "value": 57.70367825591915,
    "basis": "ENGINE_COMPUTED",
    "definition": "Paraxial distance from the final surface vertex to the rear focal point",
    "conditions": {
     "distance_kind": "paraxial_focal_distance",
     "from": "final_optical_surface_vertex",
     "to": "paraxial_rear_focal_point",
-    "wavelength_nm": 587.721866
+    "wavelength_nm": 587.721865
    }
   },
   "total_track_mm": {
@@ -105,12 +110,12 @@
   },
   "scale_factor_to_nominal": 1.0,
   "engine_check": {
-   "engine_version": "0.14.0",
+   "engine_version": "0.19.0",
    "basis": "ENGINE_COMPUTED",
    "method": "Thick-lens ABCD at the primary wavelength through the committed Project, composed from the members' poses",
-   "effective_focal_length_mm": 100.48400835074987,
-   "back_focal_length_mm": 57.70367825842784,
-   "wavelength_nm": 587.721866
+   "effective_focal_length_mm": 100.48400834777817,
+   "back_focal_length_mm": 57.70367825591915,
+   "wavelength_nm": 587.721865
   }
  },
  "aperture": {
@@ -128,14 +133,14 @@
    "system_aperture": false
   },
   "entrance_pupil_f_number": {
-   "value": 2.8451089766517597,
+   "value": 2.8451089764979502,
    "basis": "PROJECT_DERIVED",
    "conditions": {
     "method": "axial_paraxial_clear_apertures",
     "convention": "efl_over_admitted_entrance_pupil_diameter",
     "conjugate": "infinite_to_finite",
     "field": "on_axis",
-    "wavelength_nm": 587.721866
+    "wavelength_nm": 587.721865
    },
    "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
   }
@@ -208,17 +213,27 @@
   "project_check": "ACCEPTED",
   "optical_solids": "VALID",
   "paraxial": "MATCHED",
-  "engine_version": "0.14.0",
-  "solids_findings": [],
+  "engine_version": "0.19.0",
+  "solids_findings": [
+   {
+    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+    "severity": "INFO",
+    "message": "element LENS member L3: the CDGM_H-ZBAF5 between S2 and S3 is 10.1816 mm thick at its edge, 48% of its clear diameter 21.3113 mm, above the review ratio 35%. For comparison, a typical mounted lens has an edge thickness of 4% to 12% of its clear diameter.",
+    "instance_id": "LENS",
+    "member_id": "L3",
+    "surface_id": "S2",
+    "other_surface_id": "S3"
+   }
+  ],
   "evidence_notes": []
  },
  "record_hash_method": "SHA-256 over the parsed record with record_hash and record_hash_method removed, serialized as json.dumps(body, sort_keys=True, ensure_ascii=False) in UTF-8 with no trailing newline",
- "record_hash": "0d27813d377a4c38f777e724f888bedf51e5cbdf9af948fd4355f1d33dfc8ba3",
+ "record_hash": "06850e7a26b57dfd31e732b0b01a71fcd3550208193a6d049a9f649b9da87eae",
  "analysis_evidence": {
   "material_dispersion": {
    "status": "simulated",
    "definition": "Material uncertainty of the stated nd/vd glasses and its effect on the Strehl ratio over the field, on one common image plane per material set.",
-   "condition": "os-optics 0.18.0; committed surfaces, stop and clear apertures; F, d, C and g lines; fields to a 21.635 mm image height (assumed: the source states no format); threshold 0.8.",
+   "condition": "Historical study of revision 5 at its recorded vacuum wavelengths. os-optics 0.18.0; committed surfaces, stop and clear apertures; F, d, C and g lines; fields to a 21.635 mm image height (assumed: the source states no format); threshold 0.8.",
    "source_glass_data": {
     "state": "NOT_RECOVERABLE",
     "definition": "The source states each glass by nd to four decimals and vd to one decimal, with no glass name, catalogue, partial dispersion or index at any other line. The original grades and their dispersion cannot be recovered from it.",
@@ -291,7 +306,12 @@
      "section": "d_line_convergence"
     }
    },
-   "interpretation": "The deficit is monochromatic and chromatic in the committed geometry: the on-axis d-line Strehl ratio peaks near 0.29 over the focus scan (A: -0.22 to -0.08 mm, B: -0.31 to -0.08 mm), and the paraxial F-C focus difference is about 0.41 mm in both sets. Material recovery cannot close it; focus, clear apertures and the prescription geometry are the next things to check."
+   "interpretation": "The deficit is monochromatic and chromatic in the committed geometry: the on-axis d-line Strehl ratio peaks near 0.29 over the focus scan (A: -0.22 to -0.08 mm, B: -0.31 to -0.08 mm), and the paraxial F-C focus difference is about 0.41 mm in both sets. Material recovery cannot close it; focus, clear apertures and the prescription geometry are the next things to check.",
+   "source": {
+    "path": "records/c4/lens-c4e10931420a/evidence.json",
+    "sha256": "fbeb2a1b9406070309642f25e317714af28dabba0dbb71cb8e5b0c5d0299b7b2",
+    "section": "common_plane_conditions"
+   }
   }
  },
  "evidence_extract": {

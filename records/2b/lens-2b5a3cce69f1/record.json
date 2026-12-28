@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-2b5a3cce69f1",
- "record_revision": 3,
+ "record_revision": 4,
  "title": "Sonnar zoom position at 9.216 mm f/2.9",
  "design": {
   "lens_type": "camera_lens",
@@ -38,8 +38,8 @@
  },
  "native_project": {
   "path": "records/2b/lens-2b5a3cce69f1/project.json",
-  "sha256": "064cb6e74b4c9c6bff10707e8b10b1d26c1fd4e266c421ec591e65ec0378585d",
-  "engine_version": "0.14.0",
+  "sha256": "b414185d8c228974ad245990cd839f807895e72aa306f190bc620a05f81e9165",
+  "engine_version": "0.19.0",
   "catalog_version": "2026-11-25.1",
   "instance_id": "LENS",
   "model_id": "LENS",
@@ -48,9 +48,9 @@
  },
  "spectrum": {
   "sampling_wavelengths_nm": [
-   486.266178,
-   587.721866,
-   656.450688
+   486.266176,
+   587.721865,
+   656.450687
   ],
   "sampling_wavelengths_basis": "DERIVED: the prescription states its glasses by nd and vd, which define the helium d line and the hydrogen F and C lines; those three vacuum wavelengths are the Project's sampling set",
   "incident_weights": [
@@ -58,14 +58,14 @@
    2,
    1
   ],
-  "primary_wavelength_nm": 587.721866,
+  "primary_wavelength_nm": 587.721865,
   "band_facets": [
    "visible"
   ],
-  "wavelength_precision": "Vacuum nanometres, full precision, as the engine evaluates them.",
+  "wavelength_precision": "Vacuum samples rounded to 0.000001 nm after iterating the air conversion at 20 C and 101325 Pa.",
   "sampling_span_nm": {
-   "min_nm": 486.266178,
-   "max_nm": 656.450688,
+   "min_nm": 486.266176,
+   "max_nm": 656.450687,
    "basis": "SPAN_OF_STATED_SAMPLING_WAVELENGTHS",
    "eligible_for": "DISCOVERY_ONLY"
   },
@@ -74,24 +74,29 @@
    "min_nm": null,
    "max_nm": null,
    "note": "the prescription states no operating band; only the three sampling wavelengths exist."
-  }
+  },
+  "sampling_wavelengths_air_nm": [
+   486.1327,
+   587.5618,
+   656.2725
+  ]
  },
  "first_order": {
   "effective_focal_length_mm": {
-   "value": 9.216400392902003,
+   "value": 9.216400392721248,
    "basis": "ENGINE_COMPUTED",
-   "definition": "Paraxial EFL at 587.721866 nm",
-   "conditions": "Primary wavelength 587.721866 nm (vacuum), object at infinity."
+   "definition": "Paraxial EFL at 587.721865 nm",
+   "conditions": "Primary wavelength 587.721865 nm (vacuum), object at infinity."
   },
   "back_focal_length_mm": {
-   "value": 1.0386681984890938,
+   "value": 1.038668198294057,
    "basis": "ENGINE_COMPUTED",
    "definition": "Paraxial distance from the final surface vertex to the rear focal point",
    "conditions": {
     "distance_kind": "paraxial_focal_distance",
     "from": "final_optical_surface_vertex",
     "to": "paraxial_rear_focal_point",
-    "wavelength_nm": 587.721866
+    "wavelength_nm": 587.721865
    }
   },
   "total_track_mm": {
@@ -105,12 +110,12 @@
   },
   "scale_factor_to_nominal": 1.0,
   "engine_check": {
-   "engine_version": "0.14.0",
+   "engine_version": "0.19.0",
    "basis": "ENGINE_COMPUTED",
    "method": "Thick-lens ABCD at the primary wavelength through the committed Project, composed from the members' poses",
-   "effective_focal_length_mm": 9.216400392902003,
-   "back_focal_length_mm": 1.0386681984890938,
-   "wavelength_nm": 587.721866
+   "effective_focal_length_mm": 9.216400392721248,
+   "back_focal_length_mm": 1.038668198294057,
+   "wavelength_nm": 587.721865
   }
  },
  "aperture": {
@@ -128,14 +133,14 @@
    "system_aperture": false
   },
   "entrance_pupil_f_number": {
-   "value": 2.8893308144148744,
+   "value": 2.8893308138722706,
    "basis": "PROJECT_DERIVED",
    "conditions": {
     "method": "axial_paraxial_clear_apertures",
     "convention": "efl_over_admitted_entrance_pupil_diameter",
     "conjugate": "infinite_to_finite",
     "field": "on_axis",
-    "wavelength_nm": 587.721866
+    "wavelength_nm": 587.721865
    },
    "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
   }
@@ -329,10 +334,270 @@
   "project_check": "ACCEPTED",
   "optical_solids": "VALID",
   "paraxial": "MATCHED",
-  "engine_version": "0.14.0",
-  "solids_findings": [],
+  "engine_version": "0.19.0",
+  "solids_findings": [
+   {
+    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+    "severity": "INFO",
+    "message": "element LENS member L1: the OHARA_L-TIH53 between S1 and S2 is 1.6283 mm thick at its edge, 50% of its clear diameter 3.2345 mm, above the review ratio 35%. For comparison, a typical mounted lens has an edge thickness of 4% to 12% of its clear diameter.",
+    "instance_id": "LENS",
+    "member_id": "L1",
+    "surface_id": "S1",
+    "other_surface_id": "S2"
+   },
+   {
+    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+    "severity": "INFO",
+    "message": "element LENS member L1: the CDGM_D-FK61B-25 between S2 and S3 is 1.7938 mm thick at its edge, 57% of its clear diameter 3.1512 mm, above the review ratio 35%. For comparison, a typical mounted lens has an edge thickness of 4% to 12% of its clear diameter.",
+    "instance_id": "LENS",
+    "member_id": "L1",
+    "surface_id": "S2",
+    "other_surface_id": "S3"
+   },
+   {
+    "code": "EDGE_FAR_BEYOND_CLEAR_APERTURE",
+    "severity": "WARNING",
+    "message": "surface S1's glass reaches 23.96 mm from the axis, 14.68 times its clear radius 1.6327 mm (more than 3 times); a surface edged smaller than the outline states its own edge_radius_mm",
+    "instance_id": "LENS",
+    "member_id": "L1",
+    "surface_id": "S1"
+   },
+   {
+    "code": "EDGE_FAR_BEYOND_CLEAR_APERTURE",
+    "severity": "WARNING",
+    "message": "surface S2's glass reaches 23.96 mm from the axis, 14.82 times its clear radius 1.6172 mm (more than 3 times); a surface edged smaller than the outline states its own edge_radius_mm",
+    "instance_id": "LENS",
+    "member_id": "L1",
+    "surface_id": "S2"
+   },
+   {
+    "code": "EDGE_FAR_BEYOND_CLEAR_APERTURE",
+    "severity": "WARNING",
+    "message": "surface S3's glass reaches 22.59 mm from the axis, 14.34 times its clear radius 1.5756 mm (more than 3 times); a surface edged smaller than the outline states its own edge_radius_mm",
+    "instance_id": "LENS",
+    "member_id": "L1",
+    "surface_id": "S3"
+   },
+   {
+    "code": "EDGE_FAR_BEYOND_CLEAR_APERTURE",
+    "severity": "WARNING",
+    "message": "surface S1's glass reaches 20.775 mm from the axis, 13.20 times its clear radius 1.5739 mm (more than 3 times); a surface edged smaller than the outline states its own edge_radius_mm",
+    "instance_id": "LENS",
+    "member_id": "L2",
+    "surface_id": "S1"
+   },
+   {
+    "code": "EDGE_FAR_BEYOND_CLEAR_APERTURE",
+    "severity": "WARNING",
+    "message": "surface S2's glass reaches 20.775 mm from the axis, 13.88 times its clear radius 1.4973 mm (more than 3 times); a surface edged smaller than the outline states its own edge_radius_mm",
+    "instance_id": "LENS",
+    "member_id": "L2",
+    "surface_id": "S2"
+   },
+   {
+    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+    "severity": "WARNING",
+    "message": "element LENS member L3: the CDGM_D-ZLAF50-25 between S1 and S2 is 4.7508 mm thick at its edge, 164% of its clear diameter 2.8909 mm (more than 150%). For comparison, a typical mounted lens has an edge thickness of 4% to 12% of its clear diameter. A surface edged smaller than the outline states its own edge_radius_mm",
+    "instance_id": "LENS",
+    "member_id": "L3",
+    "surface_id": "S1",
+    "other_surface_id": "S2"
+   },
+   {
+    "code": "EDGE_FAR_BEYOND_CLEAR_APERTURE",
+    "severity": "WARNING",
+    "message": "surface S1's glass reaches 10.4046 mm from the axis, 7.14 times its clear radius 1.4566 mm (more than 3 times); a surface edged smaller than the outline states its own edge_radius_mm",
+    "instance_id": "LENS",
+    "member_id": "L3",
+    "surface_id": "S1"
+   },
+   {
+    "code": "EDGE_FAR_BEYOND_CLEAR_APERTURE",
+    "severity": "WARNING",
+    "message": "surface S2's glass reaches 10.4046 mm from the axis, 7.20 times its clear radius 1.4454 mm (more than 3 times); a surface edged smaller than the outline states its own edge_radius_mm",
+    "instance_id": "LENS",
+    "member_id": "L3",
+    "surface_id": "S2"
+   },
+   {
+    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+    "severity": "INFO",
+    "message": "element LENS member L4: the OHARA_S-LAL18 between S1 and S2 is 3.2505 mm thick at its edge, 84% of its clear diameter 3.8632 mm, above the review ratio 35%. For comparison, a typical mounted lens has an edge thickness of 4% to 12% of its clear diameter.",
+    "instance_id": "LENS",
+    "member_id": "L4",
+    "surface_id": "S1",
+    "other_surface_id": "S2"
+   },
+   {
+    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+    "severity": "INFO",
+    "message": "element LENS member L4: the HIKARI_J-LASFH17 between S2 and S3 is 1.468 mm thick at its edge, 37% of its clear diameter 4.0045 mm, above the review ratio 35%. For comparison, a typical mounted lens has an edge thickness of 4% to 12% of its clear diameter.",
+    "instance_id": "LENS",
+    "member_id": "L4",
+    "surface_id": "S2",
+    "other_surface_id": "S3"
+   },
+   {
+    "code": "EDGE_FAR_BEYOND_CLEAR_APERTURE",
+    "severity": "WARNING",
+    "message": "surface S1's glass reaches 8.63 mm from the axis, 4.47 times its clear radius 1.9316 mm (more than 3 times); a surface edged smaller than the outline states its own edge_radius_mm",
+    "instance_id": "LENS",
+    "member_id": "L4",
+    "surface_id": "S1"
+   },
+   {
+    "code": "EDGE_FAR_BEYOND_CLEAR_APERTURE",
+    "severity": "WARNING",
+    "message": "surface S2's glass reaches 8.63 mm from the axis, 4.31 times its clear radius 2.0022 mm (more than 3 times); a surface edged smaller than the outline states its own edge_radius_mm",
+    "instance_id": "LENS",
+    "member_id": "L4",
+    "surface_id": "S2"
+   },
+   {
+    "code": "EDGE_FAR_BEYOND_CLEAR_APERTURE",
+    "severity": "WARNING",
+    "message": "surface S3's glass reaches 8.63 mm from the axis, 3.82 times its clear radius 2.2621 mm (more than 3 times); a surface edged smaller than the outline states its own edge_radius_mm",
+    "instance_id": "LENS",
+    "member_id": "L4",
+    "surface_id": "S3"
+   },
+   {
+    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+    "severity": "INFO",
+    "message": "element LENS member L5: the OHARA_S-LAH60V between S1 and S2 is 2.0119 mm thick at its edge, 43% of its clear diameter 4.6367 mm, above the review ratio 35%. For comparison, a typical mounted lens has an edge thickness of 4% to 12% of its clear diameter.",
+    "instance_id": "LENS",
+    "member_id": "L5",
+    "surface_id": "S1",
+    "other_surface_id": "S2"
+   },
+   {
+    "code": "EDGE_FAR_BEYOND_CLEAR_APERTURE",
+    "severity": "WARNING",
+    "message": "surface S1's glass reaches 8.23 mm from the axis, 3.55 times its clear radius 2.3184 mm (more than 3 times); a surface edged smaller than the outline states its own edge_radius_mm",
+    "instance_id": "LENS",
+    "member_id": "L5",
+    "surface_id": "S1"
+   },
+   {
+    "code": "EDGE_FAR_BEYOND_CLEAR_APERTURE",
+    "severity": "WARNING",
+    "message": "surface S2's glass reaches 8.23 mm from the axis, 3.42 times its clear radius 2.404 mm (more than 3 times); a surface edged smaller than the outline states its own edge_radius_mm",
+    "instance_id": "LENS",
+    "member_id": "L5",
+    "surface_id": "S2"
+   },
+   {
+    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+    "severity": "INFO",
+    "message": "element LENS member L7: the CDGM_D-QK3L-25 between S1 and S2 is 2.883 mm thick at its edge, 36% of its clear diameter 7.9502 mm, above the review ratio 35%. For comparison, a typical mounted lens has an edge thickness of 4% to 12% of its clear diameter.",
+    "instance_id": "LENS",
+    "member_id": "L7",
+    "surface_id": "S1",
+    "other_surface_id": "S2"
+   },
+   {
+    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+    "severity": "INFO",
+    "message": "element LENS member L7: the HOYA_NBFD15 between S2 and S3 is 4.4625 mm thick at its edge, 58% of its clear diameter 7.7324 mm, above the review ratio 35%. For comparison, a typical mounted lens has an edge thickness of 4% to 12% of its clear diameter.",
+    "instance_id": "LENS",
+    "member_id": "L7",
+    "surface_id": "S2",
+    "other_surface_id": "S3"
+   },
+   {
+    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+    "severity": "INFO",
+    "message": "element LENS member L9: the CDGM_D-LAF050-25 between S1 and S2 is 2.4608 mm thick at its edge, 44% of its clear diameter 5.551 mm, above the review ratio 35%. For comparison, a typical mounted lens has an edge thickness of 4% to 12% of its clear diameter.",
+    "instance_id": "LENS",
+    "member_id": "L9",
+    "surface_id": "S1",
+    "other_surface_id": "S2"
+   },
+   {
+    "code": "EDGE_FAR_BEYOND_CLEAR_APERTURE",
+    "severity": "WARNING",
+    "message": "surface S1's glass reaches 10.8474 mm from the axis, 5.19 times its clear radius 2.0894 mm (more than 3 times); a surface edged smaller than the outline states its own edge_radius_mm",
+    "instance_id": "LENS",
+    "member_id": "L10",
+    "surface_id": "S1"
+   },
+   {
+    "code": "EDGE_FAR_BEYOND_CLEAR_APERTURE",
+    "severity": "WARNING",
+    "message": "surface S2's glass reaches 10.8474 mm from the axis, 7.59 times its clear radius 1.4286 mm (more than 3 times); a surface edged smaller than the outline states its own edge_radius_mm",
+    "instance_id": "LENS",
+    "member_id": "L10",
+    "surface_id": "S2"
+   },
+   {
+    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+    "severity": "INFO",
+    "message": "element LENS member L11: the HIKARI_Q-PSKH2S between S1 and S2 is 3.0437 mm thick at its edge, 140% of its clear diameter 2.17 mm, above the review ratio 35%. For comparison, a typical mounted lens has an edge thickness of 4% to 12% of its clear diameter.",
+    "instance_id": "LENS",
+    "member_id": "L11",
+    "surface_id": "S1",
+    "other_surface_id": "S2"
+   },
+   {
+    "code": "EDGE_FAR_BEYOND_CLEAR_APERTURE",
+    "severity": "WARNING",
+    "message": "surface S1's glass reaches 11.095 mm from the axis, 8.76 times its clear radius 1.2661 mm (more than 3 times); a surface edged smaller than the outline states its own edge_radius_mm",
+    "instance_id": "LENS",
+    "member_id": "L11",
+    "surface_id": "S1"
+   },
+   {
+    "code": "EDGE_FAR_BEYOND_CLEAR_APERTURE",
+    "severity": "WARNING",
+    "message": "surface S2's glass reaches 11.095 mm from the axis, 10.23 times its clear radius 1.085 mm (more than 3 times); a surface edged smaller than the outline states its own edge_radius_mm",
+    "instance_id": "LENS",
+    "member_id": "L11",
+    "surface_id": "S2"
+   },
+   {
+    "code": "EDGE_FAR_BEYOND_CLEAR_APERTURE",
+    "severity": "WARNING",
+    "message": "surface S1's glass reaches 8.905 mm from the axis, 14.39 times its clear radius 0.6188 mm (more than 3 times); a surface edged smaller than the outline states its own edge_radius_mm",
+    "instance_id": "LENS",
+    "member_id": "L12",
+    "surface_id": "S1"
+   },
+   {
+    "code": "EDGE_FAR_BEYOND_CLEAR_APERTURE",
+    "severity": "WARNING",
+    "message": "surface S2's glass reaches 8.905 mm from the axis, 15.25 times its clear radius 0.5838 mm (more than 3 times); a surface edged smaller than the outline states its own edge_radius_mm",
+    "instance_id": "LENS",
+    "member_id": "L12",
+    "surface_id": "S2"
+   },
+   {
+    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+    "severity": "INFO",
+    "message": "element LENS member L13: the HIKARI_J-BK7A between S1 and S2 is 0.5 mm thick at its edge, 139% of its clear diameter 0.3595 mm, above the review ratio 35%. For comparison, a typical mounted lens has an edge thickness of 4% to 12% of its clear diameter.",
+    "instance_id": "LENS",
+    "member_id": "L13",
+    "surface_id": "S1",
+    "other_surface_id": "S2"
+   },
+   {
+    "code": "EDGE_FAR_BEYOND_CLEAR_APERTURE",
+    "severity": "WARNING",
+    "message": "surface S1's glass reaches 8.275 mm from the axis, 34.75 times its clear radius 0.2382 mm (more than 3 times); a surface edged smaller than the outline states its own edge_radius_mm",
+    "instance_id": "LENS",
+    "member_id": "L13",
+    "surface_id": "S1"
+   },
+   {
+    "code": "EDGE_FAR_BEYOND_CLEAR_APERTURE",
+    "severity": "WARNING",
+    "message": "surface S2's glass reaches 8.275 mm from the axis, 46.04 times its clear radius 0.1797 mm (more than 3 times); a surface edged smaller than the outline states its own edge_radius_mm",
+    "instance_id": "LENS",
+    "member_id": "L13",
+    "surface_id": "S2"
+   }
+  ],
   "evidence_notes": []
  },
  "record_hash_method": "SHA-256 over the parsed record with record_hash and record_hash_method removed, serialized as json.dumps(body, sort_keys=True, ensure_ascii=False) in UTF-8 with no trailing newline",
- "record_hash": "1d5af4c965d95cf84566213723c28754b52269b9d8e0dfe7b0d0ebf31843b34e"
+ "record_hash": "7f596ffbbabe2cc4dcce019cd8b3450c68bf733577f183e4d978c835e2223e67"
 }
