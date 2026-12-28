@@ -41,7 +41,7 @@ FIRST_ORDER = {"effective_focal_length_mm": "efl_mm", "back_focal_length_mm": "b
 WAVELENGTH_TOLERANCE_NM = 1e-6
 RELATIVE_TOLERANCE = 1e-6
 ABSOLUTE_TOLERANCE_MM = 1e-7
-CHECKER_FILES = {"scripts/check_intake.py", ".github/workflows/intake.yml"}
+CHECKER_FILES = {"scripts/check_intake.py", ".github/workflows/intake.yml", "maintenance/solids.json"}
 """A change to one of these files re-checks every record."""
 PYPROJECT = "pyproject.toml"
 PYPROJECT_METADATA_KEYS = frozenset({
@@ -1091,6 +1091,32 @@ def solids_finding_keys(issues: Any) -> list[list[Any]]:
     return [list(key) for key in sorted(keys, key=lambda key: tuple("" if v is None else str(v) for v in key))]
 
 
+def compare_solids_snapshot(root: Path, reports: list[dict[str, Any]]) -> None:
+    """Prefer a measured baseline for identical bytes. Keep the original record comparison for review."""
+    path = root / "maintenance" / "solids.json"
+    if not path.is_file():
+        return
+    snapshot = json.loads(path.read_bytes())
+    if (snapshot.get("schema") != "opensci.lens.solids_snapshot" or snapshot.get("schema_version") != "1.0"
+            or not _is_commit(snapshot.get("engine_commit"))):
+        raise ValueError("Expected a version 1.0 optical-solids snapshot with an Engine commit.")
+    for report in reports:
+        prior = snapshot["observations"].get(report["record_id"])
+        if (prior is None or prior["project_sha256"] != report["project_sha256"]
+                or report.get("solids_comparison") in (None, "NOT_MEASURED")):
+            continue
+        report["historical_solids_comparison"] = report["solids_comparison"]
+        report["solids_reference"] = {
+            "engine_version": snapshot["engine_version"], "engine_commit": snapshot["engine_commit"],
+            "record_revision": prior["record_revision"], "project_sha256": prior["project_sha256"],
+            "configurations": prior["configurations"],
+        }
+        expected = {row["configuration_id"]: solids_finding_keys(row["issues"]) for row in prior["configurations"]}
+        measured = {row["configuration_id"]: row["solids_findings"] for row in report["configurations"]}
+        report["solids_findings_differ"] = expected != measured
+        report["solids_comparison"] = "MATCH" if expected == measured else "DIFFER"
+
+
 def engine_requirement(revision: str = ENGINE_REF) -> str:
     """The pip requirement that installs os-optics at `revision`, a branch or commit of `ENGINE_REPOSITORY`."""
     return f"os-optics @ git+{ENGINE_REPOSITORY}@{revision}"
@@ -1185,6 +1211,7 @@ def run(root: Path, paths: set[str] | None, *, base: str | None = None, jobs: in
     for report, problems in results:
         reports.append(report)
         findings.extend(problems)
+    compare_solids_snapshot(root, reports)
     result = summarize(len(corpus.records), findings, reports,
                        {"full_sweep": reason, "records": len(selected)}, engine)
     if shard is not None:
