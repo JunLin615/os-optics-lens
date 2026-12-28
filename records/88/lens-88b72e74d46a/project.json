@@ -1,0 +1,880 @@
+{
+ "schema": "opensci.project",
+ "project_schema_version": "2.0",
+ "components": [
+  {
+   "instance_id": "LENS",
+   "optical_role": "lens",
+   "custom_part": {
+    "custom_part_key": "LENS",
+    "description": "Six-element 2.26 mm ultrawide lens with filter"
+   },
+   "nominal_pose": {
+    "position_mm": [
+     0.0,
+     0.0,
+     0
+    ],
+    "quaternion_wxyz": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "selected_parameters": [],
+   "retained_dofs": [],
+   "optical_model_id": "LENS"
+  },
+  {
+   "instance_id": "BEAM1",
+   "optical_role": "source",
+   "custom_part": {
+    "custom_part_key": "BEAM1",
+    "description": "Axial probe at 587.760075 nm"
+   },
+   "nominal_pose": {
+    "position_mm": [
+     0.0,
+     0.0,
+     -9.0
+    ],
+    "quaternion_wxyz": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "selected_parameters": [],
+   "retained_dofs": [],
+   "source_model": {
+    "model_kind": "GAUSSIAN_BEAM",
+    "wavelength_nm": 587.760075,
+    "power_w": 0.001,
+    "waist_radius_mm": 0.37666666666666665,
+    "waist_position_mm": 0.0,
+    "m2": 1.0,
+    "polarization": {
+     "kind": "UNPOLARIZED"
+    }
+   }
+  }
+ ],
+ "observations": [
+  {
+   "observation_id": "image_plane",
+   "pose": {
+    "position_mm": [
+     0.0,
+     0.0,
+     5.760999999999999
+    ],
+    "quaternion_wxyz": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "aperture": {
+    "shape": "circle",
+    "radius_mm": 3.5,
+    "center_offset_mm": [
+     0.0,
+     0.0
+    ],
+    "obstruction_radius_mm": 0.0
+   },
+   "absorbing": true,
+   "medium": "air"
+  }
+ ],
+ "targets": [],
+ "materials": [],
+ "design_intent": "OPTICAL_SYSTEM",
+ "optical_models": [
+  {
+   "model_id": "LENS",
+   "display_name": "Six-element 2.26 mm ultrawide lens with filter",
+   "model": {
+    "model_kind": "COMPOUND",
+    "model_version": "1",
+    "members": [
+     {
+      "member_id": "L1",
+      "model_id": "LENS-L1",
+      "pose": {
+       "position_mm": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "quaternion_wxyz": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     {
+      "member_id": "L3",
+      "model_id": "LENS-L3",
+      "pose": {
+       "position_mm": [
+        0.0,
+        0.0,
+        0.679
+       ],
+       "quaternion_wxyz": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     {
+      "member_id": "STOP",
+      "model_id": "LENS-STOP",
+      "pose": {
+       "position_mm": [
+        0.0,
+        0.0,
+        1.3679999999999999
+       ],
+       "quaternion_wxyz": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     {
+      "member_id": "L6",
+      "model_id": "LENS-L6",
+      "pose": {
+       "position_mm": [
+        0.0,
+        0.0,
+        1.4029999999999998
+       ],
+       "quaternion_wxyz": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     {
+      "member_id": "L8",
+      "model_id": "LENS-L8",
+      "pose": {
+       "position_mm": [
+        0.0,
+        0.0,
+        2.2479999999999998
+       ],
+       "quaternion_wxyz": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     {
+      "member_id": "L10",
+      "model_id": "LENS-L10",
+      "pose": {
+       "position_mm": [
+        0.0,
+        0.0,
+        3.2219999999999995
+       ],
+       "quaternion_wxyz": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     {
+      "member_id": "L12",
+      "model_id": "LENS-L12",
+      "pose": {
+       "position_mm": [
+        0.0,
+        0.0,
+        3.7419999999999995
+       ],
+       "quaternion_wxyz": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     {
+      "member_id": "L14",
+      "model_id": "LENS-L14",
+      "pose": {
+       "position_mm": [
+        0.0,
+        0.0,
+        5.130999999999999
+       ],
+       "quaternion_wxyz": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     }
+    ],
+    "envelope": {
+     "kind": "CYLINDER",
+     "diameter_mm": "6.825",
+     "z_min_mm": "-3.25",
+     "z_max_mm": "5.74",
+     "status": "DERIVED"
+    },
+    "ports": [
+     {
+      "port_id": "IN",
+      "role": "INPUT",
+      "point_mm": [
+       "0",
+       "0",
+       "0"
+      ],
+      "direction": [
+       "0",
+       "0",
+       "1"
+      ],
+      "status": "DERIVED"
+     },
+     {
+      "port_id": "OUT",
+      "role": "OUTPUT",
+      "point_mm": [
+       "0",
+       "0",
+       "5.341"
+      ],
+      "direction": [
+       "0",
+       "0",
+       "1"
+      ],
+      "status": "DERIVED"
+     }
+    ]
+   }
+  },
+  {
+   "model_id": "LENS-L1",
+   "display_name": "Group starting at surface 1",
+   "model": {
+    "model_kind": "SURFACE_SEQUENCE",
+    "model_version": "2",
+    "fidelity": "SURFACE_PRESCRIPTION",
+    "surfaces": [
+     {
+      "surface_id": "S1",
+      "vertex_z_mm": "0",
+      "clear_radius_mm": "1.65",
+      "edge_radius_mm": "1.65",
+      "traced": "TRANSMITTED",
+      "status": "SPECIFIED",
+      "radius_mm": "-6.391",
+      "conic": "-0.56826",
+      "aspheric_coefficients": [
+       "0.093899",
+       "-0.039778",
+       "0.014389",
+       "-0.0033355",
+       "0.00044882",
+       "-0.00002467"
+      ]
+     },
+     {
+      "surface_id": "S2",
+      "vertex_z_mm": "0.407",
+      "clear_radius_mm": "1.05",
+      "edge_radius_mm": "1.05",
+      "traced": "TRANSMITTED",
+      "status": "SPECIFIED",
+      "radius_mm": "1.371",
+      "conic": "-0.3594",
+      "aspheric_coefficients": [
+       "-0.10805",
+       "0.15211",
+       "-0.142",
+       "0.069825",
+       "-0.015129",
+       "0"
+      ]
+     }
+    ],
+    "media": [
+     "M-1.545-56.0"
+    ],
+    "edge_radius_mm": "1.65",
+    "valid_band_nm": {
+     "min_nm": "587.760075",
+     "max_nm": "587.760075",
+     "status": "SPECIFIED"
+    },
+    "approximations": [
+     "EDGE_AS_OPAQUE_RIM",
+     "GHOST_REFLECTIONS_NOT_TRACED",
+     "IDEAL_SURFACE_FIGURE",
+     "NOMINAL_PRESCRIPTION"
+    ],
+    "status": "SPECIFIED"
+   }
+  },
+  {
+   "model_id": "LENS-L3",
+   "display_name": "Group starting at surface 3",
+   "model": {
+    "model_kind": "SURFACE_SEQUENCE",
+    "model_version": "2",
+    "fidelity": "SURFACE_PRESCRIPTION",
+    "surfaces": [
+     {
+      "surface_id": "S1",
+      "vertex_z_mm": "0",
+      "clear_radius_mm": "0.88",
+      "edge_radius_mm": "0.88",
+      "traced": "TRANSMITTED",
+      "status": "SPECIFIED",
+      "radius_mm": "1.035",
+      "conic": "-7.2456",
+      "aspheric_coefficients": [
+       "0.57017",
+       "-1.2912",
+       "2.3374",
+       "-2.3887",
+       "0.87873",
+       "0"
+      ]
+     },
+     {
+      "surface_id": "S2",
+      "vertex_z_mm": "0.366",
+      "clear_radius_mm": "0.8",
+      "edge_radius_mm": "0.8",
+      "traced": "TRANSMITTED",
+      "status": "SPECIFIED",
+      "radius_mm": "2.089",
+      "conic": "-8.3313",
+      "aspheric_coefficients": [
+       "0.36665",
+       "-0.42109",
+       "2.6294",
+       "-5.3765",
+       "5.2599",
+       "0"
+      ]
+     }
+    ],
+    "media": [
+     "M-1.544-55.9"
+    ],
+    "edge_radius_mm": "0.88",
+    "valid_band_nm": {
+     "min_nm": "587.760075",
+     "max_nm": "587.760075",
+     "status": "SPECIFIED"
+    },
+    "approximations": [
+     "EDGE_AS_OPAQUE_RIM",
+     "GHOST_REFLECTIONS_NOT_TRACED",
+     "IDEAL_SURFACE_FIGURE",
+     "NOMINAL_PRESCRIPTION"
+    ],
+    "status": "SPECIFIED"
+   }
+  },
+  {
+   "model_id": "LENS-STOP",
+   "display_name": "Iris",
+   "model": {
+    "model_kind": "APERTURE_STOP",
+    "model_version": "1",
+    "opening_radius_mm": "0.558501234618379",
+    "edge_radius_mm": "0.588501234618379",
+    "plane_z_mm": "0",
+    "status": "SPECIFIED"
+   }
+  },
+  {
+   "model_id": "LENS-L6",
+   "display_name": "Group starting at surface 6",
+   "model": {
+    "model_kind": "SURFACE_SEQUENCE",
+    "model_version": "2",
+    "fidelity": "SURFACE_PRESCRIPTION",
+    "surfaces": [
+     {
+      "surface_id": "S1",
+      "vertex_z_mm": "0",
+      "clear_radius_mm": "0.75",
+      "edge_radius_mm": "0.75",
+      "traced": "TRANSMITTED",
+      "status": "SPECIFIED",
+      "radius_mm": "5.594",
+      "conic": "-11.631",
+      "aspheric_coefficients": [
+       "0.01152",
+       "0.10624",
+       "-0.53765",
+       "1.0823",
+       "-0.78266",
+       "0"
+      ]
+     },
+     {
+      "surface_id": "S2",
+      "vertex_z_mm": "0.595",
+      "clear_radius_mm": "0.88",
+      "edge_radius_mm": "0.88",
+      "traced": "TRANSMITTED",
+      "status": "SPECIFIED",
+      "radius_mm": "-1.767",
+      "conic": "-5.8671",
+      "aspheric_coefficients": [
+       "-0.25653",
+       "0.014694",
+       "-0.047381",
+       "-0.082475",
+       "0.072483",
+       "0"
+      ]
+     }
+    ],
+    "media": [
+     "M-1.544-55.9"
+    ],
+    "edge_radius_mm": "0.88",
+    "valid_band_nm": {
+     "min_nm": "587.760075",
+     "max_nm": "587.760075",
+     "status": "SPECIFIED"
+    },
+    "approximations": [
+     "EDGE_AS_OPAQUE_RIM",
+     "GHOST_REFLECTIONS_NOT_TRACED",
+     "IDEAL_SURFACE_FIGURE",
+     "NOMINAL_PRESCRIPTION"
+    ],
+    "status": "SPECIFIED"
+   }
+  },
+  {
+   "model_id": "LENS-L8",
+   "display_name": "Group starting at surface 8",
+   "model": {
+    "model_kind": "SURFACE_SEQUENCE",
+    "model_version": "2",
+    "fidelity": "SURFACE_PRESCRIPTION",
+    "surfaces": [
+     {
+      "surface_id": "S1",
+      "vertex_z_mm": "0",
+      "clear_radius_mm": "1.04",
+      "edge_radius_mm": "1.04",
+      "traced": "TRANSMITTED",
+      "status": "SPECIFIED",
+      "radius_mm": "33.623",
+      "conic": "-12.244",
+      "aspheric_coefficients": [
+       "-0.10405",
+       "0.04233",
+       "-0.16955",
+       "0.093788",
+       "-0.075502",
+       "0",
+       "0"
+      ]
+     },
+     {
+      "surface_id": "S2",
+      "vertex_z_mm": "0.849",
+      "clear_radius_mm": "1.16",
+      "edge_radius_mm": "1.16",
+      "traced": "TRANSMITTED",
+      "status": "SPECIFIED",
+      "radius_mm": "-1.215",
+      "conic": "-1.0555",
+      "aspheric_coefficients": [
+       "-0.072149",
+       "0.607",
+       "-1.5376",
+       "1.4797",
+       "-0.66179",
+       "0.1211",
+       "0"
+      ]
+     }
+    ],
+    "media": [
+     "M-1.544-55.9"
+    ],
+    "edge_radius_mm": "1.16",
+    "valid_band_nm": {
+     "min_nm": "587.760075",
+     "max_nm": "587.760075",
+     "status": "SPECIFIED"
+    },
+    "approximations": [
+     "EDGE_AS_OPAQUE_RIM",
+     "GHOST_REFLECTIONS_NOT_TRACED",
+     "IDEAL_SURFACE_FIGURE",
+     "NOMINAL_PRESCRIPTION"
+    ],
+    "status": "SPECIFIED"
+   }
+  },
+  {
+   "model_id": "LENS-L10",
+   "display_name": "Group starting at surface 10",
+   "model": {
+    "model_kind": "SURFACE_SEQUENCE",
+    "model_version": "2",
+    "fidelity": "SURFACE_PRESCRIPTION",
+    "surfaces": [
+     {
+      "surface_id": "S1",
+      "vertex_z_mm": "0",
+      "clear_radius_mm": "1.25",
+      "edge_radius_mm": "1.25",
+      "traced": "TRANSMITTED",
+      "status": "SPECIFIED",
+      "radius_mm": "-0.62",
+      "conic": "-2.579",
+      "aspheric_coefficients": [
+       "0.031426",
+       "0.27171",
+       "-0.87025",
+       "0.74126",
+       "-0.20404",
+       "0",
+       "0"
+      ]
+     },
+     {
+      "surface_id": "S2",
+      "vertex_z_mm": "0.396",
+      "clear_radius_mm": "1.53",
+      "edge_radius_mm": "1.53",
+      "traced": "TRANSMITTED",
+      "status": "SPECIFIED",
+      "radius_mm": "-1.203",
+      "conic": "-6.0974",
+      "aspheric_coefficients": [
+       "0.025724",
+       "0.04538",
+       "-0.032678",
+       "0.0094117",
+       "-0.00049656",
+       "-0.00039166",
+       "0.000067004"
+      ]
+     }
+    ],
+    "media": [
+     "M-1.660-20.4"
+    ],
+    "edge_radius_mm": "1.53",
+    "valid_band_nm": {
+     "min_nm": "587.760075",
+     "max_nm": "587.760075",
+     "status": "SPECIFIED"
+    },
+    "approximations": [
+     "EDGE_AS_OPAQUE_RIM",
+     "GHOST_REFLECTIONS_NOT_TRACED",
+     "IDEAL_SURFACE_FIGURE",
+     "NOMINAL_PRESCRIPTION"
+    ],
+    "status": "SPECIFIED"
+   }
+  },
+  {
+   "model_id": "LENS-L12",
+   "display_name": "Group starting at surface 12",
+   "model": {
+    "model_kind": "SURFACE_SEQUENCE",
+    "model_version": "2",
+    "fidelity": "SURFACE_PRESCRIPTION",
+    "surfaces": [
+     {
+      "surface_id": "S1",
+      "vertex_z_mm": "0",
+      "clear_radius_mm": "2.01",
+      "edge_radius_mm": "2.01",
+      "traced": "TRANSMITTED",
+      "status": "SPECIFIED",
+      "radius_mm": "1.284",
+      "conic": "-1.4971",
+      "aspheric_coefficients": [
+       "-0.28009",
+       "0.11712",
+       "-0.039128",
+       "0.0097782",
+       "-0.0013638",
+       "0.000076227",
+       "0"
+      ]
+     },
+     {
+      "surface_id": "S2",
+      "vertex_z_mm": "0.639",
+      "clear_radius_mm": "2.49",
+      "edge_radius_mm": "2.49",
+      "traced": "TRANSMITTED",
+      "status": "SPECIFIED",
+      "radius_mm": "1.203",
+      "conic": "-1.6803",
+      "aspheric_coefficients": [
+       "-0.17559",
+       "0.073294",
+       "-0.02171",
+       "0.0040404",
+       "-0.0004376",
+       "0.000020446",
+       "0"
+      ]
+     }
+    ],
+    "media": [
+     "M-1.544-55.9"
+    ],
+    "edge_radius_mm": "2.49",
+    "valid_band_nm": {
+     "min_nm": "587.760075",
+     "max_nm": "587.760075",
+     "status": "SPECIFIED"
+    },
+    "approximations": [
+     "EDGE_AS_OPAQUE_RIM",
+     "GHOST_REFLECTIONS_NOT_TRACED",
+     "IDEAL_SURFACE_FIGURE",
+     "NOMINAL_PRESCRIPTION"
+    ],
+    "status": "SPECIFIED"
+   }
+  },
+  {
+   "model_id": "LENS-L14",
+   "display_name": "Group starting at surface 14",
+   "model": {
+    "model_kind": "SURFACE_SEQUENCE",
+    "model_version": "2",
+    "fidelity": "SURFACE_PRESCRIPTION",
+    "surfaces": [
+     {
+      "surface_id": "S1",
+      "vertex_z_mm": "0",
+      "clear_radius_mm": "3.25",
+      "edge_radius_mm": "3.25",
+      "traced": "TRANSMITTED",
+      "status": "SPECIFIED"
+     },
+     {
+      "surface_id": "S2",
+      "vertex_z_mm": "0.21",
+      "clear_radius_mm": "3.25",
+      "edge_radius_mm": "3.25",
+      "traced": "TRANSMITTED",
+      "status": "SPECIFIED"
+     }
+    ],
+    "media": [
+     "M-1.517-64.2"
+    ],
+    "edge_radius_mm": "3.25",
+    "valid_band_nm": {
+     "min_nm": "587.760075",
+     "max_nm": "587.760075",
+     "status": "SPECIFIED"
+    },
+    "approximations": [
+     "EDGE_AS_OPAQUE_RIM",
+     "GHOST_REFLECTIONS_NOT_TRACED",
+     "IDEAL_SURFACE_FIGURE",
+     "NOMINAL_PRESCRIPTION"
+    ],
+    "status": "SPECIFIED"
+   }
+  }
+ ],
+ "model_materials": [
+  {
+   "material_id": "M-1.517-64.2",
+   "display_name": "M-1.517-64.2",
+   "dispersion": {
+    "kind": "TABULATED",
+    "wavelength_nm": [
+     "587.76",
+     "587.760075",
+     "587.7601"
+    ],
+    "refractive_index": [
+     "1.517",
+     "1.517",
+     "1.517"
+    ],
+    "interpolation": "PCHIP",
+    "origin": "SOURCE_TABLE"
+   },
+   "valid_band_nm": {
+    "min_nm": "587.76",
+    "max_nm": "587.7601",
+    "status": "SPECIFIED"
+   },
+   "basis": "Single reference index. Repeated as interpolation support only. Constant only within 0.0001 nm around the design line. Material ID includes the stated Abbe number.",
+   "index_reference": {
+    "wavelength": "VACUUM",
+    "index": "RELATIVE_TO_AIR",
+    "reference_air": {
+     "temperature_c": "20",
+     "pressure_pa": "101325"
+    },
+    "source_band_nm": [
+     "587.76",
+     "587.7601"
+    ],
+    "stated_by": "PUBLISHER",
+    "basis": "Prescribed single index at 587.6 nm in air, converted to vacuum. Model assumes relative to air at 20 C and 101325 Pa."
+   }
+  },
+  {
+   "material_id": "M-1.544-55.9",
+   "display_name": "M-1.544-55.9",
+   "dispersion": {
+    "kind": "TABULATED",
+    "wavelength_nm": [
+     "587.76",
+     "587.760075",
+     "587.7601"
+    ],
+    "refractive_index": [
+     "1.544",
+     "1.544",
+     "1.544"
+    ],
+    "interpolation": "PCHIP",
+    "origin": "SOURCE_TABLE"
+   },
+   "valid_band_nm": {
+    "min_nm": "587.76",
+    "max_nm": "587.7601",
+    "status": "SPECIFIED"
+   },
+   "basis": "Single reference index. Repeated as interpolation support only. Constant only within 0.0001 nm around the design line. Material ID includes the stated Abbe number.",
+   "index_reference": {
+    "wavelength": "VACUUM",
+    "index": "RELATIVE_TO_AIR",
+    "reference_air": {
+     "temperature_c": "20",
+     "pressure_pa": "101325"
+    },
+    "source_band_nm": [
+     "587.76",
+     "587.7601"
+    ],
+    "stated_by": "PUBLISHER",
+    "basis": "Prescribed single index at 587.6 nm in air, converted to vacuum. Model assumes relative to air at 20 C and 101325 Pa."
+   }
+  },
+  {
+   "material_id": "M-1.545-56.0",
+   "display_name": "M-1.545-56.0",
+   "dispersion": {
+    "kind": "TABULATED",
+    "wavelength_nm": [
+     "587.76",
+     "587.760075",
+     "587.7601"
+    ],
+    "refractive_index": [
+     "1.545",
+     "1.545",
+     "1.545"
+    ],
+    "interpolation": "PCHIP",
+    "origin": "SOURCE_TABLE"
+   },
+   "valid_band_nm": {
+    "min_nm": "587.76",
+    "max_nm": "587.7601",
+    "status": "SPECIFIED"
+   },
+   "basis": "Single reference index. Repeated as interpolation support only. Constant only within 0.0001 nm around the design line. Material ID includes the stated Abbe number.",
+   "index_reference": {
+    "wavelength": "VACUUM",
+    "index": "RELATIVE_TO_AIR",
+    "reference_air": {
+     "temperature_c": "20",
+     "pressure_pa": "101325"
+    },
+    "source_band_nm": [
+     "587.76",
+     "587.7601"
+    ],
+    "stated_by": "PUBLISHER",
+    "basis": "Prescribed single index at 587.6 nm in air, converted to vacuum. Model assumes relative to air at 20 C and 101325 Pa."
+   }
+  },
+  {
+   "material_id": "M-1.660-20.4",
+   "display_name": "M-1.660-20.4",
+   "dispersion": {
+    "kind": "TABULATED",
+    "wavelength_nm": [
+     "587.76",
+     "587.760075",
+     "587.7601"
+    ],
+    "refractive_index": [
+     "1.66",
+     "1.66",
+     "1.66"
+    ],
+    "interpolation": "PCHIP",
+    "origin": "SOURCE_TABLE"
+   },
+   "valid_band_nm": {
+    "min_nm": "587.76",
+    "max_nm": "587.7601",
+    "status": "SPECIFIED"
+   },
+   "basis": "Single reference index. Repeated as interpolation support only. Constant only within 0.0001 nm around the design line. Material ID includes the stated Abbe number.",
+   "index_reference": {
+    "wavelength": "VACUUM",
+    "index": "RELATIVE_TO_AIR",
+    "reference_air": {
+     "temperature_c": "20",
+     "pressure_pa": "101325"
+    },
+    "source_band_nm": [
+     "587.76",
+     "587.7601"
+    ],
+    "stated_by": "PUBLISHER",
+    "basis": "Prescribed single index at 587.6 nm in air, converted to vacuum. Model assumes relative to air at 20 C and 101325 Pa."
+   }
+  }
+ ]
+}
