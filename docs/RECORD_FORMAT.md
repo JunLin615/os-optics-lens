@@ -290,6 +290,28 @@ from this check. An image circle such a record carries rests on another basis, s
 source-stated value or a paraxial `DERIVED` estimate. The per-point chief-ray angle in the evidence
 is not a CRA search fact, and the check evaluates no MTF.
 
+### Sampled angular fields at the entrance pupil
+
+A `TRACED` field check with `fields[].arrivals` uses the saved Project's primary entrance pupil.
+For each positive-Y field angle in degrees, launch parallel rays from the source plane through
+the pupil center and the four cardinal points at 0.5 and 0.999 times its radius. Repeat at each
+source wavelength, including on axis. Count a ray only when it follows the complete axial
+surface sequence in order and reaches the active area of the saved receiver.
+
+Each row gives arrays in `verification.wavelength_nm` order. `arrivals` counts the rays that pass.
+`center_height_mm` is the radial image height of the pupil-center ray, or null if it fails.
+`sample_rms_radius_mm` is the unweighted RMS distance of the arriving samples from their
+centroid, or null for fewer than two arrivals. The pupil center is a paraxial aiming point.
+Real rays can miss the stop center. The sample counts and radii describe geometric clipping
+and spread only. They cannot establish illumination, resolution or image quality across the field.
+
+A `PROJECT_DERIVED` angular field with this check ends at the last consecutive sample from
+the axis where the pupil center and at least five of nine rays in total arrive at every line.
+This gives a reproducible sampled extent even when the outer pupil clips. It does not
+guarantee transmission between samples. `verification.stated_field` preserves any original
+field targets separately. Where an image height suggests a test angle from the primary EFL,
+the angle is a probe and the stated image height remains unconfirmed.
+
 ### Evidence carried over from an earlier revision
 
 A revision that changes a Project's wavelengths or geometry may keep evidence it did not recompute.
