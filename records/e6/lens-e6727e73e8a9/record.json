@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-e6727e73e8a9",
- "record_revision": 1,
+ "record_revision": 3,
  "title": "Camera lens zoom position at 20.65 mm f/3.54",
  "design": {
   "lens_type": "camera_lens",
@@ -25,13 +25,13 @@
   "powered_group_count": 8,
   "aspheric_element_count": 1,
   "aperture_validity": {
-   "state": "STOP_NOT_BLOCKING",
-   "stop_blocks_light": false,
-   "basis": "The file marks this surface as the stop but a neighbouring surface states a smaller clear semi-diameter, so the stop plate may not limit the beam.",
-   "consequence": "The Project is not eligible for stop-dependent evaluation as committed.",
-   "eligible_for_stop_dependent_evaluation": false,
+   "state": "STOP_BLOCKING",
+   "stop_blocks_light": true,
+   "basis": "The plate extends from the 4.807 mm opening radius to a 14.33 mm outer radius.",
+   "consequence": "The opaque annulus supports stop-dependent evaluation. The limiting aperture depends on ray height at every surface.",
+   "eligible_for_stop_dependent_evaluation": true,
    "satisfies_stop_dependent_constraints": false,
-   "satisfaction_basis": "No pupil sample or illumination measurement is recorded."
+   "satisfaction_basis": "Plate geometry alone does not establish pupil transmission or illumination."
   }
  },
  "native_project": {
@@ -88,7 +88,7 @@
    "state": "UNCONFIRMED",
    "min_nm": null,
    "max_nm": null,
-   "note": "The file states its sampling wavelengths only; it states no operating band."
+   "note": "The prescription gives sampling wavelengths only. The operating band remains unconfirmed."
   }
  },
  "first_order": {
@@ -130,7 +130,7 @@
    "value": 9.614,
    "basis": "PROJECT_DECLARED",
    "system_aperture": false,
-   "definition": "Diameter of the aperture stop's clear opening as the file states it"
+   "definition": "Twice the native stop opening radius."
   },
   "entrance_pupil_f_number": {
    "value": 3.4915874546037307,
@@ -142,7 +142,7 @@
     "field": "on_axis",
     "wavelength_nm": 587.721865
    },
-   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
+   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter. The axial paraxial limit is L5/S1."
   }
  },
  "field": {
@@ -225,11 +225,11 @@
  "approximations": [
   {
    "code": "GLASS_ND_VD_SELLMEIER",
-   "description": "The file states model glasses by nd and vd only. Each is modelled as a three-term Sellmeier solved through the vacuum C, d and F lines with the stated Abbe number and a normal-glass partial dispersion of 0.60; the d-line index is exact."
+   "description": "The prescription specifies model glasses by nd and vd alone. Each is modelled as a three-term Sellmeier solved through the vacuum C, d and F lines with the stated Abbe number and a normal-glass partial dispersion of 0.60; the d-line index is exact."
   },
   {
    "code": "ASPHERE_EVEN_TERMS",
-   "description": "Aspheric terms are carried as the even polynomial coefficients a4..a18 the format holds; the file states no odd term for these surfaces."
+   "description": "The Project uses even aspheric coefficients a4..a18. The prescription gives no odd terms for these surfaces."
   }
  ],
  "unsupported_constructs": [],
@@ -242,5 +242,5 @@
   "evidence_notes": []
  },
  "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline",
- "record_hash": "b57ebd6ed628ac7aa3353fb98364dfd33eb9c03cd50af2f6f1e398db9b8c1888"
+ "record_hash": "929099494c631d3b6a818276a385389c0b5622dac07e4ae779da7ef673a9ca10"
 }

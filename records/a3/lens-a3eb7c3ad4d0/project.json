@@ -1,0 +1,896 @@
+{
+ "schema": "opensci.project",
+ "project_schema_version": "2.0",
+ "components": [
+  {
+   "instance_id": "LENS",
+   "optical_role": "lens",
+   "custom_part": {
+    "custom_part_key": "LENS",
+    "description": "6.547 mm aspheric machine-vision lens"
+   },
+   "nominal_pose": {
+    "position_mm": [
+     0,
+     0,
+     0
+    ],
+    "quaternion_wxyz": [
+     1,
+     0,
+     0,
+     0
+    ]
+   },
+   "selected_parameters": [],
+   "retained_dofs": [],
+   "optical_model_id": "LENS"
+  },
+  {
+   "instance_id": "SRC",
+   "optical_role": "source",
+   "custom_part": {
+    "custom_part_key": "SRC",
+    "description": "On-axis collimated evaluation beam at d."
+   },
+   "nominal_pose": {
+    "position_mm": [
+     0,
+     0,
+     -50
+    ],
+    "quaternion_wxyz": [
+     1,
+     0,
+     0,
+     0
+    ]
+   },
+   "selected_parameters": [],
+   "retained_dofs": [],
+   "source_model": {
+    "model_kind": "GAUSSIAN_BEAM",
+    "wavelength_nm": 587.760075,
+    "power_w": 0.001,
+    "waist_radius_mm": 1.60067343,
+    "waist_position_mm": 0,
+    "m2": 1.0,
+    "polarization": {
+     "kind": "LINEAR",
+     "angle_deg": 0.0
+    }
+   }
+  }
+ ],
+ "observations": [
+  {
+   "observation_id": "image_plane",
+   "pose": {
+    "position_mm": [
+     0,
+     0,
+     24.411
+    ],
+    "quaternion_wxyz": [
+     1,
+     0,
+     0,
+     0
+    ]
+   },
+   "aperture": {
+    "shape": "circle",
+    "radius_mm": 9.0,
+    "center_offset_mm": [
+     0.0,
+     0.0
+    ],
+    "obstruction_radius_mm": 0.0
+   },
+   "absorbing": false,
+   "medium": "air"
+  }
+ ],
+ "targets": [],
+ "optical_models": [
+  {
+   "model_id": "LENS",
+   "display_name": "6.547 mm aspheric machine-vision lens",
+   "model": {
+    "model_kind": "COMPOUND",
+    "model_version": "1",
+    "members": [
+     {
+      "member_id": "L1",
+      "model_id": "LENS-L1",
+      "pose": {
+       "position_mm": [
+        0,
+        0,
+        0.0
+       ],
+       "quaternion_wxyz": [
+        1,
+        0,
+        0,
+        0
+       ]
+      }
+     },
+     {
+      "member_id": "L2",
+      "model_id": "LENS-L2",
+      "pose": {
+       "position_mm": [
+        0,
+        0,
+        2.8
+       ],
+       "quaternion_wxyz": [
+        1,
+        0,
+        0,
+        0
+       ]
+      }
+     },
+     {
+      "member_id": "STOP",
+      "model_id": "LENS-STOP",
+      "pose": {
+       "position_mm": [
+        0,
+        0,
+        6.328
+       ],
+       "quaternion_wxyz": [
+        1,
+        0,
+        0,
+        0
+       ]
+      }
+     },
+     {
+      "member_id": "L3",
+      "model_id": "LENS-L3",
+      "pose": {
+       "position_mm": [
+        0,
+        0,
+        8.072
+       ],
+       "quaternion_wxyz": [
+        1,
+        0,
+        0,
+        0
+       ]
+      }
+     },
+     {
+      "member_id": "L4",
+      "model_id": "LENS-L4",
+      "pose": {
+       "position_mm": [
+        0,
+        0,
+        12.346
+       ],
+       "quaternion_wxyz": [
+        1,
+        0,
+        0,
+        0
+       ]
+      }
+     },
+     {
+      "member_id": "L5",
+      "model_id": "LENS-L5",
+      "pose": {
+       "position_mm": [
+        0,
+        0,
+        13.813
+       ],
+       "quaternion_wxyz": [
+        1,
+        0,
+        0,
+        0
+       ]
+      }
+     },
+     {
+      "member_id": "L6",
+      "model_id": "LENS-L6",
+      "pose": {
+       "position_mm": [
+        0,
+        0,
+        19.117
+       ],
+       "quaternion_wxyz": [
+        1,
+        0,
+        0,
+        0
+       ]
+      }
+     },
+     {
+      "member_id": "L7",
+      "model_id": "LENS-L7",
+      "pose": {
+       "position_mm": [
+        0,
+        0,
+        20.344
+       ],
+       "quaternion_wxyz": [
+        1,
+        0,
+        0,
+        0
+       ]
+      }
+     }
+    ],
+    "envelope": {
+     "kind": "CYLINDER",
+     "diameter_mm": "11.204",
+     "z_min_mm": "-0.79",
+     "z_max_mm": "21.27",
+     "status": "DERIVED"
+    },
+    "ports": [
+     {
+      "port_id": "IN",
+      "role": "INPUT",
+      "point_mm": [
+       "0",
+       "0",
+       "-0.79"
+      ],
+      "direction": [
+       "0",
+       "0",
+       "1"
+      ],
+      "status": "DERIVED"
+     },
+     {
+      "port_id": "OUT",
+      "role": "OUTPUT",
+      "point_mm": [
+       "0",
+       "0",
+       "21.27"
+      ],
+      "direction": [
+       "0",
+       "0",
+       "1"
+      ],
+      "status": "DERIVED"
+     }
+    ]
+   }
+  },
+  {
+   "model_id": "LENS-L1",
+   "display_name": "Optical element L1",
+   "model": {
+    "model_kind": "SURFACE_SEQUENCE",
+    "model_version": "2",
+    "fidelity": "SURFACE_PRESCRIPTION",
+    "surfaces": [
+     {
+      "surface_id": "S1",
+      "vertex_z_mm": "0",
+      "clear_radius_mm": "5.372",
+      "traced": "TRANSMITTED",
+      "status": "SPECIFIED",
+      "radius_mm": "-19.34105"
+     },
+     {
+      "surface_id": "S2",
+      "vertex_z_mm": "0.85",
+      "clear_radius_mm": "5.372",
+      "traced": "TRANSMITTED",
+      "status": "SPECIFIED",
+      "radius_mm": "5.66267"
+     }
+    ],
+    "media": [
+     "ND-1.58913-61.13"
+    ],
+    "edge_radius_mm": "5.372",
+    "valid_band_nm": {
+     "min_nm": "587.71",
+     "max_nm": "587.77",
+     "status": "DERIVED"
+    },
+    "approximations": [
+     "EDGE_AS_OPAQUE_RIM",
+     "GHOST_REFLECTIONS_NOT_TRACED",
+     "IDEAL_SURFACE_FIGURE",
+     "NOMINAL_PRESCRIPTION"
+    ],
+    "status": "SPECIFIED"
+   }
+  },
+  {
+   "model_id": "LENS-L2",
+   "display_name": "Optical element L2",
+   "model": {
+    "model_kind": "SURFACE_SEQUENCE",
+    "model_version": "2",
+    "fidelity": "SURFACE_PRESCRIPTION",
+    "surfaces": [
+     {
+      "surface_id": "S1",
+      "vertex_z_mm": "0",
+      "clear_radius_mm": "3.96",
+      "traced": "TRANSMITTED",
+      "status": "SPECIFIED",
+      "odd_aspheric_coefficients": [
+       "0.0000000000000000036268887",
+       "-0.014972802",
+       "0.00047053812",
+       "0.00078272928",
+       "-0.00015303656",
+       "0.00001222087",
+       "-0.00000038416224"
+      ],
+      "aspheric_coefficients": [
+       "0.0078311576",
+       "0.0089718947",
+       "-0.0028148367",
+       "0.00028603321",
+       "-0.0000061526472",
+       "-0.00000091103034",
+       "0.000000053682809"
+      ]
+     },
+     {
+      "surface_id": "S2",
+      "vertex_z_mm": "3.5",
+      "clear_radius_mm": "3.96",
+      "traced": "TRANSMITTED",
+      "status": "SPECIFIED",
+      "radius_mm": "-8.12252",
+      "conic": "-4.510932",
+      "odd_aspheric_coefficients": [
+       "0.000000000000000001438831",
+       "-0.0019917596",
+       "0.0017078526",
+       "-0.00015330491",
+       "-0.000016726693",
+       "0.0000028875609",
+       "-0.00000010818433"
+      ],
+      "aspheric_coefficients": [
+       "0.000023496588",
+       "-0.00038743875",
+       "-0.0007172309",
+       "0.00016293556",
+       "-0.000011611992",
+       "0.00000014793403",
+       "0.0000000091462255"
+      ]
+     }
+    ],
+    "media": [
+     "ND-1.53156-55.12"
+    ],
+    "edge_radius_mm": "3.96",
+    "valid_band_nm": {
+     "min_nm": "587.71",
+     "max_nm": "587.77",
+     "status": "DERIVED"
+    },
+    "approximations": [
+     "EDGE_AS_OPAQUE_RIM",
+     "GHOST_REFLECTIONS_NOT_TRACED",
+     "IDEAL_SURFACE_FIGURE",
+     "NOMINAL_PRESCRIPTION"
+    ],
+    "status": "SPECIFIED"
+   }
+  },
+  {
+   "model_id": "LENS-STOP",
+   "display_name": "Blocking iris",
+   "model": {
+    "model_kind": "APERTURE_STOP",
+    "model_version": "1",
+    "opening_radius_mm": "3.2610792",
+    "edge_radius_mm": "5.602",
+    "plane_z_mm": "0",
+    "status": "SPECIFIED"
+   }
+  },
+  {
+   "model_id": "LENS-L3",
+   "display_name": "Optical element L3",
+   "model": {
+    "model_kind": "SURFACE_SEQUENCE",
+    "model_version": "2",
+    "fidelity": "SURFACE_PRESCRIPTION",
+    "surfaces": [
+     {
+      "surface_id": "S1",
+      "vertex_z_mm": "0",
+      "clear_radius_mm": "4.978",
+      "traced": "TRANSMITTED",
+      "status": "SPECIFIED",
+      "radius_mm": "12.10079"
+     },
+     {
+      "surface_id": "S2",
+      "vertex_z_mm": "3.776",
+      "clear_radius_mm": "4.978",
+      "traced": "TRANSMITTED",
+      "status": "SPECIFIED",
+      "radius_mm": "-12.10079"
+     }
+    ],
+    "media": [
+     "ND-1.75500-52.32"
+    ],
+    "edge_radius_mm": "4.978",
+    "valid_band_nm": {
+     "min_nm": "587.71",
+     "max_nm": "587.77",
+     "status": "DERIVED"
+    },
+    "approximations": [
+     "EDGE_AS_OPAQUE_RIM",
+     "GHOST_REFLECTIONS_NOT_TRACED",
+     "IDEAL_SURFACE_FIGURE",
+     "NOMINAL_PRESCRIPTION"
+    ],
+    "status": "SPECIFIED"
+   }
+  },
+  {
+   "model_id": "LENS-L4",
+   "display_name": "Optical element L4",
+   "model": {
+    "model_kind": "SURFACE_SEQUENCE",
+    "model_version": "2",
+    "fidelity": "SURFACE_PRESCRIPTION",
+    "surfaces": [
+     {
+      "surface_id": "S1",
+      "vertex_z_mm": "0",
+      "clear_radius_mm": "4.91",
+      "traced": "TRANSMITTED",
+      "status": "SPECIFIED",
+      "radius_mm": "9.54617",
+      "conic": "-4.5443512",
+      "odd_aspheric_coefficients": [
+       "0.0000000000000000035384706",
+       "-0.0025254294",
+       "-0.00010181756",
+       "0.000056521995",
+       "-0.0000051474954",
+       "0.00000019744804",
+       "-0.0000000027951837"
+      ],
+      "aspheric_coefficients": [
+       "-0.012067886",
+       "0.0028254754",
+       "-0.00030566823",
+       "0.000015589567",
+       "-0.00000025932787",
+       "-0.0000000058911068",
+       "0.00000000018471961"
+      ]
+     },
+     {
+      "surface_id": "S2",
+      "vertex_z_mm": "0.913",
+      "clear_radius_mm": "4.91",
+      "traced": "TRANSMITTED",
+      "status": "SPECIFIED",
+      "radius_mm": "3.23658",
+      "conic": "-0.72075681",
+      "odd_aspheric_coefficients": [
+       "-0.0000000000000000015760905",
+       "-0.0028778073",
+       "0.00019195123",
+       "0.00005198066",
+       "-0.0000098036076",
+       "0.00000060202007",
+       "-0.000000013001389"
+      ],
+      "aspheric_coefficients": [
+       "-0.016365306",
+       "0.0032859761",
+       "-0.00052742563",
+       "0.000047360653",
+       "-0.000001852261",
+       "0.0000000074331114",
+       "0.00000000090516548"
+      ]
+     }
+    ],
+    "media": [
+     "ND-1.63360-23.61"
+    ],
+    "edge_radius_mm": "4.91",
+    "valid_band_nm": {
+     "min_nm": "587.71",
+     "max_nm": "587.77",
+     "status": "DERIVED"
+    },
+    "approximations": [
+     "EDGE_AS_OPAQUE_RIM",
+     "GHOST_REFLECTIONS_NOT_TRACED",
+     "IDEAL_SURFACE_FIGURE",
+     "NOMINAL_PRESCRIPTION"
+    ],
+    "status": "SPECIFIED"
+   }
+  },
+  {
+   "model_id": "LENS-L5",
+   "display_name": "Optical element L5",
+   "model": {
+    "model_kind": "SURFACE_SEQUENCE",
+    "model_version": "2",
+    "fidelity": "SURFACE_PRESCRIPTION",
+    "surfaces": [
+     {
+      "surface_id": "S1",
+      "vertex_z_mm": "0",
+      "clear_radius_mm": "5.402",
+      "traced": "TRANSMITTED",
+      "status": "SPECIFIED",
+      "radius_mm": "8.63814",
+      "conic": "-0.648349",
+      "odd_aspheric_coefficients": [
+       "0.0000000000000000027314293",
+       "0.00019264688",
+       "-0.000059250256",
+       "0.000014054808",
+       "-0.0000011345998",
+       "0.000000036440085",
+       "-0.00000000042583883"
+      ],
+      "aspheric_coefficients": [
+       "-0.000013673579",
+       "-0.00017276473",
+       "0.000025950079",
+       "-0.0000021776808",
+       "0.00000011401294",
+       "-0.0000000027823024",
+       "0.000000000025525692"
+      ]
+     },
+     {
+      "surface_id": "S2",
+      "vertex_z_mm": "3.304",
+      "clear_radius_mm": "5.402",
+      "traced": "TRANSMITTED",
+      "status": "SPECIFIED",
+      "radius_mm": "-7.4574",
+      "conic": "-5.9649025",
+      "odd_aspheric_coefficients": [
+       "-0.0000000000000000014086856",
+       "-0.00081490652",
+       "0.000078052431",
+       "0.0000042645916",
+       "-0.00000074541779",
+       "0.000000030667674",
+       "-0.0000000004141504"
+      ],
+      "aspheric_coefficients": [
+       "-0.000099178467",
+       "0.00029779523",
+       "-0.000046474196",
+       "0.0000017447557",
+       "0.000000069097088",
+       "-0.0000000055511266",
+       "0.000000000089313171"
+      ]
+     }
+    ],
+    "media": [
+     "ND-1.53156-55.12"
+    ],
+    "edge_radius_mm": "5.402",
+    "valid_band_nm": {
+     "min_nm": "587.71",
+     "max_nm": "587.77",
+     "status": "DERIVED"
+    },
+    "approximations": [
+     "EDGE_AS_OPAQUE_RIM",
+     "GHOST_REFLECTIONS_NOT_TRACED",
+     "IDEAL_SURFACE_FIGURE",
+     "NOMINAL_PRESCRIPTION"
+    ],
+    "status": "SPECIFIED"
+   }
+  },
+  {
+   "model_id": "LENS-L6",
+   "display_name": "Optical element L6",
+   "model": {
+    "model_kind": "SURFACE_SEQUENCE",
+    "model_version": "2",
+    "fidelity": "SURFACE_PRESCRIPTION",
+    "surfaces": [
+     {
+      "surface_id": "S1",
+      "vertex_z_mm": "0",
+      "clear_radius_mm": "3.562",
+      "traced": "TRANSMITTED",
+      "status": "SPECIFIED",
+      "radius_mm": "8.03644",
+      "conic": "0.4244365",
+      "odd_aspheric_coefficients": [
+       "0.0000000000000000022066626",
+       "0.0010356265",
+       "0.00070309291",
+       "-0.0000222595",
+       "-0.00001635389",
+       "0.0000018200806",
+       "-0.000000055232033"
+      ],
+      "aspheric_coefficients": [
+       "-0.0059494042",
+       "0.00016000489",
+       "-0.00040249422",
+       "0.000080112504",
+       "-0.0000045745914",
+       "-0.00000001289408",
+       "0.0000000053963086"
+      ]
+     },
+     {
+      "surface_id": "S2",
+      "vertex_z_mm": "0.827",
+      "clear_radius_mm": "3.562",
+      "traced": "TRANSMITTED",
+      "status": "SPECIFIED",
+      "radius_mm": "5.71588",
+      "conic": "-1.61958687",
+      "odd_aspheric_coefficients": [
+       "-0.000000000000000017284238",
+       "-0.0012665232",
+       "-0.00009692745",
+       "0.000021234876",
+       "-0.00000063756158",
+       "0.000000013043522",
+       "-0.000000000099104412"
+      ],
+      "aspheric_coefficients": [
+       "-0.0052448957",
+       "0.00074603982",
+       "-0.000013564138",
+       "-0.0000075135776",
+       "0.00000055830902",
+       "-0.000000019509058",
+       "0.00000000025757397"
+      ]
+     }
+    ],
+    "media": [
+     "ND-1.63360-23.61"
+    ],
+    "edge_radius_mm": "3.562",
+    "valid_band_nm": {
+     "min_nm": "587.71",
+     "max_nm": "587.77",
+     "status": "DERIVED"
+    },
+    "approximations": [
+     "EDGE_AS_OPAQUE_RIM",
+     "GHOST_REFLECTIONS_NOT_TRACED",
+     "IDEAL_SURFACE_FIGURE",
+     "NOMINAL_PRESCRIPTION"
+    ],
+    "status": "SPECIFIED"
+   }
+  },
+  {
+   "model_id": "LENS-L7",
+   "display_name": "Optical element L7",
+   "model": {
+    "model_kind": "SURFACE_SEQUENCE",
+    "model_version": "2",
+    "fidelity": "SURFACE_PRESCRIPTION",
+    "surfaces": [
+     {
+      "surface_id": "S1",
+      "vertex_z_mm": "0",
+      "clear_radius_mm": "5.242",
+      "traced": "TRANSMITTED",
+      "status": "SPECIFIED"
+     },
+     {
+      "surface_id": "S2",
+      "vertex_z_mm": "0.9",
+      "clear_radius_mm": "5.242",
+      "traced": "TRANSMITTED",
+      "status": "SPECIFIED"
+     }
+    ],
+    "media": [
+     "ND-1.51680-64.20"
+    ],
+    "edge_radius_mm": "5.242",
+    "valid_band_nm": {
+     "min_nm": "587.71",
+     "max_nm": "587.77",
+     "status": "DERIVED"
+    },
+    "approximations": [
+     "EDGE_AS_OPAQUE_RIM",
+     "GHOST_REFLECTIONS_NOT_TRACED",
+     "IDEAL_SURFACE_FIGURE",
+     "NOMINAL_PRESCRIPTION"
+    ],
+    "status": "SPECIFIED"
+   }
+  }
+ ],
+ "model_materials": [
+  {
+   "material_id": "ND-1.58913-61.13",
+   "display_name": "ND-1.58913-61.13",
+   "dispersion": {
+    "kind": "CONSTANT_INDEX",
+    "refractive_index": "1.58913"
+   },
+   "valid_band_nm": {
+    "min_nm": "587.71",
+    "max_nm": "587.77",
+    "status": "DERIVED"
+   },
+   "basis": "Air-relative nd 1.58913, Vd 61.13. Monochromatic approximation at d.",
+   "index_reference": {
+    "wavelength": "AIR",
+    "index": "RELATIVE_TO_AIR",
+    "reference_air": {
+     "model": "EDLEN_1953_OPTICSTUDIO",
+     "temperature_c": "20",
+     "pressure_pa": "101325"
+    },
+    "source_band_nm": [
+     "587.54",
+     "587.62"
+    ],
+    "stated_by": "SOURCE_TEXT",
+    "basis": "Assume nd relative to standard air at the modeled d line."
+   }
+  },
+  {
+   "material_id": "ND-1.53156-55.12",
+   "display_name": "ND-1.53156-55.12",
+   "dispersion": {
+    "kind": "CONSTANT_INDEX",
+    "refractive_index": "1.53156"
+   },
+   "valid_band_nm": {
+    "min_nm": "587.71",
+    "max_nm": "587.77",
+    "status": "DERIVED"
+   },
+   "basis": "Air-relative nd 1.53156, Vd 55.12. Monochromatic approximation at d.",
+   "index_reference": {
+    "wavelength": "AIR",
+    "index": "RELATIVE_TO_AIR",
+    "reference_air": {
+     "model": "EDLEN_1953_OPTICSTUDIO",
+     "temperature_c": "20",
+     "pressure_pa": "101325"
+    },
+    "source_band_nm": [
+     "587.54",
+     "587.62"
+    ],
+    "stated_by": "SOURCE_TEXT",
+    "basis": "Assume nd relative to standard air at the modeled d line."
+   }
+  },
+  {
+   "material_id": "ND-1.75500-52.32",
+   "display_name": "ND-1.75500-52.32",
+   "dispersion": {
+    "kind": "CONSTANT_INDEX",
+    "refractive_index": "1.755"
+   },
+   "valid_band_nm": {
+    "min_nm": "587.71",
+    "max_nm": "587.77",
+    "status": "DERIVED"
+   },
+   "basis": "Air-relative nd 1.75500, Vd 52.32. Monochromatic approximation at d.",
+   "index_reference": {
+    "wavelength": "AIR",
+    "index": "RELATIVE_TO_AIR",
+    "reference_air": {
+     "model": "EDLEN_1953_OPTICSTUDIO",
+     "temperature_c": "20",
+     "pressure_pa": "101325"
+    },
+    "source_band_nm": [
+     "587.54",
+     "587.62"
+    ],
+    "stated_by": "SOURCE_TEXT",
+    "basis": "Assume nd relative to standard air at the modeled d line."
+   }
+  },
+  {
+   "material_id": "ND-1.63360-23.61",
+   "display_name": "ND-1.63360-23.61",
+   "dispersion": {
+    "kind": "CONSTANT_INDEX",
+    "refractive_index": "1.6336"
+   },
+   "valid_band_nm": {
+    "min_nm": "587.71",
+    "max_nm": "587.77",
+    "status": "DERIVED"
+   },
+   "basis": "Air-relative nd 1.63360, Vd 23.61. Monochromatic approximation at d.",
+   "index_reference": {
+    "wavelength": "AIR",
+    "index": "RELATIVE_TO_AIR",
+    "reference_air": {
+     "model": "EDLEN_1953_OPTICSTUDIO",
+     "temperature_c": "20",
+     "pressure_pa": "101325"
+    },
+    "source_band_nm": [
+     "587.54",
+     "587.62"
+    ],
+    "stated_by": "SOURCE_TEXT",
+    "basis": "Assume nd relative to standard air at the modeled d line."
+   }
+  },
+  {
+   "material_id": "ND-1.51680-64.20",
+   "display_name": "ND-1.51680-64.20",
+   "dispersion": {
+    "kind": "CONSTANT_INDEX",
+    "refractive_index": "1.5168"
+   },
+   "valid_band_nm": {
+    "min_nm": "587.71",
+    "max_nm": "587.77",
+    "status": "DERIVED"
+   },
+   "basis": "Air-relative nd 1.51680, Vd 64.20. Monochromatic approximation at d.",
+   "index_reference": {
+    "wavelength": "AIR",
+    "index": "RELATIVE_TO_AIR",
+    "reference_air": {
+     "model": "EDLEN_1953_OPTICSTUDIO",
+     "temperature_c": "20",
+     "pressure_pa": "101325"
+    },
+    "source_band_nm": [
+     "587.54",
+     "587.62"
+    ],
+    "stated_by": "SOURCE_TEXT",
+    "basis": "Assume nd relative to standard air at the modeled d line."
+   }
+  }
+ ],
+ "system_aperture": {
+  "kind": "FLOAT_BY_STOP",
+  "stop_surface_id": "LENS/STOP-stop",
+  "object_conjugate": "INFINITE",
+  "primary_wavelength_nm": 587.760075
+ }
+}

@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-36d4303b4008",
- "record_revision": 2,
+ "record_revision": 4,
  "title": "11-element f/1.86 lens, 38.7 mm, 19.27 deg half field, zoom position 3",
  "design": {
   "lens_type": "camera_lens",
@@ -30,13 +30,13 @@
   "element_count_basis": "Counted from the transcribed surface table: a run of surfaces that carries an index is one element, a cemented interface stays inside its element.",
   "aspheric_element_count": 6,
   "aperture_validity": {
-   "state": "stop_blocking",
+   "state": "STOP_BLOCKING",
    "stop_blocks_light": true,
-   "basis": "The imported aperture stop is an opaque plate with a finite opening.",
+   "basis": "The plate extends from the 10.4032 mm opening radius to a 15.8769 mm outer radius.",
    "eligible_for_stop_dependent_evaluation": true,
    "satisfies_stop_dependent_constraints": false,
-   "satisfaction_basis": "No field-dependent MTF, relative-illumination or pupil measurement is recorded for this record, so a stop-dependent match is not claimed.",
-   "consequence": "The record may be evaluated against a stop-dependent constraint, but it cannot satisfy one until pupil or field evidence is added."
+   "satisfaction_basis": "Plate geometry alone does not establish pupil transmission or illumination.",
+   "consequence": "The opaque annulus supports stop-dependent evaluation. The limiting aperture depends on ray height at every surface."
   }
  },
  "native_project": {
@@ -118,16 +118,10 @@
   }
  },
  "aperture": {
-  "f_number": {
-   "value": 1.86,
-   "basis": "SOURCE_STATED",
-   "definition": "F-number as printed for the example",
-   "system_aperture": true
-  },
   "stop_opening_diameter_mm": {
    "value": 20.8064,
-   "basis": "SOURCE_STATED",
-   "definition": "Diameter of the modelled stop opening, from the source table.",
+   "basis": "DERIVED",
+   "definition": "Twice the native opening radius, solved from the nominal f-number and the paraxial ray at the stop.",
    "system_aperture": false
   },
   "entrance_pupil_f_number": {
@@ -140,7 +134,13 @@
     "field": "on_axis",
     "wavelength_nm": 587.56
    },
-   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
+   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter. The axial paraxial limit is STOP."
+  },
+  "nominal_f_number": {
+   "value": 1.86,
+   "basis": "SOURCE_STATED",
+   "definition": "F-number as printed for the example",
+   "system_aperture": true
   }
  },
  "materials": {
@@ -478,7 +478,7 @@
   },
   {
    "code": "STOP_FROM_DERIVED_APERTURE",
-   "description": "the prescription states the f-number but not the stop diameter. The modelled stop opening is solved so that the paraxial marginal ray reproduces the printed f-number."
+   "description": "The prescription gives the nominal f-number. The modeled opening comes from the paraxial marginal ray for that target. Other clear apertures can limit the admitted cone."
   }
  ],
  "unsupported_constructs": [],
@@ -505,6 +505,6 @@
   "height_mm": 15.7,
   "basis": "SOURCE_STATED: the stated image height is the 23.6 x 15.7 mm frame diagonal."
  },
- "record_hash": "618056c43044b483f82fbdc4b6eeb01e6bd03326262b60ab859dfb66176c79cd",
+ "record_hash": "b3f5c96d5536725f73dd7401a7dc2970076a9564801ea49b37018dbc42cbf489",
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline."
 }

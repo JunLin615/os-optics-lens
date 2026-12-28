@@ -2,8 +2,8 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-b9d9b41c6dc6",
- "record_revision": 3,
- "title": "46.4 mm f/1.85 full-frame imaging lens",
+ "record_revision": 5,
+ "title": "46.4 mm f/1.85 imaging lens, 25.29° vignetted half field",
  "design": {
   "lens_type": "camera_lens",
   "design_family_id": "fam-e729305ad327",
@@ -30,13 +30,13 @@
    "basis": "the stop plate reaches 16.6694 mm against an opening of 12.6836 mm",
    "eligible_for_stop_dependent_evaluation": true,
    "satisfies_stop_dependent_constraints": false,
-   "satisfaction_basis": "no field-dependent MTF, relative-illumination or pupil measurement is recorded, so a stop-dependent match is not claimed",
-   "consequence": "the record may be evaluated against a stop-dependent constraint but cannot satisfy one until pupil or field evidence is added"
+   "satisfaction_basis": "Sampled geometric vignetting only. MTF and relative illumination remain unconfirmed.",
+   "consequence": "The physical stop supports further evaluation."
   }
  },
  "native_project": {
   "path": "records/b9/lens-b9d9b41c6dc6/project.json",
-  "sha256": "0ee71ae8ba8f74fc17ad3d3d4c5cef19dafb3024234584fe75ac171eff9d8e87",
+  "sha256": "d81d75bf8d5391c341261a60d800c6a496eafa0efa6e9bd0070b3ab861a76ef1",
   "engine_version": "0.19.0",
   "catalog_version": null,
   "instance_id": "OPTIC",
@@ -77,31 +77,37 @@
   "format_facets": [
    "full_frame"
   ],
-  "width_mm": 36,
-  "height_mm": 24,
-  "image_circle_diameter_mm": 43.799,
-  "basis": "SOURCE_STATED: the 36 × 24 mm dimensions describe the intended format of the cited design.",
-  "image_circle_diameter_basis": "DERIVED: source-only estimate 2 f tan(omega). Project coverage is unconfirmed."
+  "basis": "Intended 36 × 24 mm format. Chief-ray coverage only.",
+  "image_circle_diameter_mm": {
+   "value": 43.26910044,
+   "basis": "PROJECT_DERIVED",
+   "eligible_for": "DISCOVERY_ONLY",
+   "definition": "Twice the full-field chief-ray radius on image_plane. Pupil clipping persists. No edge quality or relative illumination claim.",
+   "conditions": {
+    "field_deg": 25.29,
+    "wavelength_nm": 587.720064,
+    "conjugate": "INFINITE_TO_FINITE",
+    "image_plane": "image_plane"
+   }
+  }
  },
  "field": {
   "kind": "ANGULAR",
   "full_field_deg": 50.58,
   "half_field_deg": 25.29,
-  "basis": "SOURCE_STATED",
-  "definition": "Object-space half angle printed for the cited example.",
-  "max_image_height_mm": 21.9,
-  "image_height_basis": "DERIVED: source-only estimate f tan(omega) from the printed focal length and half field.",
+  "basis": "PROJECT_DERIVED",
+  "definition": "Half field and full field from stop-centred chief rays at infinity. Max image height on image_plane at 587.720064 nm vacuum. At 25.29° only 12 of 32 pupil samples traverse every face.",
+  "max_image_height_mm": 21.63455022,
   "verification": {
-   "state": "CLIPPED",
-   "basis": "MATCHED when the stop-centred chief ray of every traced field passes every surface of the Project in order and reaches the image plane; CLIPPED when one does not, and verified_half_field_deg is then the largest traced field up to which every one does. The traced fields are 0, 0.7 and 1.0 of the stated half field. The difference from the paraxial height is the modelled distortion, not a mismatch.",
+   "state": "MATCHED",
+   "basis": "Every sampled stop-centred chief reached image_plane through every surface in order. This geometric field check allows partial pupil clipping and does not assess edge resolution.",
    "wavelength_nm": [
     587.720064
    ],
    "wavelength_medium": "vacuum",
-   "project_revision": 3,
+   "project_revision": 5,
    "paraxial_reference": "image height = EFL * tan(theta) for a rectilinear projection",
-   "traced_by": "os-optics 0.19.0 (main d1c3d60) run of this revision's Project: each field source moved across its beam until its chief ray crosses the aperture-stop plane at the stop centre (within 1e-06 mm), at the reference wavelength.",
-   "verified_half_field_deg": 17.703,
+   "traced_by": "os-optics 0.19.0 (b44a33d), collimated input at 587.720064 nm vacuum. Chief ray aimed to within 1e-6 mm of stop centre. Each of four rings at 0.25, 0.5, 0.75 and 0.999 of the axial paraxial entrance radius around that launch samples eight azimuths 45° apart. Counts require every face in order and detection on image_plane. These samples show vignetting without measuring relative illumination.",
    "fields": [
     {
      "field_deg": 0.0,
@@ -116,28 +122,148 @@
      "distortion_percent": 0.0
     },
     {
-     "field_deg": 17.703,
-     "paraxial_image_height_mm": 14.802094,
+     "field_deg": 3.7935,
+     "paraxial_image_height_mm": 3.07478776,
      "chief_rays": [
       {
        "wavelength_nm": 587.720064,
        "outcome": "TRANSMITTED",
-       "image_height_mm": 14.675361
+       "image_height_mm": 3.07465434
       }
      ],
-     "distortion_percent": -0.8562
+     "distortion_percent": -0.00434
     },
     {
-     "field_deg": 25.29,
-     "paraxial_image_height_mm": 21.910377,
+     "field_deg": 7.587,
+     "paraxial_image_height_mm": 6.17673142,
      "chief_rays": [
       {
        "wavelength_nm": 587.720064,
-       "outcome": "CLIPPED",
-       "surface_id": "OPTIC/L7-S2"
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 6.16869213
       }
      ],
-     "distortion_percent": null
+     "distortion_percent": -0.13015
+    },
+    {
+     "field_deg": 12.645,
+     "paraxial_image_height_mm": 10.40377542,
+     "chief_rays": [
+      {
+       "wavelength_nm": 587.720064,
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 10.35862868
+      }
+     ],
+     "distortion_percent": -0.43395
+    },
+    {
+     "field_deg": 17.703,
+     "paraxial_image_height_mm": 14.80209376,
+     "chief_rays": [
+      {
+       "wavelength_nm": 587.720064,
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 14.67536108
+      }
+     ],
+     "distortion_percent": -0.85618
+    },
+    {
+     "field_deg": 20.232,
+     "paraxial_image_height_mm": 17.09124524,
+     "chief_rays": [
+      {
+       "wavelength_nm": 587.720064,
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 16.9089412
+      }
+     ],
+     "distortion_percent": -1.06665
+    },
+    {
+     "field_deg": 21.4965,
+     "paraxial_image_height_mm": 18.26342254,
+     "chief_rays": [
+      {
+       "wavelength_nm": 587.720064,
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 18.05232286
+      }
+     ],
+     "distortion_percent": -1.15586
+    },
+    {
+     "field_deg": 22.12875,
+     "paraxial_image_height_mm": 18.85711453,
+     "chief_rays": [
+      {
+       "wavelength_nm": 587.720064,
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 18.63206326
+      }
+     ],
+     "distortion_percent": -1.19346
+    },
+    {
+     "field_deg": 22.761,
+     "paraxial_image_height_mm": 19.45615883,
+     "chief_rays": [
+      {
+       "wavelength_nm": 587.720064,
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 19.21783692
+      }
+     ],
+     "distortion_percent": -1.22492
+    },
+    {
+     "field_deg": 23.39325,
+     "paraxial_image_height_mm": 20.06077604,
+     "chief_rays": [
+      {
+       "wavelength_nm": 587.720064,
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 19.81023017
+      }
+     ],
+     "distortion_percent": -1.24893
+    },
+    {
+     "field_deg": 24.0255,
+     "paraxial_image_height_mm": 20.67119366,
+     "chief_rays": [
+      {
+       "wavelength_nm": 587.720064,
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 20.40992054
+      }
+     ],
+     "distortion_percent": -1.26395
+    },
+    {
+     "field_deg": 24.65775,
+     "paraxial_image_height_mm": 21.28764639,
+     "chief_rays": [
+      {
+       "wavelength_nm": 587.720064,
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 21.01770604
+      }
+     ],
+     "distortion_percent": -1.26806
+    },
+    {
+     "field_deg": 25.29,
+     "paraxial_image_height_mm": 21.91037659,
+     "chief_rays": [
+      {
+       "wavelength_nm": 587.720064,
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 21.63455022
+      }
+     ],
+     "distortion_percent": -1.25888
     }
    ]
   }
@@ -169,7 +295,7 @@
    "definition": "Sum of the tabulated thicknesses from the first surface to the image plane in the committed Project."
   },
   "engine_check": {
-   "engine_version": "0.14.0",
+   "engine_version": "0.19.0",
    "basis": "ENGINE_COMPUTED",
    "method": "Thick-lens ABCD through the committed Project at the reference wavelength.",
    "effective_focal_length_mm": 46.37270619007703,
@@ -293,7 +419,7 @@
   },
   {
    "code": "CLEAR_APERTURES_DERIVED",
-   "statement": "the prescription states no clear or mechanical semi-diameters. Each surface's clear semi-diameter is the real-ray beam envelope at the reference wavelength (the chief ray through the stop centre and the meridional rays through the stop rim, at 0 to 1.0 of the stated half field), and at least the paraxial marginal ray that the stop admits, plus 4 percent and 0.20 mm. A surface is made smaller where needed so that its profile does not cross the other surface of its glass inside its clear aperture, 0.40 mm of glass remains across each glass out to the element's outline, and 0.15 mm of air separates the element from every other element and the stop plate at the same radius (0.02 mm for the exact axial cone where the prescription's own air space closes at that height). Within those limits a surface is first sized to the axial cone, then to the axial cone with the margin, then to the full beam. The element's outline is its largest clear semi-diameter; a smaller surface is edged at its own clear semi-diameter and held flat beyond it. Every surface passes the paraxial marginal ray and the real ray through the stop rim, so the stop limits the axial cone."
+   "statement": "Use the axial cone plus a field-dependent meridional envelope with a 4% and 0.20 mm allowance where geometry permits. Reduce for profile crossings, glass thickness and adjacent-body clearance. Preserve the printed 4.85 mm L6–L7 vertex gap. The opposing +25.035 and −59.23 mm profiles stop at 12.5277 mm radius, leaving about 0.15 mm of air. Flat opaque lands keep this separation across the common annulus. L6 reaches 18.8359 mm on the front face. The two rear L7 surfaces reach 14.8 mm, keeping at least 0.5015 mm of glass at the edge. Maximum measured transmitted footprints are 12.4477 and 12.4730 mm at the opposing surfaces. The rear L7 face reaches 13.7555 mm. The opening and lands are modelling choices."
   },
   {
    "code": "STOP_FROM_DERIVED_APERTURE",
@@ -305,18 +431,25 @@
   },
   {
    "code": "APERTURE_CLIPPED_BY_OUTLINE",
-   "statement": "The full-field beam exceeds the largest clear semi-diameter that the glass and spacing allow on 11 surface(s), so the outer field is vignetted there: L1-S1 (beam 16.86 mm, clear 13.51 mm), L1-S2 (beam 16.35 mm, clear 13.23 mm), L2-S2 (beam 17.44 mm, clear 15.88 mm), L2-S3 (beam 17.33 mm, clear 14.87 mm), L3-S3 (beam 14.88 mm, clear 14.14 mm), L5-S1 (beam 20.98 mm, clear 15.66 mm), L5-S2 (beam 19.40 mm, clear 14.83 mm), L6-S1 (beam 23.95 mm, clear 18.84 mm), L7-S1 (beam 15.57 mm, clear 12.53 mm), L7-S2 (beam 17.29 mm, clear 12.53 mm), L7-S3 (beam 16.89 mm, clear 12.53 mm). With os-optics 0.19.0 (main d1c3d60), a meridional ray through 0.98 of the stop radius passes every surface in order at 0 of the half field; 0.5 of the half field: the lower rim ray passes outside L1-S1; 0.7 of the half field: the upper rim ray passes outside L5-S1, the lower rim ray passes outside L1-S1; 0.85 of the half field: the upper rim ray passes outside L5-S1, the lower rim ray passes outside L1-S1; 1.0 of the half field: the upper rim ray passes outside L5-S1, the lower rim ray passes outside L1-S1."
+   "statement": "Outer pupil rays vignette at several apertures. At 0.999 of the on-axis paraxial entrance radius the axial ring clips at L3-S3. A paraxial f-number is not a real-ray transmission guarantee."
   },
   {
    "code": "SINGLE_FOCUS_STATE",
    "statement": "The Project represents infinity focus. See the cited example for spacings at closer conjugates."
+  },
+  {
+   "code": "SAMPLED_VIGNETTING",
+   "statement": "os-optics 0.19.0 (b44a33d), collimated input at 587.720064 nm vacuum. Chief ray aimed to within 1e-6 mm of stop centre. Each of four rings at 0.25, 0.5, 0.75 and 0.999 of the axial paraxial entrance radius around that launch samples eight azimuths 45° apart. Counts require every face in order and detection on image_plane. These samples show vignetting without measuring relative illumination. Pupil rays transmitted by object half angle (chief excluded) — 0° 24/32, 3.7935° 24/32, 7.587° 24/32, 12.645° 24/32, 17.703° 24/32, 20.232° 22/32, 21.4965° 19/32, 22.1288° 19/32, 22.761° 19/32, 23.3932° 17/32, 24.0255° 17/32, 24.6578° 14/32, 25.29° 12/32."
   }
  ],
  "unsupported_constructs": [],
  "validation": {
   "project_check": "ACCEPTED",
-  "optical_solids": "VALID"
+  "optical_solids": "VALID",
+  "engine_version": "0.19.0",
+  "solids_findings": [],
+  "field": "MATCHED"
  },
- "record_hash": "78cd040707772ff3fec8610985381292689ecd05d71bc548a09f92bec3366760",
+ "record_hash": "4ccffc95d1e3dd35e937de18a06eeac2627f22448d53279da0fa450baee1d4d5",
  "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline"
 }

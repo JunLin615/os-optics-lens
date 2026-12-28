@@ -2,8 +2,8 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-9d3eeb4d3c8a",
- "record_revision": 3,
- "title": "10× nominal object-side NA 0.4 dry microscope objective, 0.17 mm cover glass",
+ "record_revision": 4,
+ "title": "Dry microscope objective, sampled axial NA 0.4, 0.17 mm nominal cover glass",
  "design": {
   "lens_type": "microscope_objective",
   "design_family_id": "fam-6c8c73dce041",
@@ -35,13 +35,13 @@
    "basis": "The source states no aperture stop; the beam is limited by the element clear apertures.",
    "eligible_for_stop_dependent_evaluation": false,
    "satisfies_stop_dependent_constraints": false,
-   "satisfaction_basis": "No field-dependent measurement or pupil sample is recorded, so a stop-dependent match is not claimed.",
+   "satisfaction_basis": "No aperture stop is modeled. The axial trace checks the clear apertures only.",
    "consequence": "A stop-dependent constraint stays unconfirmed for this record."
   }
  },
  "native_project": {
   "path": "records/9d/lens-9d3eeb4d3c8a/project.json",
-  "sha256": "3624d7d41d88ae33f8cabd5e3581629eea7e00820b7fac6b741715e2f78b1091",
+  "sha256": "69d465901a365e4947683ea8bebfbee218e311b9668709fda816577f980e60e3",
   "engine_version": "0.19.0",
   "catalog_version": null,
   "instance_id": "LENS",
@@ -127,7 +127,7 @@
    "value": 0.01926376543476796,
    "basis": "PROJECT_DERIVED",
    "conditions": {
-    "from": "specimen_waist",
+    "from": "specimen_point",
     "to": "first_optical_surface_vertex"
    },
    "definition": "Distance from the configured specimen to the first native optical surface, including a cover-glass face when present."
@@ -136,9 +136,22 @@
  "aperture": {
   "object_numerical_aperture": {
    "value": 0.4,
+   "basis": "PROJECT_DERIVED",
+   "system_aperture": true,
+   "definition": "Axial working NA in air supported by the sampled point pupil through the clear apertures. The physical limit may lie between samples or beyond the launch.",
+   "conditions": {
+    "wavelength_nm": 546.2191606734629,
+    "field": "on_axis",
+    "air_index": 1.0002731500932662,
+    "point_pupil_sine": 0.3998907697989331,
+    "observation_id": "exit_collimation"
+   }
+  },
+  "nominal_object_numerical_aperture": {
+   "value": 0.4,
    "basis": "SOURCE_STATED",
    "definition": "Object-side numerical aperture as printed for the example; an NA is not an f-number and is not converted to one",
-   "system_aperture": true
+   "system_aperture": false
   }
  },
  "object_space": {
@@ -272,6 +285,10 @@
   {
    "code": "AFOCAL_OUTPUT_OBSERVATION",
    "description": "The design is corrected for an infinite image distance, so the Project places the observation plane at a finite standoff instead of at a focal point; no image-side quantity is claimed."
+  },
+  {
+   "code": "POINT_PUPIL",
+   "detail": "The specimen point is the existing modeled waist position in air before the cover plate. Its offset is given by object_to_first_optical_surface_mm. The zero nominal object distance is a prescription convention. The axial geometric launch does not establish Gaussian validity, field coverage or throughput."
   }
  ],
  "unsupported_constructs": [],
@@ -320,10 +337,10 @@
    }
   ]
  },
- "record_hash": "d5123bbabd199138700b1901602a66b76f628f29e18d1363b9666f2547b028ac",
+ "record_hash": "a9c9946fb7fceedaa769e62e83e069de7e341ce4b74e0800c1e96cf95b0b8f11",
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline.",
  "evidence_extract": {
   "path": "records/9d/lens-9d3eeb4d3c8a/evidence.json",
-  "sha256": "c0686e0014575dee2f2727aa999871b19a99cbb286f9c94bba0dea06abf41ef0"
+  "sha256": "4415a015b54cfec3d13c8e18a221af57fd24d50c67ed583e1c6eceb693b29b2b"
  }
 }

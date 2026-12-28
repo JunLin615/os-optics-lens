@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-65fd7912395f",
- "record_revision": 4,
+ "record_revision": 6,
  "title": "Camera lens zoom position at 154.7 mm f/5",
  "design": {
   "lens_type": "camera_lens",
@@ -29,7 +29,7 @@
   "aperture_validity": {
    "state": "STOP_BLOCKING",
    "stop_blocks_light": true,
-   "basis": "The imported stop plate is the smallest opening on the axis, so it blocks light outside it.",
+   "basis": "The modeled stop plate is the smallest opening on the axis, so it blocks light outside it.",
    "consequence": "The record may be evaluated against stop-dependent constraints, but no field-resolved pupil or illumination evidence is claimed.",
    "eligible_for_stop_dependent_evaluation": true,
    "satisfies_stop_dependent_constraints": false,
@@ -89,7 +89,7 @@
    "definition": "Twice the paraxial image height at the outer modelled field. Geometric coverage remains unconfirmed.",
    "calculation_conditions": {
     "method_basis": "PARAXIAL",
-    "project_revision": 4,
+    "project_revision": 6,
     "wavelength_nm": 587.721865,
     "wavelength_medium": "vacuum",
     "efl_mm": 154.661484429751,
@@ -160,9 +160,9 @@
    "system_aperture": false
   },
   "stop_opening_diameter_mm": {
-   "value": 24.462811,
+   "value": 24.4628,
    "basis": "DERIVED",
-   "definition": "Diameter of the declared iris opening in the native Project",
+   "definition": "Twice the native stop opening radius.",
    "source_model_id": "LENS-STOP",
    "system_aperture": false
   }
@@ -190,7 +190,7 @@
     656.450687
    ],
    "wavelength_medium": "vacuum",
-   "project_revision": 4,
+   "project_revision": 6,
    "paraxial_reference": "image height = EFL * tan(theta) for a rectilinear projection",
    "traced_by": "os-optics 0.18.0 run of this revision's Project: each field source moved across its beam until its chief ray crosses the aperture-stop plane at the stop centre (within 1e-06 mm), traced separately at each sampling wavelength.",
    "verified_half_field_deg": 5.5735,
@@ -656,7 +656,7 @@
  "approximations": [
   {
    "code": "APERTURES_DERIVED",
-   "description": "the prescription file states one outline per element and no clear aperture. The stop is sized for the stated f-number; each surface's clear semi-diameter is the smaller of the unvignetted envelope of the axial marginal and the chief ray of the modelled field and the radius at which the steeper neighbouring surface sags half the glass thickness."
+   "description": "The prescription states one outline per element and no clear aperture. The stop is sized for the stated f-number; each surface's clear semi-diameter is the smaller of the unvignetted envelope of the axial marginal and the chief ray of the modelled field and the radius at which the steeper neighbouring surface sags half the glass thickness."
   },
   {
    "code": "GLASS_MODELLED_FROM_ND_VD",
@@ -695,7 +695,7 @@
    "condition": "nominal configuration, object at infinity, at the image plane the Project places",
    "trace_conditions": {
     "method_basis": "TRACED",
-    "project_revision": 4,
+    "project_revision": 6,
     "wavelength_nm": 587.721865,
     "wavelength_medium": "vacuum",
     "paraxial_reference_efl_mm": 154.661484429751,
@@ -704,5 +704,5 @@
   }
  ],
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False)",
- "record_hash": "ec7ae497b74c68d175623148c9371616cefb7c834124704c67a9d4b2a90de511"
+ "record_hash": "643d0f147b9d5f6088f92594578f7ed0231068f5200fc9978706bdd8bc05f0a9"
 }

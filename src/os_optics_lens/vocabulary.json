@@ -61,12 +61,12 @@
     "field_kind": {
       "level": "configuration",
       "controlled": true,
-      "description": "How the design file states its field: angular, object height or image height (field.kind)."
+      "description": "Field coordinate in this configuration (angular, object height or image height, from field.kind)."
     },
     "system_aperture": {
       "level": "configuration",
       "controlled": false,
-      "description": "Name of the aperture fact the design file declares as its system aperture (aperture.<name>.system_aperture true)."
+      "description": "Name of the aperture fact marked as the system aperture in this configuration (aperture.<name>.system_aperture true)."
     },
     "module_role": {
       "level": "record",
@@ -122,6 +122,7 @@
       "photography",
       "projection_display",
       "spectroscopy",
+      "thermal_imaging",
       "wide_field"
     ],
     "structure": [
@@ -134,6 +135,7 @@
       "folded",
       "image_space_telecentric",
       "object_space_telecentric",
+      "prism_based",
       "reflective",
       "refractive",
       "tessar",
@@ -193,16 +195,19 @@
     }
   },
   "lens_type_mapping": {
+    "beam_expander": {"design_type": "beam_expander"},
     "camera": {"design_type": "camera_lens"},
     "camera_cooke": {"design_type": "camera_lens"},
     "camera_lens": {"design_type": "camera_lens"},
     "camera_tessar": {"design_type": "camera_lens"},
     "cell_phone": {"design_type": "camera_lens", "application": ["mobile_imaging"]},
+    "condenser": {"design_type": "condenser"},
     "endoscope_objective": {"design_type": "endoscope_objective", "application": ["endoscopy"]},
     "eyepiece": {"design_type": "eyepiece"},
     "machine_vision_lens": {"design_type": "camera_lens", "application": ["machine_vision"]},
     "microscope_objective": {"design_type": "microscope_objective"},
     "projection_lens": {"design_type": "projection_lens"},
+    "spectrometer": {"design_type": "spectrometer", "application": ["spectroscopy"]},
     "stereo_microscope_obj": {"design_type": "microscope_objective", "application": ["microscopy"]},
     "telescope": {"design_type": "telescope"},
     "wide_view": {"design_type": "camera_lens"}
@@ -217,7 +222,11 @@
     "sections": ["aperture"],
     "facts": ["performance.mtf", "performance.mtf_field_minimum", "performance.relative_illumination"]
   },
-  "stop_independent": ["aperture.property_list_comparison", "aperture.stop_opening_diameter_mm"],
+  "stop_independent": [
+    "aperture.property_list_comparison", "aperture.stop_opening_diameter_mm",
+    "aperture.sampled_entrance_pupil_diameter_mm", "aperture.sampled_entrance_pupil_f_number",
+    "aperture.sampled_object_numerical_aperture", "aperture.sampled_working_f_number"
+  ],
   "fact_extraction": {
     "fact_sections": ["aperture", "cost_proxy", "design", "field", "first_order", "image_format"],
     "special_sections": ["analysis_evidence", "performance", "spectrum"],

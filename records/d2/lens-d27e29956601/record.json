@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-d27e29956601",
- "record_revision": 4,
+ "record_revision": 7,
  "title": "Camera lens zoom position at 72.07 mm f/2.8",
  "design": {
   "lens_type": "camera_lens",
@@ -29,17 +29,17 @@
   "aperture_validity": {
    "state": "STOP_BLOCKING",
    "stop_blocks_light": true,
-   "basis": "The imported stop is an annulus whose edge radius exceeds its opening radius, so it blocks light outside the opening. The other surfaces carry derived clear apertures, and the stop opening is not claimed to be the smallest aperture in the system.",
-   "consequence": "The record may be evaluated against stop-dependent constraints, but no field-resolved pupil or illumination evidence is claimed.",
+   "basis": "The plate extends from the 17.4727 mm opening radius to a 17.822154 mm outer radius.",
+   "consequence": "The opaque annulus supports stop-dependent evaluation. The limiting aperture depends on ray height at every surface.",
    "eligible_for_stop_dependent_evaluation": true,
    "satisfies_stop_dependent_constraints": false,
-   "satisfaction_basis": "No pupil sample or illumination measurement is recorded, so a stop-dependent match is not claimed."
+   "satisfaction_basis": "Plate geometry alone does not establish pupil transmission or illumination."
   }
  },
  "native_project": {
   "path": "records/d2/lens-d27e29956601/project.json",
-  "sha256": "7d5c3b2508fd112c9f77fed98ef30f4e1b45a84d4ba3d41a88e72fcf0081e2f2",
-  "engine_version": "0.18.0",
+  "sha256": "9031339f2d160e3255fbfd211e62d3699c79d4f05592bc2993f54596790cd489",
+  "engine_version": "0.19.0",
   "catalog_version": "2026-11-25.1",
   "instance_id": "LENS",
   "model_id": "LENS",
@@ -89,7 +89,7 @@
    "definition": "Twice the paraxial image height at the outer modelled field. Geometric coverage remains unconfirmed.",
    "calculation_conditions": {
     "method_basis": "PARAXIAL",
-    "project_revision": 4,
+    "project_revision": 7,
     "wavelength_nm": 587.721865,
     "wavelength_medium": "vacuum",
     "efl_mm": 72.07408444898556,
@@ -144,14 +144,14 @@
    "system_aperture": true
   },
   "stop_opening_diameter_mm": {
-   "value": 34.94543,
-   "basis": "DERIVED",
-   "definition": "Diameter of the declared iris opening in the native Project",
+   "value": 34.9454,
+   "basis": "PROJECT_DECLARED",
+   "definition": "Twice the native stop opening radius.",
    "source_model_id": "LENS-STOP",
    "system_aperture": false
   },
   "entrance_pupil_f_number": {
-   "value": 4.606648433926914,
+   "value": 4.606648433926912,
    "basis": "PROJECT_DERIVED",
    "conditions": {
     "method": "axial_paraxial_clear_apertures",
@@ -160,7 +160,7 @@
     "field": "on_axis",
     "wavelength_nm": 587.721865
    },
-   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter, computed from the committed Project by the contribution checker's routine."
+   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter. The axial paraxial limit is L7/S2."
   }
  },
  "field": {
@@ -186,9 +186,9 @@
     656.450687
    ],
    "wavelength_medium": "vacuum",
-   "project_revision": 4,
+   "project_revision": 7,
    "paraxial_reference": "image height = EFL * tan(theta) for a rectilinear projection",
-   "traced_by": "os-optics 0.18.0 run of this revision's Project: each field source moved across its beam until its chief ray crosses the aperture-stop plane at the stop centre (within 1e-06 mm), traced separately at each sampling wavelength.",
+   "traced_by": "os-optics 0.19.0 (b44a33d) retrace of the committed field source axes at their native wavelengths after sizing the plate. The paths agree with the prior geometry. os-optics 0.19.0 (main b44a33d) geometric rays at each source angle and vacuum wavelength. Solve launch height by tracing backward from the stop centre through the profiles without rims or walls (aim tolerance 1e-06 mm), then trace forward with all physical openings and check the surface order.",
    "verified_half_field_deg": 0.0,
    "fields": [
     {
@@ -242,20 +242,17 @@
       {
        "wavelength_nm": 486.266176,
        "outcome": "CLIPPED",
-       "surface_id": "LENS/L1-S3",
-       "stop_centred": false
+       "surface_id": "LENS/L1-S3"
       },
       {
        "wavelength_nm": 587.721865,
        "outcome": "CLIPPED",
-       "surface_id": "LENS/L1-S3",
-       "stop_centred": false
+       "surface_id": "LENS/L1-S3"
       },
       {
        "wavelength_nm": 656.450687,
        "outcome": "CLIPPED",
-       "surface_id": "LENS/L1-S3",
-       "stop_centred": false
+       "surface_id": "LENS/L1-S3"
       }
      ],
      "distortion_percent": null
@@ -751,7 +748,7 @@
  "approximations": [
   {
    "code": "APERTURES_DERIVED",
-   "description": "the prescription file states one outline per element and no clear aperture. The stop is sized for the stated f-number; each surface's clear semi-diameter is the unvignetted envelope of the axial marginal ray and the chief ray of the modelled field, capped where the surface profile stops being defined, and reduced 7 per cent at each retry while the Engine refuses the geometry."
+   "description": "The prescription states one outline per element and no clear aperture. The stop is sized for the stated f-number; each surface's clear semi-diameter is the unvignetted envelope of the axial marginal ray and the chief ray of the modelled field, capped where the surface profile stops being defined, and reduced 7 per cent at each retry while the Engine refuses the geometry."
   },
   {
    "code": "GLASS_MODELLED_FROM_ND_VD",
@@ -768,6 +765,10 @@
   {
    "code": "COATINGS_NOT_MODELLED",
    "description": "the prescription prints one coating flag per surface and no coating data, so no coating is modelled and no throughput claim is made."
+  },
+  {
+   "code": "STOP_PLATE_OUTER_RADIUS",
+   "description": "The opening fills the prior lens envelope. The modeled plate and envelope extend 2% beyond the opening."
   }
  ],
  "unsupported_constructs": [],
@@ -781,5 +782,5 @@
  },
  "performance": [],
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False)",
- "record_hash": "fdd413c6c91441b4d0f6998e920e21de696b4538c6462523838a760271008aba"
+ "record_hash": "fe38fa30f106c90b22a1ec768bbfc69914dc6393547d312e01f272d30fd37032"
 }

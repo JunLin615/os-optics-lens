@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-ecf91c72bcda",
- "record_revision": 4,
+ "record_revision": 6,
  "title": "Camera lens zoom position at 40.81 mm f/2.8",
  "design": {
   "lens_type": "camera_lens",
@@ -29,7 +29,7 @@
   "aperture_validity": {
    "state": "STOP_BLOCKING",
    "stop_blocks_light": true,
-   "basis": "The imported stop is an annulus whose edge radius exceeds its opening radius, so it blocks light outside the opening. The other surfaces carry derived clear apertures, and the stop opening is not claimed to be the smallest aperture in the system.",
+   "basis": "The modeled stop is an annulus whose edge radius exceeds its opening radius, so it blocks light outside the opening. The other surfaces carry derived clear apertures, and the stop opening is not claimed to be the smallest aperture in the system.",
    "consequence": "The record may be evaluated against stop-dependent constraints, but no field-resolved pupil or illumination evidence is claimed.",
    "eligible_for_stop_dependent_evaluation": true,
    "satisfies_stop_dependent_constraints": false,
@@ -89,7 +89,7 @@
    "definition": "Twice the traced chief-ray image height at the outer modelled field, so it carries the modelled distortion. Geometric coverage remains unconfirmed.",
    "trace_conditions": {
     "method_basis": "TRACED",
-    "project_revision": 4,
+    "project_revision": 6,
     "wavelength_nm": 587.721865,
     "wavelength_medium": "vacuum",
     "paraxial_reference_efl_mm": 40.810064667979546,
@@ -143,9 +143,9 @@
    "system_aperture": true
   },
   "stop_opening_diameter_mm": {
-   "value": 25.208404,
+   "value": 25.2084,
    "basis": "DERIVED",
-   "definition": "Diameter of the declared iris opening in the native Project",
+   "definition": "Twice the native stop opening radius.",
    "source_model_id": "LENS-STOP",
    "system_aperture": false
   },
@@ -185,7 +185,7 @@
     656.450687
    ],
    "wavelength_medium": "vacuum",
-   "project_revision": 4,
+   "project_revision": 6,
    "paraxial_reference": "image height = EFL * tan(theta) for a rectilinear projection",
    "traced_by": "os-optics 0.18.0 run of this revision's Project: each field source moved across its beam until its chief ray crosses the aperture-stop plane at the stop centre (within 1e-06 mm), traced separately at each sampling wavelength.",
    "fields": [
@@ -626,7 +626,7 @@
  "approximations": [
   {
    "code": "APERTURES_DERIVED",
-   "description": "the prescription file states one outline per element and no clear aperture. The stop is sized for the stated f-number; each surface's clear semi-diameter is the unvignetted envelope of the axial marginal ray and the chief ray of the modelled field, capped where the surface profile stops being defined, and reduced 7 per cent at each retry while the Engine refuses the geometry."
+   "description": "The prescription states one outline per element and no clear aperture. The stop is sized for the stated f-number; each surface's clear semi-diameter is the unvignetted envelope of the axial marginal ray and the chief ray of the modelled field, capped where the surface profile stops being defined, and reduced 7 per cent at each retry while the Engine refuses the geometry."
   },
   {
    "code": "GLASS_MODELLED_FROM_ND_VD",
@@ -665,7 +665,7 @@
    "condition": "nominal configuration, object at infinity, at the image plane the Project places",
    "trace_conditions": {
     "method_basis": "TRACED",
-    "project_revision": 4,
+    "project_revision": 6,
     "wavelength_nm": 587.721865,
     "wavelength_medium": "vacuum",
     "paraxial_reference_efl_mm": 40.810064667979546,
@@ -682,7 +682,7 @@
    "condition": "nominal configuration, object at infinity, at the image plane the Project places",
    "trace_conditions": {
     "method_basis": "TRACED",
-    "project_revision": 4,
+    "project_revision": 6,
     "wavelength_nm": 587.721865,
     "wavelength_medium": "vacuum",
     "paraxial_reference_efl_mm": 40.810064667979546,
@@ -691,5 +691,5 @@
   }
  ],
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False)",
- "record_hash": "bbdcaf31f33526a6f31ce7235c8ed005e0317b2261b23dae07b2f4174a2cb55a"
+ "record_hash": "9fdbf7690cb5839b8cdb56bfb5a9475d641273d15c9d1960cec57ca2b29265e0"
 }

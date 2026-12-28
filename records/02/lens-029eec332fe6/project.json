@@ -7,7 +7,7 @@
    "optical_role": "lens",
    "custom_part": {
     "custom_part_key": "LENS",
-    "description": "Eyepiece 24.03 mm (2 elements, 1 aperture stop)"
+    "description": "Eyepiece 25.428 mm (2 elements, 1 aperture stop)"
    },
    "nominal_pose": {
     "position_mm": [
@@ -52,7 +52,7 @@
     "model_kind": "GAUSSIAN_BEAM",
     "wavelength_nm": 486.266176,
     "power_w": 0.001,
-    "waist_radius_mm": 3.0,
+    "waist_radius_mm": 2.399999999992,
     "waist_position_mm": 0.0,
     "m2": 1.0,
     "polarization": {
@@ -86,7 +86,7 @@
     "model_kind": "GAUSSIAN_BEAM",
     "wavelength_nm": 550.150191,
     "power_w": 0.001,
-    "waist_radius_mm": 3.0,
+    "waist_radius_mm": 2.399999999992,
     "waist_position_mm": 0.0,
     "m2": 1.0,
     "polarization": {
@@ -120,7 +120,7 @@
     "model_kind": "GAUSSIAN_BEAM",
     "wavelength_nm": 587.721865,
     "power_w": 0.001,
-    "waist_radius_mm": 3.0,
+    "waist_radius_mm": 2.399999999992,
     "waist_position_mm": 0.0,
     "m2": 1.0,
     "polarization": {
@@ -154,7 +154,7 @@
     "model_kind": "GAUSSIAN_BEAM",
     "wavelength_nm": 656.450687,
     "power_w": 0.001,
-    "waist_radius_mm": 3.0,
+    "waist_radius_mm": 2.399999999992,
     "waist_position_mm": 0.0,
     "m2": 1.0,
     "polarization": {
@@ -170,7 +170,7 @@
     "position_mm": [
      0.0,
      0.0,
-     41.44711142107526
+     43.40575552191275
     ],
     "quaternion_wxyz": [
      1.0,
@@ -196,7 +196,7 @@
  "optical_models": [
   {
    "model_id": "LENS",
-   "display_name": "Eyepiece 24.03 mm",
+   "display_name": "Eyepiece 25.428 mm",
    "model": {
     "model_kind": "COMPOUND",
     "model_version": "1",
@@ -340,13 +340,13 @@
      }
     ],
     "media": [
-     "MODEL_SK16_ND1P5_VD40P0",
-     "MODEL_E_BAK2_ND1P5_VD40P0"
+     "SK16",
+     "E_BAK2"
     ],
     "edge_radius_mm": "9",
     "valid_band_nm": {
-     "min_nm": "380",
-     "max_nm": "1200",
+     "min_nm": "400.112",
+     "max_nm": "700.187",
      "status": "DERIVED"
     },
     "approximations": [
@@ -392,13 +392,13 @@
      }
     ],
     "media": [
-     "MODEL_SK16_ND1P5_VD40P0",
-     "MODEL_E_BAK2_ND1P5_VD40P0"
+     "SK16",
+     "E_BAK2"
     ],
     "edge_radius_mm": "9",
     "valid_band_nm": {
-     "min_nm": "380",
-     "max_nm": "1200",
+     "min_nm": "400.112",
+     "max_nm": "700.187",
      "status": "DERIVED"
     },
     "approximations": [
@@ -413,50 +413,93 @@
  ],
  "model_materials": [
   {
-   "material_id": "MODEL_E_BAK2_ND1P5_VD40P0",
-   "display_name": "MODEL_E_BAK2_ND1P5_VD40P0",
+   "material_id": "E_BAK2",
+   "display_name": "E_BAK2",
    "dispersion": {
-    "kind": "SELLMEIER",
-    "b": [
-     "1.16739793495",
-     "0.113481205901",
-     "12.2224185673"
+    "kind": "POWER_SERIES",
+    "coefficients": [
+     "2.33664322",
+     "-0.00862588382",
+     "0.0125079902",
+     "0.000175550187",
+     "0.00000402268677",
+     "-0.0000000358785019"
     ],
-    "c_um2": [
-     "0.0035",
-     "0.0125",
-     "90"
+    "exponents": [
+     0,
+     2,
+     -2,
+     -4,
+     -6,
+     -8
     ]
    },
-   "valid_band_nm": {
-    "min_nm": "380",
-    "max_nm": "1200",
-    "status": "SPECIFIED"
+   "basis": "Catalog coefficients from refractiveindex.info (CC0), specs/hikari/optical/E-BAK2.yml. Reference temperature modeled. Thermal shift and bulk loss unmodeled.",
+   "index_reference": {
+    "wavelength": "AIR",
+    "index": "RELATIVE_TO_AIR",
+    "reference_air": {
+     "model": "EDLEN_1953_OPTICSTUDIO",
+     "temperature_c": "23",
+     "pressure_pa": "101325"
+    },
+    "source_band_nm": [
+     "400",
+     "700"
+    ],
+    "stated_by": "PUBLISHER",
+    "basis": "Air wavelengths and relative indices assumed at 23 C and one atmosphere."
    },
-   "basis": "nd 1.5 vd 40.0 solved to the vacuum C, d and F lines"
+   "valid_band_nm": {
+    "min_nm": "400.111",
+    "max_nm": "700.187",
+    "status": "SPECIFIED"
+   }
   },
   {
-   "material_id": "MODEL_SK16_ND1P5_VD40P0",
-   "display_name": "MODEL_SK16_ND1P5_VD40P0",
+   "material_id": "SK16",
+   "display_name": "SK16",
    "dispersion": {
     "kind": "SELLMEIER",
     "b": [
-     "1.16739793495",
-     "0.113481205901",
-     "12.2224185673"
+     "1.34317774",
+     "0.241144399",
+     "0.994317969"
     ],
     "c_um2": [
-     "0.0035",
-     "0.0125",
-     "90"
+     "0.00704687339",
+     "0.0229005",
+     "92.7508526"
     ]
    },
-   "valid_band_nm": {
-    "min_nm": "380",
-    "max_nm": "1200",
-    "status": "SPECIFIED"
+   "basis": "SCHOTT SK16 historical glass coefficients (glass code 620603). Assumed visible use at 400-700 nm in air. No thermal or loss correction supplied.",
+   "index_reference": {
+    "wavelength": "AIR",
+    "index": "RELATIVE_TO_AIR",
+    "reference_air": {
+     "model": "EDLEN_1953_OPTICSTUDIO",
+     "temperature_c": "20",
+     "pressure_pa": "101325"
+    },
+    "source_band_nm": [
+     "400",
+     "700"
+    ],
+    "stated_by": "PUBLISHER",
+    "basis": "Air wavelengths and relative indices assumed at 20 C and one atmosphere."
    },
-   "basis": "nd 1.5 vd 40.0 solved to the vacuum C, d and F lines"
+   "valid_band_nm": {
+    "min_nm": "400.112",
+    "max_nm": "700.189",
+    "status": "SPECIFIED"
+   }
   }
- ]
+ ],
+ "system_aperture": {
+  "kind": "ENTRANCE_PUPIL_DIAMETER",
+  "object_conjugate": "INFINITE",
+  "primary_wavelength_nm": 587.721865,
+  "value": 5.99999999998,
+  "entrance_pupil_z_mm": 0.0
+ }
 }

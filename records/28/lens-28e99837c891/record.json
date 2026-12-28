@@ -1,0 +1,200 @@
+{
+  "schema": "opensci.lens.record",
+  "record_schema_version": "1.0",
+  "record_id": "lens-28e99837c891",
+  "record_revision": 1,
+  "title": "Finite projection triplet 48.72 mm",
+  "design": {
+    "lens_type": "projection_lens",
+    "design_family_id": "fam-9b1835727e20",
+    "design_scope": "COMPLETE_SYSTEM",
+    "function_tags": [
+      "imaging"
+    ],
+    "application_tags": [
+      "projection_display"
+    ],
+    "structure_tags": [
+      "refractive",
+      "fixed_focal_length"
+    ],
+    "conjugate": "FINITE_TO_FINITE",
+    "configuration_count": 1,
+    "powered_element_count": 3,
+    "powered_group_count": 3,
+    "aspheric_element_count": 0,
+    "aperture_validity": {
+      "state": "STOP_BLOCKING",
+      "stop_blocks_light": true,
+      "eligible_for_stop_dependent_evaluation": true,
+      "basis": "Centered absorbing diaphragm extends beyond the clear opening. Outside-pupil probes terminate there.",
+      "consequence": "The physical stop defines the geometric entrance pupil.",
+      "satisfies_stop_dependent_constraints": false,
+      "satisfaction_basis": "The axial working f-number and pupil samples establish geometry only. No radiometric result is claimed."
+    }
+  },
+  "native_project": {
+    "path": "records/28/lens-28e99837c891/project.json",
+    "sha256": "f829bc4d9fc0f0eee979a5a8d3e92dbe531cbe0b8886508aed12e760564aa3b6",
+    "engine_version": "0.19.0"
+  },
+  "spectrum": {
+    "sampling_wavelengths_nm": [
+      532
+    ],
+    "primary_wavelength_nm": 532,
+    "wavelength_precision": "Exact vacuum nanometres.",
+    "band_facets": [
+      "visible"
+    ],
+    "sampling_span_nm": {
+      "min_nm": 532,
+      "max_nm": 532,
+      "eligible_for": "DISCOVERY_ONLY"
+    },
+    "continuous_coverage_nm": {
+      "state": "UNCONFIRMED",
+      "min_nm": null,
+      "max_nm": null
+    }
+  },
+  "first_order": {
+    "effective_focal_length_mm": {
+      "value": 48.71993397200015,
+      "definition": "Paraxial effective focal length.",
+      "basis": "ENGINE_COMPUTED",
+      "conditions": {
+        "wavelength_nm": 532,
+        "medium": "air",
+        "temperature_c": 20,
+        "pressure_pa": 101325
+      }
+    },
+    "back_focal_length_mm": {
+      "value": 15.924553912723413,
+      "definition": "Last surface vertex to the paraxial rear focal point.",
+      "basis": "ENGINE_COMPUTED",
+      "conditions": {
+        "wavelength_nm": 532,
+        "medium": "air",
+        "temperature_c": 20,
+        "pressure_pa": 101325,
+        "distance_kind": "paraxial_focal_distance",
+        "from": "final_optical_surface_vertex",
+        "to": "paraxial_rear_focal_point"
+      }
+    },
+    "working_distance_mm": {
+      "value": 54,
+      "definition": "Axial object distance to the first glass vertex. The closer front diaphragm sets the free space before the assembly.",
+      "basis": "PROJECT_DERIVED",
+      "conditions": {
+        "object_z_mm": -50,
+        "stop_z_mm": 0,
+        "first_vertex_z_mm": 4
+      }
+    },
+    "engine_check": {
+      "engine_version": "0.19.0",
+      "wavelength_nm": 532,
+      "basis": "ENGINE_COMPUTED",
+      "effective_focal_length_mm": 48.71993397200015,
+      "back_focal_length_mm": 15.924553912723413
+    }
+  },
+  "aperture": {
+    "stop_opening_diameter_mm": {
+      "value": 6,
+      "basis": "PROJECT_DECLARED",
+      "system_aperture": true,
+      "definition": "Diameter of the front diaphragm."
+    },
+    "object_numerical_aperture": {
+      "value": 0.059908667761865354,
+      "definition": "Axial object-space n sin θ at the physical entrance pupil.",
+      "basis": "ENGINE_COMPUTED",
+      "conditions": {
+        "wavelength_nm": 532,
+        "medium": "air",
+        "temperature_c": 20,
+        "pressure_pa": 101325,
+        "object_z_mm": -50,
+        "entrance_pupil_z_mm": 0,
+        "field": "on_axis"
+      }
+    },
+    "paraxial_working_f_number": {
+      "value": 33.62953737748395,
+      "basis": "PROJECT_DERIVED",
+      "conditions": {
+        "method": "axial_paraxial_clear_apertures",
+        "convention": "paraxial_image_space_marginal_ray",
+        "conjugate": "finite_to_finite",
+        "field": "on_axis",
+        "wavelength_nm": 532,
+        "object_distance_mm": 54.0
+      },
+      "definition": "Reciprocal of twice the admitted axial marginal ray's reduced image angle."
+    }
+  },
+  "field": {
+    "kind": "OBJECT_HEIGHT",
+    "max_object_height_mm": 4,
+    "field_points_mm": [
+      0,
+      1.0,
+      2.0,
+      3.0,
+      4
+    ],
+    "basis": "PROJECT_DECLARED",
+    "definition": "Absolute object heights along Y. The negative endpoint is also traced.",
+    "verification": {
+      "state": "TRACED",
+      "engine_version": "0.19.0",
+      "basis": "Geometric pupil trace at 532 nm on the saved image plane.",
+      "source": {
+        "path": "records/28/lens-28e99837c891/evidence.json",
+        "sha256": "505915905f213107ab0f4df4f1dbe616a428c228ab5e68117ca8120bd2db0728",
+        "section": "finite_field"
+      }
+    }
+  },
+  "evidence_extract": {
+    "path": "records/28/lens-28e99837c891/evidence.json",
+    "sha256": "505915905f213107ab0f4df4f1dbe616a428c228ab5e68117ca8120bd2db0728"
+  },
+  "materials": {
+    "basis": "Three N-BK7 singlets with standard-air Sellmeier dispersion. Only 532 nm vacuum was evaluated."
+  },
+  "approximations": [
+    {
+      "code": "GEOMETRIC_POINT_CONE",
+      "detail": "The geometric point pupil replaces Gaussian launch. Equal pupil samples characterize geometry only. Projection from a flat object onto a flat screen. A single meridian samples the rotational field. The 33 mm square receiver does not establish corner coverage."
+    }
+  ],
+  "unsupported_constructs": [],
+  "validation": {
+    "project_check": "ACCEPTED",
+    "optical_solids": "VALID",
+    "solids_findings": [
+      {
+        "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+        "severity": "INFO",
+        "message": "element LENS member L2: the N-BK7 between S1 and S2 is 11.6788 mm thick at its edge, 65% of its clear diameter 18 mm, above the review ratio 35%. For comparison, a typical mounted lens has an edge thickness of 4% to 12% of its clear diameter.",
+        "instance_id": "LENS",
+        "member_id": "L2",
+        "surface_id": "S1",
+        "other_surface_id": "S2",
+        "value_mm": 11.678842,
+        "limit_mm": 6.3,
+        "location": "component LENS member L2 surface S1"
+      }
+    ],
+    "engine_version": "0.19.0",
+    "paraxial": "NOT_CHECKED",
+    "field": "TRACED"
+  },
+  "record_hash_method": "SHA-256 of json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8 after excluding record_hash and record_hash_method.",
+  "record_hash": "cc46ab5b445507f1fb762c3675ee07602f5d08ff7018cc0bbb88bdc3b01bd288"
+}

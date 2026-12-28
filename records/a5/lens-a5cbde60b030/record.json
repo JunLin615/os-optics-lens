@@ -2,8 +2,8 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-a5cbde60b030",
- "record_revision": 2,
- "title": "Camera lens 3.669 mm f/1.9",
+ "record_revision": 5,
+ "title": "Fisheye camera lens 2.9575 mm",
  "design": {
   "lens_type": "camera_lens",
   "design_family_id": "fam-1f56a7e5bac0",
@@ -12,74 +12,56 @@
    "imaging"
   ],
   "application_tags": [
-   "photography"
+   "photography",
+   "wide_field"
   ],
   "structure_tags": [
    "fixed_focal_length",
-   "refractive"
+   "refractive",
+   "cemented_group"
   ],
   "conjugate": "INFINITE_TO_FINITE",
   "configuration_count": 1,
-  "powered_element_count": 9,
-  "powered_group_count": 7,
+  "powered_element_count": 10,
+  "powered_group_count": 8,
   "aspheric_element_count": 0,
   "aperture_validity": {
    "state": "STOP_BLOCKING",
    "stop_blocks_light": true,
-   "basis": "The file marks this surface as the stop and its clear semi-diameter is the smallest of the system, so the plate limits the beam.",
-   "consequence": "The Project is eligible for stop-dependent evaluation, but no pupil sample or illumination result is recorded, so no stop-dependent match is claimed.",
+   "basis": "The stop has an opaque annulus outside its opening.",
+   "consequence": "Other apertures can also limit the admitted beam.",
    "eligible_for_stop_dependent_evaluation": true,
    "satisfies_stop_dependent_constraints": false,
-   "satisfaction_basis": "No pupil sample or illumination measurement is recorded."
+   "satisfaction_basis": "No stop-dependent performance match is claimed."
   }
  },
  "native_project": {
   "path": "records/a5/lens-a5cbde60b030/project.json",
-  "sha256": "3b250ffb47d95c8022436e94e9f5b5c5ea12761b4a59bd0eb76f578ccae2e09e",
-  "engine_version": "0.14.0"
+  "sha256": "b9e0ac484ed2d65696f84efba32d61348e2dff5ee2f93996502c57b8e58b3410",
+  "engine_version": "0.19.0"
  },
  "spectrum": {
   "sampling_wavelengths_nm": [
-   486.266178,
-   550.150192,
-   587.721866,
-   656.450688
+   486.266176,
+   550.150191,
+   587.721865,
+   656.450687
   ],
   "sampling_wavelengths_basis": "DERIVED: air wavelengths at the reference environment, converted to vacuum with the engine air model.",
   "sampling_wavelengths_air_nm": [
    486.1327,
+   550.0,
    587.5618000000001,
-   656.2725,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0
+   656.2725
   ],
-  "primary_wavelength_nm": 587.721866,
+  "primary_wavelength_nm": 587.721865,
   "band_facets": [
    "visible"
   ],
   "wavelength_precision": "Vacuum nanometres, full precision, as the engine evaluates them.",
   "sampling_span_nm": {
-   "min_nm": 486.266178,
-   "max_nm": 656.450688,
+   "min_nm": 486.266176,
+   "max_nm": 656.450687,
    "basis": "SPAN_OF_STATED_SAMPLING_WAVELENGTHS",
    "eligible_for": "DISCOVERY_ONLY"
   },
@@ -87,30 +69,32 @@
    "state": "UNCONFIRMED",
    "min_nm": null,
    "max_nm": null,
-   "note": "The file states its sampling wavelengths only; it states no operating band."
+   "note": "The prescription gives sampling wavelengths only. The operating band remains unconfirmed."
   }
  },
  "first_order": {
   "effective_focal_length_mm": {
-   "value": 3.668665800756179,
+   "value": 2.9574594978302633,
    "basis": "ENGINE_COMPUTED",
-   "definition": "Paraxial EFL at 587.721866 nm",
-   "conditions": "Primary wavelength (vacuum), object at infinity."
+   "definition": "Paraxial effective focal length in air.",
+   "conditions": {
+    "wavelength_nm": 587.721865
+   }
   },
   "back_focal_length_mm": {
-   "value": -0.40872087186123984,
+   "value": -0.00223246711824187,
    "basis": "ENGINE_COMPUTED",
    "definition": "Paraxial distance from the final surface vertex to the rear focal point",
    "conditions": {
     "distance_kind": "paraxial_focal_distance",
     "from": "final_optical_surface_vertex",
     "to": "paraxial_rear_focal_point",
-    "wavelength_nm": 587.721866
+    "wavelength_nm": 587.721865
    }
   },
   "total_track_mm": {
-   "value": 64.66,
-   "basis": "DERIVED",
+   "value": 63.661,
+   "basis": "PROJECT_DERIVED",
    "definition": "First surface vertex to the image plane along the axis",
    "conditions": {
     "from": "first_optical_surface_vertex",
@@ -118,103 +102,399 @@
    }
   },
   "engine_check": {
-   "engine_version": "0.14.0",
+   "engine_version": "0.19.0",
    "basis": "ENGINE_COMPUTED",
-   "method": "Thick-lens ABCD through the committed Project at the primary wavelength",
-   "effective_focal_length_mm": 3.668665800756179,
-   "back_focal_length_mm": -0.40872087186123984,
-   "wavelength_nm": 587.721866
+   "method": "Paraxial ray transfer through the native Project in air.",
+   "effective_focal_length_mm": 2.9574594978302633,
+   "back_focal_length_mm": -0.00223246711824187,
+   "wavelength_nm": 587.721865
   }
  },
  "aperture": {
-  "f_number": {
-   "value": 1.9,
-   "basis": "SOURCE_STATED",
-   "system_aperture": true,
-   "definition": "Nominal image-space f-number."
-  },
   "stop_opening_diameter_mm": {
-   "value": 6.06062,
+   "value": 6.06062026944,
    "basis": "PROJECT_DECLARED",
    "system_aperture": false,
-   "definition": "Diameter of the aperture stop's clear opening as the file states it"
+   "definition": "Diameter of the stop opening."
+  },
+  "nominal_f_number": {
+   "value": 1.8,
+   "basis": "SOURCE_STATED",
+   "system_aperture": false,
+   "definition": "Nominal image-space f-number."
+  },
+  "entrance_pupil_diameter_mm": {
+   "value": 1.588979265130266,
+   "basis": "PROJECT_DECLARED",
+   "system_aperture": true,
+   "definition": "Diameter of the Project entrance pupil at the primary wavelength. Off-axis vignetting and real-ray clipping can reduce transmission.",
+   "conditions": {
+    "wavelength_nm": 587.721865,
+    "field": "on_axis",
+    "conjugate": "infinite_to_finite"
+   }
+  },
+  "entrance_pupil_f_number": {
+   "value": 1.8644400541565063,
+   "basis": "PROJECT_DERIVED",
+   "conditions": {
+    "method": "axial_paraxial_clear_apertures",
+    "convention": "efl_over_admitted_entrance_pupil_diameter",
+    "conjugate": "infinite_to_finite",
+    "field": "on_axis",
+    "wavelength_nm": 656.450687
+   },
+   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
   }
  },
  "field": {
-  "basis": "SOURCE_STATED",
-  "field_type_flag": 0,
   "kind": "ANGULAR",
-  "full_field_deg": 180.0,
-  "half_field_deg": 90.0,
+  "basis": "PROJECT_DERIVED",
+  "definition": "Object-space angles from infinity measured through the stop center. Field-edge image quality and continuous coverage remain unconfirmed.",
+  "half_field_deg": 89.6,
+  "full_field_deg": 179.2,
   "field_points_deg": [
-   30.0,
-   60.0,
-   90.0
+   0,
+   10,
+   20,
+   30,
+   40,
+   50,
+   60,
+   70,
+   80,
+   85,
+   89.6
   ],
-  "definition": "Field angles."
+  "verification": {
+   "state": "MATCHED",
+   "basis": "A match means the chief ray passed every optical surface in order and reached the active receiver at each tested wavelength and angle. Only sampled geometric transmission is established. The measured heights describe the projection, with no rectilinear requirement.",
+   "engine_version": "0.19.0",
+   "wavelength_nm": [
+    486.266176,
+    550.150191,
+    587.721865,
+    656.450687
+   ],
+   "wavelength_medium": "vacuum",
+   "project_revision": 5,
+   "paraxial_reference": "Primary EFL times tan(field angle) gives the hypothetical rectilinear height. The chief ray provides the actual geometric height.",
+   "traced_by": "os-optics 0.19.0 sequential ray trace from infinity in the positive X meridian. Aim through the extended optical profiles to the stop center within 1e-9 mm at each wavelength, then trace with clear apertures and obstructions restored.",
+   "fields": [
+    {
+     "field_deg": 0,
+     "paraxial_image_height_mm": 0.0,
+     "chief_rays": [
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 0.0
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 0.0
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 0.0
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 0.0
+      }
+     ]
+    },
+    {
+     "field_deg": 10,
+     "paraxial_image_height_mm": 0.5214799,
+     "chief_rays": [
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 0.51514066
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 0.51542334
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 0.51585015
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 0.51679914
+      }
+     ]
+    },
+    {
+     "field_deg": 20,
+     "paraxial_image_height_mm": 1.07642723,
+     "chief_rays": [
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 1.02829061
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 1.0288267
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 1.02966826
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 1.03155011
+      }
+     ]
+    },
+    {
+     "field_deg": 30,
+     "paraxial_image_height_mm": 1.70749004,
+     "chief_rays": [
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 1.53745111
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 1.53818451
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 1.53941781
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 1.54220187
+      }
+     ]
+    },
+    {
+     "field_deg": 40,
+     "paraxial_image_height_mm": 2.48160317,
+     "chief_rays": [
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 2.0406009
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 2.0414536
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 2.04304696
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 2.04669142
+      }
+     ]
+    },
+    {
+     "field_deg": 50,
+     "paraxial_image_height_mm": 3.52456298,
+     "chief_rays": [
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 2.53566446
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 2.53654402
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 2.53846054
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 2.54291748
+      }
+     ]
+    },
+    {
+     "field_deg": 60,
+     "paraxial_image_height_mm": 5.12247011,
+     "chief_rays": [
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 3.02044029
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 3.0212498
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 3.02345194
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 3.02867414
+      }
+     ]
+    },
+    {
+     "field_deg": 70,
+     "paraxial_image_height_mm": 8.12555319,
+     "chief_rays": [
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 3.49244041
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 3.4930903
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 3.49554536
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 3.50149436
+      }
+     ]
+    },
+    {
+     "field_deg": 80,
+     "paraxial_image_height_mm": 16.77258628,
+     "chief_rays": [
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 3.94853284
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 3.94895224
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 3.95163737
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 3.95829065
+      }
+     ]
+    },
+    {
+     "field_deg": 85,
+     "paraxial_image_height_mm": 33.80391674,
+     "chief_rays": [
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 4.16927846
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 4.16956331
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 4.1723584
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 4.17936068
+      }
+     ]
+    },
+    {
+     "field_deg": 89.6,
+     "paraxial_image_height_mm": 423.61798592,
+     "chief_rays": [
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 4.36719201
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 4.36734396
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 4.37023796
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 4.37756033
+      }
+     ]
+    }
+   ]
+  }
  },
  "materials": {
-  "policy": "Catalog materials are used for identified glasses. Other glasses are modeled from the stated nd and vd.",
-  "model_glasses": [
-   {
-    "material_id": "MODEL_S_BSL7_ND1P5_VD40P0",
-    "written_as": "S-BSL7",
-    "dispersion_model": "SELLMEIER",
-    "basis": "SOURCE_STATED"
-   },
-   {
-    "material_id": "MODEL_S_LAH66_ND1P5_VD40P0",
-    "written_as": "S-LAH66",
-    "dispersion_model": "SELLMEIER",
-    "basis": "SOURCE_STATED"
-   },
-   {
-    "material_id": "MODEL_S_TIM35_ND1P5_VD40P0",
-    "written_as": "S-TIM35",
-    "dispersion_model": "SELLMEIER",
-    "basis": "SOURCE_STATED"
-   },
-   {
-    "material_id": "MODEL_S_LAL18_ND1P5_VD40P0",
-    "written_as": "S-LAL18",
-    "dispersion_model": "SELLMEIER",
-    "basis": "SOURCE_STATED"
-   },
-   {
-    "material_id": "MODEL_S_TIH4_ND1P5_VD40P0",
-    "written_as": "S-TIH4",
-    "dispersion_model": "SELLMEIER",
-    "basis": "SOURCE_STATED"
-   },
-   {
-    "material_id": "MODEL_S_TIH53_ND1P5_VD40P0",
-    "written_as": "S-TIH53",
-    "dispersion_model": "SELLMEIER",
-    "basis": "SOURCE_STATED"
-   },
-   {
-    "material_id": "MODEL_S_FSL5_ND1P5_VD40P0",
-    "written_as": "S-FSL5",
-    "dispersion_model": "SELLMEIER",
-    "basis": "SOURCE_STATED"
-   }
-  ]
+  "policy": "Named media use the dispersion laws and reference conditions saved in the Project. Grade assignments are modeled from the designations. The exact glass identities and performance of the original prescription remain unconfirmed.",
+  "model_glasses": []
  },
  "approximations": [
   {
-   "code": "GLASS_ND_VD_SELLMEIER",
-   "description": "The file states model glasses by nd and vd only. Each is modelled as a three-term Sellmeier solved through the vacuum C, d and F lines with the stated Abbe number and a normal-glass partial dispersion of 0.60; the d-line index is exact."
+   "code": "MATERIAL_ASSIGNMENT",
+   "description": "Assumed material assignments from the named grades, with each law limited to its Project band in vacuum nm. S_BSL7 as OHARA_S-BSL7, S_FSL5 as OHARA_S-FSL5, S_LAH66 as OHARA_S-LAH66, S_LAL18 as OHARA_S-LAL18, S_TIH4 as OHARA_S-TIH4, S_TIH53 as OHARA_S-TIH53, S_TIM35 as OHARA_S-TIM35."
+  },
+  {
+   "code": "PARAXIAL_ENTRANCE_PUPIL",
+   "description": "Project the tightest axial clear aperture (STOP) into object space at 587.721865 nm for the geometric pupil. Real rays can vignette. Gaussian sources sample the interior separately."
+  },
+  {
+   "code": "PLATE_RECEIVER",
+   "description": "The prescription gives no air gap after the flat plate ending at z = 63.66 mm. Model reception at that face with a virtual plane 0.001 mm downstream in air to keep the transmitted ray distinct from the glass boundary. Actual detector clearance is unknown."
+  },
+  {
+   "code": "INFINITY_FIELD_MODEL",
+   "description": "Use collimated fields for the distant scene. The d-line signed paraxial distance from the final glass surface is slightly negative. Projected ray positions at the receiver do not establish a real external paraxial focus or sensor resolution."
   }
  ],
  "unsupported_constructs": [],
  "validation": {
   "project_check": "ACCEPTED",
   "optical_solids": "VALID",
-  "paraxial": "DIFFERS",
-  "engine_version": "0.14.0",
-  "solids_findings": [],
-  "evidence_notes": []
+  "paraxial": "NOT_CHECKED",
+  "engine_version": "0.19.0",
+  "solids_findings": [
+   {
+    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+    "severity": "INFO",
+    "message": "element LENS member L4: the OHARA_S-LAL18 between S2 and S3 is 6.5155 mm thick at its edge, 71% of its clear diameter 9.1427 mm, above the review ratio 35%. For comparison, a typical mounted lens has an edge thickness of 4% to 12% of its clear diameter.",
+    "instance_id": "LENS",
+    "member_id": "L4",
+    "surface_id": "S2",
+    "other_surface_id": "S3",
+    "value_mm": 6.51547,
+    "limit_mm": 3.199934,
+    "location": "component LENS member L4 surface S2"
+   },
+   {
+    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+    "severity": "INFO",
+    "message": "element LENS member L5: the OHARA_S-TIH4 between S1 and S2 is 6.3037 mm thick at its edge, 81% of its clear diameter 7.793 mm, above the review ratio 35%. For comparison, a typical mounted lens has an edge thickness of 4% to 12% of its clear diameter.",
+    "instance_id": "LENS",
+    "member_id": "L5",
+    "surface_id": "S1",
+    "other_surface_id": "S2",
+    "value_mm": 6.303694,
+    "limit_mm": 2.727558,
+    "location": "component LENS member L5 surface S1"
+   }
+  ],
+  "evidence_notes": [
+   "A downstream paraxial image supports a calculated f-number only at 656.450687 nm. The 486.266176, 550.150191 and 587.721865 nm lines have no confirmed external paraxial image.",
+   "Axial geometric probe at each source wavelength, as fractions of its own paraxial entrance radius (0, 0.25, 0.5, 0.7, 0.8, 0.9, 0.944, 0.975, 0.999, 1.001). A 1 means passage through the complete axial surface sequence and detection at image_plane. Gaussian waist factors refer to this radius.",
+   "486.266176 nm, radius 0.795022038 mm limited by STOP, 1111111100, waist factor 0.8.",
+   "550.150191 nm, radius 0.794496171 mm limited by STOP, 1111111100, waist factor 0.8.",
+   "587.721865 nm, radius 0.794489633 mm limited by STOP, 1111111100, waist factor 0.8.",
+   "656.450687 nm, radius 0.7947302 mm limited by STOP, 1111111100, waist factor 0.8.",
+   "At each line and field trace a 41 by 41 square grid normal to the incident direction centered on the aimed chief ray. Extend one primary entrance pupil diameter to each side. Include only complete rays on the receiver. RMS radii are unweighted distances about the centroid, in mm. These samples do not measure illumination or resolution.",
+   "0 degrees in wavelength order. Rays reaching the receiver out of 1681 were 293, 293, 293, 293. RMS radii were 0.0056148, 0.0058236, 0.0050089, 0.0029059.",
+   "30 degrees in wavelength order. Rays reaching the receiver out of 1681 were 315, 315, 315, 315. RMS radii were 0.0049632, 0.0050882, 0.0044265, 0.0025882.",
+   "60 degrees in wavelength order. Rays reaching the receiver out of 1681 were 327, 327, 327, 327. RMS radii were 0.0052680, 0.0036408, 0.0031144, 0.0027239.",
+   "89.6 degrees in wavelength order. Rays reaching the receiver out of 1681 were 328, 328, 328, 330. RMS radii were 0.0097033, 0.0069120, 0.0065974, 0.0072081."
+  ],
+  "field": "MATCHED"
  },
  "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline",
- "record_hash": "f14d7089600f87cb6f2601802b92aed7a6e61b25041003bfe5b3df7dc23e3aaa"
+ "record_hash": "ded5857922a331bee22a7fac6dc4e4d6e76bf84ab6bd4484f1b7430ea6f3647a"
 }

@@ -7,7 +7,7 @@
    "optical_role": "lens",
    "custom_part": {
     "custom_part_key": "LENS",
-    "description": "Eyepiece 26.18 mm (4 elements, 1 aperture stop)"
+    "description": "Eyepiece 24.998 mm (4 elements, 1 aperture stop)"
    },
    "nominal_pose": {
     "position_mm": [
@@ -52,7 +52,7 @@
     "model_kind": "GAUSSIAN_BEAM",
     "wavelength_nm": 486.266176,
     "power_w": 0.001,
-    "waist_radius_mm": 3.0,
+    "waist_radius_mm": 1.319999999992,
     "waist_position_mm": 0.0,
     "m2": 1.0,
     "polarization": {
@@ -86,7 +86,7 @@
     "model_kind": "GAUSSIAN_BEAM",
     "wavelength_nm": 550.150191,
     "power_w": 0.001,
-    "waist_radius_mm": 3.0,
+    "waist_radius_mm": 1.319999999992,
     "waist_position_mm": 0.0,
     "m2": 1.0,
     "polarization": {
@@ -120,7 +120,7 @@
     "model_kind": "GAUSSIAN_BEAM",
     "wavelength_nm": 587.721865,
     "power_w": 0.001,
-    "waist_radius_mm": 3.0,
+    "waist_radius_mm": 1.319999999992,
     "waist_position_mm": 0.0,
     "m2": 1.0,
     "polarization": {
@@ -154,7 +154,7 @@
     "model_kind": "GAUSSIAN_BEAM",
     "wavelength_nm": 656.450687,
     "power_w": 0.001,
-    "waist_radius_mm": 3.0,
+    "waist_radius_mm": 1.319999999992,
     "waist_position_mm": 0.0,
     "m2": 1.0,
     "polarization": {
@@ -196,7 +196,7 @@
  "optical_models": [
   {
    "model_id": "LENS",
-   "display_name": "Eyepiece 26.18 mm",
+   "display_name": "Eyepiece 24.998 mm",
    "model": {
     "model_kind": "COMPOUND",
     "model_version": "1",
@@ -366,12 +366,12 @@
      }
     ],
     "media": [
-     "MODEL_E_LASF015_ND1P5_VD40P0"
+     "E_LASF015"
     ],
     "edge_radius_mm": "13",
     "valid_band_nm": {
-     "min_nm": "380",
-     "max_nm": "1200",
+     "min_nm": "400.111",
+     "max_nm": "700.187",
      "status": "DERIVED"
     },
     "approximations": [
@@ -409,12 +409,12 @@
      }
     ],
     "media": [
-     "MODEL_E_LAK01_ND1P5_VD40P0"
+     "E_LAK01"
     ],
     "edge_radius_mm": "14",
     "valid_band_nm": {
-     "min_nm": "380",
-     "max_nm": "1200",
+     "min_nm": "400.111",
+     "max_nm": "700.187",
      "status": "DERIVED"
     },
     "approximations": [
@@ -460,13 +460,13 @@
      }
     ],
     "media": [
-     "MODEL_PCD2_ND1P5_VD40P0",
-     "MODEL_N_SF14_ND1P5_VD40P0"
+     "PCD2",
+     "SCHOTT_N-SF14"
     ],
     "edge_radius_mm": "13",
     "valid_band_nm": {
-     "min_nm": "380",
-     "max_nm": "1200",
+     "min_nm": "400.112",
+     "max_nm": "700.189",
      "status": "DERIVED"
     },
     "approximations": [
@@ -512,13 +512,13 @@
      }
     ],
     "media": [
-     "MODEL_E_BASF7_ND1P5_VD40P0",
-     "MODEL_PCD2_ND1P5_VD40P0"
+     "E_BASF7",
+     "PCD2"
     ],
     "edge_radius_mm": "13",
     "valid_band_nm": {
-     "min_nm": "380",
-     "max_nm": "1200",
+     "min_nm": "400.112",
+     "max_nm": "700.187",
      "status": "DERIVED"
     },
     "approximations": [
@@ -533,119 +533,289 @@
  ],
  "model_materials": [
   {
-   "material_id": "MODEL_E_BASF7_ND1P5_VD40P0",
-   "display_name": "MODEL_E_BASF7_ND1P5_VD40P0",
+   "material_id": "E_BASF7",
+   "display_name": "E_BASF7",
    "dispersion": {
-    "kind": "SELLMEIER",
-    "b": [
-     "1.16739793495",
-     "0.113481205901",
-     "12.2224185673"
+    "kind": "POWER_SERIES",
+    "coefficients": [
+     "2.83515039",
+     "-0.0178508143",
+     "0.0153978598",
+     "0.00371905515",
+     "-0.000488482182",
+     "0.0000329017911"
     ],
-    "c_um2": [
-     "0.0035",
-     "0.0125",
-     "90"
+    "exponents": [
+     0,
+     2,
+     -2,
+     -4,
+     -6,
+     -8
     ]
    },
-   "valid_band_nm": {
-    "min_nm": "380",
-    "max_nm": "1200",
-    "status": "SPECIFIED"
+   "basis": "Catalog coefficients from refractiveindex.info (CC0), specs/hikari/optical/E-BASF7.yml. Reference temperature modeled. Thermal shift and bulk loss unmodeled.",
+   "index_reference": {
+    "wavelength": "AIR",
+    "index": "RELATIVE_TO_AIR",
+    "reference_air": {
+     "model": "EDLEN_1953_OPTICSTUDIO",
+     "temperature_c": "23",
+     "pressure_pa": "101325"
+    },
+    "source_band_nm": [
+     "400",
+     "700"
+    ],
+    "stated_by": "PUBLISHER",
+    "basis": "Air wavelengths and relative indices assumed at 23 C and one atmosphere."
    },
-   "basis": "nd 1.5 vd 40.0 solved to the vacuum C, d and F lines"
+   "valid_band_nm": {
+    "min_nm": "400.111",
+    "max_nm": "700.187",
+    "status": "SPECIFIED"
+   }
   },
   {
-   "material_id": "MODEL_E_LAK01_ND1P5_VD40P0",
-   "display_name": "MODEL_E_LAK01_ND1P5_VD40P0",
+   "material_id": "E_LAK01",
+   "display_name": "E_LAK01",
    "dispersion": {
-    "kind": "SELLMEIER",
-    "b": [
-     "1.16739793495",
-     "0.113481205901",
-     "12.2224185673"
+    "kind": "POWER_SERIES",
+    "coefficients": [
+     "2.64816555",
+     "-0.0139955727",
+     "0.0152775593",
+     "0.000227366594",
+     "0.00000486219531",
+     "-0.000000233276501"
     ],
-    "c_um2": [
-     "0.0035",
-     "0.0125",
-     "90"
+    "exponents": [
+     0,
+     2,
+     -2,
+     -4,
+     -6,
+     -8
     ]
    },
-   "valid_band_nm": {
-    "min_nm": "380",
-    "max_nm": "1200",
-    "status": "SPECIFIED"
+   "basis": "Catalog coefficients from refractiveindex.info (CC0), specs/hikari/optical/E-LAK01.yml. Reference temperature modeled. Thermal shift and bulk loss unmodeled.",
+   "index_reference": {
+    "wavelength": "AIR",
+    "index": "RELATIVE_TO_AIR",
+    "reference_air": {
+     "model": "EDLEN_1953_OPTICSTUDIO",
+     "temperature_c": "23",
+     "pressure_pa": "101325"
+    },
+    "source_band_nm": [
+     "400",
+     "700"
+    ],
+    "stated_by": "PUBLISHER",
+    "basis": "Air wavelengths and relative indices assumed at 23 C and one atmosphere."
    },
-   "basis": "nd 1.5 vd 40.0 solved to the vacuum C, d and F lines"
+   "valid_band_nm": {
+    "min_nm": "400.111",
+    "max_nm": "700.187",
+    "status": "SPECIFIED"
+   }
   },
   {
-   "material_id": "MODEL_E_LASF015_ND1P5_VD40P0",
-   "display_name": "MODEL_E_LASF015_ND1P5_VD40P0",
+   "material_id": "E_LASF015",
+   "display_name": "E_LASF015",
    "dispersion": {
-    "kind": "SELLMEIER",
-    "b": [
-     "1.16739793495",
-     "0.113481205901",
-     "12.2224185673"
+    "kind": "POWER_SERIES",
+    "coefficients": [
+     "3.17656194",
+     "-0.0153426611",
+     "0.0268472584",
+     "0.00064503193",
+     "-0.0000051739717",
+     "0.0000013910812"
     ],
-    "c_um2": [
-     "0.0035",
-     "0.0125",
-     "90"
+    "exponents": [
+     0,
+     2,
+     -2,
+     -4,
+     -6,
+     -8
     ]
    },
-   "valid_band_nm": {
-    "min_nm": "380",
-    "max_nm": "1200",
-    "status": "SPECIFIED"
+   "basis": "Catalog coefficients from refractiveindex.info (CC0), specs/hikari/optical/E-LASF015.yml. Reference temperature modeled. Thermal shift and bulk loss unmodeled.",
+   "index_reference": {
+    "wavelength": "AIR",
+    "index": "RELATIVE_TO_AIR",
+    "reference_air": {
+     "model": "EDLEN_1953_OPTICSTUDIO",
+     "temperature_c": "23",
+     "pressure_pa": "101325"
+    },
+    "source_band_nm": [
+     "400",
+     "700"
+    ],
+    "stated_by": "PUBLISHER",
+    "basis": "Air wavelengths and relative indices assumed at 23 C and one atmosphere."
    },
-   "basis": "nd 1.5 vd 40.0 solved to the vacuum C, d and F lines"
+   "valid_band_nm": {
+    "min_nm": "400.111",
+    "max_nm": "700.187",
+    "status": "SPECIFIED"
+   }
   },
   {
-   "material_id": "MODEL_N_SF14_ND1P5_VD40P0",
-   "display_name": "MODEL_N_SF14_ND1P5_VD40P0",
-   "dispersion": {
-    "kind": "SELLMEIER",
-    "b": [
-     "1.16739793495",
-     "0.113481205901",
-     "12.2224185673"
+   "basis": "Sellmeier law: the Sellmeier formula of SCHOTT N-SF14 (SCHOTT glass catalogue 2017-01-20b; refractiveindex.info database page specs/schott/optical/N-SF14.yml (CC0 1.0)); wavelength in air, index relative to air (20 C, 101325 Pa); copied from public optical catalog 2026-12-03.1",
+   "bulk_loss": {
+    "basis": "measured extinction coefficient k of SCHOTT N-SF14 (refractiveindex.info page specs/schott/optical/N-SF14.yml, as tabulated; zero rows are not measured loss)",
+    "k": [
+     "0.000006415",
+     "0.000003791",
+     "0.000001341",
+     "0.00000061362",
+     "0.00000036629",
+     "0.00000030388",
+     "0.00000018618",
+     "0.00000013089",
+     "0.00000010626",
+     "0.00000006497",
+     "0.000000033339",
+     "0.000000029778",
+     "0.00000003987",
+     "0.000000046735",
+     "0.000000033676",
+     "0.0000000067549",
+     "0.00000009839",
+     "0.00000080161",
+     "0.0000033028",
+     "0.0000044732"
     ],
-    "c_um2": [
-     "0.0035",
-     "0.0125",
-     "90"
+    "kind": "EXTINCTION_COEFFICIENT",
+    "wavelength_nm": [
+     "365",
+     "370",
+     "380",
+     "390",
+     "400",
+     "405",
+     "420",
+     "436",
+     "460",
+     "500",
+     "546",
+     "580",
+     "620",
+     "660",
+     "700",
+     "1060",
+     "1530",
+     "1970",
+     "2325",
+     "2500"
     ]
    },
+   "dispersion": {
+    "b": [
+     "1.69022361",
+     "0.288870052",
+     "1.7045187"
+    ],
+    "c_um2": [
+     "0.0130512113",
+     "0.061369188",
+     "149.517689"
+    ],
+    "kind": "SELLMEIER"
+   },
+   "display_name": "SCHOTT N-SF14",
+   "index_reference": {
+    "basis": "glass catalogue convention: the formula takes wavelengths in air and gives the index relative to air at 20 C and 101325 Pa (the glass's reference temperature, 1 atm)",
+    "index": "RELATIVE_TO_AIR",
+    "reference_air": {
+     "model": "EDLEN_1953_OPTICSTUDIO",
+     "pressure_pa": "101325",
+     "temperature_c": "20"
+    },
+    "source_band_nm": [
+     "365",
+     "2500"
+    ],
+    "stated_by": "CATALOGUE_FORMAT",
+    "wavelength": "AIR"
+   },
+   "material_id": "SCHOTT_N-SF14",
+   "thermo_optic": {
+    "basis": "Schott dn/dT coefficients of SCHOTT N-SF14 (refractiveindex.info thermal_dispersion formula A), reference temperature 20 C (the page states 293 K)",
+    "d0": "-0.00000556",
+    "d1": "0.00000000709",
+    "d2": "-0.0000000000109",
+    "e0": "0.000000985",
+    "e1": "0.00000000139",
+    "kind": "SCHOTT_DN_DT",
+    "lambda_tk_um": "0.287",
+    "reference_temperature_c": "20"
+   },
    "valid_band_nm": {
-    "min_nm": "380",
-    "max_nm": "1200",
+    "max_nm": "2500.67",
+    "min_nm": "365.103",
     "status": "SPECIFIED"
    },
-   "basis": "nd 1.5 vd 40.0 solved to the vacuum C, d and F lines"
+   "copied_from": {
+    "catalog_version": "2026-12-03.1",
+    "material_id": "SCHOTT_N-SF14",
+    "source_edition": "SCHOTT glass catalogue 2017-01-20b"
+   }
   },
   {
-   "material_id": "MODEL_PCD2_ND1P5_VD40P0",
-   "display_name": "MODEL_PCD2_ND1P5_VD40P0",
+   "material_id": "PCD2",
+   "display_name": "PCD2",
    "dispersion": {
-    "kind": "SELLMEIER",
-    "b": [
-     "1.16739793495",
-     "0.113481205901",
-     "12.2224185673"
+    "kind": "POWER_SERIES",
+    "coefficients": [
+     "2.4242636",
+     "-0.0093926382",
+     "0.014117315",
+     "-0.00025474971",
+     "0.000053401199",
+     "-0.0000022862527"
     ],
-    "c_um2": [
-     "0.0035",
-     "0.0125",
-     "90"
+    "exponents": [
+     0,
+     2,
+     -2,
+     -4,
+     -6,
+     -8
     ]
    },
-   "valid_band_nm": {
-    "min_nm": "380",
-    "max_nm": "1200",
-    "status": "SPECIFIED"
+   "basis": "HOYA PCD2 historical glass coefficients (glass code 569631). Assumed visible use at 400-700 nm in air. No thermal or loss correction supplied.",
+   "index_reference": {
+    "wavelength": "AIR",
+    "index": "RELATIVE_TO_AIR",
+    "reference_air": {
+     "model": "EDLEN_1953_OPTICSTUDIO",
+     "temperature_c": "20",
+     "pressure_pa": "101325"
+    },
+    "source_band_nm": [
+     "400",
+     "700"
+    ],
+    "stated_by": "PUBLISHER",
+    "basis": "Air wavelengths and relative indices assumed at 20 C and one atmosphere."
    },
-   "basis": "nd 1.5 vd 40.0 solved to the vacuum C, d and F lines"
+   "valid_band_nm": {
+    "min_nm": "400.112",
+    "max_nm": "700.189",
+    "status": "SPECIFIED"
+   }
   }
- ]
+ ],
+ "system_aperture": {
+  "kind": "ENTRANCE_PUPIL_DIAMETER",
+  "object_conjugate": "INFINITE",
+  "primary_wavelength_nm": 587.721865,
+  "value": 3.29999999998,
+  "entrance_pupil_z_mm": 0.0
+ }
 }

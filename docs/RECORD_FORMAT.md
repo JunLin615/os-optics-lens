@@ -131,6 +131,8 @@ A geometric point source launches in its native medium. Trace from the specimen 
 downstream interface, excluding any cell wall behind the source. An external air-to-air focal
 length through the entire cell does not describe that conjugate.
 
+A geometric point pupil can establish an on-axis sampled `object_numerical_aperture` when the native trace includes its rim. Record the wavelength, object medium index, launch sine and pupil arrivals. If the outer rays clip, keep the nominal target separate from the supported NA. The sampled pupil does not establish transmitted power or off-axis acceptance.
+
 ### Axial paraxial aperture
 
 The intake report's `paraxial_aperture.samples` supplies `PROJECT_DERIVED` f-numbers per native configuration. Copy the sample's `data` under the named `aperture` field. In schema 1.1, put it in the matching `configurations[].aperture`. The calculation traces an on-axis paraxial ray through the Engine-resolved surfaces and materials and finds the tightest clear aperture along that path.
@@ -140,11 +142,45 @@ The intake report's `paraxial_aperture.samples` supplies `PROJECT_DERIVED` f-num
 | `infinite_to_finite` | `aperture.entrance_pupil_f_number` | `efl_over_admitted_entrance_pupil_diameter` |
 | `finite_to_finite` | `aperture.paraxial_working_f_number` | `paraxial_image_space_marginal_ray` |
 
-Both facts carry `conditions.method: axial_paraxial_clear_apertures`, `field: on_axis`, the `conjugate`, `convention` and numerical vacuum `wavelength_nm`. The finite-conjugate fact also gives `object_distance_mm`, from the configured axial Gaussian waist to the first optical surface vertex. Its f-number is the reciprocal of twice the magnitude of the reduced paraxial image-space marginal-ray angle. A centered lens rim can limit the admitted cone and support these two facts.
+Both facts carry `conditions.method: axial_paraxial_clear_apertures`, `field: on_axis`, the `conjugate`, `convention` and numerical vacuum `wavelength_nm`. The finite-conjugate fact also gives `object_distance_mm`, from the axial geometric point source (or the axial Gaussian waist for a Gaussian launch) to the first optical surface vertex. Its f-number is the reciprocal of twice the magnitude of the reduced paraxial image-space marginal-ray angle. A centered lens rim can limit the admitted cone and support these two facts.
 
 A stop plate whose outline ends at its opening blocks no light outside it, so the calculation leaves it out. The Engine does not follow a pupil ray that passes outside such a plate, so its trace can admit a slower cone. Where counting the plate changes the f-number, the sample gives `flush_stop_limit` with the plate's `limiting_aperture` and that `value`. Where the change is 1 % or more at any sampled wavelength, the check reports `FLUSH_STOP_LIMITS_ENGINE_CONE` as a warning, once for each configuration, aperture fact and plate, naming the sampled wavelengths and the largest change; a smaller change appears only in the sample. Extend the plate beyond its opening when it is meant to block light.
 
 Record printed targets as `aperture.nominal_f_number` with `basis: SOURCE_STATED`. Supply a verified per-configuration fact for new or changed native Projects when the checker can compute it and a nominal value is recorded. If the checker reports `UNCONFIRMED`, leave the calculated field absent. A nominal target alone leaves a hard f-number constraint unconfirmed. The checker compares a stored Project fact with the recomputed result under the same conditions.
+
+For a circular diaphragm, `stop_opening_diameter_mm` describes twice the opening radius saved in
+the Project. A model solved to target a nominal f-number may use `DERIVED` for this diameter and
+record `STOP_FROM_DERIVED_APERTURE` in `approximations`. Intake flags a conflicting `SOURCE_STATED`
+diameter (`SOLVED_STOP_SOURCE_STATED`) or a solved diameter different from twice the sole native
+opening radius (`SOLVED_STOP_DIAMETER_MISMATCH`). Retrieval takes the native geometry where supported.
+The nominal target, physical diameter and admitted paraxial cone are separate quantities.
+
+### Sampled geometric aperture
+
+The intake report's `paraxial_aperture.limitation` explains the scope of a successful sample.
+A rim at the paraxial ray height can still pass the real marginal ray. Preserve the clear radii
+and check the real pupil before attributing a limit to clipping.
+
+The following `aperture` facts use `basis: PROJECT_DERIVED` and `conditions.method:
+axial_geometric_pupil`. They describe the outer transmitted sample of the working cone,
+bounded by the declared launch and the first failure found from the axis outwards. Require
+the full transmitted surface sequence and a counted crossing at the image plane. An element
+rim can set the limit without an explicit stop. These facts do not establish a continuous
+clear aperture, field coverage, image quality, Gaussian validity or throughput.
+
+| Member | Convention |
+|---|---|
+| `sampled_object_numerical_aperture` | Finite object, object index times sine of the launch half-angle |
+| `sampled_entrance_pupil_diameter_mm` | Infinite object, twice the collimated ray's entrance height |
+| `sampled_entrance_pupil_f_number` | Infinite object, magnitude of EFL divided by that diameter |
+| `sampled_working_f_number` | Reciprocal of twice the traced image-side numerical aperture, including the image medium index |
+
+Give the conjugate, on-axis field, vacuum `wavelength_nm`, convention and finite
+`object_distance_mm` where applicable. Keep the launch and sampled cone separate.
+`aperture.verification` can record the pupil grid, first failed sample, limiting surface,
+arrival counts and field checks for this revision. This check stays outside search.
+Sampling a plane chosen from the paraxial entrance image of a rim does not establish a
+physical diaphragm there.
 
 ### Stop validity: `design.aperture_validity`
 
@@ -159,6 +195,13 @@ A record's eligibility for stop-dependent evaluation is machine-readable, not pr
 | `eligible_for_stop_dependent_evaluation` | Whether the record may be evaluated at all against a stop-dependent constraint. |
 | `satisfies_stop_dependent_constraints` | Existing intake summary of whether the record carries evidence for stop-dependent matches. |
 | `satisfaction_basis` | Explanation of that intake summary. |
+
+A centered circular stop with an outer radius greater than its opening radius has an opaque
+annulus. Equal radii leave no blocking area outside the opening. For a single such plate, intake
+reports `STOP_PLATE_STATE_MISMATCH` if the recorded state or either eligibility or blocking flag
+contradicts the radii. Other surfaces can still set the axial limit. Compare their clear radii at
+the actual ray heights, since a smaller radius on another surface alone cannot identify the limiter.
+An aperture definition can name the limiting member or surface at the recorded wavelength.
 
 A blocking plate makes a Project eligible for analyses that require a physical stop. A match
 requires the result appropriate to the requested metric, such as a pupil sample or an illumination
@@ -221,11 +264,8 @@ A stop-centred check gives its per-point results in one of two forms:
   it, or with `true`, is the stop-centred chief ray: aimed through the surfaces' profiles, without
   their rims and walls, it crosses the stop plane at the stop centre, so a rim that cuts it in front
   of or behind the stop leaves it the chief ray. `stop_centred: false` marks a field for which no ray
-  through the profiles reaches the stop centre; the reported ray is then the field source's own beam
-  axis. Rays traced before this definition carry `stop_centred: false` also where the source was
-  aimed by moving it and a rim cut the ray before the stop plane (#313); there, too, the flag says
-  only that the reported ray is the source's beam axis, which can differ from the stop-centred chief
-  ray. `wavelength_nm`, `wavelength_medium`, `project_revision` and
+  through the profiles reaches the stop centre. The reported ray is then the field source's own
+  beam axis. `wavelength_nm`, `wavelength_medium`, `project_revision` and
   `traced_by` state the conditions. `traced_by` names the `os-optics` release and how the ray was
   aimed.
 - Evidence extract: `field.verification` gives `method`, `engine_version`, `wavelength_nm`,
@@ -298,6 +338,28 @@ from this check. An image circle such a record carries rests on another basis, s
 source-stated value or a paraxial `DERIVED` estimate. The per-point chief-ray angle in the evidence
 is not a CRA search fact, and the check evaluates no MTF.
 
+### Sampled angular fields at the entrance pupil
+
+A `TRACED` field check with `fields[].arrivals` uses the saved Project's primary entrance pupil.
+For each positive-Y field angle in degrees, launch parallel rays from the source plane through
+the pupil center and the four cardinal points at 0.5 and 0.999 times its radius. Repeat at each
+source wavelength, including on axis. Count a ray only when it follows the complete axial
+surface sequence in order and reaches the active area of the saved receiver.
+
+Each row gives arrays in `verification.wavelength_nm` order. `arrivals` counts the rays that pass.
+`center_height_mm` is the radial image height of the pupil-center ray, or null if it fails.
+`sample_rms_radius_mm` is the unweighted RMS distance of the arriving samples from their
+centroid, or null for fewer than two arrivals. The pupil center is a paraxial aiming point.
+Real rays can miss the stop center. The sample counts and radii describe geometric clipping
+and spread only. They cannot establish illumination, resolution or image quality across the field.
+
+A `PROJECT_DERIVED` angular field with this check ends at the last consecutive sample from
+the axis where the pupil center and at least five of nine rays in total arrive at every line.
+This gives a reproducible sampled extent even when the outer pupil clips. It does not
+guarantee transmission between samples. `verification.stated_field` preserves any original
+field targets separately. Where an image height suggests a test angle from the primary EFL,
+the angle is a probe and the stated image height remains unconfirmed.
+
 ### Evidence carried over from an earlier revision
 
 A revision that changes a Project's wavelengths or geometry may keep evidence it did not recompute.
@@ -320,6 +382,30 @@ check of the current revision:
 
 These members are review evidence. They sit inside `verification`, which is a check member, or on
 `DERIVED` values that the retrieval projection does not admit, so they add no search facts.
+
+## Area illumination
+
+`performance.target_irradiance_uniformity` gives the minimum divided by the maximum
+irradiance at the sampled target positions, in unit `1`. State the illumination geometry,
+wavelength, angular extent, entrance aperture, receiver position and target region in
+`conditions`. For a circularly symmetric disk, `sampled_field_fractions` gives the
+sample radii divided by the target radius. Record the irradiance profile, normalization,
+sampling settings and model assumptions in the evidence. The sampled ratio alone cannot
+establish continuous uniformity or absolute throughput.
+
+## Gaussian beam expansion
+
+For an afocal beam expander, the following `performance` metrics refer to one input beam and
+output observation. State the vacuum wavelength, input waist radius and location, beam quality
+factor M², power, polarization, ambient conditions and output plane. The Gaussian metrics use
+paraxial propagation and the 1/e² intensity convention.
+
+| Metric | Value | Definition |
+|---|---|---|
+| `beam_expansion_ratio` | `value` | Output waist diameter divided by input waist diameter. |
+| `output_beam_diameter` | `value_mm` | Diameter at the specified observation. It can exceed the output waist diameter. |
+| `far_field_half_angle` | `value_deg` | Gaussian far-field divergence from the axis in the output medium. |
+| `detected_power_fraction` | `value` | Power detected in the stated active area divided by input power. Identify included losses. |
 
 ## Sampling grids
 
