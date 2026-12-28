@@ -5,6 +5,7 @@ import unittest
 
 from corpus_samples import read_json, record_dir
 from os_optics_lens.canonical import record_hash, sha256_lf
+from os_optics_lens.normalize import configuration_views
 from os_optics_lens.project_facts import project_view
 
 
@@ -19,8 +20,9 @@ class PhoneVariants(unittest.TestCase):
         spectrum = record["spectrum"]
         for bound in ("min_nm", "max_nm"):
             self.assertEqual(spectrum["sampling_span_nm"][bound], spectrum["primary_wavelength_nm"])
-        view = project_view(record, project, as_written=True, applies=lambda _: True, camera_evidence=False)
-        outer = record["field"]["traced_chief_rays"]["samples"][-1]
+        infinity = configuration_views(record, project)[0].view
+        view = project_view(infinity, project, as_written=True, applies=lambda _: True, camera_evidence=False)
+        outer = infinity["field"]["traced_chief_rays"]["samples"][-1]
         self.assertEqual(view["field"]["half_field_deg"], outer["field_deg"])
         self.assertEqual(view["field"]["max_image_height_mm"], outer["image_height_mm"])
         return project, view
@@ -43,6 +45,25 @@ class PhoneVariants(unittest.TestCase):
         self.assertLess(sz, mz)
         self.assertEqual((my, mz), tuple(lens["nominal_pose"]["position_mm"][1:]))
         self.assertLess(mx, lens["nominal_pose"]["position_mm"][0])
+
+    def test_folded_unit_focus_keeps_the_mirror_and_receiver_fixed(self):
+        folder = record_dir("lens-74269c6d381e")
+        project = read_json(folder / "project.json")
+        far, near = configuration_views(read_json(folder / "record.json"), project)
+        self.assertEqual(far.view["field"]["kind"], "ANGULAR")
+        self.assertEqual(near.view["design"]["conjugate"], "FINITE_TO_FINITE")
+        self.assertEqual(near.view["field"]["kind"], "OBJECT_HEIGHT")
+        self.assertNotIn("nominal_f_number", near.view["aperture"])
+        state = next(c for c in project["configurations"] if c["configuration_id"] == near.configuration_id)
+        positions = {p["instance_id"]: p["nominal_pose"]["position_mm"] for p in state["component_poses"]}
+        self.assertEqual(set(positions), {"SRC", "LENS"})
+        self.assertFalse(state.get("observation_poses"))
+        evidence = read_json(folder / "evidence.json")["sections"]["near_focus"]
+        self.assertEqual(positions["SRC"][2], evidence["object_z_mm"])
+        self.assertEqual(positions["LENS"][0], state["system_aperture"]["entrance_pupil_z_mm"])
+        self.assertAlmostEqual(positions["LENS"][0] - project["components"][2]["nominal_pose"]["position_mm"][0],
+                               evidence["lens_shift_from_infinity_mm"])
+        self.assertLess(evidence["lens_shift_from_infinity_mm"], 0)
 
     def test_two_stop_telephotos_retain_signed_air_spacings(self):
         for record_id, offsets, openings in (

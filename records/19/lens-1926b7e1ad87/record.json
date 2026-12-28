@@ -1,0 +1,167 @@
+{
+  "schema": "opensci.lens.record",
+  "record_schema_version": "1.0",
+  "record_id": "lens-1926b7e1ad87",
+  "record_revision": 1,
+  "title": "Double telecentric 0.5x inspection relay",
+  "design": {
+    "lens_type": "relay_lens",
+    "design_family_id": "fam-6c3f42c66f91",
+    "design_scope": "COMPLETE_SYSTEM",
+    "function_tags": [
+      "imaging"
+    ],
+    "application_tags": [
+      "machine_vision"
+    ],
+    "structure_tags": [
+      "refractive",
+      "aspheric",
+      "image_space_telecentric",
+      "object_space_telecentric"
+    ],
+    "conjugate": "FINITE_TO_FINITE",
+    "configuration_count": 1,
+    "aperture_validity": {
+      "state": "STOP_BLOCKING",
+      "stop_blocks_light": true,
+      "eligible_for_stop_dependent_evaluation": true,
+      "basis": "An absorbing annulus extends to 10 mm radius. The 16 axial probes at 1.001 normalized radius terminate on it.",
+      "consequence": "The stop limits the axial cone. The sampled field can vignette.",
+      "satisfies_stop_dependent_constraints": false,
+      "satisfaction_basis": "No radiometric measurement is included."
+    },
+    "powered_element_count": 2,
+    "powered_group_count": 2,
+    "aspheric_element_count": 2
+  },
+  "native_project": {
+    "path": "records/19/lens-1926b7e1ad87/project.json",
+    "sha256": "cd6b2d9e44f88fcbabb29561a2ce71041d4403682384959ddf963b2162779662",
+    "engine_version": "0.19.0"
+  },
+  "spectrum": {
+    "sampling_wavelengths_nm": [
+      532
+    ],
+    "primary_wavelength_nm": 532,
+    "wavelength_precision": "Exact vacuum nanometres.",
+    "band_facets": [
+      "visible"
+    ],
+    "sampling_span_nm": {
+      "min_nm": 532,
+      "max_nm": 532,
+      "eligible_for": "DISCOVERY_ONLY"
+    },
+    "continuous_coverage_nm": {
+      "state": "UNCONFIRMED",
+      "min_nm": null,
+      "max_nm": null
+    }
+  },
+  "first_order": {
+    "working_distance_mm": {
+      "value": 60.0,
+      "basis": "PROJECT_DERIVED",
+      "definition": "Exposed object plane to the first objective vertex. No cover glass.",
+      "conditions": {
+        "object_z_mm": -60.0,
+        "first_vertex_z_mm": 0,
+        "cover_glass_mm": 0,
+        "medium": "air",
+        "wavelength_nm": 532
+      }
+    }
+  },
+  "aperture": {
+    "stop_opening_diameter_mm": {
+      "value": 5.0,
+      "basis": "PROJECT_DECLARED",
+      "definition": "Clear opening between the collimator and tube lens."
+    },
+    "object_numerical_aperture": {
+      "value": 0.041572725595266216,
+      "system_aperture": true,
+      "basis": "PROJECT_DECLARED",
+      "definition": "Axial object-space n sin θ for the declared geometric cone.",
+      "conditions": {
+        "wavelength_nm": 532,
+        "temperature_c": 20,
+        "medium": "air",
+        "refractive_index": 1.0002734414349423,
+        "field": "on_axis",
+        "cover_glass_mm": 0,
+        "pressure_pa": 101325
+      },
+      "source": {
+        "path": "records/19/lens-1926b7e1ad87/evidence.json",
+        "sha256": "50b0eab41372ad8a19880187e99eae030a2ab6b43cf04664a8e88d344a5227c8",
+        "section": "finite_conjugate"
+      }
+    },
+    "paraxial_working_f_number": {
+      "value": 5.998359799889018,
+      "basis": "PROJECT_DERIVED",
+      "conditions": {
+        "method": "axial_paraxial_clear_apertures",
+        "convention": "paraxial_image_space_marginal_ray",
+        "conjugate": "finite_to_finite",
+        "field": "on_axis",
+        "wavelength_nm": 532.0,
+        "object_distance_mm": 60.0
+      },
+      "definition": "Reciprocal of twice the admitted axial marginal ray's reduced image angle."
+    }
+  },
+  "field": {
+    "kind": "OBJECT_HEIGHT",
+    "field_points_mm": [
+      0,
+      3.0,
+      4.0,
+      5.0
+    ],
+    "max_object_height_mm": 5.0,
+    "basis": "PROJECT_DECLARED",
+    "definition": "Radial object heights along Y. A negative endpoint tests symmetry.",
+    "verification": {
+      "state": "TRACED",
+      "basis": "Stop-centered chiefs and finite pupil samples on the fixed receiver.",
+      "engine_version": "0.19.0",
+      "source": {
+        "path": "records/19/lens-1926b7e1ad87/evidence.json",
+        "sha256": "50b0eab41372ad8a19880187e99eae030a2ab6b43cf04664a8e88d344a5227c8",
+        "section": "finite_conjugate"
+      }
+    }
+  },
+  "evidence_extract": {
+    "path": "records/19/lens-1926b7e1ad87/evidence.json",
+    "sha256": "50b0eab41372ad8a19880187e99eae030a2ab6b43cf04664a8e88d344a5227c8"
+  },
+  "materials": {
+    "basis": "N-BK7 relative to standard air, evaluated at 532 nm vacuum."
+  },
+  "approximations": [
+    {
+      "code": "GEOMETRIC_POINT_CONE",
+      "detail": "Geometric point sources sample the declared cone. The waist radius is unused. The relay stops in the axial collimated section. Only the axial point has exact geometric correction. Outer rays clip off axis and the image spreads. Bulk losses and resolution remain unconfirmed."
+    },
+    {
+      "code": "PARAXIAL_TELECENTRICITY",
+      "detail": "A common focal stop gives first-order telecentricity on both sides. At 5 mm object height each traced chief angle departs from zero by about 0.098°. The nominal 4 × 3 mm field mapping requires additional margin for finite ray offsets."
+    }
+  ],
+  "unsupported_constructs": [],
+  "validation": {
+    "project_check": "ACCEPTED",
+    "optical_solids": "VALID",
+    "engine_version": "0.19.0",
+    "paraxial": "NOT_CHECKED",
+    "field": "TRACED",
+    "solids_findings": []
+  },
+  "record_hash": "8e52619a002aac931d7ed4a18eae5fce748cda100b1345c16af2b3e188cf3877",
+  "record_hash_method": "SHA-256 of json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8 after excluding record_hash and record_hash_method."
+}
