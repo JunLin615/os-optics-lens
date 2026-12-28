@@ -389,6 +389,15 @@ A single index plus an Abbe number does not establish a continuous dispersion la
 approximation supports monochromatic geometry at its specified wavelength. It cannot establish
 chromatic correction. Preserve material model limits when evaluating color or spectral coverage.
 
+When `materials.model_glasses[]` compares a named catalog substitute with `stated_nd` and
+`stated_vd`, use the native Project law, including its index reference. Evaluate at 20 °C and
+101325 Pa on the F, d and C lines (486.1327, 587.5618 and 656.2725 nm in air). Convert each
+line to vacuum with the engine and take the glass index relative to air at that wavelength.
+`catalog_nd` is the resulting d-line index and `catalog_vd` is (nd − 1) / (nF − nC).
+`index_difference` and `abbe_difference` are signed, dimensionless catalog minus stated
+values. Compute both before rounding for storage. These comparisons describe a substitution
+and do not contribute to ranking.
+
 ## Approximations and unsupported constructs
 
 `approximations` lists every modelling decision that changes the optics or its interpretation,
