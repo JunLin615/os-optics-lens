@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-f255437112c3",
- "record_revision": 3,
+ "record_revision": 4,
  "title": "5-element f/2.8 lens, 50 mm, 12.00 deg half field",
  "design": {
   "lens_type": "camera_lens",
@@ -27,19 +27,19 @@
   "element_count_basis": "Counted from the transcribed surface table: a run of surfaces that carries an index is one element, a cemented interface stays inside its element.",
   "aspheric_element_count": 0,
   "aperture_validity": {
-   "state": "stop_blocking",
+   "state": "STOP_BLOCKING",
    "stop_blocks_light": true,
-   "basis": "The modeled aperture stop is an opaque plate with a finite opening.",
+   "basis": "The plate extends from the 3.573628 mm opening radius to a 15.3813 mm outer radius.",
    "eligible_for_stop_dependent_evaluation": true,
    "satisfies_stop_dependent_constraints": false,
-   "satisfaction_basis": "No field-dependent MTF, relative-illumination or pupil measurement is recorded for this record, so a stop-dependent match is not claimed.",
-   "consequence": "The record may be evaluated against a stop-dependent constraint, but it cannot satisfy one until pupil or field evidence is added."
+   "satisfaction_basis": "Plate geometry alone does not establish pupil transmission or illumination.",
+   "consequence": "The opaque annulus supports stop-dependent evaluation. The limiting aperture depends on ray height at every surface."
   }
  },
  "native_project": {
   "path": "records/f2/lens-f255437112c3/project.json",
-  "sha256": "eda3916b60d512218f760bc15837f1a424d5a9974e94275b6cbc64d55d09f53c",
-  "engine_version": "0.14.0",
+  "sha256": "fadbf95d2ed677c4d92098b4a151b3a36756b8e18cf017887b4896591e2a4a59",
+  "engine_version": "0.19.0",
   "catalog_version": null,
   "instance_id": "LENS",
   "model_id": "LENS",
@@ -115,20 +115,14 @@
   }
  },
  "aperture": {
-  "f_number": {
-   "value": 2.8,
-   "basis": "SOURCE_STATED",
-   "definition": "F-number as printed for the example",
-   "system_aperture": true
-  },
   "stop_opening_diameter_mm": {
    "value": 7.147256,
-   "basis": "SOURCE_STATED",
-   "definition": "Diameter of the modelled stop opening, from the source table.",
+   "basis": "DERIVED",
+   "definition": "Twice the native opening radius, solved from the nominal f-number and the paraxial ray at the stop.",
    "system_aperture": false
   },
   "entrance_pupil_f_number": {
-   "value": 2.80000018406161,
+   "value": 2.8000001999986854,
    "basis": "PROJECT_DERIVED",
    "conditions": {
     "method": "axial_paraxial_clear_apertures",
@@ -137,7 +131,13 @@
     "field": "on_axis",
     "wavelength_nm": 587.56
    },
-   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
+   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter. The axial paraxial limit is STOP."
+  },
+  "nominal_f_number": {
+   "value": 2.8,
+   "basis": "SOURCE_STATED",
+   "definition": "F-number as printed for the example",
+   "system_aperture": true
   }
  },
  "materials": {
@@ -265,7 +265,11 @@
   },
   {
    "code": "STOP_FROM_DERIVED_APERTURE",
-   "description": "the prescription states the f-number but not the stop diameter. The modelled stop opening is solved so that the paraxial marginal ray reproduces the printed f-number."
+   "description": "The prescription gives the nominal f-number. The modeled opening comes from the paraxial marginal ray for that target. Other clear apertures can limit the admitted cone."
+  },
+  {
+   "code": "STOP_PLATE_OUTER_RADIUS",
+   "description": "The modeled plate extends to the assembly envelope to intercept rays outside the opening across the lens cross section."
   }
  ],
  "unsupported_constructs": [],
@@ -284,6 +288,6 @@
   "basis": "SOURCE_STATED",
   "definition": "Half angle of view as printed for the example"
  },
- "record_hash": "6fea5161ea7345bfa10b0e8497b7b293a75da521757202057227645f5f887fc0",
+ "record_hash": "aca31e23bb850d0398d84c453c93eca7b94fd8792041a37e37aac3ebed9ff3e9",
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline."
 }

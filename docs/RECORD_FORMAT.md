@@ -108,9 +108,30 @@ interpret it. Source targets and side-by-side numerical comparisons belong to co
   fact with its own endpoints.
 - `total_track_mm` — geometric distance from the first surface vertex to the Project's image plane
   along the stated axis or path.
+- `working_distance_mm` — axial distance with explicit endpoints and medium. For a dry objective
+  state whether the object plane is the exposed specimen or a cover surface. For immersion,
+  distinguish the liquid gap from the full specimen-to-objective distance and record the cover
+  thickness and specimen depth when applicable. If an external diaphragm is closer than the
+  first glass vertex, give its location separately. Compare only like endpoints.
 
 Record the wavelength and medium of each calculation. Use a geometric vertex-to-sensor measurement
 only with explicit endpoints and image plane.
+
+### Afocal output
+
+For an afocal telescope, `first_order.angular_magnification` is the signed ratio of the
+paraxial output angle to the object-space input angle in radians (unit `1`). Negative
+values indicate an inverted view. State the vacuum wavelength and conjugate. With
+the same medium on both ends, this ratio is the D coefficient of the complete afocal
+ray transfer matrix. A finite effective focal length of the objective alone belongs
+to that group.
+
+Give the object-space angular field and `aperture.entrance_pupil_diameter_mm`. The
+`aperture.exit_pupil_diameter_mm` is the diameter of the image of the aperture stop.
+Measure `aperture.exit_pupil_distance_mm` along the outgoing optical axis from the
+last optical surface vertex, positive downstream. Identify the pupil plane and
+wavelength. A monitor at this plane samples the outgoing bundle. The observer's
+retinal image and visual acuity require a separate eye model.
 
 ## Aperture
 
@@ -118,6 +139,13 @@ Preserve each quantity's convention and conjugate. `f_number` denotes image-spac
 `paraxial_working_f_number` denotes a paraxial working f-number, `entrance_pupil_diameter_mm`
 is a length and `object_numerical_aperture` is an object-side NA. Include the declared system
 aperture where the native model establishes one.
+
+For an immersed object, `object_numerical_aperture` is the absolute object-medium index times
+the sine of the cone half-angle. It can exceed one. State the medium, index, vacuum wavelength,
+temperature and field. Keep the declared cone separate from the transmitted pupil samples.
+A geometric point source launches in its native medium. Trace from the specimen through every
+downstream interface, excluding any cell wall behind the source. An external air-to-air focal
+length through the entire cell does not describe that conjugate.
 
 A geometric point pupil can establish an on-axis sampled `object_numerical_aperture` when the native trace includes its rim. Record the wavelength, object medium index, launch sine and pupil arrivals. If the outer rays clip, keep the nominal target separate from the supported NA. The sampled pupil does not establish transmitted power or off-axis acceptance.
 
@@ -136,6 +164,40 @@ A stop plate whose outline ends at its opening blocks no light outside it, so th
 
 Record printed targets as `aperture.nominal_f_number` with `basis: SOURCE_STATED`. Supply a verified per-configuration fact for new or changed native Projects when the checker can compute it and a nominal value is recorded. If the checker reports `UNCONFIRMED`, leave the calculated field absent. A nominal target alone leaves a hard f-number constraint unconfirmed. The checker compares a stored Project fact with the recomputed result under the same conditions.
 
+For a circular diaphragm, `stop_opening_diameter_mm` describes twice the opening radius saved in
+the Project. A model solved to target a nominal f-number may use `DERIVED` for this diameter and
+record `STOP_FROM_DERIVED_APERTURE` in `approximations`. Intake flags a conflicting `SOURCE_STATED`
+diameter (`SOLVED_STOP_SOURCE_STATED`) or a solved diameter different from twice the sole native
+opening radius (`SOLVED_STOP_DIAMETER_MISMATCH`). Retrieval takes the native geometry where supported.
+The nominal target, physical diameter and admitted paraxial cone are separate quantities.
+
+### Sampled geometric aperture
+
+The intake report's `paraxial_aperture.limitation` explains the scope of a successful sample.
+A rim at the paraxial ray height can still pass the real marginal ray. Preserve the clear radii
+and check the real pupil before attributing a limit to clipping.
+
+The following `aperture` facts use `basis: PROJECT_DERIVED` and `conditions.method:
+axial_geometric_pupil`. They describe the outer transmitted sample of the working cone,
+bounded by the declared launch and the first failure found from the axis outwards. Require
+the full transmitted surface sequence and a counted crossing at the image plane. An element
+rim can set the limit without an explicit stop. These facts do not establish a continuous
+clear aperture, field coverage, image quality, Gaussian validity or throughput.
+
+| Member | Convention |
+|---|---|
+| `sampled_object_numerical_aperture` | Finite object, object index times sine of the launch half-angle |
+| `sampled_entrance_pupil_diameter_mm` | Infinite object, twice the collimated ray's entrance height |
+| `sampled_entrance_pupil_f_number` | Infinite object, magnitude of EFL divided by that diameter |
+| `sampled_working_f_number` | Reciprocal of twice the traced image-side numerical aperture, including the image medium index |
+
+Give the conjugate, on-axis field, vacuum `wavelength_nm`, convention and finite
+`object_distance_mm` where applicable. Keep the launch and sampled cone separate.
+`aperture.verification` can record the pupil grid, first failed sample, limiting surface,
+arrival counts and field checks for this revision. This check stays outside search.
+Sampling a plane chosen from the paraxial entrance image of a rim does not establish a
+physical diaphragm there.
+
 ### Stop validity: `design.aperture_validity`
 
 A record's eligibility for stop-dependent evaluation is machine-readable, not prose:
@@ -149,6 +211,13 @@ A record's eligibility for stop-dependent evaluation is machine-readable, not pr
 | `eligible_for_stop_dependent_evaluation` | Whether the record may be evaluated at all against a stop-dependent constraint. |
 | `satisfies_stop_dependent_constraints` | Existing intake summary of whether the record carries evidence for stop-dependent matches. |
 | `satisfaction_basis` | Explanation of that intake summary. |
+
+A centered circular stop with an outer radius greater than its opening radius has an opaque
+annulus. Equal radii leave no blocking area outside the opening. For a single such plate, intake
+reports `STOP_PLATE_STATE_MISMATCH` if the recorded state or either eligibility or blocking flag
+contradicts the radii. Other surfaces can still set the axial limit. Compare their clear radii at
+the actual ray heights, since a smaller radius on another surface alone cannot identify the limiter.
+An aperture definition can name the limiting member or surface at the recorded wavelength.
 
 A blocking plate makes a Project eligible for analyses that require a physical stop. A match
 requires the result appropriate to the requested metric, such as a pupil sample or an illumination
@@ -231,6 +300,15 @@ A stop-centred check gives its per-point results in one of two forms:
   point that does not arrive, where its chief ray stops. Its rows do not list the surfaces each chief
   ray met.
 
+  For a finite conjugate, `axial_object_point_mm` locates the object plane in Project coordinates.
+  An `OBJECT_HEIGHT` row uses radial `object_height_mm` and the magnitude of the signed paraxial
+  chief-ray magnification on the fixed receiver. An `IMAGE_HEIGHT` row uses
+  `requested_image_height_mm` as the radial target. Its `solved_object_height_mm` is the object
+  radius that produces that image height within `height_tolerance_mm`. Leave the solved value
+  and measured height null when the solve fails. Record the reason in `not_evaluated`.
+  A Project with several configurations can name a separate evidence section per configuration.
+  The section's `configuration_id` identifies the native state used for the trace.
+
   An optional `field_verification_lines` section, named by `field.verification.wavelength_aggregation`,
   repeats the trace once per sampling wavelength, with the chief ray aimed at the stop centre at that
   wavelength. It gives `surface_sequence`, the surfaces the on-axis chief ray meets in order, which are
@@ -285,6 +363,28 @@ from this check. An image circle such a record carries rests on another basis, s
 source-stated value or a paraxial `DERIVED` estimate. The per-point chief-ray angle in the evidence
 is not a CRA search fact, and the check evaluates no MTF.
 
+### Sampled angular fields at the entrance pupil
+
+A `TRACED` field check with `fields[].arrivals` uses the saved Project's primary entrance pupil.
+For each positive-Y field angle in degrees, launch parallel rays from the source plane through
+the pupil center and the four cardinal points at 0.5 and 0.999 times its radius. Repeat at each
+source wavelength, including on axis. Count a ray only when it follows the complete axial
+surface sequence in order and reaches the active area of the saved receiver.
+
+Each row gives arrays in `verification.wavelength_nm` order. `arrivals` counts the rays that pass.
+`center_height_mm` is the radial image height of the pupil-center ray, or null if it fails.
+`sample_rms_radius_mm` is the unweighted RMS distance of the arriving samples from their
+centroid, or null for fewer than two arrivals. The pupil center is a paraxial aiming point.
+Real rays can miss the stop center. The sample counts and radii describe geometric clipping
+and spread only. They cannot establish illumination, resolution or image quality across the field.
+
+A `PROJECT_DERIVED` angular field with this check ends at the last consecutive sample from
+the axis where the pupil center and at least five of nine rays in total arrive at every line.
+This gives a reproducible sampled extent even when the outer pupil clips. It does not
+guarantee transmission between samples. `verification.stated_field` preserves any original
+field targets separately. Where an image height suggests a test angle from the primary EFL,
+the angle is a probe and the stated image height remains unconfirmed.
+
 ### Evidence carried over from an earlier revision
 
 A revision that changes a Project's wavelengths or geometry may keep evidence it did not recompute.
@@ -307,6 +407,16 @@ check of the current revision:
 
 These members are review evidence. They sit inside `verification`, which is a check member, or on
 `DERIVED` values that the retrieval projection does not admit, so they add no search facts.
+
+## Area illumination
+
+`performance.target_irradiance_uniformity` gives the minimum divided by the maximum
+irradiance at the sampled target positions, in unit `1`. State the illumination geometry,
+wavelength, angular extent, entrance aperture, receiver position and target region in
+`conditions`. For a circularly symmetric disk, `sampled_field_fractions` gives the
+sample radii divided by the target radius. Record the irradiance profile, normalization,
+sampling settings and model assumptions in the evidence. The sampled ratio alone cannot
+establish continuous uniformity or absolute throughput.
 
 ## Gaussian beam expansion
 
@@ -438,6 +548,34 @@ checks](../CONTRIBUTING.md#choose-the-checks) for contributor and maintainer com
 `DIFFERS` or `NOT_CHECKED` under the rule that record's intake used. It is contribution metadata.
 No value of it blocks intake, and the index omits it. New comparisons follow [Compare with source
 values](../CONTRIBUTING.md#compare-with-source-values).
+
+### Optical-solids observations
+
+`validation.solids_findings` is the historical observation. Its `validation.engine_version` names
+the build version when known. A missing list leaves the observation unknown. An empty list states
+that the check reported no issues.
+
+The [solids snapshot](../maintenance/solids.json) records a separate check of the
+corpus at `corpus_commit`. It names the Engine by `engine_commit` and `engine_version`. To reproduce
+it, check the Projects at that corpus commit with the named Engine's `check_project`, using the
+default 0.35 edge-thickness review ratio. See [Compare optical solids](../CONTRIBUTING.md#compare-optical-solids)
+for the comparison rules.
+
+`comparison_counts` summarizes the original comparisons against historical record entries.
+The `observations` object is keyed by record ID and includes every checked Project. Each row
+identifies the checked `record_revision` and `project_sha256`, the historical
+`stored_engine_version` if present, the `comparison` and all checked configurations. Each
+configuration gives the structured `issues` from the Engine, omitting the message and text
+location. The unconfigured Project has a null configuration ID. For
+`EDGE_THICKNESS_IMPLAUSIBLE`, `value_mm` is the edge thickness and `limit_mm` the review
+threshold (35% of the smaller clear diameter at INFO, 150% at WARNING). For
+`EDGE_FAR_BEYOND_CLEAR_APERTURE`, the values are the glass outline radius and three times the
+surface clear radius. The excess over the clear radius must also exceed 2 mm. Both findings
+flag dimensions for review and can accompany a valid solid.
+
+Look up the historical record at the specified corpus commit. Intake uses the snapshot as a
+per-configuration baseline only for identical Project bytes. A change to a Project needs its
+own check. These observations are maintenance evidence and do not enter the search index.
 
 ## Intake manifests
 

@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-211a99b8979f",
- "record_revision": 3,
+ "record_revision": 4,
  "title": "Macro camera lens 35 mm f/1.85",
  "design": {
   "lens_type": "camera_lens",
@@ -25,13 +25,13 @@
   "powered_group_count": 7,
   "aspheric_element_count": 1,
   "aperture_validity": {
-   "state": "STOP_NOT_BLOCKING",
-   "stop_blocks_light": false,
-   "basis": "The prescription identifies this surface as the stop. Another surface has a smaller clear semi-diameter.",
-   "consequence": "The Project is not eligible for stop-dependent evaluation; its first-order geometry remains usable as a reference.",
-   "eligible_for_stop_dependent_evaluation": false,
+   "state": "STOP_BLOCKING",
+   "stop_blocks_light": true,
+   "basis": "The plate extends from the 10.08 mm opening radius to a 18.135 mm outer radius.",
+   "consequence": "The opaque annulus supports stop-dependent evaluation. The limiting aperture depends on ray height at every surface.",
+   "eligible_for_stop_dependent_evaluation": true,
    "satisfies_stop_dependent_constraints": false,
-   "satisfaction_basis": "The stop opening is not the smallest aperture in the system."
+   "satisfaction_basis": "Plate geometry alone does not establish pupil transmission or illumination."
   }
  },
  "native_project": {
@@ -118,7 +118,7 @@
    "value": 20.16,
    "basis": "PROJECT_DECLARED",
    "system_aperture": false,
-   "definition": "Clear diameter of the aperture stop as prescribed"
+   "definition": "Twice the native stop opening radius."
   },
   "entrance_pupil_f_number": {
    "value": 1.8827545370836773,
@@ -130,7 +130,7 @@
     "field": "on_axis",
     "wavelength_nm": 587.721865
    },
-   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
+   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter. The axial paraxial limit is L3/S1."
   }
  },
  "field": {
@@ -224,5 +224,5 @@
   "evidence_notes": []
  },
  "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline",
- "record_hash": "15a9f847559da1782a235371ff513b144f84fcd664639d9b7d4ff3c1e6b89b2d"
+ "record_hash": "4cf625315dd66c596bb66ce30e95609d102016d14bac9c505fd5010714fbe826"
 }

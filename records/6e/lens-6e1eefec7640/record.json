@@ -2,8 +2,8 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-6e1eefec7640",
- "record_revision": 2,
- "title": "Camera lens 172.9 mm f/1.4",
+ "record_revision": 3,
+ "title": "Camera lens 99.721 mm",
  "design": {
   "lens_type": "camera_lens",
   "design_family_id": "fam-fd7636fd7861",
@@ -24,62 +24,42 @@
   "powered_group_count": 5,
   "aspheric_element_count": 0,
   "aperture_validity": {
-   "state": "STOP_NOT_BLOCKING",
-   "stop_blocks_light": false,
-   "basis": "The prescription identifies this surface as the stop. Another surface has a smaller clear semi-diameter.",
-   "consequence": "The Project is not eligible for stop-dependent evaluation; its first-order geometry remains usable as a reference.",
-   "eligible_for_stop_dependent_evaluation": false,
+   "state": "STOP_BLOCKING",
+   "stop_blocks_light": true,
+   "basis": "The stop has an opaque annulus outside its opening.",
+   "consequence": "Other apertures can also limit the admitted beam.",
+   "eligible_for_stop_dependent_evaluation": true,
    "satisfies_stop_dependent_constraints": false,
-   "satisfaction_basis": "The stop opening is not the smallest aperture in the system."
+   "satisfaction_basis": "No stop-dependent performance match is claimed."
   }
  },
  "native_project": {
   "path": "records/6e/lens-6e1eefec7640/project.json",
-  "sha256": "c50e543a24359263a9d3b6201ca1e3f519d279e5e12a4354a5548bc8ed9e7b0a",
-  "engine_version": "0.14.0"
+  "sha256": "e97b37b9127cd4b8fc1a76141013a66c77569373efebac831360c19cafa0d41e",
+  "engine_version": "0.19.0"
  },
  "spectrum": {
   "sampling_wavelengths_nm": [
-   486.266178,
-   550.150192,
-   587.721866,
-   656.450688
+   486.266176,
+   550.150191,
+   587.721865,
+   656.450687
   ],
   "sampling_wavelengths_basis": "DERIVED: air wavelengths at the reference environment, converted to vacuum with the engine air model.",
   "sampling_wavelengths_air_nm": [
    486.1327,
+   550.0,
    587.5618000000001,
-   656.2725,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0
+   656.2725
   ],
-  "primary_wavelength_nm": 587.721866,
+  "primary_wavelength_nm": 587.721865,
   "band_facets": [
    "visible"
   ],
   "wavelength_precision": "Vacuum nanometres, full precision, as the engine evaluates them.",
   "sampling_span_nm": {
-   "min_nm": 486.266178,
-   "max_nm": 656.450688,
+   "min_nm": 486.266176,
+   "max_nm": 656.450687,
    "basis": "SPAN_OF_STATED_SAMPLING_WAVELENGTHS",
    "eligible_for": "DISCOVERY_ONLY"
   },
@@ -92,25 +72,27 @@
  },
  "first_order": {
   "effective_focal_length_mm": {
-   "value": 172.8909761842856,
+   "value": 99.72106624584268,
    "basis": "ENGINE_COMPUTED",
-   "definition": "Paraxial EFL at 587.721866 nm",
-   "conditions": "Primary wavelength (vacuum), object at infinity."
+   "definition": "Paraxial effective focal length in air.",
+   "conditions": {
+    "wavelength_nm": 587.721865
+   }
   },
   "back_focal_length_mm": {
-   "value": 161.70933562418463,
+   "value": 71.53585265475859,
    "basis": "ENGINE_COMPUTED",
    "definition": "Paraxial distance from the final surface vertex to the rear focal point",
    "conditions": {
     "distance_kind": "paraxial_focal_distance",
     "from": "final_optical_surface_vertex",
     "to": "paraxial_rear_focal_point",
-    "wavelength_nm": 587.721866
+    "wavelength_nm": 587.721865
    }
   },
   "total_track_mm": {
-   "value": 259.2893356241846,
-   "basis": "DERIVED",
+   "value": 169.11585265475858,
+   "basis": "PROJECT_DERIVED",
    "definition": "First surface vertex to the image plane along the axis",
    "conditions": {
     "from": "first_optical_surface_vertex",
@@ -118,92 +100,157 @@
    }
   },
   "engine_check": {
-   "engine_version": "0.14.0",
+   "engine_version": "0.19.0",
    "basis": "ENGINE_COMPUTED",
-   "method": "Thick-lens ABCD through the committed Project at the primary wavelength",
-   "effective_focal_length_mm": 172.8909761842856,
-   "back_focal_length_mm": 161.70933562418463,
-   "wavelength_nm": 587.721866
+   "method": "Paraxial ray transfer through the native Project in air.",
+   "effective_focal_length_mm": 99.72106624584268,
+   "back_focal_length_mm": 71.53585265475859,
+   "wavelength_nm": 587.721865
   }
  },
  "aperture": {
-  "f_number": {
-   "value": 1.4,
-   "basis": "SOURCE_STATED",
-   "system_aperture": true,
-   "definition": "Nominal image-space f-number."
-  },
   "stop_opening_diameter_mm": {
-   "value": 47.195866,
+   "value": 47.19586615654,
    "basis": "PROJECT_DECLARED",
    "system_aperture": false,
-   "definition": "Clear diameter of the aperture stop as prescribed"
+   "definition": "Diameter of the stop opening."
+  },
+  "nominal_f_number": {
+   "value": 1.4,
+   "basis": "SOURCE_STATED",
+   "system_aperture": false,
+   "definition": "Nominal image-space f-number."
   },
   "entrance_pupil_f_number": {
-   "value": 3.015797241369723,
+   "value": 1.5832266373590267,
    "basis": "PROJECT_DERIVED",
    "conditions": {
     "method": "axial_paraxial_clear_apertures",
     "convention": "efl_over_admitted_entrance_pupil_diameter",
     "conjugate": "infinite_to_finite",
     "field": "on_axis",
-    "wavelength_nm": 587.721866
+    "wavelength_nm": 587.721865
    },
    "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
+  },
+  "entrance_pupil_diameter_mm": {
+   "value": 62.98597048126162,
+   "basis": "PROJECT_DECLARED",
+   "system_aperture": true,
+   "definition": "Diameter of the Project entrance pupil at the primary wavelength. Off-axis vignetting and real-ray clipping can reduce transmission.",
+   "conditions": {
+    "wavelength_nm": 587.721865,
+    "field": "on_axis",
+    "conjugate": "infinite_to_finite"
+   }
   }
  },
  "field": {
-  "basis": "SOURCE_STATED",
-  "field_type_flag": 0,
+  "basis": "PROJECT_DERIVED",
   "kind": "ANGULAR",
-  "full_field_deg": 46.0,
-  "half_field_deg": 23.0,
+  "half_field_deg": 15.0,
+  "full_field_deg": 30.0,
   "field_points_deg": [
-   15.0,
-   23.0
+   0.0,
+   15.0
   ],
-  "definition": "Field angles."
+  "definition": "Sampled angles from infinity through the primary entrance pupil. The center and at least five of nine geometric samples crossed the full train to the active image plane at each angle and source wavelength. Clipping is possible. Image quality remains unconfirmed.",
+  "verification": {
+   "state": "TRACED",
+   "basis": "Probe the stated angles below 90 degrees, adding an intermediate angle for a single off-axis sample. Angles at or above 90 degrees cannot launch forward through the pupil. At each vacuum wavelength and field angle sample the projected primary pupil center and four cardinal points at each of 0.5 and 0.999 radius. Count only the complete axial surface sequence reaching the active image plane. RMS radius is unweighted about the centroid of the arriving samples. It does not establish resolution or illumination.",
+   "engine_version": "0.19.0",
+   "project_revision": 3,
+   "wavelength_medium": "vacuum",
+   "wavelength_nm": [
+    486.266176,
+    550.150191,
+    587.721865,
+    656.450687
+   ],
+   "fields": [
+    {
+     "field_deg": 0.0,
+     "arrivals": [
+      9,
+      9,
+      9,
+      9
+     ],
+     "center_height_mm": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "sample_rms_radius_mm": [
+      0.08611604,
+      0.07585448,
+      0.05898437,
+      0.02205839
+     ]
+    },
+    {
+     "field_deg": 15.0,
+     "arrivals": [
+      6,
+      6,
+      6,
+      6
+     ],
+     "center_height_mm": [
+      26.41748727,
+      26.43212047,
+      26.44434515,
+      26.46775419
+     ],
+     "sample_rms_radius_mm": [
+      0.05194212,
+      0.04558061,
+      0.04105616,
+      0.04278742
+     ]
+    },
+    {
+     "field_deg": 23.0,
+     "arrivals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "center_height_mm": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "sample_rms_radius_mm": [
+      null,
+      null,
+      null,
+      null
+     ]
+    }
+   ],
+   "stated_field": {
+    "basis": "SOURCE_STATED",
+    "field_type_flag": 0,
+    "kind": "ANGULAR",
+    "full_field_deg": 46.0,
+    "half_field_deg": 23.0,
+    "field_points_deg": [
+     15.0,
+     23.0
+    ],
+    "definition": "Field angles."
+   }
+  }
  },
  "materials": {
-  "policy": "Catalog materials are used for identified glasses. Other glasses are modeled from the stated nd and vd.",
-  "model_glasses": [
-   {
-    "material_id": "MODEL_LASFN4_ND1P5_VD40P0",
-    "written_as": "LASFN4",
-    "dispersion_model": "SELLMEIER",
-    "basis": "SOURCE_STATED"
-   },
-   {
-    "material_id": "MODEL_P_LASFH12S_ND1P5_VD40P0",
-    "written_as": "P-LASFH12S",
-    "dispersion_model": "SELLMEIER",
-    "basis": "SOURCE_STATED"
-   },
-   {
-    "material_id": "MODEL_SF1_ND1P5_VD40P0",
-    "written_as": "SF1",
-    "dispersion_model": "SELLMEIER",
-    "basis": "SOURCE_STATED"
-   },
-   {
-    "material_id": "MODEL_SF14_ND1P5_VD40P0",
-    "written_as": "SF14",
-    "dispersion_model": "SELLMEIER",
-    "basis": "SOURCE_STATED"
-   },
-   {
-    "material_id": "MODEL_H_LAK3_ND1P5_VD40P0",
-    "written_as": "H-LAK3",
-    "dispersion_model": "SELLMEIER",
-    "basis": "SOURCE_STATED"
-   }
-  ]
+  "policy": "Named media use the dispersion laws and reference conditions saved in the Project. Grade assignments are modeled from the designations. The exact glass identities and performance of the original prescription remain unconfirmed.",
+  "model_glasses": []
  },
  "approximations": [
-  {
-   "code": "GLASS_ND_VD_SELLMEIER",
-   "description": "The prescription specifies model glasses by nd and vd alone. Each is modelled as a three-term Sellmeier solved through the vacuum C, d and F lines with the stated Abbe number and a normal-glass partial dispersion of 0.60; the d-line index is exact."
-  },
   {
    "code": "CLEAR_APERTURE_TRIMMED",
    "description": "The stated outlines of ['surface 5', 'surface 6', 'surface 8', 'surface 9', 'surface 10'] overlap by the engine's own check at radius 29.546875 mm; they are trimmed to 28.9559375 mm (98 % of that radius), and a surface already smaller keeps its stated value.",
@@ -216,6 +263,18 @@
    ],
    "overlap_radius_mm": 29.546875,
    "trimmed_semi_diameter_mm": 28.9559375
+  },
+  {
+   "code": "MATERIAL_ASSIGNMENT",
+   "description": "Assumed material assignments from the named grades, with each law limited to its Project band in vacuum nm. H_LAK3 as CDGM_H-LAK3, LASFN4 as SUMITA_K-LASFN4, P_LASFH12S as HIKARI_P-LASFH12S, SF14 as SCHOTT_SF14, SF1 as SCHOTT_SF1."
+  },
+  {
+   "code": "PARAXIAL_IMAGE_PLANE",
+   "description": "The previous observation followed the paraxial rear focus. Recompute its position at the primary vacuum wavelength."
+  },
+  {
+   "code": "PARAXIAL_ENTRANCE_PUPIL",
+   "description": "Project the tightest axial clear aperture (L3/S2) into object space at 587.721865 nm for the geometric pupil. Real rays can vignette. Gaussian sources sample the interior separately."
   }
  ],
  "unsupported_constructs": [],
@@ -223,10 +282,42 @@
   "project_check": "ACCEPTED",
   "optical_solids": "VALID",
   "paraxial": "NOT_CHECKED",
-  "engine_version": "0.14.0",
-  "solids_findings": [],
-  "evidence_notes": []
+  "engine_version": "0.19.0",
+  "solids_findings": [
+   {
+    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+    "severity": "INFO",
+    "message": "element LENS member L3: the SCHOTT_SF1 between S1 and S2 is 16.3647 mm thick at its edge, 36% of its clear diameter 46 mm, above the review ratio 35%. For comparison, a typical mounted lens has an edge thickness of 4% to 12% of its clear diameter.",
+    "instance_id": "LENS",
+    "member_id": "L3",
+    "surface_id": "S1",
+    "other_surface_id": "S2",
+    "value_mm": 16.364664,
+    "limit_mm": 16.1,
+    "location": "component LENS member L3 surface S1"
+   },
+   {
+    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+    "severity": "INFO",
+    "message": "element LENS member L4: the SCHOTT_SF14 between S1 and S2 is 18.9309 mm thick at its edge, 41% of its clear diameter 46 mm, above the review ratio 35%. For comparison, a typical mounted lens has an edge thickness of 4% to 12% of its clear diameter.",
+    "instance_id": "LENS",
+    "member_id": "L4",
+    "surface_id": "S1",
+    "other_surface_id": "S2",
+    "value_mm": 18.930868,
+    "limit_mm": 16.1,
+    "location": "component LENS member L4 surface S1"
+   }
+  ],
+  "evidence_notes": [
+   "Axial geometric probe at each source wavelength, as fractions of its own paraxial entrance radius (0, 0.25, 0.5, 0.7, 0.8, 0.9, 0.944, 0.975, 0.999, 1.001). A 1 means passage through the complete axial surface sequence and detection at image_plane. Gaussian waist factors refer to this radius.",
+   "486.266176 nm, radius 31.6088291 mm limited by L3/S2, 1111111111, waist factor 0.8.",
+   "550.150191 nm, radius 31.5282508 mm limited by L3/S2, 1111111111, waist factor 0.8.",
+   "587.721865 nm, radius 31.4929852 mm limited by L3/S2, 1111111111, waist factor 0.8.",
+   "656.450687 nm, radius 31.4433664 mm limited by L3/S2, 1111111111, waist factor 0.8."
+  ],
+  "field": "TRACED"
  },
  "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline",
- "record_hash": "d2479b34f0a8d9f85f58e39451ff568235af7a64b53a5ac94b50cec10f458d56"
+ "record_hash": "784d0d32f1ffe40adbff5d0e8fa0da9d9e9bfcaf3c781c7e86ae85002c6d60c3"
 }

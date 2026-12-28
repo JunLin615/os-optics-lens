@@ -326,6 +326,7 @@ class VocabularyTests(unittest.TestCase):
         self.assertEqual(unit_for("frequency_lp_mm"), "lp/mm")
         self.assertEqual(unit_for("paraxial_working_f_number_from_dump"), "1")
         self.assertEqual(unit_for("object_numerical_aperture"), "1")
+        self.assertEqual(unit_for("angular_magnification"), "1")
         self.assertEqual(unit_for("pixel_pitch_um"), "um")
         self.assertEqual(unit_for("field_fraction"), "1")
         self.assertIsNone(unit_for("sagittal"))

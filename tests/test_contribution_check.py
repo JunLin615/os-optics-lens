@@ -53,7 +53,7 @@ class ContributionCheck(unittest.TestCase):
         self.assertEqual(select(self.records, {self.seed.file}), [self.seed])
         self.assertEqual(select(self.records, {"CONTRIBUTING.md"}), [])
         self.assertEqual(select(self.records, None), self.records)
-        for path in ("scripts/check_intake.py", ".github/workflows/intake.yml"):
+        for path in ("scripts/check_intake.py", ".github/workflows/intake.yml", "maintenance/solids.json"):
             self.assertEqual(select(self.records, {path}), self.records, path)
 
     def test_package_changes_select_all_only_when_the_check_can_load_them(self):
@@ -948,10 +948,39 @@ class StopState(unittest.TestCase):
         self.assertEqual(self.check(self.record("NO_STOP"), lens), [])
         self.assertEqual(self.check(self.record("no_stop"), []), [])
 
+    def test_plate_extent_sets_blocking_independently_of_the_tightest_rim(self):
+        model = {"model_kind": "APERTURE_STOP", "opening_radius_mm": "1"}
+        for edge, blocking in (("1", False), ("1.01", True)):
+            model["edge_radius_mm"] = edge
+            expected = "STOP_BLOCKING" if blocking else "STOP_NOT_BLOCKING"
+            self.assertEqual(self.check(self.record(expected.lower(), blocking, blocking), [{"model": model}]), [])
+            for record in (self.record(expected, not blocking, blocking), self.record("NO_STOP", blocking, blocking),
+                           self.record(expected, blocking, not blocking)):
+                [finding] = self.check(record, [{"model": model}])
+                self.assertEqual(finding["code"], "STOP_PLATE_STATE_MISMATCH")
+
+    def test_solved_opening_matches_project_and_does_not_claim_a_source_diameter(self):
+        models = [{"model": {"model_kind": "APERTURE_STOP", "opening_radius_mm": "1.5", "edge_radius_mm": "2"}}]
+        record = self.record("STOP_BLOCKING", True, True)
+        diameter = {"basis": "SOURCE_STATED", "value": 3}
+        aperture = {"stop_opening_diameter_mm": diameter}
+        record.record["aperture"] = aperture
+        self.assertEqual(self.check(record, models), [])
+        record.record["approximations"] = [{"code": "STOP_FROM_DERIVED_APERTURE"}]
+        [finding] = self.check(record, models)
+        self.assertEqual(finding["code"], "SOLVED_STOP_SOURCE_STATED")
+        record.record["configurations"] = [{"aperture": record.record.pop("aperture")}]
+        diameter.update(basis="DERIVED", value=3.2)
+        [finding] = self.check(record, models)
+        self.assertEqual(finding["code"], "SOLVED_STOP_DIAMETER_MISMATCH")
+        self.assertEqual(finding["field"], "configurations[0].aperture.stop_opening_diameter_mm")
+        diameter["value"] = 3.0
+        self.assertEqual(self.check(record, models), [])
+
     def test_a_declared_stop_or_an_unreadable_input_is_not_reported(self):
         stop = [{"model_id": "STOP", "model": {"model_kind": "APERTURE_STOP", "opening_radius_mm": "1",
                                                "edge_radius_mm": "1"}}]
-        self.assertEqual(self.check(self.record("STOP_BLOCKING", True, True), stop), [])
+        self.assertEqual(self.check(self.record("STOP_NOT_BLOCKING"), stop), [])
         record = self.record("STOP_BLOCKING", True, True)
         record.project_bytes = b"not json"
         self.assertEqual(check_intake.check_stop_state(record), [])
@@ -976,7 +1005,6 @@ class SolidsFindings(unittest.TestCase):
             ["OTHER", None, None, None, None, None, None]])
         self.assertEqual(check_intake.solids_finding_keys(None), [])
 
-
     def test_distinguish_legacy_locations_from_actual_differences(self):
         key = check_intake.solids_finding_keys
         compare = check_intake.compare_solids
@@ -991,6 +1019,37 @@ class SolidsFindings(unittest.TestCase):
         self.assertEqual(compare(key([dict(issue, member_id="L2")]), actual), "DIFFER")
         self.assertEqual(compare(key([issue]), []), "DIFFER")
         self.assertEqual(compare([], actual), "DIFFER")
+
+    def test_snapshot_is_bound_to_project_bytes_and_checks_each_configuration(self):
+        rid = "lens-ab0000000001"
+        issue = {"code": "EDGE_THICKNESS_IMPLAUSIBLE", "instance_id": "A", "member_id": "L1"}
+        baseline = {"record_revision": 2, "project_sha256": "1" * 64, "configurations": [
+            {"configuration_id": "Wide", "issues": [issue]}, {"configuration_id": "Near", "issues": []},
+        ]}
+        snapshot = {"schema": "opensci.lens.solids_snapshot", "schema_version": "1.0", "engine_version": "0.19.0",
+                    "engine_commit": "a" * 40, "observations": {rid: baseline}}
+        project = {"record_id": rid, "project_sha256": baseline["project_sha256"],
+                   "solids_comparison": "DIFFER", "solids_findings_differ": True, "configurations": [
+                       {"configuration_id": "Near", "solids_findings": []},
+                       {"configuration_id": "Wide", "solids_findings": check_intake.solids_finding_keys([issue])},
+                   ]}
+        matched = copy.deepcopy(project)
+        different = copy.deepcopy(project)
+        near, wide = different["configurations"]
+        near["solids_findings"], wide["solids_findings"] = wide["solids_findings"], near["solids_findings"]
+        changed = dict(project, project_sha256="2" * 64)
+        with tempfile.TemporaryDirectory() as scratch:
+            path = Path(scratch) / "maintenance" / "solids.json"
+            path.parent.mkdir()
+            path.write_text(json.dumps(snapshot), encoding="utf-8")
+            check_intake.compare_solids_snapshot(Path(scratch), [matched, different, changed])
+        self.assertEqual(matched["historical_solids_comparison"], "DIFFER")
+        self.assertEqual(matched["solids_reference"]["engine_commit"], "a" * 40)
+        self.assertEqual(matched["solids_comparison"], "MATCH")
+        self.assertFalse(matched["solids_findings_differ"])
+        self.assertTrue(different["solids_findings_differ"])
+        self.assertNotIn("solids_reference", changed)
+        self.assertTrue(changed["solids_findings_differ"])
 
 
 class ShardedRun(unittest.TestCase):

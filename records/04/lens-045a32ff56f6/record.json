@@ -1,0 +1,156 @@
+{
+  "schema": "opensci.lens.record",
+  "record_schema_version": "1.0",
+  "record_id": "lens-045a32ff56f6",
+  "record_revision": 1,
+  "title": "Aplanatic oil immersion objective NA 1.03 with tube lens",
+  "design": {
+    "lens_type": "microscope_objective",
+    "design_family_id": "fam-47a238572bbb",
+    "design_scope": "COMPLETE_SYSTEM",
+    "function_tags": [
+      "imaging"
+    ],
+    "application_tags": [
+      "microscopy"
+    ],
+    "structure_tags": [
+      "refractive",
+      "aspheric"
+    ],
+    "conjugate": "FINITE_TO_FINITE",
+    "configuration_count": 1,
+    "aperture_validity": {
+      "state": "STOP_BLOCKING",
+      "stop_blocks_light": true,
+      "eligible_for_stop_dependent_evaluation": true,
+      "basis": "The diaphragm in the collimated section extends to 10 mm radius. The axial 1.001 pupil probes do not arrive.",
+      "consequence": "The axial cone applies in the matched fluid.",
+      "satisfies_stop_dependent_constraints": false,
+      "satisfaction_basis": "No radiometric measurement is included."
+    }
+  },
+  "native_project": {
+    "path": "records/04/lens-045a32ff56f6/project.json",
+    "sha256": "1be26ee1a5cd99fbd4b041e5dcd1df56c8dd122d3c9bd07e169381bdf6733767",
+    "engine_version": "0.19.0"
+  },
+  "spectrum": {
+    "sampling_wavelengths_nm": [
+      532
+    ],
+    "primary_wavelength_nm": 532,
+    "wavelength_precision": "Exact vacuum nanometres.",
+    "band_facets": [
+      "visible"
+    ],
+    "sampling_span_nm": {
+      "min_nm": 532,
+      "max_nm": 532,
+      "eligible_for": "DISCOVERY_ONLY"
+    },
+    "continuous_coverage_nm": {
+      "state": "UNCONFIRMED",
+      "min_nm": null,
+      "max_nm": null
+    }
+  },
+  "first_order": {
+    "working_distance_mm": {
+      "value": 0.2,
+      "basis": "PROJECT_DERIVED",
+      "definition": "Oil gap from the cover exit to the first objective vertex.",
+      "conditions": {
+        "specimen_to_cover_mm": 0.01,
+        "cover_glass_mm": 0.17,
+        "medium": "immersion oil"
+      }
+    }
+  },
+  "aperture": {
+    "stop_opening_diameter_mm": {
+      "value": 14.259188843793476,
+      "basis": "PROJECT_DECLARED",
+      "definition": "Clear opening between the collimator and tube lens."
+    },
+    "object_numerical_aperture": {
+      "value": 1.03,
+      "system_aperture": true,
+      "basis": "PROJECT_DECLARED",
+      "definition": "Axial object-space n sin θ in the matched immersion oil.",
+      "conditions": {
+        "wavelength_nm": 532,
+        "temperature_c": 20,
+        "medium": "immersion oil",
+        "refractive_index": 1.5198961295491296,
+        "field": "on_axis",
+        "cover_glass_mm": 0.17
+      },
+      "source": {
+        "path": "records/04/lens-045a32ff56f6/evidence.json",
+        "sha256": "a846c3f77faa9392c3e5bee1937c19d55ca6ed5fb0b62e3ba7776a982af428fc",
+        "section": "immersion_pupil"
+      }
+    }
+  },
+  "field": {
+    "kind": "OBJECT_HEIGHT",
+    "field_points_mm": [
+      0,
+      0.0025,
+      0.005
+    ],
+    "max_object_height_mm": 0.005,
+    "basis": "PROJECT_DECLARED",
+    "definition": "Absolute object heights in the matched fluid. A negative edge point checks symmetry.",
+    "verification": {
+      "state": "TRACED",
+      "basis": "Finite pupil samples from the immersed object to the fixed observation plane.",
+      "engine_version": "0.19.0",
+      "source": {
+        "path": "records/04/lens-045a32ff56f6/evidence.json",
+        "sha256": "a846c3f77faa9392c3e5bee1937c19d55ca6ed5fb0b62e3ba7776a982af428fc",
+        "section": "immersion_pupil"
+      }
+    }
+  },
+  "evidence_extract": {
+    "path": "records/04/lens-045a32ff56f6/evidence.json",
+    "sha256": "a846c3f77faa9392c3e5bee1937c19d55ca6ed5fb0b62e3ba7776a982af428fc"
+  },
+  "materials": {
+    "basis": "N-BK7 with catalog dispersion relative to standard air. The oil exactly matches the absolute glass index at 532 nm vacuum and 20 °C by design."
+  },
+  "approximations": [
+    {
+      "code": "INDEX_MATCHED_OIL",
+      "detail": "Ideal immersion oil at one wavelength. The specimen lies inside the liquid cell. A 0.17 mm cover and a 0.2 mm oil gap separate the front group from the specimen bath."
+    },
+    {
+      "code": "GEOMETRIC_POINT_CONE",
+      "detail": "Each point samples a geometric cone. The saved waist radius has no Gaussian interpretation. No throughput or aberration tolerance is assumed."
+    }
+  ],
+  "unsupported_constructs": [],
+  "validation": {
+    "project_check": "ACCEPTED",
+    "optical_solids": "VALID",
+    "solids_findings": [
+      {
+        "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+        "severity": "INFO",
+        "instance_id": "LENS",
+        "member_id": "L1",
+        "surface_id": "S4",
+        "other_surface_id": "S5",
+        "value_mm": 2.816748,
+        "limit_mm": 2.772
+      }
+    ],
+    "engine_version": "0.19.0",
+    "paraxial": "NOT_CHECKED",
+    "field": "TRACED"
+  },
+  "record_hash_method": "SHA-256 of json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8 after excluding record_hash and record_hash_method.",
+  "record_hash": "ed6f72a1fe67e8cd10ae99f0840f6426a909fe4d3ac34fe884de00e59471672c"
+}

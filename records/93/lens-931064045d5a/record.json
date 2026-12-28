@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-931064045d5a",
- "record_revision": 3,
+ "record_revision": 4,
  "title": "Microscope objective 18.28 mm",
  "design": {
   "lens_type": "microscope_objective",
@@ -25,11 +25,11 @@
   "aperture_validity": {
    "state": "STOP_BLOCKING",
    "stop_blocks_light": true,
-   "basis": "The stop has an opaque annulus outside its opening.",
-   "consequence": "Other apertures can also limit the admitted beam.",
+   "basis": "The plate extends from the 4.56847249377 mm opening radius to a 5.43 mm outer radius.",
+   "consequence": "The opaque annulus supports stop-dependent evaluation. The limiting aperture depends on ray height at every surface.",
    "eligible_for_stop_dependent_evaluation": true,
    "satisfies_stop_dependent_constraints": false,
-   "satisfaction_basis": "No stop-dependent performance match is claimed."
+   "satisfaction_basis": "Plate geometry alone does not establish pupil transmission or illumination."
   }
  },
  "native_project": {
@@ -112,7 +112,7 @@
    "value": 9.13694498754,
    "basis": "PROJECT_DECLARED",
    "system_aperture": false,
-   "definition": "Diameter of the stop opening."
+   "definition": "Twice the native stop opening radius."
   },
   "nominal_f_number": {
    "value": 2.0,
@@ -130,7 +130,7 @@
     "field": "on_axis",
     "wavelength_nm": 587.721865
    },
-   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
+   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter. The axial paraxial limit is STOP."
   },
   "entrance_pupil_diameter_mm": {
    "value": 9.13694498754,
@@ -158,7 +158,7 @@
    "state": "TRACED",
    "basis": "Probe angles are atan(abs(image height / primary EFL)). The stated image heights are unconfirmed. At each vacuum wavelength and field angle sample the projected primary pupil center and four cardinal points at each of 0.5 and 0.999 radius. Count only the complete axial surface sequence reaching the active image plane. RMS radius is unweighted about the centroid of the arriving samples. It does not establish resolution or illumination.",
    "engine_version": "0.19.0",
-   "project_revision": 3,
+   "project_revision": 4,
    "wavelength_medium": "vacuum",
    "wavelength_nm": [
     486.266176,
@@ -323,5 +323,5 @@
   "field": "TRACED"
  },
  "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline",
- "record_hash": "4e9c59ef9c4651d88b82e9b533ea5c1d7698d40a8d49e22fa87bfd2433bb9ad7"
+ "record_hash": "e81771ed8134d1e30163414a0ad7037a6119ac4e22fc35f936b2b541d6e8ba55"
 }

@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-f2b387d329d1",
- "record_revision": 2,
+ "record_revision": 4,
  "title": "Endoscope objective optical system",
  "design": {
   "lens_type": "endoscope_objective",
@@ -15,7 +15,7 @@
    "consequence": "the opening limits the beam, so the record is eligible for stop-dependent evaluation",
    "eligible_for_stop_dependent_evaluation": true,
    "satisfies_stop_dependent_constraints": false,
-   "satisfaction_basis": "Stop-dependent matching requires a field point or pupil sample."
+   "satisfaction_basis": "The axial geometric sample shows rim loss, and the full-field solve is incomplete. Relative illumination and edge MTF remain unconfirmed."
   },
   "structure_tags": [
    "fixed_focal_length",
@@ -30,8 +30,8 @@
  },
  "native_project": {
   "path": "records/f2/lens-f2b387d329d1/project.json",
-  "sha256": "f34752a38a2531ece6d1b1970bf8fe95d003256adc911c3714e11a17b3e0eca1",
-  "engine_version": "0.14.0",
+  "sha256": "5a5ad9cfa5106f5a423b36f70e9355db9a039a0e6ea5bfa718d0f602fb3a5609",
+  "engine_version": "0.19.0",
   "catalog_version": null,
   "model_id": "LENS",
   "opening_outcome": "ACCEPTED",
@@ -48,11 +48,10 @@
   "wavelength_precision": "full precision as used by the Project; rounded values in this document are for display only",
   "primary_wavelength_nm": 546.219159071447,
   "sampling_span_nm": {
-   "min_nm": 545.719159071447,
-   "max_nm": 546.719159071447,
-   "eligible_for": "DISCOVERY_ONLY",
-   "basis": "SINGLE_WAVELENGTH_BAND",
-   "note": "the source states one index per glass at the e line. A zero-width interval cannot be filtered, so the span is a +/-0.5 nm window around that one sample; it is a numerical convenience, not a second wavelength and not a measured band"
+   "min_nm": 546.219159071447,
+   "max_nm": 546.219159071447,
+   "basis": "SPAN_OF_STATED_SAMPLING_WAVELENGTHS",
+   "eligible_for": "DISCOVERY_ONLY"
   },
   "continuous_coverage_nm": {
    "min_nm": null,
@@ -117,12 +116,6 @@
   }
  },
  "aperture": {
-  "f_number": {
-   "value": 7.87,
-   "definition": "image-space f-number as the prescription's parameter table 1 states it (Fno 7.87)",
-   "basis": "SOURCE_STATED",
-   "system_aperture": true
-  },
   "stop_geometry": {
    "clear_semi_diameter_mm": {
     "value": 0.1617,
@@ -148,18 +141,49 @@
     "object_distance_mm": 9.0
    },
    "definition": "Reciprocal of twice the admitted axial marginal ray's reduced image angle."
+  },
+  "nominal_f_number": {
+   "value": 7.87,
+   "definition": "image-space f-number as the prescription's parameter table 1 states it (Fno 7.87)",
+   "basis": "SOURCE_STATED",
+   "system_aperture": false
+  },
+  "stop_opening_diameter_mm": {
+   "value": 0.3234,
+   "basis": "PROJECT_DERIVED",
+   "system_aperture": true,
+   "definition": "Twice the opening radius of the modeled stop at the fifth surface. This stop defines the projected pupil."
   }
  },
  "field": {
   "kind": "IMAGE_HEIGHT",
-  "definition": "the prescription's parameter table 1 states 'Image height 0.97'; the table gives no field angle, so the field is an image-space quantity and is not converted into an angle",
+  "definition": "The 0.97 mm stated image height is interpreted as radial distance from the on-axis hit. The field test also samples the axis and half radius.",
   "max_image_height_mm": 0.97,
   "image_height_kind": "MAX_IMAGE_HEIGHT",
   "field_points_mm": [
+   0.0,
+   0.485,
    0.97
   ],
   "basis": "SOURCE_STATED",
-  "convention_note": "the source does not say whether 0.97 is a half or a full image height; it is recorded as the maximum image height, the reading this record uses, and the ambiguity is left open"
+  "convention_note": "the source does not say whether 0.97 is a half or a full image height; it is recorded as the maximum image height, the reading this record uses, and the ambiguity is left open",
+  "verification": {
+   "state": "CLIPPED",
+   "basis": "Solve the object height for each requested image radius at 9 mm object distance. Require the stop centre and image radius within 1e-6 mm and relative height error within 1e-5. The 0.485 mm radius is reached. At the 0.97 mm target the solver loses the chief ray before the stop.",
+   "method": "stop_aimed_chief_ray",
+   "engine_version": "0.19.0",
+   "wavelength_nm": 546.219159071447,
+   "wavelength_medium": "vacuum",
+   "image_plane": "image_plane",
+   "first_order_reference": "STATED_IMAGE_HEIGHT",
+   "relative_tolerance": 1e-05,
+   "maximum_absolute_relative_difference": 1.254695322324134e-06,
+   "source": {
+    "path": "records/f2/lens-f2b387d329d1/evidence.json",
+    "sha256": "069d62874e9ad633114bfdaaed93cb8bfb6433802299aaa21e7a6314d13acff9",
+    "section": "field_verification"
+   }
+  }
  },
  "materials": {
   "model_glasses": [
@@ -254,6 +278,10 @@
   {
    "code": "SURFACE_FIGURE_NOMINAL",
    "detail": "nominal prescription surfaces; no figure, centring or surface-roughness error is modelled"
+  },
+  {
+   "code": "GEOMETRIC_PUPIL",
+   "detail": "Rigidly orient the system along +Z. The finite geometric pupil starts on the object plane at z = -9 mm and uses the projected physical stop. The Gaussian at its waist is a probe only. Its parallel pupil rays do not represent the object cone."
   }
  ],
  "unsupported_constructs": [],
@@ -261,9 +289,76 @@
   "project_check": "ACCEPTED",
   "optical_solids": "VALID",
   "paraxial": "MATCHED",
-  "field": "NOT_CHECKED",
-  "notes": []
+  "field": "CLIPPED",
+  "notes": [],
+  "engine_version": "0.19.0",
+  "solids_findings": [
+   {
+    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+    "severity": "INFO",
+    "instance_id": "LENS",
+    "member_id": "L1",
+    "surface_id": "S1",
+    "other_surface_id": "S2",
+    "value_mm": 0.846451,
+    "limit_mm": 0.434
+   },
+   {
+    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+    "severity": "INFO",
+    "instance_id": "LENS",
+    "member_id": "L2",
+    "surface_id": "S1",
+    "other_surface_id": "S2",
+    "value_mm": 1.3649,
+    "limit_mm": 0.49
+   },
+   {
+    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+    "severity": "INFO",
+    "instance_id": "LENS",
+    "member_id": "L3",
+    "surface_id": "S1",
+    "other_surface_id": "S2",
+    "value_mm": 0.64,
+    "limit_mm": 0.245
+   },
+   {
+    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+    "severity": "INFO",
+    "instance_id": "LENS",
+    "member_id": "L4",
+    "surface_id": "S1",
+    "other_surface_id": "S2",
+    "value_mm": 0.79417,
+    "limit_mm": 0.539
+   },
+   {
+    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+    "severity": "INFO",
+    "instance_id": "LENS",
+    "member_id": "L5",
+    "surface_id": "S1",
+    "other_surface_id": "S2",
+    "value_mm": 0.75,
+    "limit_mm": 0.686
+   },
+   {
+    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+    "severity": "INFO",
+    "instance_id": "LENS",
+    "member_id": "L5",
+    "surface_id": "S2",
+    "other_surface_id": "S3",
+    "value_mm": 0.75,
+    "limit_mm": 0.686
+   }
+  ]
  },
- "record_hash": "44b84eca0483ee2b2857be0c0719eaf7e5a6d6a78d090321e263eae5777a74c2",
- "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(..., sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline. Recompute it from the committed record.json after parsing the JSON, not from the file's bytes."
+ "record_hash": "191af0ca1c6b218449d5cb1d4b1c6e71ba54c10b310a4d2dc36533621a1520c6",
+ "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(..., sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline. Recompute it from the committed record.json after parsing the JSON, not from the file's bytes.",
+ "evidence_extract": {
+  "path": "records/f2/lens-f2b387d329d1/evidence.json",
+  "sha256": "069d62874e9ad633114bfdaaed93cb8bfb6433802299aaa21e7a6314d13acff9"
+ }
 }

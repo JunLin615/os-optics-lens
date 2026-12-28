@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-180a076f4ba5",
- "record_revision": 3,
+ "record_revision": 4,
  "title": "Camera lens 62.78 mm",
  "design": {
   "lens_type": "camera_lens",
@@ -25,13 +25,13 @@
   "powered_group_count": 4,
   "aspheric_element_count": 3,
   "aperture_validity": {
-   "state": "STOP_NOT_BLOCKING",
-   "stop_blocks_light": false,
-   "basis": "The prescription identifies this surface as the stop. Another surface has a smaller clear semi-diameter.",
-   "consequence": "The Project is not eligible for stop-dependent evaluation; its first-order geometry remains usable as a reference.",
-   "eligible_for_stop_dependent_evaluation": false,
+   "state": "STOP_BLOCKING",
+   "stop_blocks_light": true,
+   "basis": "The plate extends from the 23.959 mm opening radius to a 27.19 mm outer radius.",
+   "consequence": "The opaque annulus supports stop-dependent evaluation. The limiting aperture depends on ray height at every surface. The path does not establish a finite admitted cone with a downstream paraxial image.",
+   "eligible_for_stop_dependent_evaluation": true,
    "satisfies_stop_dependent_constraints": false,
-   "satisfaction_basis": "The stop opening is not the smallest aperture in the system."
+   "satisfaction_basis": "Plate geometry alone does not establish pupil transmission or illumination."
   }
  },
  "native_project": {
@@ -112,7 +112,7 @@
    "value": 47.918,
    "basis": "PROJECT_DECLARED",
    "system_aperture": false,
-   "definition": "Clear diameter of the aperture stop as prescribed"
+   "definition": "Twice the native stop opening radius."
   }
  },
  "field": {
@@ -248,5 +248,5 @@
   "evidence_notes": []
  },
  "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline",
- "record_hash": "c7c3d9e52800832caafb2bf116850aa11699145e30a05f94aa8733f9884903fc"
+ "record_hash": "dcf92713bbc2a484589f53da1935f876033af12589d76569eaebe350c5b418ca"
 }

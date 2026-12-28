@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-54f71f70f28a",
- "record_revision": 6,
+ "record_revision": 7,
  "title": "Camera lens 105 mm f/1.8",
  "design": {
   "lens_type": "camera_lens",
@@ -28,16 +28,16 @@
   "aperture_validity": {
    "state": "STOP_BLOCKING",
    "stop_blocks_light": true,
-   "basis": "The modeled stop plate reaches the clear aperture of the glass beside it, so it blocks light outside its opening.",
-   "consequence": "The record may be evaluated against stop-dependent constraints, but no field-resolved pupil or illumination evidence is claimed.",
+   "basis": "The plate extends from the 15.9945 mm opening radius to a 20.404630196 mm outer radius.",
+   "consequence": "The opaque annulus supports stop-dependent evaluation. The limiting aperture depends on ray height at every surface.",
    "eligible_for_stop_dependent_evaluation": true,
    "satisfies_stop_dependent_constraints": false,
-   "satisfaction_basis": "No pupil sample or illumination measurement is recorded, so a stop-dependent match is not claimed."
+   "satisfaction_basis": "Plate geometry alone does not establish pupil transmission or illumination."
   }
  },
  "native_project": {
   "path": "records/54/lens-54f71f70f28a/project.json",
-  "sha256": "b4db1c60c673aa696fdc9d2991250cf74e620837c9574ef461100656a15ff6e2",
+  "sha256": "a08b7f5f10677007fac6efd60f6c5a1c58d52cff090fbae056f3a74d8fb2465e",
   "engine_version": "0.19.0",
   "catalog_version": "2026-11-25.1",
   "instance_id": "LENS",
@@ -93,7 +93,7 @@
    "definition": "Twice the paraxial image height at the outer modeled angle. Geometric coverage remains unconfirmed.",
    "calculation_conditions": {
     "method_basis": "PARAXIAL",
-    "project_revision": 6,
+    "project_revision": 7,
     "wavelength_nm": 587.721865,
     "wavelength_medium": "vacuum",
     "efl_mm": 104.93078822109906,
@@ -151,9 +151,9 @@
    "system_aperture": true
   },
   "stop_opening_diameter_mm": {
-   "value": 31.99919,
-   "basis": "DERIVED",
-   "definition": "Diameter of the declared iris opening in the native Project",
+   "value": 31.989,
+   "basis": "PROJECT_DECLARED",
+   "definition": "Twice the native stop opening radius.",
    "source_model_id": "LENS-STOP",
    "system_aperture": false
   },
@@ -167,7 +167,7 @@
     "field": "on_axis",
     "wavelength_nm": 587.721865
    },
-   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
+   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter. The axial paraxial limit is L2/S1."
   }
  },
  "field": {
@@ -193,9 +193,9 @@
     656.450687
    ],
    "wavelength_medium": "vacuum",
-   "project_revision": 6,
+   "project_revision": 7,
    "paraxial_reference": "image height = EFL * tan(theta) for a rectilinear projection",
-   "traced_by": "os-optics 0.19.0 (main d1c3d60) run of this revision's Project: each field source's beam axis, moved in launch height by a meridional real-ray solve through the surfaces' profiles until it crosses the aperture-stop plane at the stop centre (within 1e-06 mm) at its own wavelength, is traced as that source's chief path; a field with no such ray is reported with stop_centred false and the surface where the committed source's own beam axis stops.",
+   "traced_by": "os-optics 0.19.0 (b44a33d) retrace of the committed field source axes at their native wavelengths after sizing the plate. The paths agree with the prior geometry. os-optics 0.19.0 (main d1c3d60) run of the earlier Project: each field source's beam axis, moved in launch height by a meridional real-ray solve through the surfaces' profiles until it crosses the aperture-stop plane at the stop centre (within 1e-06 mm) at its own wavelength, is traced as that source's chief path; a field with no such ray is reported with stop_centred false and the surface where the committed source's own beam axis stops.",
    "fields": [
     {
      "field_deg": 0.0,
@@ -338,6 +338,10 @@
   {
    "code": "FIELD_FROM_FORMAT",
    "description": "The modeled field comes from the angle subtended by the nominal FX diagonal at the design focal length. Actual coverage remains unconfirmed."
+  },
+  {
+   "code": "STOP_PLATE_OUTER_RADIUS",
+   "description": "The modeled plate spans 98% of the radial gap from the opening to the clearance limit at L3/S2."
   }
  ],
  "unsupported_constructs": [],
@@ -360,11 +364,11 @@
    "condition": "nominal configuration, object at infinity, at the image plane the Project places",
    "trace_conditions": {
     "method_basis": "TRACED",
-    "project_revision": 6,
+    "project_revision": 7,
     "wavelength_nm": 587.721865,
     "wavelength_medium": "vacuum",
     "paraxial_reference_efl_mm": 104.93078822109906,
-    "traced_by": "os-optics 0.19.0 (main d1c3d60) run of this revision's Project: each field source's beam axis, moved in launch height by a meridional real-ray solve through the surfaces' profiles until it crosses the aperture-stop plane at the stop centre (within 1e-06 mm) at its own wavelength, is traced as that source's chief path; a field with no such ray is reported with stop_centred false and the surface where the committed source's own beam axis stops."
+    "traced_by": "os-optics 0.19.0 (b44a33d) retrace of the committed field source axes at their native wavelengths after sizing the plate. The paths agree with the prior geometry. os-optics 0.19.0 (main d1c3d60) run of the earlier Project: each field source's beam axis, moved in launch height by a meridional real-ray solve through the surfaces' profiles until it crosses the aperture-stop plane at the stop centre (within 1e-06 mm) at its own wavelength, is traced as that source's chief path; a field with no such ray is reported with stop_centred false and the surface where the committed source's own beam axis stops."
    }
   },
   {
@@ -377,14 +381,14 @@
    "condition": "nominal configuration, object at infinity, at the image plane the Project places",
    "trace_conditions": {
     "method_basis": "TRACED",
-    "project_revision": 6,
+    "project_revision": 7,
     "wavelength_nm": 587.721865,
     "wavelength_medium": "vacuum",
     "paraxial_reference_efl_mm": 104.93078822109906,
-    "traced_by": "os-optics 0.19.0 (main d1c3d60) run of this revision's Project: each field source's beam axis, moved in launch height by a meridional real-ray solve through the surfaces' profiles until it crosses the aperture-stop plane at the stop centre (within 1e-06 mm) at its own wavelength, is traced as that source's chief path; a field with no such ray is reported with stop_centred false and the surface where the committed source's own beam axis stops."
+    "traced_by": "os-optics 0.19.0 (b44a33d) retrace of the committed field source axes at their native wavelengths after sizing the plate. The paths agree with the prior geometry. os-optics 0.19.0 (main d1c3d60) run of the earlier Project: each field source's beam axis, moved in launch height by a meridional real-ray solve through the surfaces' profiles until it crosses the aperture-stop plane at the stop centre (within 1e-06 mm) at its own wavelength, is traced as that source's chief path; a field with no such ray is reported with stop_centred false and the surface where the committed source's own beam axis stops."
    }
   }
  ],
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline.",
- "record_hash": "a3d8eb876fa5fdaf7e0391060db01cbfcf85d39eea5ce8977c969ed6106fb9c3"
+ "record_hash": "d4e29467e1e5b3bc78e51e3931a2e9242f99e5e97892b77753331c002ac45cdf"
 }

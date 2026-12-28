@@ -2,12 +2,12 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.1",
  "record_id": "lens-99d6a7e01246",
- "record_revision": 1,
+ "record_revision": 2,
  "title": "9.09 mm 2G+6P phone main camera, extended track at f/1",
  "native_project": {
   "path": "records/99/lens-99d6a7e01246/project.json",
-  "sha256": "7273f276eb1090d47ad73e60d3c479add5c401e7a0065fd4d2c053776c634eb5",
-  "engine_version": "0.14.0",
+  "sha256": "7b96431ce5e1d890bec90ab38c2aa03027a52fa082ecf707a7cc7f558b669b4b",
+  "engine_version": "0.19.0",
   "opening_outcome": "ACCEPTED"
  },
  "design": {
@@ -26,7 +26,16 @@
   ],
   "configuration_count": 2,
   "powered_group_count": 8,
-  "powered_element_count": 8
+  "powered_element_count": 8,
+  "aperture_validity": {
+   "state": "STOP_BLOCKING",
+   "stop_blocks_light": true,
+   "basis": "The plate extends from the 4.545 mm opening radius to a 9.024764985089275 mm outer radius.",
+   "consequence": "The opaque annulus supports stop-dependent evaluation. The limiting aperture depends on ray height at every surface.",
+   "eligible_for_stop_dependent_evaluation": true,
+   "satisfies_stop_dependent_constraints": false,
+   "satisfaction_basis": "Plate geometry alone does not establish pupil transmission or illumination."
+  }
  },
  "configurations": [
   {
@@ -45,7 +54,7 @@
    },
    "aperture": {
     "entrance_pupil_f_number": {
-     "value": 0.8877184932869394,
+     "value": 1.0000000000000007,
      "basis": "PROJECT_DERIVED",
      "conditions": {
       "method": "axial_paraxial_clear_apertures",
@@ -54,7 +63,7 @@
       "field": "on_axis",
       "wavelength_nm": 587.7218645194317
      },
-     "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter.",
+     "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter. The axial paraxial limit is Stop.",
      "system_aperture": true
     },
     "nominal_f_number": {
@@ -62,6 +71,12 @@
      "basis": "SOURCE_STATED",
      "definition": "Nominal full-aperture design setting at infinity.",
      "system_aperture": true
+    },
+    "stop_opening_diameter_mm": {
+     "value": 9.09,
+     "basis": "PROJECT_DECLARED",
+     "definition": "Twice the native stop opening radius.",
+     "system_aperture": false
     }
    }
   },
@@ -81,7 +96,7 @@
    },
    "aperture": {
     "paraxial_working_f_number": {
-     "value": 0.8923083229526021,
+     "value": 1.0051402119630657,
      "basis": "PROJECT_DERIVED",
      "conditions": {
       "method": "axial_paraxial_clear_apertures",
@@ -91,8 +106,14 @@
       "wavelength_nm": 587.7218645194317,
       "object_distance_mm": 1000.03
      },
-     "definition": "Reciprocal of twice the admitted axial marginal ray's reduced image angle.",
+     "definition": "Reciprocal of twice the admitted axial marginal ray's reduced image angle. The axial paraxial limit is Stop.",
      "system_aperture": true
+    },
+    "stop_opening_diameter_mm": {
+     "value": 9.09,
+     "basis": "PROJECT_DECLARED",
+     "definition": "Twice the native stop opening radius.",
+     "system_aperture": false
     }
    }
   }
@@ -113,5 +134,11 @@
   ]
  },
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline.",
- "record_hash": "956e9b33fca19f0ac98f3e03847483dca3140c54daa911a346d7c783d21cad45"
+ "record_hash": "b15f7171d59cbb7f624fdf76e014c4895139adafd248ca55b9774d721257b2a9",
+ "approximations": [
+  {
+   "code": "STOP_PLATE_OUTER_RADIUS",
+   "description": "The modeled plate extends to the largest element outline to cover the beam across the assembly."
+  }
+ ]
 }

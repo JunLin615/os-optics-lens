@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-73236055cd55",
- "record_revision": 3,
+ "record_revision": 4,
  "title": "11-element f/1.2 lens, 69 mm, 4.56 deg half field, zoom position 3",
  "design": {
   "lens_type": "camera_lens",
@@ -117,18 +117,6 @@
   }
  },
  "aperture": {
-  "f_number": {
-   "value": 1.2,
-   "basis": "SOURCE_STATED",
-   "definition": "F-number as printed for the example",
-   "system_aperture": true
-  },
-  "stop_opening_diameter_mm": {
-   "value": 57.5,
-   "basis": "DERIVED",
-   "definition": "Diameter of the modelled stop opening, taken from the traced axial marginal ray at the printed f-number",
-   "system_aperture": false
-  },
   "entrance_pupil_f_number": {
    "value": 1.2779008947939203,
    "basis": "PROJECT_DERIVED",
@@ -140,6 +128,12 @@
     "wavelength_nm": 587.56
    },
    "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
+  },
+  "nominal_f_number": {
+   "value": 1.2,
+   "basis": "SOURCE_STATED",
+   "definition": "F-number as printed for the example",
+   "system_aperture": true
   }
  },
  "materials": {
@@ -350,8 +344,8 @@
    "description": "At 587.56 nm in vacuum the engine divides the absolute model index by 1.0002724241 for air at 20 C and 101325 Pa. The fit scale of 1.0002772 contributes a relative excess of 4.775 ppm. Including the fit residual, the glass/air ratio minus the nominal nd ranges from +2.471e-05 to +7.256e-05 across the Project glasses."
   },
   {
-   "code": "STOP_FROM_DERIVED_APERTURE",
-   "description": "the prescription states the f-number but not the stop diameter. The modelled stop opening is solved so that the paraxial marginal ray reproduces the printed f-number."
+   "code": "CLEAR_RADIUS_FROM_NOMINAL_APERTURE",
+   "description": "The solved 57.5 mm diameter appears as the 28.75 mm clear radius of L9/S2. The Project contains no separate stop."
   }
  ],
  "unsupported_constructs": [],
@@ -370,6 +364,6 @@
   "basis": "SOURCE_STATED",
   "definition": "Half angle of view as printed for the example"
  },
- "record_hash": "737c90b5e9a406416243ab1eb23421b3136db99a6564e78e68f56ed8ca90be28",
+ "record_hash": "faf6f60c88d459a7cad225e8bc5fd11f3cf0cc9d929b3d9fe63539840eff2252",
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline."
 }

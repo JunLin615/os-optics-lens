@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-b5b531d198a7",
- "record_revision": 1,
+ "record_revision": 2,
  "title": "Tessar 52.03 mm f/3.5",
  "design": {
   "lens_type": "camera_tessar",
@@ -13,8 +13,8 @@
    "stop_blocks_light": true,
    "basis": "the aperture stop's plate extends beyond its opening",
    "eligible_for_stop_dependent_evaluation": true,
-   "satisfies_stop_dependent_constraints": false,
-   "satisfaction_basis": "Stop-dependent matching requires a field point or pupil sample."
+   "satisfies_stop_dependent_constraints": true,
+   "satisfaction_basis": "Measured geometric aperture and chief-ray samples only. Illumination and image quality are unconfirmed."
   },
   "structure_tags": [
    "fixed_focal_length",
@@ -28,17 +28,16 @@
  },
  "native_project": {
   "path": "records/b5/lens-b5b531d198a7/project.json",
-  "sha256": "bc7650866d43fc17dd58313f0d13eef8cb345563351bb94cd2573cbec1041ebc",
-  "engine_version": "0.14.0",
+  "sha256": "01d3c38253c4e7efb4f01def2f51cd987f7d8d7069572a7463163919d2c1702c",
+  "engine_version": "0.19.0",
   "catalog_version": null,
   "model_id": "LENS",
-  "opening_outcome": "ACCEPTED",
-  "optical_validation": "PARAXIAL_MATCH"
+  "opening_outcome": "ACCEPTED"
  },
  "spectrum": {
   "sampling_wavelengths_nm": [
    486.26647615134164,
-   587.7220645720764,
+   587.722065,
    656.4511870828724
   ],
   "sampling_wavelengths_basis": "SOURCE_STATED air wavelengths at 20 C and 101325 Pa, converted once to vacuum with the engine's own air model (6432.8 / 2949810 / 25540, material_physics.air_index_exact)",
@@ -48,7 +47,7 @@
    656.273
   ],
   "wavelength_precision": "full precision as used by the Project and its material models; a reviewer may pass these values to the engine unchanged. Rounded values in this document or in prose are for display only",
-  "primary_wavelength_nm": 587.7220645720764,
+  "primary_wavelength_nm": 587.722065,
   "sampling_span_nm": {
    "min_nm": 486.26647615134164,
    "max_nm": 656.4511870828724,
@@ -68,59 +67,41 @@
  },
  "first_order": {
   "effective_focal_length_mm": {
-   "value": 52.03203057167908,
+   "value": 52.03203057203162,
    "basis": "ENGINE_COMPUTED",
    "definition": "Paraxial effective focal length of the native Project.",
    "conditions": {
-    "wavelength_nm": 587.7220645720764
+    "wavelength_nm": 587.722065
    }
   },
   "back_focal_length_mm": {
-   "value": 42.613222840884575,
+   "value": 42.6132228412155,
    "basis": "ENGINE_COMPUTED",
    "definition": "Distance from the last optical surface vertex to the paraxial rear focal point.",
    "conditions": {
-    "wavelength_nm": 587.7220645720764
+    "wavelength_nm": 587.722065
    }
   },
   "total_track_mm": {
-   "value": 66.651,
-   "basis": "SOURCE_STATED",
-   "definition": "first surface vertex to the image plane along the axis"
+   "value": 62.650998,
+   "basis": "PROJECT_DERIVED",
+   "definition": "First surface vertex to the native image plane.",
+   "conditions": {
+    "conjugate": "infinite_to_finite"
+   }
   },
   "engine_check": {
-   "engine_version": "0.14.0",
+   "engine_version": "0.19.0",
    "method": "thick-lens paraxial ABCD through the committed Project's COMPOUND unit",
-   "wavelength_nm": 587.7220645720764,
-   "effective_focal_length_mm": 52.03203057167908,
-   "back_focal_length_mm": 42.613222840884575,
+   "wavelength_nm": 587.722065,
+   "effective_focal_length_mm": 52.03203057203162,
+   "back_focal_length_mm": 42.6132228412155,
    "basis": "ENGINE_COMPUTED"
   }
  },
  "aperture": {
-  "f_number": {
-   "value": 3.5,
-   "definition": "Nominal image-space f-number.",
-   "basis": "SOURCE_STATED",
-   "system_aperture": true
-  },
-  "image_space_f_number": {
-   "value": 3.5,
-   "basis": "SOURCE_STATED",
-   "system_aperture": false
-  },
-  "paraxial_working_f_number_from_dump": {
-   "value": 3.5,
-   "basis": "SOURCE_STATED",
-   "system_aperture": false
-  },
-  "working_f_number": {
-   "value": 3.510444,
-   "basis": "SOURCE_STATED",
-   "system_aperture": false
-  },
   "entrance_pupil_f_number": {
-   "value": 3.3964685852126926,
+   "value": 3.5043263080439844,
    "basis": "PROJECT_DERIVED",
    "conditions": {
     "method": "axial_paraxial_clear_apertures",
@@ -130,11 +111,73 @@
     "wavelength_nm": 587.722065
    },
    "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
+  },
+  "prescription_dump_check": {
+   "definition": "External f-numbers retained for comparison only. These values do not establish the admitted aperture.",
+   "image_space_f_number": 3.5,
+   "paraxial_working_f_number_from_dump": 3.5,
+   "working_f_number": 3.510444,
+   "f_number": 3.5
+  },
+  "nominal_f_number": {
+   "value": 3.5,
+   "definition": "Nominal aperture designation. The reference calculation uses 0.550 micrometres.",
+   "basis": "SOURCE_STATED"
+  },
+  "sampled_entrance_pupil_diameter_mm": {
+   "value": 14.631226416758501,
+   "basis": "PROJECT_DERIVED",
+   "definition": "Twice the last transmitted launch radius for collimated input and image in air.",
+   "conditions": {
+    "method": "axial_geometric_pupil",
+    "field": "on_axis",
+    "conjugate": "infinite_to_finite",
+    "wavelength_nm": 587.722065,
+    "convention": "twice_entrance_height"
+   }
+  },
+  "sampled_entrance_pupil_f_number": {
+   "value": 3.556231657548168,
+   "basis": "PROJECT_DERIVED",
+   "definition": "EFL divided by the sampled pupil diameter for collimated input and image in air.",
+   "conditions": {
+    "method": "axial_geometric_pupil",
+    "field": "on_axis",
+    "conjugate": "infinite_to_finite",
+    "wavelength_nm": 587.722065,
+    "sampled_entrance_pupil_diameter_mm": 14.631226416758501,
+    "convention": "efl_over_sampled_entrance_pupil_diameter"
+   }
+  },
+  "sampled_working_f_number": {
+   "value": 3.56437878552371,
+   "basis": "PROJECT_DERIVED",
+   "definition": "Reciprocal of twice the marginal image NA for collimated input and image in air.",
+   "conditions": {
+    "method": "axial_geometric_pupil",
+    "field": "on_axis",
+    "conjugate": "infinite_to_finite",
+    "wavelength_nm": 587.722065,
+    "sampled_entrance_pupil_diameter_mm": 14.631226416758501,
+    "convention": "reciprocal_twice_image_na"
+   }
+  },
+  "verification": {
+   "method": "Four axial scans of 65 uniformly spaced collimated launch heights, refining the first loss of full-sequence transmission to the native plane. Initial upper bound is 1.01 times the first clear radius.",
+   "engine_version": "0.19.0",
+   "wavelength_nm": 587.722065,
+   "transmitted_radius_mm": 7.315613208379251,
+   "rejected_radius_mm": 7.315613887253986,
+   "image_na": 0.14027689818789435,
+   "project_revision": 2,
+   "wavelength_medium": "vacuum",
+   "first_clipping_surface": "STOP",
+   "native_evaluation": "The Gaussian waist is at the launch plane at 80 percent of the last transmitted radius. All 96 pupil samples reached the receiver."
   }
  },
  "field": {
   "kind": "ANGULAR",
-  "definition": "field angle; the full field is twice the largest stated half field",
+  "definition": "Angular field to the largest transmitted stop-centred chief ray tested. Edge bundles vignette.",
   "full_field_deg": 45.2,
   "half_field_deg": 22.6,
   "field_points_deg": [
@@ -142,7 +185,64 @@
    11.3,
    22.6
   ],
-  "basis": "SOURCE_STATED"
+  "basis": "PROJECT_DERIVED",
+  "verification": {
+   "state": "MATCHED",
+   "project_revision": 2,
+   "engine_version": "0.19.0",
+   "wavelength_nm": 587.722065,
+   "wavelength_medium": "vacuum",
+   "basis": "Collimated bundles at object angles in degrees. Chief rays aim at the physical opening centre. Transmission requires the full surface sequence to the active image plane. Counts sample 10 equal-area annuli in the physical opening at radial area midpoints and 24 azimuths starting in the field meridian. A separate rim ring uses 0.999999999 of the opening radius. Counts are geometric samples only.",
+   "columns": [
+    "field_deg",
+    "chief_height_mm",
+    "passed_of_240",
+    "rim_passed_of_24",
+    "unresolved_aim_count"
+   ],
+   "rows": [
+    [
+     0,
+     0.0,
+     240,
+     24,
+     0
+    ],
+    [
+     5.65,
+     5.144312498,
+     240,
+     24,
+     0
+    ],
+    [
+     11.3,
+     10.387772131,
+     240,
+     24,
+     0
+    ],
+    [
+     16.95,
+     15.839092381,
+     239,
+     19,
+     0
+    ],
+    [
+     22.6,
+     21.643132428,
+     229,
+     14,
+     0
+    ]
+   ]
+  },
+  "conditions": {
+   "wavelength_nm": 587.722065,
+   "conjugate": "infinite_to_finite",
+   "method": "stop_centred_chief_ray"
+  }
  },
  "materials": {
   "model_glasses": [],
@@ -234,7 +334,7 @@
  "approximations": [
   {
    "code": "STOP_PLATE_OUTER_RADIUS",
-   "detail": "the source gives no stop-plate outer radius; the plate reaches the largest clear semi-diameter beside the stop"
+   "detail": "The modeled opaque plate extends from the specified 5.82916 mm opening radius to the 8.327419819206 mm clear radius of the next surface. The outer radius is an assumption."
   },
   {
    "code": "NO_MECHANICAL_EDGE_DATA",
@@ -243,16 +343,35 @@
   {
    "code": "SURFACE_FIGURE_NOMINAL",
    "detail": "nominal prescription surfaces; no figure, centring or surface-roughness error is modelled"
+  },
+  {
+   "code": "FIELD_MONITOR",
+   "detail": "The observation radius is 23 mm to register the off-axis bundles at the prescribed plane. It is a diagnostic extent, with no sensor format assumed."
   }
  ],
  "unsupported_constructs": [],
  "validation": {
   "project_check": "ACCEPTED",
   "optical_solids": "VALID",
-  "paraxial": "MATCHED",
-  "field": "NOT_CHECKED",
-  "notes": []
+  "paraxial": "NOT_CHECKED",
+  "field": "MATCHED",
+  "notes": [],
+  "engine_version": "0.19.0"
  },
- "record_hash": "5ef2c6a3c0c67a992f5117ca3a66b5005b7f91b1db861c5ea9d4f0ce2dff2dd3",
- "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(..., sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline. Recompute it from the committed record.json after parsing the JSON, not from the file's bytes."
+ "record_hash": "54a314182a9f32dbecaf48d89adfba6b052d7170a5a34bae92f2e45f883ed1f3",
+ "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(..., sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline. Recompute it from the committed record.json after parsing the JSON, not from the file's bytes.",
+ "image_format": {
+  "image_circle_diameter_mm": {
+   "value": 43.286264856,
+   "basis": "PROJECT_DERIVED",
+   "eligible_for": "DISCOVERY_ONLY",
+   "definition": "Twice the edge chief-ray image height. Geometric coverage with vignetting.",
+   "conditions": {
+    "field_deg": 22.6,
+    "wavelength_nm": 587.722065,
+    "image_plane": "image_plane",
+    "conjugate": "infinite_to_finite"
+   }
+  }
+ }
 }

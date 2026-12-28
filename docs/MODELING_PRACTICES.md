@@ -51,6 +51,13 @@ admitted axial cone through all clear apertures. Another surface can limit the e
 even when the nominal iris opens farther. Keep entrance-pupil f-number, finite-conjugate working
 f-number and object-side numerical aperture distinct.
 
+For an iris with an unknown outer radius, bound the footprint at the plate plane. Between two
+transmitting surfaces in homogeneous air, every direct ray joining their clear apertures stays
+within the cylinder containing both endpoints. A plate extending to that cylinder can intercept
+rays outside the opening. Check the radial gap to neighboring sag profiles and the native solids.
+If the opening leaves no room for an annulus, keep the supported geometry and record the limit.
+Do not treat a ray lost outside a flush plate as evidence of physical blocking.
+
 For derived clear apertures, trace the chief and pupil rays across the requested field, including
 interior positions and the edge. Check where the aspheric profile and physical element edges
 remain valid. Give the verified field, the clear-aperture assumption and any clipping. A ray that

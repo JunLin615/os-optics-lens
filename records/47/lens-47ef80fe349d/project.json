@@ -7,7 +7,7 @@
    "optical_role": "lens",
    "custom_part": {
     "custom_part_key": "LENS",
-    "description": "Petzval 87.77 mm f/4 (3 elements, 1 aperture stop)"
+    "description": "Petzval 99.42 mm (3 elements, 1 aperture stop)"
    },
    "nominal_pose": {
     "position_mm": [
@@ -52,7 +52,7 @@
     "model_kind": "GAUSSIAN_BEAM",
     "wavelength_nm": 550.150191,
     "power_w": 0.001,
-    "waist_radius_mm": 3.0,
+    "waist_radius_mm": 11.68,
     "waist_position_mm": 0.0,
     "m2": 1.0,
     "polarization": {
@@ -68,7 +68,7 @@
     "position_mm": [
      0.0,
      0.0,
-     104.88028603423794
+     117.3605031575857
     ],
     "quaternion_wxyz": [
      1.0,
@@ -94,7 +94,7 @@
  "optical_models": [
   {
    "model_id": "LENS",
-   "display_name": "Petzval 87.77 mm f/4",
+   "display_name": "Petzval 99.42 mm",
    "model": {
     "model_kind": "COMPOUND",
     "model_version": "1",
@@ -243,13 +243,13 @@
      }
     ],
     "media": [
-     "MODEL_K5_ND1P5_VD40P0",
-     "MODEL_LF5_ND1P5_VD40P0"
+     "K5",
+     "SCHOTT_LF5"
     ],
     "edge_radius_mm": "14.6",
     "valid_band_nm": {
-     "min_nm": "380",
-     "max_nm": "1200",
+     "min_nm": "400.112",
+     "max_nm": "700.189",
      "status": "DERIVED"
     },
     "approximations": [
@@ -299,7 +299,7 @@
      }
     ],
     "media": [
-     "MODEL_LF5_ND1P5_VD40P0"
+     "SCHOTT_LF5"
     ],
     "edge_radius_mm": "12",
     "valid_band_nm": {
@@ -342,12 +342,12 @@
      }
     ],
     "media": [
-     "MODEL_K5_ND1P5_VD40P0"
+     "K5"
     ],
     "edge_radius_mm": "11.3",
     "valid_band_nm": {
-     "min_nm": "380",
-     "max_nm": "1200",
+     "min_nm": "400.112",
+     "max_nm": "700.189",
      "status": "DERIVED"
     },
     "approximations": [
@@ -362,50 +362,155 @@
  ],
  "model_materials": [
   {
-   "material_id": "MODEL_K5_ND1P5_VD40P0",
-   "display_name": "MODEL_K5_ND1P5_VD40P0",
+   "material_id": "K5",
+   "display_name": "K5",
    "dispersion": {
     "kind": "SELLMEIER",
     "b": [
-     "1.16739793495",
-     "0.113481205901",
-     "12.2224185673"
+     "1.08511833",
+     "0.199562005",
+     "0.930511663"
     ],
     "c_um2": [
-     "0.0035",
-     "0.0125",
-     "90"
+     "0.00661099503",
+     "0.024110866",
+     "111.982777"
     ]
    },
-   "valid_band_nm": {
-    "min_nm": "380",
-    "max_nm": "1200",
-    "status": "SPECIFIED"
+   "basis": "SCHOTT K5 historical glass coefficients (glass code 522595). Assumed visible use at 400-700 nm in air. No thermal or loss correction supplied.",
+   "index_reference": {
+    "wavelength": "AIR",
+    "index": "RELATIVE_TO_AIR",
+    "reference_air": {
+     "model": "EDLEN_1953_OPTICSTUDIO",
+     "temperature_c": "20",
+     "pressure_pa": "101325"
+    },
+    "source_band_nm": [
+     "400",
+     "700"
+    ],
+    "stated_by": "PUBLISHER",
+    "basis": "Air wavelengths and relative indices assumed at 20 C and one atmosphere."
    },
-   "basis": "nd 1.5 vd 40.0 solved to the vacuum C, d and F lines"
+   "valid_band_nm": {
+    "min_nm": "400.112",
+    "max_nm": "700.189",
+    "status": "SPECIFIED"
+   }
   },
   {
-   "material_id": "MODEL_LF5_ND1P5_VD40P0",
-   "display_name": "MODEL_LF5_ND1P5_VD40P0",
-   "dispersion": {
-    "kind": "SELLMEIER",
-    "b": [
-     "1.16739793495",
-     "0.113481205901",
-     "12.2224185673"
+   "basis": "Sellmeier law: the Sellmeier formula of SCHOTT LF5 (SCHOTT glass catalogue 2017-01-20b; refractiveindex.info database page specs/schott/optical/LF5.yml (CC0 1.0)); wavelength in air, index relative to air (20 C, 101325 Pa); copied from public optical catalog 2026-12-03.1",
+   "bulk_loss": {
+    "basis": "measured extinction coefficient k of SCHOTT LF5 (refractiveindex.info page specs/schott/optical/LF5.yml, as tabulated; zero rows are not measured loss)",
+    "k": [
+     "0.0000032787",
+     "0.00000059762",
+     "0.00000014242",
+     "0.000000054712",
+     "0.000000046852",
+     "0.000000033108",
+     "0.000000020023",
+     "0.000000010227",
+     "0.000000010355",
+     "0.0000000093912",
+     "0.0000000083521",
+     "0.0000000073395",
+     "0.000000006379",
+     "0.0000000055181",
+     "0.0000000055469",
+     "0.000000003951",
+     "0.0000000042059",
+     "0.0000000044608",
+     "0.0000000067549",
+     "0.000000039118",
+     "0.00000087327",
+     "0.0000030751"
     ],
-    "c_um2": [
-     "0.0035",
-     "0.0125",
-     "90"
+    "kind": "EXTINCTION_COEFFICIENT",
+    "wavelength_nm": [
+     "320",
+     "334",
+     "350",
+     "365",
+     "370",
+     "380",
+     "390",
+     "400",
+     "405",
+     "420",
+     "436",
+     "460",
+     "500",
+     "546",
+     "580",
+     "620",
+     "660",
+     "700",
+     "1060",
+     "1530",
+     "1970",
+     "2325"
     ]
    },
+   "dispersion": {
+    "b": [
+     "1.28035628",
+     "0.163505973",
+     "0.893930112"
+    ],
+    "c_um2": [
+     "0.00929854416",
+     "0.0449135769",
+     "110.493685"
+    ],
+    "kind": "SELLMEIER"
+   },
+   "display_name": "SCHOTT LF5",
+   "index_reference": {
+    "basis": "glass catalogue convention: the formula takes wavelengths in air and gives the index relative to air at 20 C and 101325 Pa (the glass's reference temperature, 1 atm)",
+    "index": "RELATIVE_TO_AIR",
+    "reference_air": {
+     "model": "EDLEN_1953_OPTICSTUDIO",
+     "pressure_pa": "101325",
+     "temperature_c": "20"
+    },
+    "source_band_nm": [
+     "320",
+     "2325"
+    ],
+    "stated_by": "CATALOGUE_FORMAT",
+    "wavelength": "AIR"
+   },
+   "material_id": "SCHOTT_LF5",
+   "thermo_optic": {
+    "basis": "Schott dn/dT coefficients of SCHOTT LF5 (refractiveindex.info thermal_dispersion formula A), reference temperature 20 C (the page states 293 K)",
+    "d0": "-0.00000227",
+    "d1": "0.00000000971",
+    "d2": "-0.0000000000283",
+    "e0": "0.000000836",
+    "e1": "0.000000000995",
+    "kind": "SCHOTT_DN_DT",
+    "lambda_tk_um": "0.228",
+    "reference_temperature_c": "20"
+   },
    "valid_band_nm": {
-    "min_nm": "380",
-    "max_nm": "1200",
+    "max_nm": "2325.623",
+    "min_nm": "320.091",
     "status": "SPECIFIED"
    },
-   "basis": "nd 1.5 vd 40.0 solved to the vacuum C, d and F lines"
+   "copied_from": {
+    "catalog_version": "2026-12-03.1",
+    "material_id": "SCHOTT_LF5",
+    "source_edition": "SCHOTT glass catalogue 2017-01-20b"
+   }
   }
- ]
+ ],
+ "system_aperture": {
+  "kind": "ENTRANCE_PUPIL_DIAMETER",
+  "object_conjugate": "INFINITE",
+  "primary_wavelength_nm": 550.150191,
+  "value": 29.2,
+  "entrance_pupil_z_mm": 0.0
+ }
 }

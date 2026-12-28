@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-29fb38e6a39f",
- "record_revision": 4,
+ "record_revision": 5,
  "title": "5-element f/2 lens, 35 mm, 31.10 deg half field",
  "design": {
   "lens_type": "camera_lens",
@@ -35,12 +35,12 @@
    "eligible_for_stop_dependent_evaluation": true,
    "satisfies_stop_dependent_constraints": false,
    "satisfaction_basis": "field.verification.transmitted_beam_fraction records the geometric vignetting of the beam over the stated field, but no field-dependent MTF or relative-illumination measurement is recorded, so a stop-dependent match is not claimed.",
-   "consequence": "The record may be evaluated against a stop-dependent constraint, but it cannot satisfy one until pupil or field evidence is added."
+   "consequence": "The physical stop supports further evaluation."
   }
  },
  "native_project": {
   "path": "records/29/lens-29fb38e6a39f/project.json",
-  "sha256": "481a4f01652bf8052d04529d125d93db15f48521fa9a31a5ac221509d5cbd2e4",
+  "sha256": "046d05071c43b1a2439c0fa7b91b7c2c29997e78ac6600ce53d59a9c6ed18697",
   "engine_version": "0.19.0",
   "catalog_version": null,
   "instance_id": "LENS",
@@ -255,11 +255,11 @@
  "approximations": [
   {
    "code": "ND_VD_DISPERSION_MODEL",
-   "description": "the prescription states nd and Vd only. A two-term Cauchy curve is solved exactly from those two values and a three-term Sellmeier with fixed poles is fitted to it. The relative index at the reference wavelength is the source's nd; the dispersion curve is a model."
+   "description": "The fitted dispersion is a model. A two-term Cauchy curve uses the printed nd and Vd. A three-term absolute Sellmeier model with fixed poles approximates that scaled curve. See the model index residuals below."
   },
   {
    "code": "CLEAR_APERTURES_DERIVED",
-   "description": "The prescription states no clear apertures. Each semi-diameter is 1.02 times the envelope of the real rays that pass the stop opening and every clear aperture over 0 to 1.0 of the stated half field, capped by the lens geometry and by the lens diameters the source implies. The source tabulates D/dM (lens diameter over centre thickness) for its lenses L2, L6, L9 and L10 and dM/dr (centre over edge thickness) for its biconvex aspheric lenses L1 and L8. These values were read from a text extraction of the publication whose table layout is lost; each is assigned to the lens whose first surface its row names, which matches the claimed ranges. At the 35x scale they cap Project member L1 at 13.18 mm on S1 and 12.54 mm on S2 and S3, L3 at 9.45 mm on S2 and S3, L4 at 12.17 mm on S1 and S2 and 12.54 mm on S3, and L5 at 10.5 mm. Source surfaces 3 and 4 meet 9.53 mm off axis, so member L2 is held at 9.3 mm. The stop opening is unchanged and limits the axial beam. The edge of the field is vignetted: at the stated half field 0.355 of the axial beam area passes (field.verification). No clear-aperture value is taken from the prescription."
+   "description": "Optical clear radii use the admitted real-ray envelope with a 2% allowance subject to geometry and glass diameter limits. At 35× scale the diameter/centre thickness rows are S2 23.9, S6 12.9, S9 18.0, S11 96.4, S13 23.9 and S15 20.0. The centre/edge thickness rows are S1 9.1 and S12 6.2. The 23.9 at S2 applies to the second glass of member L1. Its 1.05 mm centre thickness implies about 12.5475 mm radius. Adopt 12.54 mm for the S2 and S3 physical edges and S2 clear radius. S3 transmits only through 9.5571 mm. At the 9.3 mm edge of the next member, 0.16676 mm of axial clearance remains inside the rear cup. At the outer field, the native transmitted pupil samples reach 12.5834, 12.2001 and 9.2762 mm on S1, S2 and S3 respectively."
   },
   {
    "code": "ABSOLUTE_INDEX_CONVENTION",
@@ -276,6 +276,10 @@
   {
    "code": "NO_MECHANICAL_DATA",
    "description": "The source states no barrel or mount, and the Project models none. Light outside an element's edge radius can reach the image without meeting that element, so a ray detected on image_plane verifies the field only when it met every surface in order."
+  },
+  {
+   "code": "STEPPED_CEMENTED_EDGE",
+   "description": "The first glass reaches 13.1284 mm on S1. Past the cemented radius of 12.54 mm the back of that glass is a flat opaque shelf. This approximates the outer annulus. The printed 9.1 centre/edge ratio would imply about 0.654 mm edge thickness. The finite model gives 1.1202 mm at the edge and 1.1201 mm minimum. The second glass ends sooner with 8.2064 mm edge thickness, flagged for mechanical review."
   }
  ],
  "unsupported_constructs": [],
@@ -283,7 +287,20 @@
   "project_check": "ACCEPTED",
   "optical_solids": "VALID",
   "engine_version": "0.19.0",
-  "solids_findings": [],
+  "solids_findings": [
+   {
+    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+    "severity": "INFO",
+    "message": "element LENS member L1: the M-1.6580-39.00 between S2 and S3 is 8.2064 mm thick at its edge, 43% of its clear diameter 19.1142 mm, above the review ratio 35%. For comparison, a typical mounted lens has an edge thickness of 4% to 12% of its clear diameter.",
+    "instance_id": "LENS",
+    "member_id": "L1",
+    "surface_id": "S2",
+    "other_surface_id": "S3",
+    "value_mm": 8.206367,
+    "limit_mm": 6.68997,
+    "location": "component LENS member L1 surface S2"
+   }
+  ],
   "evidence_notes": [],
   "paraxial": "DIFFERS"
  },
@@ -291,10 +308,9 @@
   "kind": "angular",
   "half_field_deg": 31.1,
   "full_field_deg": 62.2,
-  "basis": "SOURCE_STATED",
-  "definition": "Half of the 62.2 deg diagonal angle of view printed for the example.",
+  "basis": "PROJECT_DERIVED",
+  "definition": "Half field and full field from stop-centred chief rays at infinity. Max image height on image_plane at 587.56 nm vacuum. At 31.1° only 14 of 32 pupil samples traverse every face.",
   "field_points_deg": null,
-  "field_points_basis": "the prescription prints one angle of view; it lists no field points.",
   "traced_chief_rays": {
    "basis": "PROJECT_DERIVED",
    "definition": "Real meridional chief-ray heights and angles at the committed Project image plane, sampled up to the half field stated by the prescription. Each chief ray is aimed at the stop centre and meets every surface in order inside its clear aperture.",
@@ -304,55 +320,55 @@
    },
    "samples": [
     {
-     "field_fraction": 1.0,
+     "field_fraction": 1,
      "field_deg": 31.1,
-     "image_height_mm": 21.319243,
-     "cra_deg": 36.179
+     "image_height_mm": 21.31924483,
+     "cra_deg": 36.178704
     },
     {
      "field_fraction": 0.95,
      "field_deg": 29.545,
-     "image_height_mm": 19.878352,
-     "cra_deg": 33.693
+     "image_height_mm": 19.87835306,
+     "cra_deg": 33.69312
     },
     {
      "field_fraction": 0.9,
      "field_deg": 27.99,
-     "image_height_mm": 18.546334,
-     "cra_deg": 31.388
+     "image_height_mm": 18.54633433,
+     "cra_deg": 31.388284
     },
     {
      "field_fraction": 0.85,
      "field_deg": 26.435,
-     "image_height_mm": 17.294802,
-     "cra_deg": 29.225
+     "image_height_mm": 17.29480189,
+     "cra_deg": 29.225257
     },
     {
      "field_fraction": 0.7,
      "field_deg": 21.77,
-     "image_height_mm": 13.855514,
-     "cra_deg": 23.327
+     "image_height_mm": 13.85551407,
+     "cra_deg": 23.327035
     },
     {
      "field_fraction": 0.5,
      "field_deg": 15.55,
-     "image_height_mm": 9.680915,
-     "cra_deg": 16.261
+     "image_height_mm": 9.68091541,
+     "cra_deg": 16.261325
     },
     {
      "field_fraction": 0.3,
      "field_deg": 9.33,
-     "image_height_mm": 5.735977,
-     "cra_deg": 9.627
+     "image_height_mm": 5.73597673,
+     "cra_deg": 9.627324
     }
    ]
   },
   "verification": {
    "state": "TRACED",
-   "basis": "os-optics 0.18.0 traced the chief ray and the upper, lower and sagittal rim rays of the transmitted beam at 0, 0.3, 0.5, 0.7, 0.85, 0.95 and 1.0 of the stated half field. Every ray met L1 S1 to L5 S2 and the stop in order, inside each clear aperture, and was detected on image_plane. The full stated field is covered by a vignetted beam.",
+   "basis": "os-optics 0.19.0 (b44a33d), collimated input at 587.56 nm vacuum. Chief ray aimed to within 1e-6 mm of stop centre. Each of four rings at 0.25, 0.5, 0.75 and 0.999 of the axial paraxial entrance radius around that launch samples eight azimuths 45° apart. Counts require every face in order and detection on image_plane. These samples show vignetting without measuring relative illumination. Pupil rays transmitted by object half angle (chief excluded) — 0° 24/32, 9.33° 24/32, 15.55° 24/32, 21.77° 24/32, 26.435° 19/32, 27.99° 17/32, 29.545° 16/32, 31.1° 14/32.",
    "wavelength_nm": 587.56,
    "transmitted_beam_fraction": {
-    "definition": "Area of the collimated beam that passes the stop opening and every clear aperture, measured in a plane normal to the lens axis in object space, relative to the on-axis beam. Sequential real-ray trace on a 0.05 mm grid; it is a geometric vignetting factor, not relative illumination.",
+    "definition": "Sequential clear-aperture footprint area relative to the axial footprint. Use the fitted glasses, the fit scale 1.0002772 as a fixed approximation for air and a 481 × 481 grid of 0.05 mm pitch normal to the optical axis centred on each stop-centred launch. This geometric area estimate omits wall effects and receiver truncation. Separate native path counts include both.",
     "samples": [
      {
       "field_fraction": 0.0,
@@ -387,8 +403,10 @@
       "value": 0.355
      }
     ]
-   }
-  }
+   },
+   "project_revision": 5
+  },
+  "max_image_height_mm": 21.31924483
  },
  "image_format": {
   "format_facets": [
@@ -398,6 +416,6 @@
   "height_mm": 24.0,
   "basis": "the prescription states no image format. The full-frame facet is a discovery classification: the source gives the ratios SO'/f' = 1.85 and SO'/YB = 3.08, a half image diagonal YB of about 0.60 f' (21.0 mm at this scale), and the full-field chief ray of the committed Project reaches 21.32 mm, 98.6 % of the 21.63 mm half diagonal of a 36 x 24 mm frame."
  },
- "record_hash": "7343c8086f354ebeabea16658efd722b1fca343c6c4730fe6e08ca12271f691a",
+ "record_hash": "0a6a86dec755c7aee5e4d77d2940e824542070c115f6ae2e5dcaf787fc90d2eb",
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline."
 }

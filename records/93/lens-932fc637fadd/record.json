@@ -1,9 +1,9 @@
 {
  "schema": "opensci.lens.record",
- "record_schema_version": "1.0",
+ "record_schema_version": "1.1",
  "record_id": "lens-932fc637fadd",
- "record_revision": 3,
- "title": "9-element f/1.79 lens, 74.56 mm, 8.23 deg half field, zoom position 1",
+ "record_revision": 5,
+ "title": "Ten-element 74.56 mm f/1.79 internal-focus telephoto lens",
  "design": {
   "lens_type": "camera_lens",
   "design_family_id": "fam-1e9efa6b7bb7",
@@ -17,60 +17,51 @@
   "structure_tags": [
    "fixed_focal_length",
    "refractive",
-   "cemented_group",
-   "zoom"
+   "cemented_group"
   ],
   "folded": false,
-  "conjugate": "infinite_to_finite",
-  "configuration_count": 1,
-  "powered_element_count": 9,
-  "powered_group_count": 8,
+  "configuration_count": 2,
+  "powered_element_count": 10,
+  "powered_group_count": 9,
   "unpowered_element_count": 0,
-  "element_count_basis": "Counted from the transcribed surface table: a run of surfaces that carries an index is one element, a cemented interface stays inside its element.",
+  "element_count_basis": "Eight singlets and one cemented doublet. The singlet after the fixed rear element of the front group moves for focus.",
   "aspheric_element_count": 0,
   "aperture_validity": {
    "state": "stop_blocking",
    "stop_blocks_light": true,
-   "basis": "The modeled aperture stop is an opaque plate with a finite opening.",
+   "basis": "The stop plate extends beyond the clear opening to the surrounding edge.",
    "eligible_for_stop_dependent_evaluation": true,
    "satisfies_stop_dependent_constraints": false,
-   "satisfaction_basis": "No field-dependent MTF, relative-illumination or pupil measurement is recorded for this record, so a stop-dependent match is not claimed.",
-   "consequence": "The record may be evaluated against a stop-dependent constraint, but it cannot satisfy one until pupil or field evidence is added."
+   "satisfaction_basis": "The samples diagnose geometric transmission. Relative illumination and edge MTF remain unconfirmed.",
+   "consequence": "The physical iris allows stop-dependent evaluations. Match each requested quantity only with its own evidence."
   }
  },
  "native_project": {
   "path": "records/93/lens-932fc637fadd/project.json",
-  "sha256": "348a70b50176b4a39ac8881e4d2e3671acaede11632c46b64b4575999e297154",
-  "engine_version": "0.14.0",
+  "sha256": "dac79eb12c7390ee7e83bffba1ca90441cb3a7ef390513580a7a1502869e136f",
+  "engine_version": "0.19.0",
   "catalog_version": null,
-  "instance_id": "LENS",
-  "model_id": "LENS",
   "opening_outcome": "ACCEPTED"
  },
  "spectrum": {
   "sampling_wavelengths_nm": [
-   587.56
+   587.7218645194317
   ],
   "sampling_wavelengths_air_nm": [
-   587.399978076
+   587.5618
   ],
-  "sampling_wavelengths_basis": "The Project uses 587.56 nm in vacuum as a modelling wavelength. The air equivalent is computed at 20 C and 101325 Pa. The helium d line at 587.5618 nm in air is a different wavelength.",
+  "sampling_wavelengths_basis": "The d-line indices define the reference at 587.5618 nm in air, converted to vacuum at 20 C and 101325 Pa.",
   "incident_weights": [
    1
   ],
-  "primary_wavelength_nm": 587.56,
+  "primary_wavelength_nm": 587.7218645194317,
   "band_facets": [
    "visible"
   ],
-  "band_nm": {
-   "min_nm": 400.0,
-   "max_nm": 700.0,
-   "basis": "MODELLING_CONVENTION: the prescription states a reference wavelength but no design band, so the model glasses are fitted over 400-700 nm and no wider validity is claimed."
-  },
-  "wavelength_precision": "Vacuum sample as configured. Air equivalent rounded to 9 decimal places in nm.",
+  "wavelength_precision": "Vacuum wavelength at computational precision.",
   "sampling_span_nm": {
-   "min_nm": 587.56,
-   "max_nm": 587.56,
+   "min_nm": 587.7218645194317,
+   "max_nm": 587.7218645194317,
    "basis": "SPAN_OF_STATED_SAMPLING_WAVELENGTHS",
    "eligible_for": "DISCOVERY_ONLY"
   },
@@ -81,253 +72,252 @@
    "note": "the prescription states a single reference wavelength, not a specified band."
   }
  },
- "first_order": {
-  "effective_focal_length_mm": {
-   "value": 74.56112784817061,
-   "basis": "ENGINE_COMPUTED",
-   "definition": "Signed paraxial effective focal length of the committed Project.",
-   "conditions": {
-    "wavelength_nm": 587.56,
-    "conjugate": "infinite_to_finite"
-   }
-  },
-  "back_focal_length_mm": {
-   "value": 16.999309750138135,
-   "basis": "ENGINE_COMPUTED",
-   "definition": "Signed paraxial distance from the last optical surface vertex to the rear focal point, positive downstream.",
-   "conditions": {
-    "distance_kind": "paraxial_focal_distance",
-    "from": "final_optical_surface_vertex",
-    "to": "paraxial_rear_focal_point",
-    "wavelength_nm": 587.56
-   }
-  },
-  "total_track_mm": {
-   "value": 86.83931,
-   "basis": "DERIVED",
-   "definition": "Sum of the tabulated thicknesses from the first surface to the image plane in the committed Project."
-  },
-  "engine_check": {
-   "engine_version": "0.14.0",
-   "basis": "ENGINE_COMPUTED",
-   "method": "Thick-lens ABCD through the committed Project at the reference wavelength.",
-   "effective_focal_length_mm": 74.56112784817061,
-   "back_focal_length_mm": 16.999309750138135,
-   "wavelength_nm": 587.56
-  }
- },
- "aperture": {
-  "f_number": {
-   "value": 1.79,
-   "basis": "SOURCE_STATED",
-   "definition": "F-number as printed for the example",
-   "system_aperture": true
-  },
-  "stop_opening_diameter_mm": {
-   "value": 23.221632,
-   "basis": "SOURCE_STATED",
-   "definition": "Diameter of the modelled stop opening, from the source table.",
-   "system_aperture": false
-  },
-  "entrance_pupil_f_number": {
-   "value": 1.7900001009635196,
-   "basis": "PROJECT_DERIVED",
-   "conditions": {
-    "method": "axial_paraxial_clear_apertures",
-    "convention": "efl_over_admitted_entrance_pupil_diameter",
-    "conjugate": "infinite_to_finite",
-    "field": "on_axis",
-    "wavelength_nm": 587.56
-   },
-   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
-  }
- },
  "materials": {
-  "basis": "A two-term Cauchy curve from the printed nd and Vd is scaled by 1.0002772 for an absolute-index fit using a three-term Sellmeier model with fixed poles over the stated band.",
+  "basis": "Air-relative nd and Vd, with the two-term Cauchy approximation represented by a Sellmeier fit at the air F, d and C lines. Dispersion between these lines is unverified.",
   "model_glasses": [
    {
     "model_id": "M-1.4970-81.61",
-    "dispersion": {
-     "kind": "SELLMEIER",
-     "b": [
-      0.741397567191,
-      0.476751589491,
-      0.354770089052
-     ],
-     "c_um2": [
-      0.0035,
-      0.0125,
-      90.0
-     ]
-    },
-    "valid_band_nm": {
-     "min_nm": 400.0,
-     "max_nm": 700.0
-    },
-    "basis": "ND_VD_CAUCHY_SELLMEIER fit to the printed nd and Vd"
+    "basis": "nd 1.49700, Vd 81.61. Sellmeier fit to two-term Cauchy at F, d, C."
    },
    {
     "model_id": "M-1.5891-61.25",
-    "dispersion": {
-     "kind": "SELLMEIER",
-     "b": [
-      0.49679619042,
-      0.990272698535,
-      0.664441097967
-     ],
-     "c_um2": [
-      0.0035,
-      0.0125,
-      90.0
-     ]
-    },
-    "valid_band_nm": {
-     "min_nm": 400.0,
-     "max_nm": 700.0
-    },
-    "basis": "ND_VD_CAUCHY_SELLMEIER fit to the printed nd and Vd"
+    "basis": "nd 1.58913, Vd 61.25. Sellmeier fit to two-term Cauchy at F, d, C."
    },
    {
     "model_id": "M-1.6727-32.17",
-    "dispersion": {
-     "kind": "SELLMEIER",
-     "b": [
-      -1.15756056557,
-      2.86747345934,
-      1.59559007518
-     ],
-     "c_um2": [
-      0.0035,
-      0.0125,
-      90.0
-     ]
-    },
-    "valid_band_nm": {
-     "min_nm": 400.0,
-     "max_nm": 700.0
-    },
-    "basis": "ND_VD_CAUCHY_SELLMEIER fit to the printed nd and Vd"
+    "basis": "nd 1.67270, Vd 32.17. Sellmeier fit to two-term Cauchy at F, d, C."
    },
    {
     "model_id": "M-1.7495-35.04",
-    "dispersion": {
-     "kind": "SELLMEIER",
-     "b": [
-      -1.05383471465,
-      3.02029863664,
-      1.69278152483
-     ],
-     "c_um2": [
-      0.0035,
-      0.0125,
-      90.0
-     ]
-    },
-    "valid_band_nm": {
-     "min_nm": 400.0,
-     "max_nm": 700.0
-    },
-    "basis": "ND_VD_CAUCHY_SELLMEIER fit to the printed nd and Vd"
+    "basis": "nd 1.74950, Vd 35.04. Sellmeier fit to two-term Cauchy at F, d, C."
    },
    {
     "model_id": "M-1.8052-25.46",
-    "dispersion": {
-     "kind": "SELLMEIER",
-     "b": [
-      -2.83598765291,
-      4.94919730613,
-      2.43206543484
-     ],
-     "c_um2": [
-      0.0035,
-      0.0125,
-      90.0
-     ]
-    },
-    "valid_band_nm": {
-     "min_nm": 400.0,
-     "max_nm": 700.0
-    },
-    "basis": "ND_VD_CAUCHY_SELLMEIER fit to the printed nd and Vd"
+    "basis": "nd 1.80518, Vd 25.46. Sellmeier fit to two-term Cauchy at F, d, C."
    },
    {
     "model_id": "M-1.9037-31.32",
-    "dispersion": {
-     "kind": "SELLMEIER",
-     "b": [
-      -2.10675191376,
-      4.59122940979,
-      2.39166047138
-     ],
-     "c_um2": [
-      0.0035,
-      0.0125,
-      90.0
-     ]
-    },
-    "valid_band_nm": {
-     "min_nm": 400.0,
-     "max_nm": 700.0
-    },
-    "basis": "ND_VD_CAUCHY_SELLMEIER fit to the printed nd and Vd"
+    "basis": "nd 1.90366, Vd 31.32. Sellmeier fit to two-term Cauchy at F, d, C."
    },
    {
     "model_id": "M-1.9108-35.25",
-    "dispersion": {
-     "kind": "SELLMEIER",
-     "b": [
-      -1.49087987783,
-      4.01710743498,
-      2.17986140253
-     ],
-     "c_um2": [
-      0.0035,
-      0.0125,
-      90.0
-     ]
-    },
-    "valid_band_nm": {
-     "min_nm": 400.0,
-     "max_nm": 700.0
-    },
-    "basis": "ND_VD_CAUCHY_SELLMEIER fit to the printed nd and Vd"
+    "basis": "nd 1.91082, Vd 35.25. Sellmeier fit to two-term Cauchy at F, d, C."
    }
   ]
  },
  "approximations": [
   {
    "code": "ND_VD_DISPERSION_MODEL",
-   "description": "the prescription states nd and Vd only. A two-term Cauchy curve is solved exactly from those two values and a three-term Sellmeier with fixed poles is fitted to it. The relative index at the reference wavelength is the source's nd; the dispersion curve is a model."
+   "description": "Air-relative nd and Vd, with the two-term Cauchy approximation represented by a Sellmeier fit at the air F, d and C lines. Dispersion between these lines is unverified."
   },
   {
    "code": "CLEAR_APERTURES_DERIVED",
-   "description": "The semi-diameters in the Project are derived, not transcribed: each is the larger of the traced axial marginal and field-edge chief-ray heights at the printed f-number and half field with a 2 % margin, reduced where the element geometry does not admit it. No clear-aperture value is taken from the prescription."
-  },
-  {
-   "code": "ABSOLUTE_INDEX_CONVENTION",
-   "description": "At 587.56 nm in vacuum the engine divides the absolute model index by 1.0002724241 for air at 20 C and 101325 Pa. The fit scale of 1.0002772 contributes a relative excess of 4.775 ppm. Including the fit residual, the glass/air ratio minus the nominal nd ranges from +1.907e-05 to +8.732e-05 across the Project glasses."
+   "description": "Opening radii are modeled. The original axial estimate lost the edge chief ray in both configurations. Use a common clear radius on each element, extending the rear group for the 10.80 mm image target. Verify with full projected-pupil sampling at three fields and check solids. Residual vignetting is retained."
   },
   {
    "code": "STOP_FROM_DERIVED_APERTURE",
-   "description": "the prescription states the f-number but not the stop diameter. The modelled stop opening is solved so that the paraxial marginal ray reproduces the printed f-number."
+   "description": "The printed infinity f-number sets the target for the derived iris opening. Set the opaque plate 0.1 mm wider in radius than the adjacent front lens. All clear apertures can limit either configuration."
+  },
+  {
+   "code": "FINITE_OBJECT_PLANE",
+   "description": "The two internal-focus gaps change from 2.670 and 11.240 mm to 8.587 and 5.323 mm. With the last vertex 17.0008 mm from the fixed image plane, solving B = 0 for the finite paraxial transfer gives a modeled object distance of 760.086022 mm from the first vertex. The 0.1x magnification is the nominal target. The axial reference sits on the object plane, so only the FINITE system pupil represents a diverging geometric cone. The Gaussian wavefront is flat there."
+  },
+  {
+   "code": "GEOMETRIC_PUPIL",
+   "description": "Use the stop-projected pupil for geometric rays. The Gaussian probes, waist radii 0.25 mm at infinity and 0.01 mm at the finite object, isolate the chief paths. Neither probe samples the working cone."
   }
  ],
  "unsupported_constructs": [],
  "validation": {
   "project_check": "ACCEPTED",
   "optical_solids": "VALID",
-  "engine_version": "0.14.0",
+  "engine_version": "0.19.0",
   "solids_findings": [],
   "evidence_notes": [],
   "paraxial": "MATCHED"
  },
- "field": {
-  "kind": "angular",
-  "half_field_deg": 8.235,
-  "full_field_deg": 16.47,
-  "basis": "SOURCE_STATED",
-  "definition": "Half angle of view as printed for the example"
- },
- "record_hash": "f7c222880aa49020d6915162028695cff1f4e6ad42cbec903d99a7a9051ed6f4",
- "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline."
+ "record_hash": "50d02e32fb93cd96af6a48f267d1a7511dbb4e7082158f7f3df8dbb715902c56",
+ "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline.",
+ "configurations": [
+  {
+   "configuration_id": "Infinity",
+   "label": "Infinity focus",
+   "conjugate": "INFINITE_TO_FINITE",
+   "first_order": {
+    "effective_focal_length_mm": {
+     "value": 74.56169317491374,
+     "basis": "ENGINE_COMPUTED",
+     "conditions": {
+      "wavelength_nm": 587.7218645194317
+     },
+     "definition": "Paraxial effective focal length for this lens spacing."
+    },
+    "back_focal_length_mm": {
+     "value": 17.000153543697643,
+     "basis": "ENGINE_COMPUTED",
+     "conditions": {
+      "wavelength_nm": 587.7218645194317,
+      "distance_kind": "paraxial_focal_distance",
+      "from": "final_optical_surface_vertex",
+      "to": "paraxial_rear_focal_point"
+     },
+     "definition": "Focal distance for collimated input at this spacing."
+    },
+    "total_track_mm": {
+     "value": 86.8408,
+     "basis": "PROJECT_DERIVED",
+     "definition": "First vertex to fixed image plane along the axis.",
+     "conditions": {
+      "from": "first_optical_surface_vertex",
+      "to": "fixed_image_plane"
+     }
+    }
+   },
+   "aperture": {
+    "entrance_pupil_f_number": {
+     "value": 1.790052394613134,
+     "basis": "PROJECT_DERIVED",
+     "conditions": {
+      "method": "axial_paraxial_clear_apertures",
+      "convention": "efl_over_admitted_entrance_pupil_diameter",
+      "conjugate": "infinite_to_finite",
+      "field": "on_axis",
+      "wavelength_nm": 587.7218645194317
+     },
+     "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
+    },
+    "stop_opening_diameter_mm": {
+     "value": 23.221632,
+     "basis": "PROJECT_DERIVED",
+     "source_model_id": "LENS-STOP",
+     "system_aperture": true,
+     "definition": "Twice the modeled iris opening radius."
+    },
+    "nominal_f_number": {
+     "value": 1.79,
+     "basis": "SOURCE_STATED",
+     "definition": "Infinity target for sizing the stop.",
+     "system_aperture": false
+    }
+   },
+   "field": {
+    "kind": "ANGULAR",
+    "half_field_deg": 8.235,
+    "full_field_deg": 16.47,
+    "field_points_deg": [
+     0,
+     4.1175,
+     8.235
+    ],
+    "basis": "PROJECT_DERIVED",
+    "definition": "Half of the stated full field at infinity, sampled on axis, halfway and at the edge.",
+    "verification": {
+     "state": "MATCHED",
+     "basis": "The fixed-plane chief-ray check requires every sampled point to transmit through the complete prescription with at most 5% relative height difference from the indicated first-order reference. Pupil illumination and edge MTF remain unconfirmed.",
+     "method": "stop_aimed_chief_ray",
+     "engine_version": "0.19.0",
+     "wavelength_nm": 587.7218645194317,
+     "wavelength_medium": "vacuum",
+     "image_plane": "image_plane",
+     "first_order_reference": "EFL_TAN_THETA",
+     "relative_tolerance": 0.05,
+     "maximum_absolute_relative_difference": 0.0012895557377038012,
+     "source": {
+      "path": "records/93/lens-932fc637fadd/evidence.json",
+      "sha256": "1514236f93741430c368b073389bf359ae5a754b38c1e569239f45d78ca75016",
+      "section": "field_verification_infinity"
+     }
+    }
+   }
+  },
+  {
+   "configuration_id": "Close",
+   "label": "Near 0.1x focus",
+   "conjugate": "FINITE_TO_FINITE",
+   "first_order": {
+    "effective_focal_length_mm": {
+     "value": 70.46743650462761,
+     "basis": "ENGINE_COMPUTED",
+     "conditions": {
+      "wavelength_nm": 587.7218645194317
+     },
+     "definition": "Paraxial effective focal length for this lens spacing."
+    },
+    "back_focal_length_mm": {
+     "value": 9.952495177970663,
+     "basis": "ENGINE_COMPUTED",
+     "conditions": {
+      "wavelength_nm": 587.7218645194317,
+      "distance_kind": "paraxial_focal_distance",
+      "from": "final_optical_surface_vertex",
+      "to": "paraxial_rear_focal_point"
+     },
+     "definition": "Focal distance for collimated input at this spacing."
+    },
+    "total_track_mm": {
+     "value": 86.8408,
+     "basis": "PROJECT_DERIVED",
+     "definition": "First vertex to fixed image plane along the axis.",
+     "conditions": {
+      "from": "first_optical_surface_vertex",
+      "to": "fixed_image_plane"
+     }
+    }
+   },
+   "aperture": {
+    "paraxial_working_f_number": {
+     "value": 1.9316056425519434,
+     "basis": "PROJECT_DERIVED",
+     "conditions": {
+      "method": "axial_paraxial_clear_apertures",
+      "convention": "paraxial_image_space_marginal_ray",
+      "conjugate": "finite_to_finite",
+      "field": "on_axis",
+      "wavelength_nm": 587.7218645194317,
+      "object_distance_mm": 760.0860217658301
+     },
+     "definition": "Reciprocal of twice the admitted axial marginal ray's reduced image angle."
+    },
+    "stop_opening_diameter_mm": {
+     "value": 23.221632,
+     "basis": "PROJECT_DERIVED",
+     "source_model_id": "LENS-STOP",
+     "system_aperture": true,
+     "definition": "Twice the modeled iris opening radius."
+    }
+   },
+   "field": {
+    "kind": "OBJECT_HEIGHT",
+    "max_object_height_mm": 108.0,
+    "field_points_mm": [
+     0,
+     54,
+     108
+    ],
+    "basis": "DERIVED",
+    "definition": "Model target from 10.80 mm radial image height and nominal 0.1x magnification. Sampled at the finite object plane.",
+    "verification": {
+     "state": "MATCHED",
+     "basis": "The fixed-plane chief-ray check requires every sampled point to transmit through the complete prescription with at most 5% relative height difference from the indicated first-order reference. Pupil illumination and edge MTF remain unconfirmed. The 108 mm object point reaches 10.949 mm on the extended plane, beyond the active radius of 10.8 mm. MATCHED describes the field mapping only. The active receiver does not cover this object radius.",
+     "method": "stop_aimed_chief_ray",
+     "engine_version": "0.19.0",
+     "wavelength_nm": 587.7218645194317,
+     "wavelength_medium": "vacuum",
+     "image_plane": "image_plane",
+     "first_order_reference": "MAGNIFICATION_TIMES_HEIGHT",
+     "relative_tolerance": 0.05,
+     "maximum_absolute_relative_difference": 0.013530990028276521,
+     "source": {
+      "path": "records/93/lens-932fc637fadd/evidence.json",
+      "sha256": "1514236f93741430c368b073389bf359ae5a754b38c1e569239f45d78ca75016",
+      "section": "field_verification_close"
+     }
+    }
+   }
+  }
+ ],
+ "evidence_extract": {
+  "path": "records/93/lens-932fc637fadd/evidence.json",
+  "sha256": "1514236f93741430c368b073389bf359ae5a754b38c1e569239f45d78ca75016"
+ }
 }

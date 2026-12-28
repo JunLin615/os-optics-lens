@@ -1,0 +1,301 @@
+{
+ "schema": "opensci.lens.record",
+ "record_schema_version": "1.1",
+ "record_id": "lens-b8d52057e6b4",
+ "record_revision": 1,
+ "title": "5.165 mm aspheric machine-vision lens",
+ "design": {
+  "lens_type": "machine_vision_lens",
+  "design_family_id": "fam-29b241d1fddd",
+  "design_scope": "COMPLETE_SYSTEM",
+  "function_tags": [
+   "imaging"
+  ],
+  "application_tags": [
+   "machine_vision"
+  ],
+  "structure_tags": [
+   "fixed_focal_length",
+   "refractive",
+   "aspheric",
+   "cemented_group"
+  ],
+  "configuration_count": 2,
+  "aperture_validity": {
+   "state": "STOP_BLOCKING",
+   "stop_blocks_light": true,
+   "eligible_for_stop_dependent_evaluation": true,
+   "satisfies_stop_dependent_constraints": true,
+   "satisfaction_basis": "The axial aperture and pupil samples cover only the recorded conditions.",
+   "basis": "Plate edge radius 9.27 mm exceeds opening radius 3.1646024 mm.",
+   "consequence": "Geometric pupil sampling is possible. Throughput and MTF remain unconfirmed."
+  }
+ },
+ "native_project": {
+  "path": "records/b8/lens-b8d52057e6b4/project.json",
+  "sha256": "d378f1328a57c2524f1094de0126093cd9465c8d65a8b45e25e67d7a556c3154",
+  "engine_version": "0.19.0",
+  "catalog_version": null,
+  "opening_outcome": "ACCEPTED"
+ },
+ "spectrum": {
+  "sampling_wavelengths_nm": [
+   587.720064
+  ],
+  "sampling_wavelengths_air_nm": [
+   587.56
+  ],
+  "primary_wavelength_nm": 587.720064,
+  "sampling_wavelengths_basis": "PROJECT_DECLARED",
+  "wavelength_precision": "Native d line in vacuum, converted from air at 20 C and 101325 Pa.",
+  "sampling_span_nm": {
+   "min_nm": 587.720064,
+   "max_nm": 587.720064,
+   "eligible_for": "DISCOVERY_ONLY",
+   "basis": "PROJECT_DECLARED"
+  },
+  "continuous_coverage_nm": {
+   "state": "UNCONFIRMED",
+   "min_nm": null,
+   "max_nm": null
+  },
+  "band_facets": [
+   "visible"
+  ]
+ },
+ "approximations": [
+  {
+   "code": "CONSTANT_INDEX_MEDIA",
+   "description": "Use nd relative to standard air at the d line. Abbe numbers identify media. Dispersion and bulk attenuation are unconfirmed."
+  },
+  {
+   "code": "DERIVED_CLEAR_APERTURES",
+   "description": "Size missing clear radii from the paraxial axial and full-field envelope with mechanical allowance, capped by profile domain, slope and positive edge clearances. Check clipping with real pupil samples. Set the iris by paraxial pupil projection."
+  },
+  {
+   "code": "FINITE_OBJECT_REFERENCE",
+   "description": "Measure the near object distance from the first surface vertex. Both focus positions share the same iris. The finite evaluation beam starts 14 mm after its waist. Move the geometric pupil probe back to that object plane for the finite trace."
+  }
+ ],
+ "unsupported_constructs": [],
+ "validation": {
+  "project_check": "ACCEPTED",
+  "optical_solids": "VALID",
+  "solids_findings": [
+   {
+    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+    "member_id": null,
+    "surface_id": "S1",
+    "other_surface_id": "S2"
+   }
+  ],
+  "paraxial": "NOT_CHECKED",
+  "engine_version": "0.19.0"
+ },
+ "evidence_extract": {
+  "path": "records/b8/lens-b8d52057e6b4/evidence.json",
+  "sha256": "d09f5348fcac7dee144d6f2972cf5b99ef2b8f8ebb4c5fdff741a4cdec96da5d"
+ },
+ "configurations": [
+  {
+   "configuration_id": "Infinity",
+   "label": "Infinity focus",
+   "conjugate": "INFINITE_TO_FINITE",
+   "first_order": {
+    "effective_focal_length_mm": {
+     "value": 5.165274186453305,
+     "basis": "ENGINE_COMPUTED",
+     "conditions": {
+      "wavelength_nm": 587.720064,
+      "medium": "air"
+     },
+     "definition": "Signed effective focal length from native paraxial analysis of every lens and plate in encounter order."
+    },
+    "back_focal_length_mm": {
+     "value": 5.343993336558983,
+     "basis": "ENGINE_COMPUTED",
+     "conditions": {
+      "wavelength_nm": 587.720064,
+      "medium": "air"
+     },
+     "definition": "Paraxial rear focus from the final plate exit vertex, positive downstream, using every lens and plate in encounter order."
+    },
+    "total_track_mm": {
+     "value": 67.872,
+     "basis": "PROJECT_DECLARED",
+     "definition": "First lens vertex to the fixed image plane."
+    }
+   },
+   "aperture": {
+    "entrance_pupil_f_number": {
+     "value": 2.450000024910359,
+     "basis": "PROJECT_DERIVED",
+     "conditions": {
+      "method": "axial_paraxial_clear_apertures",
+      "convention": "efl_over_admitted_entrance_pupil_diameter",
+      "conjugate": "infinite_to_finite",
+      "field": "on_axis",
+      "wavelength_nm": 587.720064
+     },
+     "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter.",
+     "system_aperture": true,
+     "source": {
+      "path": "records/b8/lens-b8d52057e6b4/evidence.json",
+      "sha256": "d09f5348fcac7dee144d6f2972cf5b99ef2b8f8ebb4c5fdff741a4cdec96da5d",
+      "section": "pupil_Infinity"
+     }
+    },
+    "stop_semi_diameter_mm": {
+     "value": 3.1646024,
+     "basis": "PROJECT_DECLARED",
+     "definition": "Physical iris opening radius."
+    },
+    "nominal_f_number": {
+     "value": 2.45,
+     "basis": "SOURCE_STATED",
+     "definition": "Printed d-line f-number at infinity focus."
+    },
+    "entrance_pupil_diameter_mm": {
+     "value": 2.0545141402122704,
+     "basis": "PROJECT_DERIVED",
+     "conditions": {
+      "wavelength_nm": 587.720064,
+      "medium": "air",
+      "field": "on_axis",
+      "conjugate": "infinite_to_finite"
+     },
+     "definition": "Twice the last passing axial real-ray radius before first loss. EFL divided by this diameter gives f/2.5141.",
+     "source": {
+      "path": "records/b8/lens-b8d52057e6b4/evidence.json",
+      "sha256": "d09f5348fcac7dee144d6f2972cf5b99ef2b8f8ebb4c5fdff741a4cdec96da5d",
+      "section": "pupil_Infinity"
+     }
+    }
+   },
+   "field": {
+    "basis": "ENGINE_COMPUTED",
+    "definition": "Sampled field with the projected pupil centre transmitted in sequence. At the edge 25 of 25 pupil samples reach the receiver. Image quality and relative illumination are unconfirmed. Pupil-centre image height 3.7797 mm.",
+    "conditions": {
+     "wavelength_nm": 587.720064,
+     "medium": "air",
+     "image_plane": "image_plane"
+    },
+    "source": {
+     "path": "records/b8/lens-b8d52057e6b4/evidence.json",
+     "sha256": "d09f5348fcac7dee144d6f2972cf5b99ef2b8f8ebb4c5fdff741a4cdec96da5d",
+     "section": "pupil_Infinity"
+    },
+    "kind": "ANGULAR",
+    "half_field_deg": 35.925,
+    "full_field_deg": 71.85,
+    "field_points_deg": [
+     0.0,
+     11.975,
+     23.95,
+     35.925
+    ]
+   }
+  },
+  {
+   "configuration_id": "Near",
+   "label": "100 mm object distance",
+   "conjugate": "FINITE_TO_FINITE",
+   "first_order": {
+    "effective_focal_length_mm": {
+     "value": 5.276831867390192,
+     "basis": "ENGINE_COMPUTED",
+     "conditions": {
+      "wavelength_nm": 587.720064,
+      "medium": "air"
+     },
+     "definition": "Signed effective focal length from native paraxial analysis of every lens and plate in encounter order."
+    },
+    "back_focal_length_mm": {
+     "value": 5.091211937326339,
+     "basis": "ENGINE_COMPUTED",
+     "conditions": {
+      "wavelength_nm": 587.720064,
+      "medium": "air"
+     },
+     "definition": "Paraxial rear focus from the final plate exit vertex, positive downstream, using every lens and plate in encounter order."
+    },
+    "total_track_mm": {
+     "value": 67.872,
+     "basis": "PROJECT_DECLARED",
+     "definition": "First lens vertex to the fixed image plane."
+    }
+   },
+   "aperture": {
+    "paraxial_working_f_number": {
+     "value": 2.5139068109762728,
+     "basis": "PROJECT_DERIVED",
+     "conditions": {
+      "method": "axial_paraxial_clear_apertures",
+      "convention": "paraxial_image_space_marginal_ray",
+      "conjugate": "finite_to_finite",
+      "field": "on_axis",
+      "wavelength_nm": 587.720064,
+      "object_distance_mm": 100.0
+     },
+     "definition": "Reciprocal of twice the admitted axial marginal ray's reduced image angle.",
+     "system_aperture": true,
+     "source": {
+      "path": "records/b8/lens-b8d52057e6b4/evidence.json",
+      "sha256": "d09f5348fcac7dee144d6f2972cf5b99ef2b8f8ebb4c5fdff741a4cdec96da5d",
+      "section": "pupil_Near"
+     }
+    },
+    "stop_semi_diameter_mm": {
+     "value": 3.1646024,
+     "basis": "PROJECT_DECLARED",
+     "definition": "Physical iris opening radius."
+    },
+    "nominal_f_number": {
+     "value": 2.51,
+     "basis": "SOURCE_STATED",
+     "definition": "Printed d-line f-number at near focus."
+    },
+    "object_numerical_aperture": {
+     "value": 0.009290844806719774,
+     "basis": "PROJECT_DERIVED",
+     "conditions": {
+      "wavelength_nm": 587.720064,
+      "medium": "air",
+      "field": "on_axis",
+      "object_distance_mm": 100.0
+     },
+     "definition": "Lower bound from the last transmitted pupil probe before the first loss.",
+     "source": {
+      "path": "records/b8/lens-b8d52057e6b4/evidence.json",
+      "sha256": "d09f5348fcac7dee144d6f2972cf5b99ef2b8f8ebb4c5fdff741a4cdec96da5d",
+      "section": "pupil_Near"
+     }
+    }
+   },
+   "field": {
+    "basis": "ENGINE_COMPUTED",
+    "definition": "Sampled field with the projected pupil centre transmitted in sequence. At the edge 25 of 25 pupil samples reach the receiver. Image quality and relative illumination are unconfirmed. Pupil-centre image height 4.3064 mm. Object plane 100 mm before the first vertex. Gaussian magnification -0.04789.",
+    "conditions": {
+     "wavelength_nm": 587.720064,
+     "medium": "air",
+     "image_plane": "image_plane"
+    },
+    "source": {
+     "path": "records/b8/lens-b8d52057e6b4/evidence.json",
+     "sha256": "d09f5348fcac7dee144d6f2972cf5b99ef2b8f8ebb4c5fdff741a4cdec96da5d",
+     "section": "pupil_Near"
+    },
+    "kind": "OBJECT_HEIGHT",
+    "max_object_height_mm": 89.558019,
+    "field_points_mm": [
+     0.0,
+     29.852673,
+     59.705346,
+     89.558019
+    ]
+   }
+  }
+ ],
+ "record_hash": "5e6f9c3dde85fed1e05c5f9fb713fde28c24d5dc1b66b31a4a4b73bac0545719",
+ "record_hash_method": "SHA-256 of json.dumps(body, sort_keys=True, ensure_ascii=False) in UTF-8 without trailing newline, omitting record_hash and record_hash_method."
+}

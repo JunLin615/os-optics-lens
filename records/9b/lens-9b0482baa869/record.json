@@ -2,12 +2,12 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-9b0482baa869",
- "record_revision": 1,
+ "record_revision": 2,
  "title": "24–400 mm f/2.8 full-frame internal zoom at 200 mm",
  "native_project": {
   "path": "records/9b/lens-9b0482baa869/project.json",
-  "sha256": "8f94413e4f992d52fbf1305a6413772f9d1817c2489c4530dc4d4816da93edf5",
-  "engine_version": "0.14.0",
+  "sha256": "c87336b372a797c9a5dcff1bb4e17b795332fa530c5719b7066e81e7dc96c346",
+  "engine_version": "0.19.0",
   "opening_outcome": "ACCEPTED"
  },
  "design": {
@@ -27,7 +27,16 @@
   "configuration_count": 1,
   "powered_group_count": 18,
   "powered_element_count": 24,
-  "conjugate": "INFINITE_TO_FINITE"
+  "conjugate": "INFINITE_TO_FINITE",
+  "aperture_validity": {
+   "state": "STOP_BLOCKING",
+   "stop_blocks_light": true,
+   "basis": "The plate extends from the 45.00580438006466 mm opening radius to a 168.88888014899453 mm outer radius.",
+   "consequence": "The opaque annulus supports stop-dependent evaluation. The limiting aperture depends on ray height at every surface.",
+   "eligible_for_stop_dependent_evaluation": true,
+   "satisfies_stop_dependent_constraints": false,
+   "satisfaction_basis": "Plate geometry alone does not establish pupil transmission or illumination."
+  }
  },
  "image_format": {
   "format_facets": [
@@ -61,7 +70,7 @@
  },
  "aperture": {
   "entrance_pupil_f_number": {
-   "value": 2.601923697525625,
+   "value": 2.7296324274688004,
    "basis": "PROJECT_DERIVED",
    "conditions": {
     "method": "axial_paraxial_clear_apertures",
@@ -70,7 +79,7 @@
     "field": "on_axis",
     "wavelength_nm": 587.7218645194317
    },
-   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter.",
+   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter. The axial paraxial limit is Stop.",
    "system_aperture": true
   },
   "nominal_f_number": {
@@ -78,8 +87,20 @@
    "basis": "SOURCE_STATED",
    "definition": "Nominal full-aperture design setting at infinity.",
    "system_aperture": true
+  },
+  "stop_opening_diameter_mm": {
+   "value": 90.01160876012932,
+   "basis": "PROJECT_DECLARED",
+   "definition": "Twice the native stop opening radius.",
+   "system_aperture": false
   }
  },
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline.",
- "record_hash": "f83413c1f3c82a333f4b4d0c4e57079af6c39527fc96846152c44f8010bdf751"
+ "record_hash": "50c2d56c6c70cb1b8b8a21fce16ea2fdeb9ce81683b5e01edaf3d1c7aa004ac8",
+ "approximations": [
+  {
+   "code": "STOP_PLATE_OUTER_RADIUS",
+   "description": "The modeled plate extends to the largest element outline to cover the beam across the assembly."
+  }
+ ]
 }
