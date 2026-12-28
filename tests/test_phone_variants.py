@@ -16,6 +16,9 @@ class PhoneVariants(unittest.TestCase):
         self.assertEqual(record["record_hash"], record_hash(record))
         self.assertEqual(record["native_project"]["sha256"], sha256_lf(path.read_bytes()))
         project = read_json(path)
+        spectrum = record["spectrum"]
+        for bound in ("min_nm", "max_nm"):
+            self.assertEqual(spectrum["sampling_span_nm"][bound], spectrum["primary_wavelength_nm"])
         view = project_view(record, project, as_written=True, applies=lambda _: True, camera_evidence=False)
         outer = record["field"]["traced_chief_rays"]["samples"][-1]
         self.assertEqual(view["field"]["half_field_deg"], outer["field_deg"])
@@ -40,3 +43,14 @@ class PhoneVariants(unittest.TestCase):
         self.assertLess(sz, mz)
         self.assertEqual((my, mz), tuple(lens["nominal_pose"]["position_mm"][1:]))
         self.assertLess(mx, lens["nominal_pose"]["position_mm"][0])
+
+    def test_two_physical_openings(self):
+        project, view = self.load("lens-ff187c3d0062")
+        self.assertEqual(view["design"]["module_role"], "main_camera")
+        stops = [entry["model"] for entry in project["optical_models"]
+                 if entry["model"]["model_kind"] == "APERTURE_STOP"]
+        self.assertEqual(len(stops), 2)
+        self.assertEqual(float(stops[1]["opening_radius_mm"]), 2.818)
+        for stop in stops:
+            self.assertLess(float(stop["opening_radius_mm"]), float(stop["edge_radius_mm"]))
+        self.assertIn("entrance_pupil_f_number", view["aperture"])
