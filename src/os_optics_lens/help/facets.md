@@ -16,6 +16,7 @@ replacing spaces and hyphens with underscores, and accept aliases.
 | `band` | configuration | spectral band of the sampled wavelengths; discovery only, never coverage |
 | `image_format` | configuration | nominal format (full_frame, aps_c, ...); use image_format dimensions and the image circle for coverage |
 | `conjugate` | configuration | infinite_to_finite, finite_to_finite, ... |
+| `native_orientation` | configuration | reversed_tube_to_specimen for objectives traced from the tube side toward the specimen. Absence leaves orientation unconfirmed. |
 | `field_kind` | configuration | how the design states its field: angular, object height or image height |
 | `system_aperture` | configuration | the aperture fact the design file declares (f_number, entrance_pupil_diameter_mm, ...) |
 | `module_role` | record | where a phone module sits in its device (design.module_role): main_camera, ultrawide, telephoto, front_camera; not what the prescription is. Another record value is indexed verbatim (UNKNOWN_TERM) and filters match it exactly |

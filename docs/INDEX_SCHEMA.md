@@ -123,7 +123,7 @@ basis TEXT NOT NULL)`, indexed on `(facet, value)` and `(record_pk, config_pk)`.
   `design_type`, `function`, `application`, `structure`, `module_role`,
   `stop_state`.
 - **Configuration-level** facets have `config_pk` set: `band`, `image_format`, `conjugate`,
-  `field_kind`, `system_aperture`, `evidence`.
+  `native_orientation`, `field_kind`, `system_aperture`, `evidence`.
 - `value` is the canonical lower_snake_case term. An
   unknown tag is indexed normalized and an unknown `module_role` verbatim, both with an
   `UNKNOWN_TERM` warning.

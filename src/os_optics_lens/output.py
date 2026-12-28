@@ -466,6 +466,7 @@ def decode_cursor(cursor: Any, snapshot_id: str, digest: str, pointer: str = "/c
     if data["q"] != digest:
         raise LensError(
             "CURSOR_MISMATCH", "the cursor belongs to a different query",
-            hint="Send the same mode, filters, constraints, targets, preferences and include with the cursor.",
+            hint="Send the same mode, filters, constraints, targets, preferences, include, "
+                 "hard_shortfall and per_family with the cursor.",
             details={"pointer": pointer, "cursor_query": data["q"], "query": digest})
     return offset
