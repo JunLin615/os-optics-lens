@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-52b62570fc45",
- "record_revision": 2,
+ "record_revision": 3,
  "title": "Eyepiece 25 mm",
  "design": {
   "lens_type": "eyepiece",
@@ -66,7 +66,7 @@
    "state": "UNCONFIRMED",
    "min_nm": null,
    "max_nm": null,
-   "note": "The file states its sampling wavelengths only; it states no operating band."
+   "note": "The prescription gives sampling wavelengths only. The operating band remains unconfirmed."
   }
  },
  "first_order": {
@@ -112,13 +112,13 @@
    "value": 6.28919703032,
    "basis": "PROJECT_DECLARED",
    "system_aperture": false,
-   "definition": "Diameter of the stop opening."
+   "definition": "Clear diameter of the aperture stop as prescribed"
   },
   "nominal_f_number": {
    "value": 4.0,
    "basis": "SOURCE_STATED",
    "system_aperture": false,
-   "definition": "Nominal value for comparison only. The admitted pupil is evaluated separately."
+   "definition": "Nominal image-space f-number."
   },
   "entrance_pupil_diameter_mm": {
    "value": 6.28919703032,
@@ -147,7 +147,7 @@
    "state": "TRACED",
    "basis": "Probe angles are atan(abs(image height / primary EFL)). The stated image heights are unconfirmed. At each vacuum wavelength and field angle sample the projected primary pupil center and four cardinal points at each of 0.5 and 0.999 radius. Count only the complete axial surface sequence reaching the active image plane. RMS radius is unweighted about the centroid of the arriving samples. It does not establish resolution or illumination.",
    "engine_version": "0.19.0",
-   "project_revision": 2,
+   "project_revision": 3,
    "wavelength_medium": "vacuum",
    "wavelength_nm": [
     486.266176,
@@ -251,7 +251,7 @@
  "approximations": [
   {
    "code": "SOLVES_AS_STORED",
-   "description": "Preserve the specified thicknesses and clear apertures. No original solve dependencies are modeled."
+   "description": "The Project uses the solved thicknesses or apertures in the prescription as fixed values."
   },
   {
    "code": "MATERIAL_ASSIGNMENT",
@@ -278,7 +278,7 @@
   "engine_version": "0.19.0",
   "solids_findings": [],
   "evidence_notes": [
-   "Paraxial f-number unconfirmed. [{'wavelength_nm': 486.266176, 'reason': 'The path does not establish a finite admitted cone with a downstream paraxial image.'}, {'wavelength_nm': 550.150191, 'reason': 'The path does not establish a finite admitted cone with a downstream paraxial image.'}, {'wavelength_nm': 587.721865, 'reason': 'The path does not establish a finite admitted cone with a downstream paraxial image.'}, {'wavelength_nm': 656.450687, 'reason': 'The path does not establish a finite admitted cone with a downstream paraxial image.'}]",
+   "Paraxial f-number unconfirmed because the rear focus is upstream of the last vertex.",
    "Axial geometric probe at each source wavelength, as fractions of its own paraxial entrance radius (0, 0.25, 0.5, 0.7, 0.8, 0.9, 0.944, 0.975, 0.999, 1.001). A 1 means passage through the complete axial surface sequence and detection at image_plane. Gaussian waist factors refer to this radius.",
    "486.266176 nm, radius 3.14459852 mm limited by STOP, 1111111110, waist factor 0.8.",
    "550.150191 nm, radius 3.14459852 mm limited by STOP, 1111111110, waist factor 0.8.",
@@ -288,5 +288,5 @@
   "field": "TRACED"
  },
  "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline",
- "record_hash": "ebc738e02c8378ad918f55e66f28c5c80ac92ebaee7550e4175a51fda2adc603"
+ "record_hash": "b97b141d92e32b91b5bd1aeb3a746f35749ba32ec24f36ed91cafcfe86a7e230"
 }

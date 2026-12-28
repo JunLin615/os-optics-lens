@@ -1,0 +1,42 @@
+"""The phone variants use a second stop or a real folded path."""
+
+import math
+import unittest
+
+from corpus_samples import read_json, record_dir
+from os_optics_lens.canonical import record_hash, sha256_lf
+from os_optics_lens.project_facts import project_view
+
+
+class PhoneVariants(unittest.TestCase):
+    def load(self, record_id):
+        folder = record_dir(record_id)
+        record = read_json(folder / "record.json")
+        path = folder / "project.json"
+        self.assertEqual(record["record_hash"], record_hash(record))
+        self.assertEqual(record["native_project"]["sha256"], sha256_lf(path.read_bytes()))
+        project = read_json(path)
+        view = project_view(record, project, as_written=True, applies=lambda _: True, camera_evidence=False)
+        outer = record["field"]["traced_chief_rays"]["samples"][-1]
+        self.assertEqual(view["field"]["half_field_deg"], outer["field_deg"])
+        self.assertEqual(view["field"]["max_image_height_mm"], outer["image_height_mm"])
+        return project, view
+
+    def test_fold_precedes_the_front_stop(self):
+        project, view = self.load("lens-74269c6d381e")
+        self.assertEqual(view["design"]["module_role"], "telephoto")
+        self.assertIn("folded", view["design"]["structure_tags"])
+        source, mirror, lens = project["components"]
+        model = next(m["model"] for m in project["optical_models"] if m["model_id"] == mirror["optical_model_id"])
+        self.assertEqual(model["surfaces"][0]["traced"], "REFLECTED")
+        w, x, y, z = mirror["nominal_pose"]["quaternion_wxyz"]
+        self.assertEqual((x, z), (0, 0))
+        # The mirror normal bisects +X and -Z. A ray arriving along +Z exits along +X.
+        self.assertAlmostEqual(2 * w * y, math.sqrt(0.5))
+        self.assertAlmostEqual(1 - 2 * y * y, -math.sqrt(0.5))
+        sx, sy, sz = source["nominal_pose"]["position_mm"]
+        mx, my, mz = mirror["nominal_pose"]["position_mm"]
+        self.assertEqual((sx, sy), (mx, my))
+        self.assertLess(sz, mz)
+        self.assertEqual((my, mz), tuple(lens["nominal_pose"]["position_mm"][1:]))
+        self.assertLess(mx, lens["nominal_pose"]["position_mm"][0])

@@ -56,6 +56,23 @@ def source_wavelengths(project):
 
 
 class Samples(unittest.TestCase):
+    def test_converted_catalog_and_configured_lines(self):
+        for key in (ROUNDED_BAND_RECORD, "24/lens-2405343a9036"):
+            with self.subTest(record=key):
+                record = json.loads((RECORDS / key / "record.json").read_bytes())
+                spectrum = record["spectrum"]
+                self.assertEqual(spectrum["sampling_wavelengths_air_nm"], [486.1327, 587.5618, 656.2725])
+                self.assertEqual(list(map(engine_decimal, spectrum["sampling_wavelengths_nm"])), VACUUM_LINES)
+                project = json.loads((RECORDS / key / "project.json").read_bytes())
+                self.assertEqual(sorted({line for _, line in source_wavelengths(project)}), VACUUM_LINES)
+                for view in record.get("configurations", [record]):
+                    efl = view["first_order"]["effective_focal_length_mm"]
+                    conditions = efl["conditions"]
+                    if isinstance(conditions, dict):
+                        self.assertEqual(engine_decimal(conditions["wavelength_nm"]), VACUUM_LINES[1])
+                    else:
+                        self.assertIn(str(VACUUM_LINES[1]), conditions)
+
     def test_manifest_counts_and_membership(self):
         seen = set()
         for path in sorted((REPO / "maintenance" / "manifests").glob("*.json")):
@@ -131,8 +148,7 @@ class EngineImaging(unittest.TestCase):
     def test_rounded_band_f_d_c_in_model_scope(self):
         project = self.load(ROUNDED_BAND_RECORD)
         sources = dict(source_wavelengths(project))
-        self.assertEqual(sorted(sources.values()),
-                         [Decimal("486.266178"), Decimal("587.721866"), Decimal("656.450688")])
+        self.assertEqual(sorted(sources.values()), VACUUM_LINES)
         status, scope, states = self.evaluate(project)
         self.assertEqual(self.observed(scope, OUT_OF_BAND), set())
         self.assertNotEqual(status, "OUT_OF_MODEL_SCOPE")
@@ -158,7 +174,7 @@ class EngineImaging(unittest.TestCase):
         for wavelength in (below, above):
             self.assertGreater(states[wavelength][("OUT_OF_MODEL_SCOPE", OUT_OF_BAND)], 0, wavelength)
             self.assertEqual(states[wavelength][("KNOWN", None)], 0, wavelength)
-        self.assert_in_scope(states, Decimal("587.721866"))
+        self.assert_in_scope(states, VACUUM_LINES[1])
 
     def test_vacuum_line_f_d_c_in_model_scope(self):
         """The vacuum F, d and C lines pass every fitted material and give KNOWN imaging quantities (#154)."""

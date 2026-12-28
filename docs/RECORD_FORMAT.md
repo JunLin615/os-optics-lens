@@ -119,6 +119,8 @@ Preserve each quantity's convention and conjugate. `f_number` denotes image-spac
 is a length and `object_numerical_aperture` is an object-side NA. Include the declared system
 aperture where the native model establishes one.
 
+A geometric point pupil can establish an on-axis sampled `object_numerical_aperture` when the native trace includes its rim. Record the wavelength, object medium index, launch sine and pupil arrivals. If the outer rays clip, keep the nominal target separate from the supported NA. The sampled pupil does not establish transmitted power or off-axis acceptance.
+
 ### Axial paraxial aperture
 
 The intake report's `paraxial_aperture.samples` supplies `PROJECT_DERIVED` f-numbers per native configuration. Copy the sample's `data` under the named `aperture` field. In schema 1.1, put it in the matching `configurations[].aperture`. The calculation traces an on-axis paraxial ray through the Engine-resolved surfaces and materials and finds the tightest clear aperture along that path.
@@ -128,7 +130,7 @@ The intake report's `paraxial_aperture.samples` supplies `PROJECT_DERIVED` f-num
 | `infinite_to_finite` | `aperture.entrance_pupil_f_number` | `efl_over_admitted_entrance_pupil_diameter` |
 | `finite_to_finite` | `aperture.paraxial_working_f_number` | `paraxial_image_space_marginal_ray` |
 
-Both facts carry `conditions.method: axial_paraxial_clear_apertures`, `field: on_axis`, the `conjugate`, `convention` and numerical vacuum `wavelength_nm`. The finite-conjugate fact also gives `object_distance_mm`, from the configured axial Gaussian waist to the first optical surface vertex. Its f-number is the reciprocal of twice the magnitude of the reduced paraxial image-space marginal-ray angle. A centered lens rim can limit the admitted cone and support these two facts.
+Both facts carry `conditions.method: axial_paraxial_clear_apertures`, `field: on_axis`, the `conjugate`, `convention` and numerical vacuum `wavelength_nm`. The finite-conjugate fact also gives `object_distance_mm`, from the axial geometric point source (or the axial Gaussian waist for a Gaussian launch) to the first optical surface vertex. Its f-number is the reciprocal of twice the magnitude of the reduced paraxial image-space marginal-ray angle. A centered lens rim can limit the admitted cone and support these two facts.
 
 A stop plate whose outline ends at its opening blocks no light outside it, so the calculation leaves it out. The Engine does not follow a pupil ray that passes outside such a plate, so its trace can admit a slower cone. Where counting the plate changes the f-number, the sample gives `flush_stop_limit` with the plate's `limiting_aperture` and that `value`. Where the change is 1 % or more at any sampled wavelength, the check reports `FLUSH_STOP_LIMITS_ENGINE_CONE` as a warning, once for each configuration, aperture fact and plate, naming the sampled wavelengths and the largest change; a smaller change appears only in the sample. Extend the plate beyond its opening when it is meant to block light.
 
@@ -209,11 +211,8 @@ A stop-centred check gives its per-point results in one of two forms:
   it, or with `true`, is the stop-centred chief ray: aimed through the surfaces' profiles, without
   their rims and walls, it crosses the stop plane at the stop centre, so a rim that cuts it in front
   of or behind the stop leaves it the chief ray. `stop_centred: false` marks a field for which no ray
-  through the profiles reaches the stop centre; the reported ray is then the field source's own beam
-  axis. Rays traced before this definition carry `stop_centred: false` also where the source was
-  aimed by moving it and a rim cut the ray before the stop plane (#313); there, too, the flag says
-  only that the reported ray is the source's beam axis, which can differ from the stop-centred chief
-  ray. `wavelength_nm`, `wavelength_medium`, `project_revision` and
+  through the profiles reaches the stop centre. The reported ray is then the field source's own
+  beam axis. `wavelength_nm`, `wavelength_medium`, `project_revision` and
   `traced_by` state the conditions. `traced_by` names the `os-optics` release and how the ray was
   aimed.
 - Evidence extract: `field.verification` gives `method`, `engine_version`, `wavelength_nm`,
@@ -308,6 +307,20 @@ check of the current revision:
 
 These members are review evidence. They sit inside `verification`, which is a check member, or on
 `DERIVED` values that the retrieval projection does not admit, so they add no search facts.
+
+## Gaussian beam expansion
+
+For an afocal beam expander, the following `performance` metrics refer to one input beam and
+output observation. State the vacuum wavelength, input waist radius and location, beam quality
+factor M², power, polarization, ambient conditions and output plane. The Gaussian metrics use
+paraxial propagation and the 1/e² intensity convention.
+
+| Metric | Value | Definition |
+|---|---|---|
+| `beam_expansion_ratio` | `value` | Output waist diameter divided by input waist diameter. |
+| `output_beam_diameter` | `value_mm` | Diameter at the specified observation. It can exceed the output waist diameter. |
+| `far_field_half_angle` | `value_deg` | Gaussian far-field divergence from the axis in the output medium. |
+| `detected_power_fraction` | `value` | Power detected in the stated active area divided by input power. Identify included losses. |
 
 ## Sampling grids
 
@@ -508,13 +521,13 @@ zoom positions and focus states apart in `configuration_id` and `label`, for exa
 `TeleNear`. Give each focus state its own `conjugate`. A finite object state gets the object
 distance in its source pose.
 
-The intake check recomputes `first_order` effective and back focal lengths only for a
-configuration with one lens component. In a Project whose groups are separate components, it
-reports `first_order_unconfirmed` for each configuration and does not check stored
-`ENGINE_COMPUTED` first-order values. Compute them with the `os-optics` paraxial analysis of the
-configured Project over every lens and filter component in the order light meets them, and state
-that method in the fact's `definition`. The axial paraxial f-number covers such a Project, so store
-its sample in every configuration.
+Compute `first_order` effective and back focal lengths with the `os-optics` paraxial analysis of
+the configured Project over every lens and filter component in the order light meets them.
+State the method in the fact's `definition`. Intake projects component poses along the configured
+axis, using the axial source direction when available. It checks stored `ENGINE_COMPUTED`
+lengths against the engine's results at the native vacuum wavelengths. A rear filter contributes
+to the path and defines the last vertex for BFL. Store the applicable axial paraxial f-number
+sample in each configuration.
 
 ### Compatibility
 

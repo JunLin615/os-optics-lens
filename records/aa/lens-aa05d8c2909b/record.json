@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-aa05d8c2909b",
- "record_revision": 1,
+ "record_revision": 2,
  "title": "Kellner eyepiece",
  "design": {
   "lens_type": "eyepiece",
@@ -37,8 +37,8 @@
  },
  "native_project": {
   "path": "records/aa/lens-aa05d8c2909b/project.json",
-  "sha256": "251e7cad52f33665ea436044a2fa79f456c4960bfb640630ebc4fd436d7187af",
-  "engine_version": "0.14.0",
+  "sha256": "24828569fc305a49fe014fb963575e0e7cfba8a462e1926ab1a1935d43e0a313",
+  "engine_version": "0.19.0",
   "catalog_version": null,
   "instance_id": "OPTIC",
   "model_id": "OPTIC",
@@ -47,7 +47,7 @@
  },
  "spectrum": {
   "sampling_wavelengths_nm": [
-   587.721866
+   587.721865
   ],
   "sampling_wavelengths_air_nm": [
    587.5618
@@ -56,17 +56,16 @@
   "incident_weights": [
    1
   ],
-  "primary_wavelength_nm": 587.721866,
+  "primary_wavelength_nm": 587.721865,
   "band_facets": [
    "visible"
   ],
-  "wavelength_precision": "A single sample; no rounding in the Project.",
+  "wavelength_precision": "Vacuum samples rounded to 0.000001 nm after iterating the air conversion at 20 C and 101325 Pa.",
   "sampling_span_nm": {
-   "min_nm": 587.721866,
-   "max_nm": 587.721866,
+   "min_nm": 587.721865,
+   "max_nm": 587.721865,
    "basis": "SINGLE_WAVELENGTH_BAND",
-   "eligible_for": "DISCOVERY_ONLY",
-   "note": "a zero-width interval cannot be filtered: the span is a +/-0.5 nm window around the one stated sample. The sample itself is sampling_wavelengths_nm; the window is a numerical convenience, not a second wavelength and not a measured band"
+   "eligible_for": "DISCOVERY_ONLY"
   },
   "continuous_coverage_nm": {
    "state": "UNCONFIRMED",
@@ -77,19 +76,19 @@
  },
  "first_order": {
   "effective_focal_length_mm": {
-   "value": 25.413757311415452,
+   "value": 25.41375731141613,
    "basis": "ENGINE_COMPUTED",
    "conditions": {
-    "wavelength_nm": 587.721866
+    "wavelength_nm": 587.721865
    },
    "definition": "Signed paraxial effective focal length of the native Project.",
-   "engine_value_mm": 25.413757311415452
+   "engine_value_mm": 25.41375731141613
   },
   "back_focal_length_mm": {
-   "value": 5.263473263078082,
+   "value": 5.263473263079069,
    "basis": "ENGINE_COMPUTED",
    "conditions": {
-    "wavelength_nm": 587.721866,
+    "wavelength_nm": 587.721865,
     "from": "final_optical_surface_vertex",
     "to": "paraxial_rear_focal_point",
     "distance_kind": "paraxial_focal_distance",
@@ -107,19 +106,19 @@
    "definition": "Axial distance from the first optical surface to the image plane."
   },
   "engine_check": {
-   "engine_version": "0.14.0",
+   "engine_version": "0.19.0",
    "basis": "ENGINE_COMPUTED",
    "method": "Thick-lens ABCD through the committed Project at the reference wavelength.",
-   "effective_focal_length_mm": 25.413757311415452,
-   "back_focal_length_mm": 5.263473263078082,
-   "wavelength_nm": 587.721866
+   "effective_focal_length_mm": 25.41375731141613,
+   "back_focal_length_mm": 5.263473263079069,
+   "wavelength_nm": 587.721865
   },
   "nominal_effective_focal_length_mm": {
    "value": 25.4,
    "basis": "SOURCE_STATED",
    "definition": "Effective focal length as printed for the example",
    "conditions": "Reference wavelength (587.5618 nm in air); object at infinity.",
-   "engine_value_mm": 25.413757311415452
+   "engine_value_mm": 25.41375731141613
   }
  },
  "aperture": {
@@ -136,14 +135,14 @@
    "system_aperture": false
   },
   "entrance_pupil_f_number": {
-   "value": 5.082751462283092,
+   "value": 5.082751462283226,
    "basis": "PROJECT_DERIVED",
    "conditions": {
     "method": "axial_paraxial_clear_apertures",
     "convention": "efl_over_admitted_entrance_pupil_diameter",
     "conjugate": "infinite_to_finite",
     "field": "on_axis",
-    "wavelength_nm": 587.721866
+    "wavelength_nm": 587.721865
    },
    "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
   }
@@ -194,14 +193,16 @@
    {
     "code": "EDGE_THICKNESS_IMPLAUSIBLE",
     "severity": "INFO",
-    "message": "element OPTIC member L1: the P02 between S2 and S3 is 8.0782 mm thick at its edge, 76% of its clear diameter 10.5914 mm, above the review ratio 35%",
+    "message": "element OPTIC member L1: the P02 between S2 and S3 is 8.0782 mm thick at its edge, 76% of its clear diameter 10.5914 mm, above the review ratio 35%. For comparison, a typical mounted lens has an edge thickness of 4% to 12% of its clear diameter.",
+    "instance_id": "OPTIC",
     "member_id": "L1",
     "surface_id": "S2",
     "other_surface_id": "S3"
    }
-  ]
+  ],
+  "engine_version": "0.19.0"
  },
- "record_hash": "6544dcdc24390a7e6cef738fb0f23abfcaabd84926c5775f10811d2c3516a85b",
+ "record_hash": "5d8dbcdaaf75d608275bc3dbdb1f9723458f9b88a1ec7905fd2c23ce49a35f2f",
  "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline",
  "evidence_extract": {
   "path": "records/aa/lens-aa05d8c2909b/evidence.json",
