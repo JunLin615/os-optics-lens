@@ -7,11 +7,11 @@
       "optical_role": "source",
       "custom_part": {
         "custom_part_key": "src",
-        "description": "Axial object at infinity"
+        "description": "Axial point for the selected conjugate"
       },
       "nominal_pose": {
         "position_mm": [
-          -5,
+          0,
           0,
           -12
         ],
@@ -46,7 +46,7 @@
       },
       "nominal_pose": {
         "position_mm": [
-          -5,
+          0,
           0,
           0
         ],
@@ -66,11 +66,11 @@
       "optical_role": "lens",
       "custom_part": {
         "custom_part_key": "LENS",
-        "description": "Single-fold five-element telephoto, 10.08 mm, 14.7\u00b0 sampled half field"
+        "description": "Single-fold five-element telephoto, 10.08 mm, 14.7° sampled half field"
       },
       "nominal_pose": {
         "position_mm": [
-          0.0,
+          5.0,
           0.0,
           0.0
         ],
@@ -91,7 +91,7 @@
       "observation_id": "image_plane",
       "pose": {
         "position_mm": [
-          9.57,
+          14.57,
           0.0,
           0.0
         ],
@@ -121,7 +121,7 @@
   "optical_models": [
     {
       "model_id": "LENS",
-      "display_name": "Single-fold five-element telephoto, 10.08 mm, 14.7\u00b0 sampled half field",
+      "display_name": "Single-fold five-element telephoto, 10.08 mm, 14.7° sampled half field",
       "model": {
         "model_kind": "COMPOUND",
         "model_version": "1",
@@ -849,6 +849,82 @@
         "status": "DESIGN_BASIS"
       },
       "basis": "Ideal front reflector for geometric tracing only."
+    }
+  ],
+  "system_aperture": {
+    "kind": "ENTRANCE_PUPIL_DIAMETER",
+    "object_conjugate": "INFINITE",
+    "value": 3.9776,
+    "entrance_pupil_z_mm": 5,
+    "primary_wavelength_nm": 587.7200640456302
+  },
+  "configurations": [
+    {
+      "configuration_id": "Infinity",
+      "label": "Infinity focus"
+    },
+    {
+      "configuration_id": "Close",
+      "label": "Object 245 mm before reflector",
+      "component_poses": [
+        {
+          "instance_id": "SRC",
+          "nominal_pose": {
+            "position_mm": [
+              0,
+              0,
+              -245.0
+            ],
+            "quaternion_wxyz": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        {
+          "instance_id": "LENS",
+          "nominal_pose": {
+            "position_mm": [
+              4.561072528910706,
+              0.0,
+              0.0
+            ],
+            "quaternion_wxyz": [
+              0.5,
+              0.5,
+              0.5,
+              0.5
+            ]
+          }
+        }
+      ],
+      "source_models": [
+        {
+          "instance_id": "SRC",
+          "source_model": {
+            "model_kind": "GAUSSIAN_BEAM",
+            "wavelength_nm": 587.7200640456302,
+            "power_w": 0.001,
+            "waist_radius_mm": 0.01,
+            "waist_position_mm": 0.0,
+            "m2": 1.0,
+            "polarization": {
+              "kind": "LINEAR",
+              "angle_deg": 0.0
+            },
+            "point_pupil_sine": 0.007968938546726964
+          }
+        }
+      ],
+      "system_aperture": {
+        "kind": "ENTRANCE_PUPIL_DIAMETER",
+        "object_conjugate": "FINITE",
+        "value": 3.9776,
+        "entrance_pupil_z_mm": 4.561072528910706,
+        "primary_wavelength_nm": 587.7200640456302
+      }
     }
   ]
 }

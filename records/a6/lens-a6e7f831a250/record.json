@@ -1,0 +1,162 @@
+{
+  "schema": "opensci.lens.record",
+  "record_schema_version": "1.0",
+  "record_id": "lens-a6e7f831a250",
+  "record_revision": 1,
+  "title": "Liquid immersion objective with 75 mm tube lens",
+  "design": {
+    "lens_type": "microscope_objective",
+    "design_family_id": "fam-6c3f42c66f91",
+    "design_scope": "COMPLETE_SYSTEM",
+    "function_tags": [
+      "imaging"
+    ],
+    "application_tags": [
+      "microscopy"
+    ],
+    "structure_tags": [
+      "refractive",
+      "aspheric"
+    ],
+    "conjugate": "FINITE_TO_FINITE",
+    "configuration_count": 1,
+    "aperture_validity": {
+      "state": "STOP_BLOCKING",
+      "stop_blocks_light": true,
+      "eligible_for_stop_dependent_evaluation": true,
+      "basis": "An absorbing annulus extends to 10 mm radius. The 16 axial probes at 1.001 normalized radius terminate on it.",
+      "consequence": "The stop limits the axial cone. The sampled field can vignette.",
+      "satisfies_stop_dependent_constraints": false,
+      "satisfaction_basis": "No radiometric measurement is included."
+    },
+    "powered_element_count": 2,
+    "powered_group_count": 2,
+    "aspheric_element_count": 2
+  },
+  "native_project": {
+    "path": "records/a6/lens-a6e7f831a250/project.json",
+    "sha256": "3ba881d490b4d4be4e363600eefc333f98d529ee3a8e1f8cce93d36368705f45",
+    "engine_version": "0.19.0"
+  },
+  "spectrum": {
+    "sampling_wavelengths_nm": [
+      532
+    ],
+    "primary_wavelength_nm": 532,
+    "wavelength_precision": "Exact vacuum nanometres.",
+    "band_facets": [
+      "visible"
+    ],
+    "sampling_span_nm": {
+      "min_nm": 532,
+      "max_nm": 532,
+      "eligible_for": "DISCOVERY_ONLY"
+    },
+    "continuous_coverage_nm": {
+      "state": "UNCONFIRMED",
+      "min_nm": null,
+      "max_nm": null
+    }
+  },
+  "first_order": {
+    "working_distance_mm": {
+      "value": 5.0,
+      "basis": "PROJECT_DERIVED",
+      "definition": "Exposed object plane to the first objective vertex. No cover glass.",
+      "conditions": {
+        "object_z_mm": -5.0,
+        "first_vertex_z_mm": 0,
+        "cover_glass_mm": 0,
+        "medium": "immersion liquid",
+        "wavelength_nm": 532
+      }
+    }
+  },
+  "aperture": {
+    "stop_opening_diameter_mm": {
+      "value": 3.6,
+      "basis": "PROJECT_DECLARED",
+      "definition": "Clear opening between the collimator and tube lens."
+    },
+    "object_numerical_aperture": {
+      "value": 0.34592641277292135,
+      "system_aperture": true,
+      "basis": "PROJECT_DECLARED",
+      "definition": "Axial object-space n sin θ for the declared geometric cone.",
+      "conditions": {
+        "wavelength_nm": 532,
+        "temperature_c": 20,
+        "medium": "immersion liquid",
+        "refractive_index": 1.334,
+        "field": "on_axis",
+        "cover_glass_mm": 0,
+        "pressure_pa": 101325
+      },
+      "source": {
+        "path": "records/a6/lens-a6e7f831a250/evidence.json",
+        "sha256": "173c0b9ad65f4e2ec16fb6704a8a282920723728d984bcdd91373b949ca47095",
+        "section": "finite_conjugate"
+      }
+    }
+  },
+  "field": {
+    "kind": "OBJECT_HEIGHT",
+    "field_points_mm": [
+      0,
+      0.025,
+      0.05
+    ],
+    "max_object_height_mm": 0.05,
+    "basis": "PROJECT_DECLARED",
+    "definition": "Radial object heights along Y. A negative endpoint tests symmetry.",
+    "verification": {
+      "state": "TRACED",
+      "basis": "Stop-centered chiefs and finite pupil samples on the fixed receiver.",
+      "engine_version": "0.19.0",
+      "source": {
+        "path": "records/a6/lens-a6e7f831a250/evidence.json",
+        "sha256": "173c0b9ad65f4e2ec16fb6704a8a282920723728d984bcdd91373b949ca47095",
+        "section": "finite_conjugate"
+      }
+    }
+  },
+  "evidence_extract": {
+    "path": "records/a6/lens-a6e7f831a250/evidence.json",
+    "sha256": "173c0b9ad65f4e2ec16fb6704a8a282920723728d984bcdd91373b949ca47095"
+  },
+  "materials": {
+    "basis": "N-BK7 relative to standard air, evaluated at 532 nm vacuum. The specimen lies in an ideal liquid of fixed absolute index 1.334 at 20 °C and 101325 Pa."
+  },
+  "approximations": [
+    {
+      "code": "GEOMETRIC_POINT_CONE",
+      "detail": "Geometric point sources sample the declared cone. The waist radius is unused. The relay stops in the axial collimated section. Only the axial point has exact geometric correction. Outer rays clip off axis and the image spreads. Bulk losses and resolution remain unconfirmed."
+    },
+    {
+      "code": "DESIGN_LIQUID",
+      "detail": "No cover glass. The 5 mm liquid gap spans the specimen to the objective. The entrance wall of the cell is behind the source. The specified index has no assigned chemical formulation."
+    }
+  ],
+  "unsupported_constructs": [],
+  "validation": {
+    "project_check": "ACCEPTED",
+    "optical_solids": "VALID",
+    "engine_version": "0.19.0",
+    "paraxial": "NOT_CHECKED",
+    "field": "TRACED",
+    "solids_findings": [
+      {
+        "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+        "severity": "INFO",
+        "instance_id": "LENS",
+        "member_id": "L1",
+        "surface_id": "S1",
+        "other_surface_id": "S2",
+        "value_mm": 9.472395,
+        "limit_mm": 2.24
+      }
+    ]
+  },
+  "record_hash": "045278b2933b2f0a8f2bacfca8aa26af1f30b34450716bf2422719ccc6b83401",
+  "record_hash_method": "SHA-256 of json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8 after excluding record_hash and record_hash_method."
+}

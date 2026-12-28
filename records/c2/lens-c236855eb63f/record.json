@@ -1,0 +1,185 @@
+{
+  "schema": "opensci.lens.record",
+  "record_schema_version": "1.0",
+  "record_id": "lens-c236855eb63f",
+  "record_revision": 1,
+  "title": "10x dry objective with 150 mm tube lens",
+  "design": {
+    "lens_type": "microscope_objective",
+    "design_family_id": "fam-6c3f42c66f91",
+    "design_scope": "COMPLETE_SYSTEM",
+    "function_tags": [
+      "imaging"
+    ],
+    "application_tags": [
+      "microscopy"
+    ],
+    "structure_tags": [
+      "refractive",
+      "aspheric"
+    ],
+    "conjugate": "FINITE_TO_FINITE",
+    "configuration_count": 1,
+    "aperture_validity": {
+      "state": "STOP_BLOCKING",
+      "stop_blocks_light": true,
+      "eligible_for_stop_dependent_evaluation": true,
+      "basis": "An absorbing annulus extends to 10 mm radius. The 16 axial probes at 1.001 normalized radius terminate on it.",
+      "consequence": "The stop limits the axial cone. The sampled field can vignette.",
+      "satisfies_stop_dependent_constraints": false,
+      "satisfaction_basis": "No radiometric measurement is included."
+    },
+    "powered_element_count": 2,
+    "powered_group_count": 2,
+    "aspheric_element_count": 2
+  },
+  "native_project": {
+    "path": "records/c2/lens-c236855eb63f/project.json",
+    "sha256": "47df92aae6f7ce5da72db09d6dc1978e59e999ef0dc75442c3c2fd49410de732",
+    "engine_version": "0.19.0"
+  },
+  "spectrum": {
+    "sampling_wavelengths_nm": [
+      532
+    ],
+    "primary_wavelength_nm": 532,
+    "wavelength_precision": "Exact vacuum nanometres.",
+    "band_facets": [
+      "visible"
+    ],
+    "sampling_span_nm": {
+      "min_nm": 532,
+      "max_nm": 532,
+      "eligible_for": "DISCOVERY_ONLY"
+    },
+    "continuous_coverage_nm": {
+      "state": "UNCONFIRMED",
+      "min_nm": null,
+      "max_nm": null
+    }
+  },
+  "first_order": {
+    "working_distance_mm": {
+      "value": 15.0,
+      "basis": "PROJECT_DERIVED",
+      "definition": "Exposed object plane to the first objective vertex. No cover glass.",
+      "conditions": {
+        "object_z_mm": -15.0,
+        "first_vertex_z_mm": 0,
+        "cover_glass_mm": 0,
+        "medium": "air",
+        "wavelength_nm": 532
+      }
+    },
+    "effective_focal_length_mm": {
+      "value": 15.026542568769523,
+      "definition": "Paraxial effective focal length. Calculated through the complete objective and tube lens.",
+      "basis": "ENGINE_COMPUTED",
+      "conditions": {
+        "wavelength_nm": 532,
+        "medium": "air",
+        "temperature_c": 20,
+        "pressure_pa": 101325
+      }
+    },
+    "back_focal_length_mm": {
+      "value": -0.26542568769524616,
+      "definition": "Last surface vertex to the paraxial rear focal point. Calculated through the complete objective and tube lens.",
+      "basis": "ENGINE_COMPUTED",
+      "conditions": {
+        "wavelength_nm": 532,
+        "medium": "air",
+        "temperature_c": 20,
+        "pressure_pa": 101325,
+        "distance_kind": "paraxial_focal_distance",
+        "from": "final_optical_surface_vertex",
+        "to": "paraxial_rear_focal_point"
+      }
+    }
+  },
+  "aperture": {
+    "stop_opening_diameter_mm": {
+      "value": 7.4,
+      "basis": "PROJECT_DECLARED",
+      "definition": "Clear opening between the collimator and tube lens."
+    },
+    "object_numerical_aperture": {
+      "value": 0.2277740965096536,
+      "system_aperture": true,
+      "basis": "PROJECT_DECLARED",
+      "definition": "Axial object-space n sin θ for the declared geometric cone.",
+      "conditions": {
+        "wavelength_nm": 532,
+        "temperature_c": 20,
+        "medium": "air",
+        "refractive_index": 1.0002734414349423,
+        "field": "on_axis",
+        "cover_glass_mm": 0,
+        "pressure_pa": 101325
+      },
+      "source": {
+        "path": "records/c2/lens-c236855eb63f/evidence.json",
+        "sha256": "bd21315ee098aaa4e7916b0904088acf59ef6a41a82c9d30a7ca7d9d99cc8975",
+        "section": "finite_conjugate"
+      }
+    },
+    "paraxial_working_f_number": {
+      "value": 20.264729053679112,
+      "basis": "PROJECT_DERIVED",
+      "conditions": {
+        "method": "axial_paraxial_clear_apertures",
+        "convention": "paraxial_image_space_marginal_ray",
+        "conjugate": "finite_to_finite",
+        "field": "on_axis",
+        "wavelength_nm": 532.0,
+        "object_distance_mm": 15.0
+      },
+      "definition": "Reciprocal of twice the admitted axial marginal ray's reduced image angle."
+    }
+  },
+  "field": {
+    "kind": "OBJECT_HEIGHT",
+    "field_points_mm": [
+      0,
+      0.1,
+      0.2
+    ],
+    "max_object_height_mm": 0.2,
+    "basis": "PROJECT_DECLARED",
+    "definition": "Radial object heights along Y. A negative endpoint tests symmetry.",
+    "verification": {
+      "state": "TRACED",
+      "basis": "Stop-centered chiefs and finite pupil samples on the fixed receiver.",
+      "engine_version": "0.19.0",
+      "source": {
+        "path": "records/c2/lens-c236855eb63f/evidence.json",
+        "sha256": "bd21315ee098aaa4e7916b0904088acf59ef6a41a82c9d30a7ca7d9d99cc8975",
+        "section": "finite_conjugate"
+      }
+    }
+  },
+  "evidence_extract": {
+    "path": "records/c2/lens-c236855eb63f/evidence.json",
+    "sha256": "bd21315ee098aaa4e7916b0904088acf59ef6a41a82c9d30a7ca7d9d99cc8975"
+  },
+  "materials": {
+    "basis": "N-BK7 relative to standard air, evaluated at 532 nm vacuum."
+  },
+  "approximations": [
+    {
+      "code": "GEOMETRIC_POINT_CONE",
+      "detail": "Geometric point sources sample the declared cone. The waist radius is unused. The relay stops in the axial collimated section. Only the axial point has exact geometric correction. Outer rays clip off axis and the image spreads. Bulk losses and resolution remain unconfirmed."
+    }
+  ],
+  "unsupported_constructs": [],
+  "validation": {
+    "project_check": "ACCEPTED",
+    "optical_solids": "VALID",
+    "engine_version": "0.19.0",
+    "paraxial": "NOT_CHECKED",
+    "field": "TRACED",
+    "solids_findings": []
+  },
+  "record_hash": "aa93e183db279f5d8ad25de5093a2abb651c3887a3d8aeec2929a122a8ed88aa",
+  "record_hash_method": "SHA-256 of json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8 after excluding record_hash and record_hash_method."
+}
