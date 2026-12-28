@@ -117,6 +117,22 @@ interpret it. Source targets and side-by-side numerical comparisons belong to co
 Record the wavelength and medium of each calculation. Use a geometric vertex-to-sensor measurement
 only with explicit endpoints and image plane.
 
+### Afocal output
+
+For an afocal telescope, `first_order.angular_magnification` is the signed ratio of the
+paraxial output angle to the object-space input angle in radians (unit `1`). Negative
+values indicate an inverted view. State the vacuum wavelength and conjugate. With
+the same medium on both ends, this ratio is the D coefficient of the complete afocal
+ray transfer matrix. A finite effective focal length of the objective alone belongs
+to that group.
+
+Give the object-space angular field and `aperture.entrance_pupil_diameter_mm`. The
+`aperture.exit_pupil_diameter_mm` is the diameter of the image of the aperture stop.
+Measure `aperture.exit_pupil_distance_mm` along the outgoing optical axis from the
+last optical surface vertex, positive downstream. Identify the pupil plane and
+wavelength. A monitor at this plane samples the outgoing bundle. The observer's
+retinal image and visual acuity require a separate eye model.
+
 ## Aperture
 
 Preserve each quantity's convention and conjugate. `f_number` denotes image-space f-number,
@@ -347,23 +363,28 @@ from this check. An image circle such a record carries rests on another basis, s
 source-stated value or a paraxial `DERIVED` estimate. The per-point chief-ray angle in the evidence
 is not a CRA search fact, and the check evaluates no MTF.
 
-### Sampled angular fields at the entrance pupil
+### Sampled fields at the entrance pupil
 
 A `TRACED` field check with `fields[].arrivals` uses the saved Project's primary entrance pupil.
-For each positive-Y field angle in degrees, launch parallel rays from the source plane through
-the pupil center and the four cardinal points at 0.5 and 0.999 times its radius. Repeat at each
+For each positive-Y field angle in degrees, launch parallel rays from the source plane.
+For a finite field, launch from the positive-Y object height in millimetres. The default pupil
+grid uses the center and the four cardinal points at 0.5 and 0.999 times the pupil radius.
+With `verification.samples_per_pupil: 73`, use the center and six rings with fractional radii
+`sqrt(k/6)` for `k = 1…6`. Each ring has twelve samples spaced by 30° starting at positive X. Repeat at each
 source wavelength, including on axis. Count a ray only when it follows the complete axial
 surface sequence in order and reaches the active area of the saved receiver.
 
 Each row gives arrays in `verification.wavelength_nm` order. `arrivals` counts the rays that pass.
-`center_height_mm` is the radial image height of the pupil-center ray, or null if it fails.
+`center_height_mm` is the pupil-center ray's radial image height for the default grid or its
+signed Y coordinate for the 73-ray grid. It is null if the ray fails.
 `sample_rms_radius_mm` is the unweighted RMS distance of the arriving samples from their
 centroid, or null for fewer than two arrivals. The pupil center is a paraxial aiming point.
 Real rays can miss the stop center. The sample counts and radii describe geometric clipping
 and spread only. They cannot establish illumination, resolution or image quality across the field.
 
-A `PROJECT_DERIVED` angular field with this check ends at the last consecutive sample from
-the axis where the pupil center and at least five of nine rays in total arrive at every line.
+A `PROJECT_DERIVED` field with this check ends at the last consecutive sample from the axis
+where the pupil center arrives at every line and a majority of the rays arrive at each line
+(at least five of nine or 37 of 73).
 This gives a reproducible sampled extent even when the outer pupil clips. It does not
 guarantee transmission between samples. `verification.stated_field` preserves any original
 field targets separately. Where an image height suggests a test angle from the primary EFL,

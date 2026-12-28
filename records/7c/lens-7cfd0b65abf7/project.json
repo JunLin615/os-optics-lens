@@ -7,7 +7,7 @@
    "optical_role": "lens",
    "custom_part": {
     "custom_part_key": "LENS",
-    "description": "Eyepiece 25.253 mm (5 elements, 1 aperture stop)"
+    "description": "Eyepiece 24.915 mm (3 aspheric lenses, 2 windows, 1 eye-side stop)"
    },
    "nominal_pose": {
     "position_mm": [
@@ -196,7 +196,7 @@
  "optical_models": [
   {
    "model_id": "LENS",
-   "display_name": "Eyepiece 25.253 mm",
+   "display_name": "Eyepiece 24.915 mm",
    "model": {
     "model_kind": "COMPOUND",
     "model_version": "1",
@@ -381,12 +381,12 @@
      }
     ],
     "media": [
-     "SCHOTT_BK7"
+     "GLASS_1P51633_64P14"
     ],
     "edge_radius_mm": "7",
     "valid_band_nm": {
-     "min_nm": "380",
-     "max_nm": "1200",
+     "min_nm": "435.121",
+     "max_nm": "701.19",
      "status": "DERIVED"
     },
     "approximations": [
@@ -412,9 +412,9 @@
       "radius_mm": "9.1323",
       "conic": "-1.8699",
       "aspheric_coefficients": [
-       "0.000127",
-       "-0.000000236",
-       "-0.00000000525"
+       "0.00012667",
+       "-0.00000023649",
+       "-0.0000000052496"
       ],
       "clear_radius_mm": "7",
       "traced": "TRANSMITTED",
@@ -426,9 +426,9 @@
       "radius_mm": "-20.0277",
       "conic": "-8.6058",
       "aspheric_coefficients": [
-       "0.0000285",
-       "-0.000000394",
-       "-0.000000000445"
+       "0.000028539",
+       "-0.00000039365",
+       "-0.00000000044520"
       ],
       "clear_radius_mm": "7",
       "traced": "TRANSMITTED",
@@ -436,7 +436,7 @@
      }
     ],
     "media": [
-     "APPROX_480R"
+     "GLASS_1P52542_55P78"
     ],
     "edge_radius_mm": "7",
     "valid_band_nm": {
@@ -475,9 +475,9 @@
       "radius_mm": "5.8301",
       "conic": "-0.5995",
       "aspheric_coefficients": [
-       "0.000155",
-       "0.00000528",
-       "0.0000000138"
+       "0.00015483",
+       "0.0000052824",
+       "0.000000013779"
       ],
       "clear_radius_mm": "5",
       "traced": "TRANSMITTED",
@@ -485,12 +485,12 @@
      }
     ],
     "media": [
-     "PS_SULTANOVA2009"
+     "GLASS_1P58423_30P49"
     ],
     "edge_radius_mm": "6",
     "valid_band_nm": {
      "min_nm": "436.8",
-     "max_nm": "1052",
+     "max_nm": "701.19",
      "status": "DERIVED"
     },
     "approximations": [
@@ -524,9 +524,9 @@
       "radius_mm": "25.2482",
       "conic": "-11.1683",
       "aspheric_coefficients": [
-       "-0.0000491",
-       "-0.00000181",
-       "0.0000000191"
+       "-0.000049071",
+       "-0.0000018056",
+       "0.000000019065"
       ],
       "clear_radius_mm": "6",
       "traced": "TRANSMITTED",
@@ -534,7 +534,7 @@
      }
     ],
     "media": [
-     "APPROX_480R"
+     "GLASS_1P52542_55P78"
     ],
     "edge_radius_mm": "6",
     "valid_band_nm": {
@@ -575,12 +575,12 @@
      }
     ],
     "media": [
-     "SCHOTT_BK7"
+     "GLASS_1P51633_64P14"
     ],
     "edge_radius_mm": "4",
     "valid_band_nm": {
-     "min_nm": "380",
-     "max_nm": "1200",
+     "min_nm": "435.121",
+     "max_nm": "701.19",
      "status": "DERIVED"
     },
     "approximations": [
@@ -595,14 +595,14 @@
  ],
  "model_materials": [
   {
-   "material_id": "APPROX_480R",
-   "display_name": "APPROX_480R",
+   "material_id": "GLASS_1P51633_64P14",
+   "display_name": "Model glass nd 1.51633 Vd 64.14",
    "dispersion": {
     "kind": "POWER_SERIES",
     "coefficients": [
-     "2.2826074835256422",
-     "0.014781571057210893",
-     "0.000023930400265521624"
+     "2.2623746376705958",
+     "0.012681267237067462",
+     "0.000017770546935530958"
     ],
     "exponents": [
      0,
@@ -610,7 +610,7 @@
      -4
     ]
    },
-   "basis": "Representative 480R nd=1.525 Vd=56.2. Two-term Cauchy model in air (n squared expanded exactly). Matches nd and the F-C difference. Partial dispersion assumed, with unknown spectral error. Visible ray tracing only.",
+   "basis": "Printed nd 1.51633, Vd 64.14. Two-term Cauchy law in air matched at d and to the F-C difference. Assumed partial dispersion. Error unconfirmed outside the d line.",
    "index_reference": {
     "wavelength": "AIR",
     "index": "RELATIVE_TO_AIR",
@@ -624,7 +624,7 @@
      "701"
     ],
     "stated_by": "PUBLISHER",
-    "basis": "Air wavelengths and relative indices assumed at 20 C and one atmosphere."
+    "basis": "Assume the stated d-line indices relative to standard air at 20 C and 101325 Pa."
    },
    "valid_band_nm": {
     "min_nm": "435.121",
@@ -633,163 +633,79 @@
    }
   },
   {
-   "basis": "Sellmeier law: the Sellmeier formula of SCHOTT BK7 (SCHOTT glass catalogue (SCHOTT. status as of 1 June 2018 + Grp glass dec 2011. preferred. inquiry and obsolete data since 2006.)); wavelength in air, index relative to air (20 C, 101325 Pa); the manufacturer lists it as obsolete (as of SCHOTT. status as of 1 June 2018 + Grp glass dec 2011. preferred. inquiry and obsolete data since 2006.): kept for reproducing designs, not a statement of availability; copied from public optical catalog 2026-12-03.1",
-   "bulk_loss": {
-    "basis": "internal transmittance of SCHOTT BK7 as its catalogue states it (IT lines: wavelength, internal transmittance, sample thickness; the thickest sample per wavelength), bulk only: no surface reflection",
-    "internal_transmittance": [
-     "0.07",
-     "0.35",
-     "0.77",
-     "0.93",
-     "0.969",
-     "0.974",
-     "0.98",
-     "0.989",
-     "0.991",
-     "0.993",
-     "0.994",
-     "0.996",
-     "0.996",
-     "0.997",
-     "0.998",
-     "0.998",
-     "0.998",
-     "0.991",
-     "0.985",
-     "0.85",
-     "0.57"
+   "material_id": "GLASS_1P52542_55P78",
+   "display_name": "Model glass nd 1.52542 Vd 55.78",
+   "dispersion": {
+    "kind": "POWER_SERIES",
+    "coefficients": [
+     "2.2835197686066486",
+     "0.01490776256725245",
+     "0.000024331011692662065"
     ],
-    "kind": "INTERNAL_TRANSMITTANCE",
-    "thickness_mm": [
-     "25",
-     "25",
-     "25",
-     "25",
-     "25",
-     "25",
-     "25",
-     "25",
-     "25",
-     "25",
-     "25",
-     "25",
-     "25",
-     "25",
-     "25",
-     "25",
-     "25",
-     "25",
-     "25",
-     "25",
-     "25"
-    ],
-    "wavelength_nm": [
-     "310",
-     "320",
-     "334",
-     "350",
-     "365",
-     "370",
-     "380",
-     "390",
-     "400",
-     "420",
-     "460",
-     "500",
-     "580",
-     "660",
-     "700",
-     "850",
-     "1060",
-     "1260",
-     "1529",
-     "1970.1",
-     "2325"
+    "exponents": [
+     0,
+     -2,
+     -4
     ]
    },
-   "dispersion": {
-    "b": [
-     "1.03961212",
-     "0.231792344",
-     "1.01046945"
-    ],
-    "c_um2": [
-     "0.00600069867",
-     "0.0200179144",
-     "103.560653"
-    ],
-    "kind": "SELLMEIER"
-   },
-   "display_name": "SCHOTT BK7",
+   "basis": "Printed nd 1.52542, Vd 55.78. Two-term Cauchy law in air matched at d and to the F-C difference. Assumed partial dispersion. Error unconfirmed outside the d line.",
    "index_reference": {
-    "basis": "glass catalogue convention: the formula takes wavelengths in air and gives the index relative to air at 20 C and 101325 Pa (the glass's reference temperature, 1 atm)",
+    "wavelength": "AIR",
     "index": "RELATIVE_TO_AIR",
     "reference_air": {
      "model": "EDLEN_1953_OPTICSTUDIO",
-     "pressure_pa": "101325",
-     "temperature_c": "20"
+     "temperature_c": "20",
+     "pressure_pa": "101325"
     },
     "source_band_nm": [
-     "310",
-     "2325"
+     "435",
+     "701"
     ],
-    "stated_by": "CATALOGUE_FORMAT",
-    "wavelength": "AIR"
-   },
-   "material_id": "SCHOTT_BK7",
-   "thermo_optic": {
-    "basis": "Schott dn/dT coefficients of SCHOTT BK7 (the catalogue's TD line), reference temperature 20 C",
-    "d0": "0.00000186",
-    "d1": "0.0000000131",
-    "d2": "-0.0000000000137",
-    "e0": "0.000000434",
-    "e1": "0.000000000627",
-    "kind": "SCHOTT_DN_DT",
-    "lambda_tk_um": "0.17",
-    "reference_temperature_c": "20"
+    "stated_by": "PUBLISHER",
+    "basis": "Assume the stated d-line indices relative to standard air at 20 C and 101325 Pa."
    },
    "valid_band_nm": {
-    "max_nm": "2325.623",
-    "min_nm": "310.089",
+    "min_nm": "435.121",
+    "max_nm": "701.19",
     "status": "SPECIFIED"
-   },
-   "copied_from": {
-    "catalog_version": "2026-12-03.1",
-    "material_id": "SCHOTT_BK7",
-    "source_edition": "SCHOTT. status as of 1 June 2018 + Grp glass dec 2011. preferred. inquiry and obsolete data since 2006."
    }
   },
   {
-   "basis": "Sellmeier law: the Sellmeier formula of Polystyrene (N. Sultanova, S. Kasarova, I. Nikolov. Dispersion properties of optical polymers. Acta Physica Polonica A 116, 585-587 (2009) (fit of the experimental data with the Sellmeier dispersion formula: Mikhail Polyanskiy); refractiveindex.info database page organic/(C8H8)n - polystyrene/nk/Sultanova.yml (CC0 1.0)); the source does not state its wavelength or index convention (evaluated as vacuum wavelength, absolute index); no measured bulk loss stated (not zero loss); copied from public optical catalog 2026-12-03.1",
+   "material_id": "GLASS_1P58423_30P49",
+   "display_name": "Model glass nd 1.58423 Vd 30.49",
    "dispersion": {
-    "b": [
-     "1.4435"
+    "kind": "POWER_SERIES",
+    "coefficients": [
+     "2.418537970997805",
+     "0.031209360805054542",
+     "0.00010068316205288128"
     ],
-    "c_um2": [
-     "0.020216"
-    ],
-    "kind": "SELLMEIER"
+    "exponents": [
+     0,
+     -2,
+     -4
+    ]
    },
-   "display_name": "Polystyrene, Sultanova 2009",
+   "basis": "Printed nd 1.58423, Vd 30.49. Two-term Cauchy law in air matched at d and to the F-C difference. Assumed partial dispersion. Error unconfirmed outside the d line.",
    "index_reference": {
-    "index": "NOT_STATED",
+    "wavelength": "AIR",
+    "index": "RELATIVE_TO_AIR",
+    "reference_air": {
+     "model": "EDLEN_1953_OPTICSTUDIO",
+     "temperature_c": "20",
+     "pressure_pa": "101325"
+    },
     "source_band_nm": [
-     "436.8",
-     "1052"
+     "435",
+     "701"
     ],
-    "stated_by": "NOT_STATED",
-    "wavelength": "NOT_STATED"
+    "stated_by": "PUBLISHER",
+    "basis": "Assume the stated d-line indices relative to standard air at 20 C and 101325 Pa."
    },
-   "material_id": "PS_SULTANOVA2009",
    "valid_band_nm": {
-    "max_nm": "1052",
-    "min_nm": "436.8",
+    "min_nm": "435.121",
+    "max_nm": "701.19",
     "status": "SPECIFIED"
-   },
-   "copied_from": {
-    "catalog_version": "2026-12-03.1",
-    "material_id": "PS_SULTANOVA2009",
-    "source_edition": "N. Sultanova, S. Kasarova, I. Nikolov. Dispersion properties of optical polymers. Acta Physica Polonica A 116, 585-587 (2009) (fit of the experimental data with the Sellmeier dispersion formula: Mikhail Polyanskiy)"
    }
   }
  ],

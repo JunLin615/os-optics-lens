@@ -7,7 +7,7 @@
    "optical_role": "lens",
    "custom_part": {
     "custom_part_key": "LENS",
-    "description": "Microscope objective 18.61 mm f/2 (4 elements, 1 aperture stop)"
+    "description": "Microscope objective 18.149 mm (4 elements, 1 aperture stop)"
    },
    "nominal_pose": {
     "position_mm": [
@@ -52,7 +52,7 @@
     "model_kind": "GAUSSIAN_BEAM",
     "wavelength_nm": 486.266176,
     "power_w": 0.001,
-    "waist_radius_mm": 3.0,
+    "waist_radius_mm": 3.7168443498755765,
     "waist_position_mm": 0.0,
     "m2": 1.0,
     "polarization": {
@@ -86,7 +86,7 @@
     "model_kind": "GAUSSIAN_BEAM",
     "wavelength_nm": 550.150191,
     "power_w": 0.001,
-    "waist_radius_mm": 3.0,
+    "waist_radius_mm": 3.7222641164391037,
     "waist_position_mm": 0.0,
     "m2": 1.0,
     "polarization": {
@@ -120,7 +120,7 @@
     "model_kind": "GAUSSIAN_BEAM",
     "wavelength_nm": 587.721865,
     "power_w": 0.001,
-    "waist_radius_mm": 3.0,
+    "waist_radius_mm": 3.7244940552048362,
     "waist_position_mm": 0.0,
     "m2": 1.0,
     "polarization": {
@@ -154,7 +154,7 @@
     "model_kind": "GAUSSIAN_BEAM",
     "wavelength_nm": 656.450687,
     "power_w": 0.001,
-    "waist_radius_mm": 3.0,
+    "waist_radius_mm": 3.7274601352665915,
     "waist_position_mm": 0.0,
     "m2": 1.0,
     "polarization": {
@@ -196,7 +196,7 @@
  "optical_models": [
   {
    "model_id": "LENS",
-   "display_name": "Microscope objective 18.61 mm f/2",
+   "display_name": "Microscope objective 18.149 mm",
    "model": {
     "model_kind": "COMPOUND",
     "model_version": "1",
@@ -362,13 +362,13 @@
      }
     ],
     "media": [
-     "MODEL_J_FK5_ND1P5_VD40P0",
-     "MODEL_SF18_ND1P5_VD40P0"
+     "HIKARI_J-FK5",
+     "SF18"
     ],
     "edge_radius_mm": "6",
     "valid_band_nm": {
-     "min_nm": "380",
-     "max_nm": "1200",
+     "min_nm": "400.112",
+     "max_nm": "700.189",
      "status": "DERIVED"
     },
     "approximations": [
@@ -406,12 +406,12 @@
      }
     ],
     "media": [
-     "MODEL_SK16_ND1P5_VD40P0"
+     "SK16"
     ],
     "edge_radius_mm": "6",
     "valid_band_nm": {
-     "min_nm": "380",
-     "max_nm": "1200",
+     "min_nm": "400.112",
+     "max_nm": "700.189",
      "status": "DERIVED"
     },
     "approximations": [
@@ -461,7 +461,7 @@
      }
     ],
     "media": [
-     "MODEL_J_FK5_ND1P5_VD40P0"
+     "HIKARI_J-FK5"
     ],
     "edge_radius_mm": "3.5",
     "valid_band_nm": {
@@ -502,7 +502,7 @@
      }
     ],
     "media": [
-     "MODEL_J_K5_ND1P5_VD40P0"
+     "HIKARI_J-K5"
     ],
     "edge_radius_mm": "2",
     "valid_band_nm": {
@@ -522,96 +522,351 @@
  ],
  "model_materials": [
   {
-   "material_id": "MODEL_J_FK5_ND1P5_VD40P0",
-   "display_name": "MODEL_J_FK5_ND1P5_VD40P0",
-   "dispersion": {
-    "kind": "SELLMEIER",
-    "b": [
-     "1.16739793495",
-     "0.113481205901",
-     "12.2224185673"
+   "basis": "power series law: the power-series formula of HIKARI J-FK5 (NIKON glass catalogue 2017-11; refractiveindex.info database page specs/hikari/optical/J-FK5.yml (CC0 1.0)); wavelength in air, index relative to air (23 C, 101325 Pa); copied from public optical catalog 2026-12-03.1",
+   "bulk_loss": {
+    "basis": "measured extinction coefficient k of HIKARI J-FK5 (refractiveindex.info page specs/hikari/optical/J-FK5.yml, as tabulated; zero rows are not measured loss)",
+    "k": [
+     "0.0000037004",
+     "0.0000015539",
+     "0.00000062396",
+     "0.00000025991",
+     "0.00000012259",
+     "0.000000063794",
+     "0.000000035404",
+     "0.000000019565",
+     "0.000000011482",
+     "0.000000014559",
+     "0.000000014759",
+     "0.000000015158",
+     "0.0000000093246",
+     "0.0000000031847",
+     "0.000000010042",
+     "0.000000014034",
+     "0.000000010998",
+     "0.000000011476",
+     "0.000000011955",
+     "0.00000001315",
+     "0.000000014345",
+     "0.000000020732",
+     "0.000000016736",
+     "0.000000038312",
+     "0.0000000071656",
+     "0.0000000079617",
+     "0.0000000095541",
+     "0.00000035083",
+     "0.00000016661",
+     "0.00000028938",
+     "0.00000051762",
+     "0.0000034743",
+     "0.0000042617"
     ],
-    "c_um2": [
-     "0.0035",
-     "0.0125",
-     "90"
+    "kind": "EXTINCTION_COEFFICIENT",
+    "wavelength_nm": [
+     "280",
+     "290",
+     "300",
+     "310",
+     "320",
+     "330",
+     "340",
+     "350",
+     "360",
+     "365",
+     "370",
+     "380",
+     "390",
+     "400",
+     "420",
+     "440",
+     "460",
+     "480",
+     "500",
+     "550",
+     "600",
+     "650",
+     "700",
+     "800",
+     "900",
+     "1000",
+     "1200",
+     "1400",
+     "1600",
+     "1800",
+     "2000",
+     "2200",
+     "2400"
     ]
    },
+   "dispersion": {
+    "coefficients": [
+     "2.18826855",
+     "-0.00919044724",
+     "-0.000111621071",
+     "0.00926372815",
+     "0.0000734900733",
+     "0.00000419724242",
+     "-0.000000115412203"
+    ],
+    "exponents": [
+     0,
+     2,
+     4,
+     -2,
+     -4,
+     -6,
+     -8
+    ],
+    "kind": "POWER_SERIES"
+   },
+   "display_name": "HIKARI J-FK5",
+   "index_reference": {
+    "basis": "glass catalogue convention: the formula takes wavelengths in air and gives the index relative to air at 23 C and 101325 Pa (the glass's reference temperature, 1 atm)",
+    "index": "RELATIVE_TO_AIR",
+    "reference_air": {
+     "model": "EDLEN_1953_OPTICSTUDIO",
+     "pressure_pa": "101325",
+     "temperature_c": "23"
+    },
+    "source_band_nm": [
+     "365.015",
+     "2058.09"
+    ],
+    "stated_by": "CATALOGUE_FORMAT",
+    "wavelength": "AIR"
+   },
+   "material_id": "HIKARI_J-FK5",
+   "thermo_optic": {
+    "basis": "Schott dn/dT coefficients of HIKARI J-FK5 (refractiveindex.info thermal_dispersion formula A), reference temperature 23 C (the page states 296 K)",
+    "d0": "-0.000008084",
+    "d1": "0.00000001807",
+    "d2": "-0.000000000001837",
+    "e0": "0.0000003752",
+    "e1": "0.0000000003016",
+    "kind": "SCHOTT_DN_DT",
+    "lambda_tk_um": "0.1691",
+    "reference_temperature_c": "23"
+   },
    "valid_band_nm": {
-    "min_nm": "380",
-    "max_nm": "1200",
+    "max_nm": "2058.636",
+    "min_nm": "365.117",
     "status": "SPECIFIED"
    },
-   "basis": "nd 1.5 vd 40.0 solved to the vacuum C, d and F lines"
+   "copied_from": {
+    "catalog_version": "2026-12-03.1",
+    "material_id": "HIKARI_J-FK5",
+    "source_edition": "NIKON glass catalogue 2017-11"
+   }
   },
   {
-   "material_id": "MODEL_J_K5_ND1P5_VD40P0",
-   "display_name": "MODEL_J_K5_ND1P5_VD40P0",
-   "dispersion": {
-    "kind": "SELLMEIER",
-    "b": [
-     "1.16739793495",
-     "0.113481205901",
-     "12.2224185673"
+   "basis": "power series law: the power-series formula of HIKARI J-K5 (NIKON glass catalogue 2017-11; refractiveindex.info database page specs/hikari/optical/J-K5.yml (CC0 1.0)); wavelength in air, index relative to air (23 C, 101325 Pa); copied from public optical catalog 2026-12-03.1",
+   "bulk_loss": {
+    "basis": "measured extinction coefficient k of HIKARI J-K5 (refractiveindex.info page specs/hikari/optical/J-K5.yml, as tabulated; zero rows are not measured loss)",
+    "k": [
+     "0.0000061318",
+     "0.0000024062",
+     "0.00000096503",
+     "0.00000042007",
+     "0.00000019867",
+     "0.00000013983",
+     "0.000000098803",
+     "0.000000061092",
+     "0.000000034328",
+     "0.000000019156",
+     "0.000000016753",
+     "0.000000017551",
+     "0.000000014672",
+     "0.00000001531",
+     "0.000000015947",
+     "0.000000017542",
+     "0.000000014345",
+     "0.000000015541",
+     "0.000000022326",
+     "0.000000057555",
+     "0.0000000071656",
+     "0.000000031895",
+     "0.000000028691",
+     "0.00000012323",
+     "0.00000012796",
+     "0.00000042154",
+     "0.00000090035",
+     "0.000002238",
+     "0.0000031039"
     ],
-    "c_um2": [
-     "0.0035",
-     "0.0125",
-     "90"
+    "kind": "EXTINCTION_COEFFICIENT",
+    "wavelength_nm": [
+     "320",
+     "330",
+     "340",
+     "350",
+     "360",
+     "365",
+     "370",
+     "380",
+     "390",
+     "400",
+     "420",
+     "440",
+     "460",
+     "480",
+     "500",
+     "550",
+     "600",
+     "650",
+     "700",
+     "800",
+     "900",
+     "1000",
+     "1200",
+     "1400",
+     "1600",
+     "1800",
+     "2000",
+     "2200",
+     "2400"
     ]
    },
+   "dispersion": {
+    "coefficients": [
+     "2.28421062",
+     "-0.00815537489",
+     "-0.000105573054",
+     "0.0122386101",
+     "0.000110833374",
+     "0.00000905979458",
+     "-0.000000107673777"
+    ],
+    "exponents": [
+     0,
+     2,
+     4,
+     -2,
+     -4,
+     -6,
+     -8
+    ],
+    "kind": "POWER_SERIES"
+   },
+   "display_name": "HIKARI J-K5",
+   "index_reference": {
+    "basis": "glass catalogue convention: the formula takes wavelengths in air and gives the index relative to air at 23 C and 101325 Pa (the glass's reference temperature, 1 atm)",
+    "index": "RELATIVE_TO_AIR",
+    "reference_air": {
+     "model": "EDLEN_1953_OPTICSTUDIO",
+     "pressure_pa": "101325",
+     "temperature_c": "23"
+    },
+    "source_band_nm": [
+     "365.015",
+     "2058.09"
+    ],
+    "stated_by": "CATALOGUE_FORMAT",
+    "wavelength": "AIR"
+   },
+   "material_id": "HIKARI_J-K5",
+   "thermo_optic": {
+    "basis": "Schott dn/dT coefficients of HIKARI J-K5 (refractiveindex.info thermal_dispersion formula A), reference temperature 23 C (the page states 296 K)",
+    "d0": "-0.00000026386",
+    "d1": "0.000000013653",
+    "d2": "-0.0000000000011144",
+    "e0": "0.00000052084",
+    "e1": "0.00000000055907",
+    "kind": "SCHOTT_DN_DT",
+    "lambda_tk_um": "0.18473",
+    "reference_temperature_c": "23"
+   },
    "valid_band_nm": {
-    "min_nm": "380",
-    "max_nm": "1200",
+    "max_nm": "2058.636",
+    "min_nm": "365.117",
     "status": "SPECIFIED"
    },
-   "basis": "nd 1.5 vd 40.0 solved to the vacuum C, d and F lines"
+   "copied_from": {
+    "catalog_version": "2026-12-03.1",
+    "material_id": "HIKARI_J-K5",
+    "source_edition": "NIKON glass catalogue 2017-11"
+   }
   },
   {
-   "material_id": "MODEL_SF18_ND1P5_VD40P0",
-   "display_name": "MODEL_SF18_ND1P5_VD40P0",
+   "material_id": "SF18",
+   "display_name": "SF18",
    "dispersion": {
     "kind": "SELLMEIER",
     "b": [
-     "1.16739793495",
-     "0.113481205901",
-     "12.2224185673"
+     "1.56441436",
+     "0.29141358",
+     "0.960307888"
     ],
     "c_um2": [
-     "0.0035",
-     "0.0125",
-     "90"
+     "0.0121863935",
+     "0.0535567966",
+     "111.451201"
     ]
    },
-   "valid_band_nm": {
-    "min_nm": "380",
-    "max_nm": "1200",
-    "status": "SPECIFIED"
+   "basis": "SCHOTT SF18 historical glass coefficients (glass code 722293). Assumed visible use at 400-700 nm in air. No thermal or loss correction supplied.",
+   "index_reference": {
+    "wavelength": "AIR",
+    "index": "RELATIVE_TO_AIR",
+    "reference_air": {
+     "model": "EDLEN_1953_OPTICSTUDIO",
+     "temperature_c": "20",
+     "pressure_pa": "101325"
+    },
+    "source_band_nm": [
+     "400",
+     "700"
+    ],
+    "stated_by": "PUBLISHER",
+    "basis": "Air wavelengths and relative indices assumed at 20 C and one atmosphere."
    },
-   "basis": "nd 1.5 vd 40.0 solved to the vacuum C, d and F lines"
+   "valid_band_nm": {
+    "min_nm": "400.112",
+    "max_nm": "700.189",
+    "status": "SPECIFIED"
+   }
   },
   {
-   "material_id": "MODEL_SK16_ND1P5_VD40P0",
-   "display_name": "MODEL_SK16_ND1P5_VD40P0",
+   "material_id": "SK16",
+   "display_name": "SK16",
    "dispersion": {
     "kind": "SELLMEIER",
     "b": [
-     "1.16739793495",
-     "0.113481205901",
-     "12.2224185673"
+     "1.34317774",
+     "0.241144399",
+     "0.994317969"
     ],
     "c_um2": [
-     "0.0035",
-     "0.0125",
-     "90"
+     "0.00704687339",
+     "0.0229005",
+     "92.7508526"
     ]
    },
-   "valid_band_nm": {
-    "min_nm": "380",
-    "max_nm": "1200",
-    "status": "SPECIFIED"
+   "basis": "SCHOTT SK16 historical glass coefficients (glass code 620603). Assumed visible use at 400-700 nm in air. No thermal or loss correction supplied.",
+   "index_reference": {
+    "wavelength": "AIR",
+    "index": "RELATIVE_TO_AIR",
+    "reference_air": {
+     "model": "EDLEN_1953_OPTICSTUDIO",
+     "temperature_c": "20",
+     "pressure_pa": "101325"
+    },
+    "source_band_nm": [
+     "400",
+     "700"
+    ],
+    "stated_by": "PUBLISHER",
+    "basis": "Air wavelengths and relative indices assumed at 20 C and one atmosphere."
    },
-   "basis": "nd 1.5 vd 40.0 solved to the vacuum C, d and F lines"
+   "valid_band_nm": {
+    "min_nm": "400.112",
+    "max_nm": "700.189",
+    "status": "SPECIFIED"
+   }
   }
- ]
+ ],
+ "system_aperture": {
+  "kind": "ENTRANCE_PUPIL_DIAMETER",
+  "object_conjugate": "INFINITE",
+  "primary_wavelength_nm": 587.721865,
+  "value": 9.31123513801209,
+  "entrance_pupil_z_mm": 7.205266614923957
+ }
 }

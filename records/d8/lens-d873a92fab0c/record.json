@@ -1,0 +1,323 @@
+{
+ "schema": "opensci.lens.record",
+ "record_schema_version": "1.0",
+ "record_id": "lens-d873a92fab0c",
+ "record_revision": 1,
+ "title": "Rigid endoscope objective with three rod relays at 50 mm working distance",
+ "design": {
+  "lens_type": "endoscope_objective",
+  "design_family_id": "fam-6ba878125da7",
+  "design_scope": "COMPLETE_SYSTEM",
+  "aperture_validity": {
+   "state": "STOP_BLOCKING",
+   "stop_blocks_light": true,
+   "eligible_for_stop_dependent_evaluation": true,
+   "satisfies_stop_dependent_constraints": true,
+   "basis": "Each relay has a centered opaque annulus at the symmetry plane. All three openings stay in the ray path.",
+   "satisfaction_basis": "Real-ray aperture and geometric field samples only."
+  },
+  "structure_tags": [
+   "aspheric",
+   "cemented_group",
+   "refractive"
+  ],
+  "application_tags": [
+   "endoscopy",
+   "medical_imaging"
+  ],
+  "conjugate": "FINITE_TO_FINITE"
+ },
+ "native_project": {
+  "path": "records/d8/lens-d873a92fab0c/project.json",
+  "sha256": "ec42abfa6416d9ef413bffed171ca6ab421bbe2f0653b519f8ad71407f5bdc24",
+  "engine_version": "0.19.0",
+  "opening_outcome": "ACCEPTED"
+ },
+ "spectrum": {
+  "sampling_wavelengths_nm": [
+   587.7220645720764
+  ],
+  "sampling_wavelengths_basis": "Evaluation at the d line converted from air to vacuum at 20 C and 101325 Pa.",
+  "sampling_wavelengths_air_nm": [
+   587.562
+  ],
+  "wavelength_precision": "Full computational vacuum wavelength.",
+  "primary_wavelength_nm": 587.7220645720764,
+  "sampling_span_nm": {
+   "min_nm": 587.7220645720764,
+   "max_nm": 587.7220645720764,
+   "basis": "PROJECT_DECLARED",
+   "eligible_for": "DISCOVERY_ONLY"
+  },
+  "continuous_coverage_nm": {
+   "min_nm": null,
+   "max_nm": null,
+   "state": "UNCONFIRMED",
+   "note": "One relative index per glass supports the evaluation at the d line only."
+  },
+  "band_facets": [
+   "visible"
+  ]
+ },
+ "materials": {
+  "policy": "Treat the tabulated d-line indices as relative to air. Constant indices at the evaluation wavelength only."
+ },
+ "approximations": [
+  {
+   "code": "CONSTANT_INDEX_NO_DISPERSION",
+   "detail": "The d-line index and Abbe number do not establish a dispersion curve. No colour correction is claimed."
+  },
+  {
+   "code": "OBJECTIVE_AND_RELAYS",
+   "detail": "Front window, objective and three identical rod relays through the last real image. The native receiver is 6.03 mm after the last rod, with a diagnostic radius of 4 mm. The eyepiece is outside this path. Projection is sampled as chief-ray height against object angle. No reference projection or distortion correction is assumed."
+  },
+  {
+   "code": "INDEX_CONTINUITY",
+   "detail": "The interval from S5 to S8 consists of 5.25 mm, zero and 10.01 mm with the same d-line index. The model combines them into a continuous 15.26 mm interval and omits the two coincident plane boundaries. Internal air reference planes S15, S29 and S43 have no optical power."
+  },
+  {
+   "code": "MODELED_DIAPHRAGMS",
+   "detail": "Interpret the system target 0.12 as a paraxial reduced image angle at the last relay image. Apply the corresponding first relay stop radius, rounded to six decimals in mm, at the middle of all three relays. Each plate extends to the adjacent triplet radius. Relay3Stop limits the axial paraxial cone. Use the first stop for the projected point pupil and trace all apertures."
+  },
+  {
+   "code": "MODELED_RADII",
+   "detail": "Use 7.5 mm beam diameter as the clear diameter for the relay triplets. The window, objective and rod radii cover the solved ray footprints aimed at the first stop over all nine fields, plus 0.025 mm rounded up to a micrometre. Share the largest corresponding rod footprints across the repeated stages. Housing and fabrication allowances remain unknown."
+  },
+  {
+   "code": "GEOMETRIC_PROBE",
+   "detail": "The axial point pupil is a geometric launch. Sample counts establish neither throughput nor Gaussian propagation accuracy. No colour or resolution claim is made. The largest modeled optical diameter is 9.368 mm."
+  }
+ ],
+ "unsupported_constructs": [],
+ "validation": {
+  "project_check": "ACCEPTED",
+  "optical_solids": "VALID",
+  "engine_version": "0.19.0",
+  "paraxial": "NOT_CHECKED",
+  "field": "MATCHED"
+ },
+ "record_hash": "ef5a31a23cf63d825cde40da215c1d28b5d0cb66103beab357effe906fd86700",
+ "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(..., sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline. Recompute it from the committed record.json after parsing the JSON, not from the file's bytes.",
+ "first_order": {
+  "total_track_mm": {
+   "value": 341.81,
+   "basis": "PROJECT_DERIVED",
+   "definition": "First vertex to native image plane.",
+   "conditions": {}
+  },
+  "working_distance_mm": {
+   "value": 50.0,
+   "basis": "PROJECT_DERIVED",
+   "definition": "Axial distance in air from the configured point source to the front surface vertex.",
+   "conditions": {}
+  },
+  "effective_focal_length_mm": {
+   "value": -3.065379445369131,
+   "basis": "ENGINE_COMPUTED",
+   "conditions": {
+    "wavelength_nm": 587.7220645720764
+   },
+   "definition": "Paraxial analysis through the objective and three relays in air. Signed effective focal length."
+  },
+  "back_focal_length_mm": {
+   "value": 5.8477384117220845,
+   "basis": "ENGINE_COMPUTED",
+   "conditions": {
+    "wavelength_nm": 587.7220645720764
+   },
+   "definition": "Paraxial analysis through the objective and three relays in air. Signed rear focal distance from Relay3Rod2/S2 for collimated input."
+  }
+ },
+ "aperture": {
+  "paraxial_working_f_number": {
+   "value": 4.166678220060613,
+   "basis": "PROJECT_DERIVED",
+   "conditions": {
+    "method": "axial_paraxial_clear_apertures",
+    "convention": "paraxial_image_space_marginal_ray",
+    "conjugate": "finite_to_finite",
+    "field": "on_axis",
+    "wavelength_nm": 587.7220645720764,
+    "object_distance_mm": 50.0
+   },
+   "definition": "Reciprocal of twice the admitted axial marginal ray's reduced image angle."
+  },
+  "sampled_object_numerical_aperture": {
+   "value": 0.006964430787183233,
+   "basis": "PROJECT_DERIVED",
+   "definition": "Admitted axial object-space numerical aperture in air.",
+   "conditions": {
+    "wavelength_nm": 587.7220645720764,
+    "method": "axial_geometric_pupil",
+    "field": "on_axis",
+    "conjugate": "finite_to_finite",
+    "object_distance_mm": 50.0,
+    "convention": "object_index_times_sine_of_launch_half_angle"
+   },
+   "system_aperture": true
+  },
+  "sampled_working_f_number": {
+   "value": 4.187549288996759,
+   "basis": "PROJECT_DERIVED",
+   "definition": "Reciprocal of twice the marginal image-space NA in air.",
+   "conditions": {
+    "wavelength_nm": 587.7220645720764,
+    "method": "axial_geometric_pupil",
+    "field": "on_axis",
+    "conjugate": "finite_to_finite",
+    "object_distance_mm": 50.0,
+    "convention": "reciprocal_twice_image_na",
+    "sampled_object_numerical_aperture": 0.006964430787183233
+   }
+  },
+  "verification": {
+   "method": "Four scans of 25 collinear samples from 0 to 1.15 of the projected first stop radius, refining the first loss of the complete path.",
+   "last_pass": 0.998028187692901,
+   "first_loss": 0.9980316538869597,
+   "pupil_rays_arrived": 84,
+   "pupil_rays_launched": 96,
+   "engine_version": "0.19.0",
+   "wavelength_nm": 587.7220645720764,
+   "project_revision": 1,
+   "launch": "The projected stop gives the paraxial launch cone. Its outer point-pupil samples may clip. The separate physical-stop grid uses real-ray aiming.",
+   "launch_sine": 0.006976289308227243,
+   "object_medium": "air",
+   "first_loss_event": "Relay1Stop/stop clipped",
+   "object_index": 1.0002724215862775
+  }
+ },
+ "field": {
+  "kind": "ANGULAR",
+  "half_field_deg": 43.595,
+  "full_field_deg": 87.19,
+  "field_points_deg": [
+   0.0,
+   5.449375,
+   10.89875,
+   16.348125,
+   21.7975,
+   27.246875,
+   32.69625,
+   38.145625,
+   43.595
+  ],
+  "basis": "PROJECT_DERIVED",
+  "definition": "Object-space angle of the stop-centred chief ray at the stated working distance. Geometric field only.",
+  "verification": {
+   "state": "MATCHED",
+   "engine_version": "0.19.0",
+   "wavelength_nm": 587.7220645720764,
+   "wavelength_medium": "vacuum",
+   "basis": "Aim at the first relay stop with a sequential sag and refraction solve to 1e-8 mm per transverse coordinate. MATCHED requires all nine chief rays to pass through the native surfaces in order to the third relay image. The signed object and image heights are in the same meridian. The separate probe uses 12 azimuths from that meridian at the area midpoints of four equal-area pupil zones and a rim ring at radius fraction 0.9999999. Losses give the terminal surface and event on incomplete traces. At the final angle, one interior and three rim targets had no converged aim after 25 radial increments. These targets remain unresolved and are excluded from the transmitted counts.",
+   "columns": [
+    "field_deg",
+    "signed_object_height_mm",
+    "signed_image_height_mm",
+    "passed_of_48",
+    "rim_passed_of_12",
+    "losses"
+   ],
+   "rows": [
+    [
+     0.0,
+     0.0,
+     0.0,
+     48,
+     0,
+     {
+      "Relay3Stop/stop clipped": 12
+     }
+    ],
+    [
+     5.449375,
+     -5.029874093,
+     -0.29257754,
+     48,
+     7,
+     {
+      "Relay2Stop/stop clipped": 5
+     }
+    ],
+    [
+     10.89875,
+     -10.153486629,
+     -0.591051903,
+     48,
+     7,
+     {
+      "Relay2Stop/stop clipped": 5
+     }
+    ],
+    [
+     16.348125,
+     -15.471410039,
+     -0.901700583,
+     48,
+     7,
+     {
+      "Relay2Stop/stop clipped": 5
+     }
+    ],
+    [
+     21.7975,
+     -21.098829173,
+     -1.231486293,
+     48,
+     5,
+     {
+      "Relay2Stop/stop clipped": 7
+     }
+    ],
+    [
+     27.246875,
+     -27.175454137,
+     -1.58817848,
+     48,
+     5,
+     {
+      "Relay2Stop/stop clipped": 7
+     }
+    ],
+    [
+     32.69625,
+     -33.879462386,
+     -1.980205721,
+     48,
+     5,
+     {
+      "Relay2Stop/stop clipped": 7
+     }
+    ],
+    [
+     38.145625,
+     -41.449121904,
+     -2.416504954,
+     48,
+     5,
+     {
+      "Relay2Stop/stop clipped": 7
+     }
+    ],
+    [
+     43.595,
+     -50.219526743,
+     -2.90776742,
+     47,
+     2,
+     {
+      "Relay2Stop/stop clipped": 7,
+      "interior aim unresolved": 1,
+      "rim aim unresolved": 3
+     }
+    ]
+   ],
+   "project_revision": 1
+  },
+  "conditions": {
+   "conjugate": "finite_to_finite",
+   "object_distance_mm": 50.0,
+   "wavelength_nm": 587.7220645720764,
+   "method": "stop_centred_chief_ray"
+  }
+ }
+}

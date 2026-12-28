@@ -779,9 +779,11 @@ class _Loader:
         maintenance = self.root / "maintenance"
         if maintenance.is_dir():
             for path in sorted(maintenance.iterdir()):
+                if path.name == "solids.json" and path.is_file():
+                    continue
                 if path.name not in {"provenance", "manifests"} or not path.is_dir():
                     self.add(ERROR, "INVALID_MAINTENANCE_LAYOUT", None, self.rel(path), "",
-                             "The maintenance directory contains only provenance and manifest directories.")
+                             "Use only the provenance and manifests directories and the solids.json file in maintenance.")
         loaded: list[tuple[str, dict[str, Any], str | None]] = []
         for path in record_files:
             file = self.rel(path)

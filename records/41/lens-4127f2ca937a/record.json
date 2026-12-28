@@ -1,9 +1,9 @@
 {
  "schema": "opensci.lens.record",
- "record_schema_version": "1.0",
+ "record_schema_version": "1.1",
  "record_id": "lens-4127f2ca937a",
- "record_revision": 3,
- "title": "Macro camera lens 139.1 mm",
+ "record_revision": 4,
+ "title": "Inner-focus camera lens 146.2 mm",
  "design": {
   "lens_type": "camera_lens",
   "design_family_id": "fam-bd76300ce28a",
@@ -18,10 +18,9 @@
    "fixed_focal_length",
    "refractive"
   ],
-  "conjugate": "INFINITE_TO_FINITE",
-  "configuration_count": 1,
-  "powered_element_count": 10,
-  "powered_group_count": 6,
+  "configuration_count": 2,
+  "powered_element_count": 15,
+  "powered_group_count": 10,
   "aspheric_element_count": 0,
   "aperture_validity": {
    "state": "STOP_BLOCKING",
@@ -29,13 +28,13 @@
    "basis": "The stop has an opaque annulus outside its opening.",
    "consequence": "Other apertures can also limit the admitted beam.",
    "eligible_for_stop_dependent_evaluation": true,
-   "satisfies_stop_dependent_constraints": false,
-   "satisfaction_basis": "No stop-dependent performance match is claimed."
+   "satisfies_stop_dependent_constraints": true,
+   "satisfaction_basis": "Native axial and field transmission sampled through the physical stop at both focus positions."
   }
  },
  "native_project": {
   "path": "records/41/lens-4127f2ca937a/project.json",
-  "sha256": "3b76138c9c526e2b161b9927c7e4a2dbf041e5366849c096fc2686056f9e3410",
+  "sha256": "ad677b8c2d7013e5e3573623051b7c1e7c20447af65561bc9cbdc0524645e6f0",
   "engine_version": "0.19.0"
  },
  "spectrum": {
@@ -70,170 +69,6 @@
    "note": "The prescription gives sampling wavelengths only. The operating band remains unconfirmed."
   }
  },
- "first_order": {
-  "effective_focal_length_mm": {
-   "value": 139.0973552038773,
-   "basis": "ENGINE_COMPUTED",
-   "definition": "Paraxial effective focal length in air.",
-   "conditions": {
-    "wavelength_nm": 587.721865
-   }
-  },
-  "back_focal_length_mm": {
-   "value": 14.435959509708082,
-   "basis": "ENGINE_COMPUTED",
-   "definition": "Paraxial distance from the final surface vertex to the rear focal point",
-   "conditions": {
-    "distance_kind": "paraxial_focal_distance",
-    "from": "final_optical_surface_vertex",
-    "to": "paraxial_rear_focal_point",
-    "wavelength_nm": 587.721865
-   }
-  },
-  "total_track_mm": {
-   "value": 132.58,
-   "basis": "PROJECT_DERIVED",
-   "definition": "First surface vertex to the image plane along the axis",
-   "conditions": {
-    "from": "first_optical_surface_vertex",
-    "to": "image_plane"
-   }
-  },
-  "engine_check": {
-   "engine_version": "0.19.0",
-   "basis": "ENGINE_COMPUTED",
-   "method": "Paraxial ray transfer through the native Project in air.",
-   "effective_focal_length_mm": 139.0973552038773,
-   "back_focal_length_mm": 14.435959509708082,
-   "wavelength_nm": 587.721865
-  }
- },
- "aperture": {
-  "stop_opening_diameter_mm": {
-   "value": 19.0,
-   "basis": "PROJECT_DECLARED",
-   "system_aperture": false,
-   "definition": "Diameter of the stop opening."
-  },
-  "entrance_pupil_f_number": {
-   "value": 2.78072642311455,
-   "basis": "PROJECT_DERIVED",
-   "conditions": {
-    "method": "axial_paraxial_clear_apertures",
-    "convention": "efl_over_admitted_entrance_pupil_diameter",
-    "conjugate": "infinite_to_finite",
-    "field": "on_axis",
-    "wavelength_nm": 587.721865
-   },
-   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
-  },
-  "entrance_pupil_diameter_mm": {
-   "value": 50.02194895824429,
-   "basis": "PROJECT_DECLARED",
-   "system_aperture": true,
-   "definition": "Diameter of the Project entrance pupil at the primary wavelength. Off-axis vignetting and real-ray clipping can reduce transmission.",
-   "conditions": {
-    "wavelength_nm": 587.721865,
-    "field": "on_axis",
-    "conjugate": "infinite_to_finite"
-   }
-  }
- },
- "field": {
-  "kind": "ANGULAR",
-  "basis": "PROJECT_DERIVED",
-  "definition": "Geometric transmission at a fixed receiver only. An in-focus imaging field remains unconfirmed.",
-  "verification": {
-   "state": "TRACED",
-   "basis": "Probe angles are atan(abs(image height / primary EFL)). The stated image heights are unconfirmed. At each vacuum wavelength and field angle sample the projected primary pupil center and four cardinal points at each of 0.5 and 0.999 radius. Count only the complete axial surface sequence reaching the active image plane. RMS radius is unweighted about the centroid of the arriving samples. It does not establish resolution or illumination.",
-   "engine_version": "0.19.0",
-   "project_revision": 3,
-   "wavelength_medium": "vacuum",
-   "wavelength_nm": [
-    486.266176,
-    550.150191,
-    587.721865,
-    656.450687
-   ],
-   "fields": [
-    {
-     "field_deg": 0.0,
-     "arrivals": [
-      9,
-      9,
-      9,
-      9
-     ],
-     "center_height_mm": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ],
-     "sample_rms_radius_mm": [
-      2.80856439,
-      2.81150543,
-      2.81094704,
-      2.80654168
-     ]
-    },
-    {
-     "field_deg": 2.8809490469450134,
-     "arrivals": [
-      8,
-      8,
-      8,
-      8
-     ],
-     "center_height_mm": [
-      7.91197122,
-      7.9126574,
-      7.91206063,
-      7.91025827
-     ],
-     "sample_rms_radius_mm": [
-      2.6527812,
-      2.65491324,
-      2.65412209,
-      2.64961323
-     ]
-    },
-    {
-     "field_deg": 4.112038927664592,
-     "arrivals": [
-      8,
-      8,
-      8,
-      8
-     ],
-     "center_height_mm": [
-      11.36274278,
-      11.36409602,
-      11.36336221,
-      11.36093337
-     ],
-     "sample_rms_radius_mm": [
-      2.68122531,
-      2.68268604,
-      2.68158389,
-      2.67658928
-     ]
-    }
-   ],
-   "stated_field": {
-    "basis": "SOURCE_STATED",
-    "field_type_flag": 3,
-    "kind": "IMAGE_HEIGHT",
-    "max_image_height_mm": 10.0,
-    "image_height_kind": "REAL",
-    "field_points_mm": [
-     7.0,
-     10.0
-    ],
-    "definition": "Image-space field heights."
-   }
-  }
- },
  "materials": {
   "policy": "Named media use the dispersion laws and reference conditions saved in the Project. Grade assignments are modeled from the designations. The exact glass identities and performance of the original prescription remain unconfirmed.",
   "model_glasses": []
@@ -245,15 +80,15 @@
   },
   {
    "code": "FIXED_OBSERVATION",
-   "description": "Keep the saved receiver position. Its distance from the last surface is independent of the computed back focal length."
+   "description": "The unpowered final reference plane and the receiver coincide 35.3477 mm beyond the last glass vertex. Model their common location by the observation."
   },
   {
-   "code": "PARAXIAL_ENTRANCE_PUPIL",
-   "description": "Project the tightest axial clear aperture (L4/S2) into object space at 587.721865 nm for the geometric pupil. Real rays can vignette. Gaussian sources sample the interior separately."
+   "code": "INNER_FOCUS",
+   "description": "Groups L5 and L9 translate along the axis. Positions between the two modeled states remain unconfirmed. Object distance is measured from the first vertex."
   },
   {
-   "code": "INFINITE_REFERENCE_ONLY",
-   "description": "The receiver lies 20.91174 mm beyond the paraxial focus at the primary wavelength. The infinity launch is a reference probe. Working distance and finite-conjugate performance remain unconfirmed."
+   "code": "GEOMETRIC_PUPIL_SAMPLING",
+   "description": "Keep the existing 9.5 mm diaphragm radius and clear radii. Use the paraxial entrance image of the physical diaphragm for geometric aiming. The point cone at 1 m is for geometric rays only. No Gaussian or throughput claims."
   }
  ],
  "unsupported_constructs": [],
@@ -263,15 +98,440 @@
   "paraxial": "NOT_CHECKED",
   "engine_version": "0.19.0",
   "solids_findings": [],
-  "evidence_notes": [
-   "Axial geometric probe at each source wavelength, as fractions of its own paraxial entrance radius (0, 0.25, 0.5, 0.7, 0.8, 0.9, 0.944, 0.975, 0.999, 1.001). A 1 means passage through the complete axial surface sequence and detection at image_plane. Gaussian waist factors refer to this radius.",
-   "486.266176 nm, radius 25.2606577 mm limited by L4/S2, 1111111111, waist factor 0.8.",
-   "550.150191 nm, radius 25.0845943 mm limited by L4/S2, 1111111111, waist factor 0.8.",
-   "587.721865 nm, radius 25.0109745 mm limited by L4/S2, 1111111111, waist factor 0.8.",
-   "656.450687 nm, radius 24.9107622 mm limited by L4/S2, 1111111111, waist factor 0.8."
-  ],
+  "evidence_notes": [],
   "field": "TRACED"
  },
  "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline",
- "record_hash": "4127dff4f649dc30fbb728c2a7c3fd778792a5ba81ac5449746db1e5532adadc"
+ "record_hash": "664dc42ddbdcbfc12719d9b8985fe7b00b26f9284b6152891611f1e5eb21d146",
+ "configurations": [
+  {
+   "configuration_id": "Infinity",
+   "label": "Infinity",
+   "conjugate": "INFINITE_TO_FINITE",
+   "aperture": {
+    "entrance_pupil_f_number": {
+     "value": 2.952900986800052,
+     "basis": "PROJECT_DERIVED",
+     "conditions": {
+      "method": "axial_paraxial_clear_apertures",
+      "convention": "efl_over_admitted_entrance_pupil_diameter",
+      "conjugate": "infinite_to_finite",
+      "field": "on_axis",
+      "wavelength_nm": 587.721865
+     },
+     "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
+    },
+    "stop_opening_diameter_mm": {
+     "value": 19.0,
+     "basis": "PROJECT_DECLARED",
+     "system_aperture": true,
+     "definition": "Diameter of the stop opening."
+    },
+    "sampled_entrance_pupil_diameter_mm": {
+     "value": 48.71275914636818,
+     "conditions": {
+      "method": "axial_geometric_pupil",
+      "convention": "twice_entrance_height",
+      "conjugate": "infinite_to_finite",
+      "field": "on_axis",
+      "wavelength_nm": 587.721865
+     },
+     "basis": "PROJECT_DERIVED",
+     "definition": "Diameter of the transmitted collimated sample."
+    },
+    "sampled_working_f_number": {
+     "value": 3.001990735045083,
+     "conditions": {
+      "method": "axial_geometric_pupil",
+      "convention": "reciprocal_twice_image_na",
+      "conjugate": "infinite_to_finite",
+      "field": "on_axis",
+      "wavelength_nm": 587.721865,
+      "sampled_entrance_pupil_diameter_mm": 48.71275914636818
+     },
+     "basis": "PROJECT_DERIVED",
+     "definition": "Reciprocal of twice the image-side NA of the transmitted marginal sample."
+    },
+    "sampled_entrance_pupil_f_number": {
+     "value": 3.001569548219369,
+     "conditions": {
+      "method": "axial_geometric_pupil",
+      "convention": "efl_over_sampled_entrance_pupil_diameter",
+      "conjugate": "infinite_to_finite",
+      "field": "on_axis",
+      "wavelength_nm": 587.721865,
+      "sampled_entrance_pupil_diameter_mm": 48.71275914636818
+     },
+     "basis": "PROJECT_DERIVED",
+     "definition": "Magnitude of EFL divided by the sampled entrance diameter."
+    },
+    "verification": {
+     "project_revision": 4,
+     "method": "Meridional trace_system_pupil at primary wavelength. Refine first failure outward from the axis. Radii are fractions of the projected stop radius.",
+     "wavelength_nm": 587.721865,
+     "entrance_pupil_z_mm": 139.47387781573934,
+     "entrance_pupil_radius_mm": 24.757811913959717,
+     "last_pass_fraction": 0.9837856292724609,
+     "first_failure_fraction": 0.98378586769104,
+     "first_failure_surface": "STOP/stop",
+     "object_space_index": 1.000272421589401
+    },
+    "entrance_pupil_diameter_mm": {
+     "value": 49.515623827919434,
+     "basis": "PROJECT_DERIVED",
+     "definition": "Diameter of the paraxial entrance image of the diaphragm. Real rays can vignette.",
+     "conditions": {
+      "wavelength_nm": 587.721865,
+      "field": "on_axis",
+      "conjugate": "infinite_to_finite"
+     }
+    }
+   },
+   "field": {
+    "kind": "ANGULAR",
+    "half_field_deg": 4.1995,
+    "full_field_deg": 8.399,
+    "field_points_deg": [
+     0,
+     2.09975,
+     4.1995
+    ],
+    "basis": "PROJECT_DERIVED",
+    "definition": "Geometric samples with the central pupil ray and at least half of 73 rays reaching the receiver at every source line. Test a 4.1995 degree outer field from infinity.",
+    "verification": {
+     "state": "TRACED",
+     "basis": "At each vacuum wavelength sample the projected pupil center and twelve azimuths per ring at sqrt(k/6) radius for k from 1 to 6. Count full-sequence arrivals in the receiver. Center heights are signed Y for the pupil center sample. Sample RMS radii are unweighted about the centroid. Illumination and resolution remain unconfirmed. Earlier image height targets remain unconfirmed.",
+     "project_revision": 4,
+     "engine_version": "0.19.0",
+     "wavelength_medium": "vacuum",
+     "wavelength_nm": [
+      486.266176,
+      550.150191,
+      587.721865,
+      656.450687
+     ],
+     "fields": [
+      {
+       "field_deg": 0,
+       "arrivals": [
+        61,
+        61,
+        61,
+        61
+       ],
+       "center_height_mm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "sample_rms_radius_mm": [
+        0.001226773264510406,
+        0.0009982224459072165,
+        0.0017844731696308005,
+        0.005267116970228424
+       ]
+      },
+      {
+       "field_deg": 2.09975,
+       "arrivals": [
+        66,
+        62,
+        61,
+        61
+       ],
+       "center_height_mm": [
+        5.369764381426375,
+        5.370942758481557,
+        5.370707108903689,
+        5.36930337690793
+       ],
+       "sample_rms_radius_mm": [
+        0.0033985701661773,
+        0.0021926723154953535,
+        0.001992577314246728,
+        0.004996459308508911
+       ]
+      },
+      {
+       "field_deg": 4.1995,
+       "arrivals": [
+        44,
+        42,
+        42,
+        44
+       ],
+       "center_height_mm": [
+        10.814289463940595,
+        10.815879193042088,
+        10.81508995907558,
+        10.811847155544632
+       ],
+       "sample_rms_radius_mm": [
+        0.0024640487486236487,
+        0.001889749283576724,
+        0.0016396644375731007,
+        0.0040811577011494
+       ]
+      }
+     ],
+     "samples_per_pupil": 73,
+     "stated_field": {
+      "basis": "SOURCE_STATED",
+      "field_type_flag": 3,
+      "kind": "IMAGE_HEIGHT",
+      "max_image_height_mm": 10.0,
+      "image_height_kind": "REAL",
+      "field_points_mm": [
+       7.0,
+       10.0
+      ],
+      "definition": "Image-space field heights."
+     }
+    }
+   },
+   "first_order": {
+    "effective_focal_length_mm": {
+     "value": 146.21473446348327,
+     "basis": "ENGINE_COMPUTED",
+     "definition": "Native paraxial EFL in air. Includes all lens components at this focus setting.",
+     "conditions": {
+      "wavelength_nm": 587.721865
+     }
+    },
+    "back_focal_length_mm": {
+     "value": 35.34690514467522,
+     "basis": "ENGINE_COMPUTED",
+     "definition": "Native paraxial BFL from the final glass vertex in air. Includes all lens components at this focus setting.",
+     "conditions": {
+      "distance_kind": "paraxial_focal_distance",
+      "from": "final_optical_surface_vertex",
+      "to": "paraxial_rear_focal_point",
+      "wavelength_nm": 587.721865
+     }
+    },
+    "total_track_mm": {
+     "value": 132.58,
+     "basis": "PROJECT_DERIVED",
+     "definition": "First surface vertex to the image plane along the axis",
+     "conditions": {
+      "from": "first_optical_surface_vertex",
+      "to": "image_plane"
+     }
+    },
+    "engine_check": {
+     "engine_version": "0.19.0",
+     "basis": "ENGINE_COMPUTED",
+     "method": "Paraxial ray transfer through the native Project in air.",
+     "effective_focal_length_mm": 146.21473446348327,
+     "back_focal_length_mm": 35.34690514467522,
+     "wavelength_nm": 587.721865
+    }
+   }
+  },
+  {
+   "configuration_id": "Focus1m",
+   "label": "1 m from first vertex",
+   "conjugate": "FINITE_TO_FINITE",
+   "aperture": {
+    "paraxial_working_f_number": {
+     "value": 3.126924154017402,
+     "basis": "PROJECT_DERIVED",
+     "conditions": {
+      "method": "axial_paraxial_clear_apertures",
+      "convention": "paraxial_image_space_marginal_ray",
+      "conjugate": "finite_to_finite",
+      "field": "on_axis",
+      "wavelength_nm": 587.721865,
+      "object_distance_mm": 1000.0
+     },
+     "definition": "Reciprocal of twice the admitted axial marginal ray's reduced image angle."
+    },
+    "stop_opening_diameter_mm": {
+     "value": 19.0,
+     "basis": "PROJECT_DECLARED",
+     "system_aperture": true,
+     "definition": "Diameter of the stop opening."
+    },
+    "sampled_object_numerical_aperture": {
+     "value": 0.025021903989282532,
+     "conditions": {
+      "method": "axial_geometric_pupil",
+      "convention": "object_index_times_sine_of_launch_half_angle",
+      "conjugate": "finite_to_finite",
+      "field": "on_axis",
+      "wavelength_nm": 587.721865,
+      "object_distance_mm": 1000.0
+     },
+     "basis": "PROJECT_DERIVED",
+     "definition": "Object NA at the transmitted marginal sample."
+    },
+    "sampled_working_f_number": {
+     "value": 3.0104575288243676,
+     "conditions": {
+      "method": "axial_geometric_pupil",
+      "convention": "reciprocal_twice_image_na",
+      "conjugate": "finite_to_finite",
+      "field": "on_axis",
+      "wavelength_nm": 587.721865,
+      "object_distance_mm": 1000.0,
+      "sampled_object_numerical_aperture": 0.025021903989282532
+     },
+     "basis": "PROJECT_DERIVED",
+     "definition": "Reciprocal of twice the image-side NA of the transmitted marginal sample."
+    },
+    "verification": {
+     "project_revision": 4,
+     "method": "Meridional trace_system_pupil at primary wavelength. Refine first failure outward from the axis. Radii are fractions of the projected stop radius.",
+     "wavelength_nm": 587.721865,
+     "entrance_pupil_z_mm": 156.05518320794758,
+     "entrance_pupil_radius_mm": 29.42100331719982,
+     "last_pass_fraction": 0.983238935470581,
+     "first_failure_fraction": 0.9832391738891602,
+     "first_failure_surface": "STOP/stop",
+     "object_space_index": 1.000272421589401,
+     "point_pupil_sine": 0.025441242538116096,
+     "launch_object_na": 0.025448173281844667
+    },
+    "entrance_pupil_diameter_mm": {
+     "value": 58.84200663439964,
+     "basis": "PROJECT_DERIVED",
+     "definition": "Diameter of the paraxial entrance image of the diaphragm. Real rays can vignette.",
+     "conditions": {
+      "wavelength_nm": 587.721865,
+      "field": "on_axis",
+      "conjugate": "finite_to_finite"
+     }
+    }
+   },
+   "field": {
+    "kind": "OBJECT_HEIGHT",
+    "max_object_height_mm": 71.11849767705743,
+    "field_points_mm": [
+     0,
+     35.55924883852872,
+     71.11849767705743
+    ],
+    "basis": "PROJECT_DERIVED",
+    "definition": "Geometric samples with the central pupil ray and at least half of 73 rays reaching the receiver at every source line. Use the tangent of 3.5203 degrees times the object-to-entrance-pupil distance for the outer object height.",
+    "verification": {
+     "state": "TRACED",
+     "basis": "At each vacuum wavelength sample the projected pupil center and twelve azimuths per ring at sqrt(k/6) radius for k from 1 to 6. Count full-sequence arrivals in the receiver. Center heights are signed Y for the pupil center sample. Sample RMS radii are unweighted about the centroid. Illumination and resolution remain unconfirmed.",
+     "project_revision": 4,
+     "engine_version": "0.19.0",
+     "wavelength_medium": "vacuum",
+     "wavelength_nm": [
+      486.266176,
+      550.150191,
+      587.721865,
+      656.450687
+     ],
+     "fields": [
+      {
+       "object_height_mm": 0,
+       "arrivals": [
+        61,
+        61,
+        61,
+        61
+       ],
+       "center_height_mm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "sample_rms_radius_mm": [
+        0.0015651224641179203,
+        0.001867736439987291,
+        0.0014403872616728275,
+        0.0031678543423597906
+       ]
+      },
+      {
+       "object_height_mm": 35.55924883852872,
+       "arrivals": [
+        65,
+        61,
+        58,
+        58
+       ],
+       "center_height_mm": [
+        -5.367518614489882,
+        -5.368640137509818,
+        -5.3681729339313575,
+        -5.366211087052544
+       ],
+       "sample_rms_radius_mm": [
+        0.005714047701969924,
+        0.004431027381159739,
+        0.002768214448891339,
+        0.00241025202337862
+       ]
+      },
+      {
+       "object_height_mm": 71.11849767705743,
+       "arrivals": [
+        44,
+        42,
+        44,
+        46
+       ],
+       "center_height_mm": [
+        -10.81511835755335,
+        -10.81629800646424,
+        -10.814906028997349,
+        -10.810336583145974
+       ],
+       "sample_rms_radius_mm": [
+        0.004938261097997521,
+        0.0062022925113835135,
+        0.005618996268275857,
+        0.004479739744419051
+       ]
+      }
+     ],
+     "samples_per_pupil": 73
+    }
+   },
+   "first_order": {
+    "effective_focal_length_mm": {
+     "value": 139.0973552038773,
+     "basis": "ENGINE_COMPUTED",
+     "definition": "Native paraxial EFL in air. Includes all lens components at this focus setting.",
+     "conditions": {
+      "wavelength_nm": 587.721865
+     }
+    },
+    "back_focal_length_mm": {
+     "value": 14.435959509708082,
+     "basis": "ENGINE_COMPUTED",
+     "definition": "Native paraxial BFL from the final glass vertex in air. Includes all lens components at this focus setting.",
+     "conditions": {
+      "distance_kind": "paraxial_focal_distance",
+      "from": "final_optical_surface_vertex",
+      "to": "paraxial_rear_focal_point",
+      "wavelength_nm": 587.721865
+     }
+    },
+    "total_track_mm": {
+     "value": 132.58,
+     "basis": "PROJECT_DERIVED",
+     "definition": "First surface vertex to the image plane along the axis",
+     "conditions": {
+      "from": "first_optical_surface_vertex",
+      "to": "image_plane"
+     }
+    },
+    "engine_check": {
+     "engine_version": "0.19.0",
+     "basis": "ENGINE_COMPUTED",
+     "method": "Paraxial ray transfer through the native Project in air.",
+     "effective_focal_length_mm": 139.0973552038773,
+     "back_focal_length_mm": 14.435959509708082,
+     "wavelength_nm": 587.721865
+    }
+   }
+  }
+ ]
 }
