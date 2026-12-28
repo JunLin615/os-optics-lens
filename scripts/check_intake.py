@@ -926,40 +926,74 @@ def check_model_bands(record: NormalizedRecord) -> list[Finding]:
         for item in air_line_sources(project)]
 
 
-def stop_state_problem(record_data: Any, project: Any) -> str | None:
-    """Why the record's `design.aperture_validity` cannot describe a Project that declares no aperture stop,
-    or None. Without an `APERTURE_STOP` model no plate can block light, so the state must be `NO_STOP` and
-    neither `stop_blocks_light` nor `eligible_for_stop_dependent_evaluation` may be true (#243)."""
-    if not isinstance(project, dict) or not isinstance(record_data, dict):
-        return None
-    models = project.get("optical_models")
-    if isinstance(models, list) and any(isinstance(m, dict) and isinstance(m.get("model"), dict)
-                                        and m["model"].get("model_kind") == "APERTURE_STOP" for m in models):
-        return None
-    design = record_data.get("design")
+def check_plate(record: NormalizedRecord, stops: list[dict]) -> list[Finding]:
+    """The plate can block rays even when a different aperture limits the axial cone."""
+    design = record.record.get("design")
     validity = design.get("aperture_validity") if isinstance(design, dict) else None
-    if not isinstance(validity, dict):
-        return None
+    if not isinstance(validity, dict) or len(stops) > 1:
+        return []
+    flags = ("stop_blocks_light", "eligible_for_stop_dependent_evaluation")
     state = validity.get("state")
-    claims = [key for key in ("stop_blocks_light", "eligible_for_stop_dependent_evaluation") if validity.get(key) is True]
-    if (isinstance(state, str) and state.upper() != "NO_STOP") or claims:
-        return (f"state {state!r}" + (f" with {' and '.join(claims)} true" if claims else "")
-                + ", but the Project declares no APERTURE_STOP model")
-    return None
+    field = "design.aperture_validity"
+    if not stops:
+        claims = [key for key in flags if validity.get(key) is True]
+        if (isinstance(state, str) and state.upper() != "NO_STOP") or claims:
+            return [finding(ERROR, "STOP_STATE_WITHOUT_STOP", record.record_id, record.file, field,
+                            f"State {state!r} conflicts with a Project that declares no APERTURE_STOP model. "
+                            "Use state NO_STOP with stop_blocks_light and eligible_for_stop_dependent_evaluation "
+                            "false, or model the stop.")]
+        return []
+    opening, edge = (stops[0].get(key) for key in ("opening_radius_mm", "edge_radius_mm"))
+    if not (is_number_text(opening) and is_number_text(edge)):
+        return []
+    blocking = float(edge) > float(opening)
+    expected = "STOP_BLOCKING" if blocking else "STOP_NOT_BLOCKING"
+    if ((state is not None and str(state).upper() != expected)
+            or any(validity.get(key, blocking) is not blocking for key in flags)):
+        return [finding(ERROR, "STOP_PLATE_STATE_MISMATCH", record.record_id, record.file, field,
+                        f"The stop has opening radius {opening} mm and edge radius {edge} mm. Use {expected} with "
+                        f"stop_blocks_light and eligible_for_stop_dependent_evaluation {str(blocking).lower()}.")]
+    return []
 
 
 def check_stop_state(record: NormalizedRecord) -> list[Finding]:
-    """An error when the record states a stop the Project does not declare."""
+    """Check recorded plate behavior and attribution of solved openings."""
     try:
         project = json.loads(record.project_bytes)
     except ValueError:
         return []  # the corpus loader reports an unreadable Project
-    problem = stop_state_problem(record.record, project)
-    if problem is None:
+    if not isinstance(project, dict) or not isinstance(record.record, dict):
         return []
-    return [finding(ERROR, "STOP_STATE_WITHOUT_STOP", record.record_id, record.file, "design.aperture_validity",
-                    f"design.aperture_validity gives {problem}. Use state NO_STOP with stop_blocks_light and "
-                    "eligible_for_stop_dependent_evaluation false, or model the stop.")]
+    models = project.get("optical_models")
+    stops = [m["model"] for m in models if isinstance(m, dict) and isinstance(m.get("model"), dict)
+             and m["model"].get("model_kind") == "APERTURE_STOP"] if isinstance(models, list) else []
+    findings = check_plate(record, stops)
+    notes = record.record.get("approximations")
+    if not isinstance(notes, list) or not any(isinstance(n, dict) and n.get("code") == "STOP_FROM_DERIVED_APERTURE"
+                                              for n in notes):
+        return findings
+    sections = [("aperture", record.record.get("aperture"))]
+    configs = record.record.get("configurations")
+    if isinstance(configs, list):
+        sections.extend((f"configurations[{i}].aperture", config.get("aperture"))
+                        for i, config in enumerate(configs) if isinstance(config, dict))
+    for prefix, section in sections:
+        diameter = section.get("stop_opening_diameter_mm") if isinstance(section, dict) else None
+        if not isinstance(diameter, dict):
+            continue
+        field = f"{prefix}.stop_opening_diameter_mm"
+        if _basis(diameter.get("basis")) == "SOURCE_STATED":
+            findings.append(finding(
+                ERROR, "SOLVED_STOP_SOURCE_STATED", record.record_id, record.file, field,
+                "STOP_FROM_DERIVED_APERTURE describes a solved opening. Separate the printed target from "
+                "the modeled diameter or correct the modeling note."))
+        if (len(stops) == 1 and is_number_text(stops[0].get("opening_radius_mm"))
+                and is_number(diameter.get("value"))
+                and diameter["value"] != 2 * float(stops[0]["opening_radius_mm"])):
+            findings.append(finding(
+                ERROR, "SOLVED_STOP_DIAMETER_MISMATCH", record.record_id, record.file, field,
+                "Store twice the native opening radius as the modeled diameter."))
+    return findings
 
 
 def check_native(record: NormalizedRecord, require_aperture_fact: bool = False) -> tuple[dict[str, Any], list[Finding]]:
