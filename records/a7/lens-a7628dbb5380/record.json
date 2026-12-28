@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-a7628dbb5380",
- "record_revision": 4,
+ "record_revision": 7,
  "title": "Camera lens 50 mm f/1.4",
  "design": {
   "lens_type": "camera_lens",
@@ -94,7 +94,7 @@
    "definition": "Twice the paraxial image height at the outer modeled angle. Geometric coverage remains unconfirmed.",
    "calculation_conditions": {
     "method_basis": "PARAXIAL",
-    "project_revision": 4,
+    "project_revision": 7,
     "wavelength_nm": 587.721865,
     "wavelength_medium": "vacuum",
     "efl_mm": 50.000040472553714,
@@ -152,9 +152,9 @@
    "system_aperture": true
   },
   "stop_opening_diameter_mm": {
-   "value": 24.20022,
+   "value": 23.379,
    "basis": "DERIVED",
-   "definition": "Diameter of the declared iris opening in the native Project",
+   "definition": "Twice the native stop opening radius.",
    "source_model_id": "LENS-STOP",
    "system_aperture": false
   },
@@ -194,7 +194,7 @@
     656.450687
    ],
    "wavelength_medium": "vacuum",
-   "project_revision": 4,
+   "project_revision": 7,
    "paraxial_reference": "image height = EFL * tan(theta) for a rectilinear projection",
    "traced_by": "os-optics 0.19.0 (main d1c3d60) run of this revision's Project: each field source's beam axis, moved in launch height by a meridional real-ray solve through the surfaces' profiles until it crosses the aperture-stop plane at the stop centre (within 1e-06 mm) at its own wavelength, is traced as that source's chief path; a field with no such ray is reported with stop_centred false and the surface where the committed source's own beam axis stops.",
    "fields": [
@@ -268,17 +268,17 @@
   }
  },
  "materials": {
-  "basis": "The Project uses named catalog glasses as approximations to the source nd and vd values.",
+  "basis": "Named catalog glasses approximate stated nd and Vd. Catalog values use the Project laws relative to air at 20 C and 101325 Pa at the air F, d and C lines. Differences are catalog minus stated.",
   "model_glasses": [
    {
     "material_id": "HIKARI_J-BASF2",
     "written_as": "ID:HIKARI_J-BASF2",
     "stated_nd": 1.66446,
     "stated_vd": 35.9,
-    "catalog_nd": 1.664923,
-    "catalog_vd": 35.8612,
-    "index_difference": 0.000463,
-    "abbe_difference": 0.0388,
+    "catalog_nd": 1.66445495,
+    "catalog_vd": 35.8784048,
+    "index_difference": -5.05e-06,
+    "abbe_difference": -0.0215952,
     "basis": "SOURCE_STATED (nd, vd). The Project substitutes the nearest named catalog glass and uses its catalog dispersion curve."
    },
    {
@@ -286,10 +286,10 @@
     "written_as": "ID:CDGM_H-LAK6A",
     "stated_nd": 1.6935,
     "stated_vd": 53.4,
-    "catalog_nd": 1.693972,
-    "catalog_vd": 53.3521,
-    "index_difference": 0.000472,
-    "abbe_difference": 0.0479,
+    "catalog_nd": 1.693500029,
+    "catalog_vd": 53.3804407,
+    "index_difference": 2.9e-08,
+    "abbe_difference": -0.0195593,
     "basis": "SOURCE_STATED (nd, vd). The Project substitutes the nearest named catalog glass and uses its catalog dispersion curve."
    },
    {
@@ -297,10 +297,10 @@
     "written_as": "ID:N-SF2",
     "stated_nd": 1.64831,
     "stated_vd": 33.8,
-    "catalog_nd": 1.648154,
-    "catalog_vd": 33.8044,
-    "index_difference": 0.000156,
-    "abbe_difference": 0.0044,
+    "catalog_nd": 1.647689775,
+    "catalog_vd": 33.8202095,
+    "index_difference": -0.000620225,
+    "abbe_difference": 0.0202095,
     "basis": "SOURCE_STATED (nd, vd). The Project substitutes the nearest named catalog glass and uses its catalog dispersion curve."
    },
    {
@@ -308,10 +308,10 @@
     "written_as": "ID:OHARA_S-TIM35",
     "stated_nd": 1.69895,
     "stated_vd": 30.1,
-    "catalog_nd": 1.69941,
-    "catalog_vd": 30.1247,
-    "index_difference": 0.00046,
-    "abbe_difference": 0.0247,
+    "catalog_nd": 1.698928839,
+    "catalog_vd": 30.1390578,
+    "index_difference": -2.1161e-05,
+    "abbe_difference": 0.0390578,
     "basis": "SOURCE_STATED (nd, vd). The Project substitutes the nearest named catalog glass and uses its catalog dispersion curve."
    },
    {
@@ -319,10 +319,10 @@
     "written_as": "ID:HOYA_M-LAC8",
     "stated_nd": 1.713,
     "stated_vd": 53.9,
-    "catalog_nd": 1.713479,
-    "catalog_vd": 53.9091,
-    "index_difference": 0.000479,
-    "abbe_difference": 0.0091,
+    "catalog_nd": 1.713001206,
+    "catalog_vd": 53.9382689,
+    "index_difference": 1.206e-06,
+    "abbe_difference": 0.0382689,
     "basis": "SOURCE_STATED (nd, vd). The Project substitutes the nearest named catalog glass and uses its catalog dispersion curve."
    },
    {
@@ -330,10 +330,10 @@
     "written_as": "ID:HOYA_LAC12",
     "stated_nd": 1.6779,
     "stated_vd": 55.5,
-    "catalog_nd": 1.678369,
-    "catalog_vd": 55.4883,
-    "index_difference": 0.000469,
-    "abbe_difference": 0.0117,
+    "catalog_nd": 1.677901941,
+    "catalog_vd": 55.5186829,
+    "index_difference": 1.941e-06,
+    "abbe_difference": 0.0186829,
     "basis": "SOURCE_STATED (nd, vd). The Project substitutes the nearest named catalog glass and uses its catalog dispersion curve."
    }
   ]
@@ -341,7 +341,7 @@
  "approximations": [
   {
    "code": "APERTURES_DERIVED",
-   "description": "the prescription file states one outline per element and no clear aperture. the stop is sized for the stated f-number; every surface of one element shares one clear semi-diameter, the smaller of (the unvignetted aperture for the axial marginal ray plus the chief ray of the stated half field) and (the radius at which the steepest surface of that element has a sag of half the adjacent glass thickness), never below 1.02 x the marginal ray height. Where a surface was smaller than the axial cone needs, it is enlarged to 1.02 times the larger of the paraxial marginal ray that the stop admits and the real ray through the stop rim, at the F, d and C lines, as far as 0.40 mm of glass across each element out to its outline and 0.15 mm of air to the neighbouring members allow (0.02 mm of air for the exact cone where the prescription's own air space closes there); a surface whose profile would cross the other surface of its glass inside its clear aperture is not enlarged past that point. Enlarged: L2-S3 11.970 to 12.751 mm, L3-S1 11.475 to 11.678 mm, L3-S2 14.093 to 14.740 mm, L3-S3 14.093 to 15.859 mm, L4-S1 16.164 to 16.452 mm, L4-S2 16.164 to 16.556 mm. The stop plate ended at its opening, so it did not block light; it now reaches the larger outline of the elements beside it (17.260 mm). Every surface passes the paraxial marginal ray that the stop admits and the real ray through the stop rim, so the stop limits the axial cone at the F, d and C lines."
+   "description": "The prescription states one outline per element and no clear aperture. The stop is sized for the stated f-number; every surface of one element shares one clear semi-diameter, the smaller of (the unvignetted aperture for the axial marginal ray plus the chief ray of the stated half field) and (the radius at which the steepest surface of that element has a sag of half the adjacent glass thickness), never below 1.02 x the marginal ray height. Where a surface was smaller than the axial cone needs, it is enlarged to 1.02 times the larger of the paraxial marginal ray that the stop admits and the real ray through the stop rim, at the F, d and C lines, as far as 0.40 mm of glass across each element out to its outline and 0.15 mm of air to the neighbouring members allow (0.02 mm of air for the exact cone where the prescription's own air space closes there); a surface whose profile would cross the other surface of its glass inside its clear aperture is not enlarged past that point. Enlarged: L2-S3 11.970 to 12.751 mm, L3-S1 11.475 to 11.678 mm, L3-S2 14.093 to 14.740 mm, L3-S3 14.093 to 15.859 mm, L4-S1 16.164 to 16.452 mm, L4-S2 16.164 to 16.556 mm. The stop plate ended at its opening, so it did not block light; it now reaches the larger outline of the elements beside it (17.260 mm). Every surface passes the paraxial marginal ray that the stop admits and the real ray through the stop rim, so the stop limits the axial cone at the F, d and C lines."
   },
   {
    "code": "GLASS_MATCHED_BY_ND_VD",
@@ -372,7 +372,7 @@
    "condition": "nominal configuration, object at infinity, at the image plane the Project places",
    "trace_conditions": {
     "method_basis": "TRACED",
-    "project_revision": 4,
+    "project_revision": 7,
     "wavelength_nm": 587.721865,
     "wavelength_medium": "vacuum",
     "paraxial_reference_efl_mm": 50.000040472553714,
@@ -389,7 +389,7 @@
    "condition": "nominal configuration, object at infinity, at the image plane the Project places",
    "trace_conditions": {
     "method_basis": "TRACED",
-    "project_revision": 4,
+    "project_revision": 7,
     "wavelength_nm": 587.721865,
     "wavelength_medium": "vacuum",
     "paraxial_reference_efl_mm": 50.000040472553714,
@@ -398,5 +398,5 @@
   }
  ],
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline.",
- "record_hash": "0d33de040a975521395005599cf71576684009dcaef619e0fad8e8b272b0dc56"
+ "record_hash": "72cf14f808b9494f933afbc710460d7b158621e16014ec0c46ef92f3e9b6d702"
 }

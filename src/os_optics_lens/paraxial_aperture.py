@@ -155,13 +155,16 @@ def image_position(payload: dict, origin: tuple, direction: tuple) -> float:
 
 
 def object_position(sources: list[tuple[float, dict]], wavelength: float) -> float:
-    """For a finite object, the configured Gaussian waist supplies the native object plane."""
+    """A point pupil launches from the source pose. A Gaussian uses the configured waist."""
     positions = []
     for z, model in sources:
         wavelengths = [line["wavelength_nm"] for line in (model.get("spectral_lines") or ())]
         if not wavelengths:
             wavelengths = [model.get("wavelength_nm")]
         if wavelength not in wavelengths:
+            continue
+        if model.get("point_pupil_sine") is not None:
+            positions.append(z)
             continue
         if model.get("model_kind") != "GAUSSIAN_BEAM" or not is_number(model.get("waist_position_mm")):
             raise Unconfirmed("Expected a native Gaussian source waist for the finite object plane.")
@@ -270,4 +273,11 @@ def calculate(project: Any, payload: dict, conjugate: str, wavelengths: list[flo
                             "limiting_aperture": limiting.label, **extra})
         except Unconfirmed as exc:
             unconfirmed.append({"wavelength_nm": wavelength, "reason": str(exc)})
-    return {"state": "CONFIRMED" if samples else "UNCONFIRMED", "samples": samples, "unconfirmed": unconfirmed}
+    report = {"state": "CONFIRMED" if samples else "UNCONFIRMED", "samples": samples, "unconfirmed": unconfirmed}
+    if samples:
+        report["limitation"] = (
+            "The limiting aperture applies to the axial paraxial ray only. Before changing clear radii, "
+            "trace real rays through the full sequence to the receiver at the stated pupil or object NA. "
+            "A paraxial rim limit alone cannot establish clipping."
+        )
+    return report

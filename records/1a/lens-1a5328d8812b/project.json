@@ -7,7 +7,7 @@
    "optical_role": "lens",
    "custom_part": {
     "custom_part_key": "LENS",
-    "description": "Eyepiece 20.17 mm (2 elements, 1 aperture stop)"
+    "description": "Eyepiece 19.793 mm (2 elements, 1 aperture stop)"
    },
    "nominal_pose": {
     "position_mm": [
@@ -52,7 +52,7 @@
     "model_kind": "GAUSSIAN_BEAM",
     "wavelength_nm": 486.266176,
     "power_w": 0.001,
-    "waist_radius_mm": 3.0,
+    "waist_radius_mm": 1.32,
     "waist_position_mm": 0.0,
     "m2": 1.0,
     "polarization": {
@@ -86,7 +86,7 @@
     "model_kind": "GAUSSIAN_BEAM",
     "wavelength_nm": 550.150191,
     "power_w": 0.001,
-    "waist_radius_mm": 3.0,
+    "waist_radius_mm": 1.32,
     "waist_position_mm": 0.0,
     "m2": 1.0,
     "polarization": {
@@ -120,7 +120,7 @@
     "model_kind": "GAUSSIAN_BEAM",
     "wavelength_nm": 587.721865,
     "power_w": 0.001,
-    "waist_radius_mm": 3.0,
+    "waist_radius_mm": 1.32,
     "waist_position_mm": 0.0,
     "m2": 1.0,
     "polarization": {
@@ -154,7 +154,7 @@
     "model_kind": "GAUSSIAN_BEAM",
     "wavelength_nm": 656.450687,
     "power_w": 0.001,
-    "waist_radius_mm": 3.0,
+    "waist_radius_mm": 1.32,
     "waist_position_mm": 0.0,
     "m2": 1.0,
     "polarization": {
@@ -170,7 +170,7 @@
     "position_mm": [
      0.0,
      0.0,
-     43.35043777373233
+     43.132069050846496
     ],
     "quaternion_wxyz": [
      1.0,
@@ -196,7 +196,7 @@
  "optical_models": [
   {
    "model_id": "LENS",
-   "display_name": "Eyepiece 20.17 mm",
+   "display_name": "Eyepiece 19.793 mm",
    "model": {
     "model_kind": "COMPOUND",
     "model_version": "1",
@@ -341,13 +341,13 @@
      }
     ],
     "media": [
-     "MODEL_E_FD13_ND1P5_VD40P0",
-     "MODEL_E_SK5_ND1P5_VD40P0"
+     "HOYA_E-FD13",
+     "E_SK5"
     ],
     "edge_radius_mm": "10",
     "valid_band_nm": {
-     "min_nm": "380",
-     "max_nm": "1200",
+     "min_nm": "400.111",
+     "max_nm": "700.187",
      "status": "DERIVED"
     },
     "approximations": [
@@ -392,12 +392,12 @@
      }
     ],
     "media": [
-     "MODEL_PMMA_ND1P5_VD40P0"
+     "PMMA_SULTANOVA2009"
     ],
     "edge_radius_mm": "12",
     "valid_band_nm": {
-     "min_nm": "380",
-     "max_nm": "1200",
+     "min_nm": "436.8",
+     "max_nm": "1052",
      "status": "DERIVED"
     },
     "approximations": [
@@ -412,73 +412,214 @@
  ],
  "model_materials": [
   {
-   "material_id": "MODEL_E_FD13_ND1P5_VD40P0",
-   "display_name": "MODEL_E_FD13_ND1P5_VD40P0",
-   "dispersion": {
-    "kind": "SELLMEIER",
-    "b": [
-     "1.16739793495",
-     "0.113481205901",
-     "12.2224185673"
+   "basis": "power series law: the power-series formula of HOYA E-FD13 (HOYA glass catalogue 2017-04-01; refractiveindex.info database page specs/hoya/optical/E-FD13.yml (CC0 1.0)); wavelength in air, index relative to air (20 C, 101325 Pa); copied from public optical catalog 2026-12-03.1",
+   "bulk_loss": {
+    "basis": "measured extinction coefficient k of HOYA E-FD13 (refractiveindex.info page specs/hoya/optical/E-FD13.yml, as tabulated; zero rows are not measured loss)",
+    "k": [
+     "0.0000052697",
+     "0.0000021757",
+     "0.0000010109",
+     "0.00000053609",
+     "0.00000022106",
+     "0.00000013929",
+     "0.00000010019",
+     "0.000000081068",
+     "0.000000060135",
+     "0.000000021939",
+     "0.000000023933",
+     "0.000000046764",
+     "0.000000027922",
+     "0.000000023921",
+     "0.000000012427",
+     "0.000000012745",
+     "0.0000000066082",
+     "0.0000000067675",
+     "0.0000000071656",
+     "0.0000000075636",
+     "0.0000000079617",
+     "0.0000000083598",
+     "0.0000000084394",
+     "0.0000000087579",
+     "0.0000000095541",
+     "0.00000001035",
+     "0.000000022304",
+     "0.000000035864",
+     "0.000000037059"
     ],
-    "c_um2": [
-     "0.0035",
-     "0.0125",
-     "90"
+    "kind": "EXTINCTION_COEFFICIENT",
+    "wavelength_nm": [
+     "370",
+     "380",
+     "390",
+     "400",
+     "420",
+     "440",
+     "460",
+     "480",
+     "500",
+     "550",
+     "600",
+     "650",
+     "700",
+     "750",
+     "780",
+     "800",
+     "830",
+     "850",
+     "900",
+     "950",
+     "1000",
+     "1050",
+     "1060",
+     "1100",
+     "1200",
+     "1300",
+     "1400",
+     "1500",
+     "1550"
     ]
    },
+   "dispersion": {
+    "coefficients": [
+     "2.9205906",
+     "-0.013681618",
+     "0.03256776",
+     "0.0028725519",
+     "-0.00024277107",
+     "0.000026614514"
+    ],
+    "exponents": [
+     0,
+     2,
+     -2,
+     -4,
+     -6,
+     -8
+    ],
+    "kind": "POWER_SERIES"
+   },
+   "display_name": "HOYA E-FD13",
+   "index_reference": {
+    "basis": "glass catalogue convention: the formula takes wavelengths in air and gives the index relative to air at 20 C and 101325 Pa (the glass's reference temperature, 1 atm)",
+    "index": "RELATIVE_TO_AIR",
+    "reference_air": {
+     "model": "EDLEN_1953_OPTICSTUDIO",
+     "pressure_pa": "101325",
+     "temperature_c": "20"
+    },
+    "source_band_nm": [
+     "365.01",
+     "1013.98"
+    ],
+    "stated_by": "CATALOGUE_FORMAT",
+    "wavelength": "AIR"
+   },
+   "material_id": "HOYA_E-FD13",
+   "thermo_optic": {
+    "basis": "Schott dn/dT coefficients of HOYA E-FD13 (refractiveindex.info thermal_dispersion formula A), reference temperature 20 C (the page states 293 K)",
+    "d0": "-0.000000340517",
+    "d1": "0",
+    "d2": "0",
+    "e0": "0",
+    "e1": "0",
+    "kind": "SCHOTT_DN_DT",
+    "lambda_tk_um": "0",
+    "reference_temperature_c": "20"
+   },
    "valid_band_nm": {
-    "min_nm": "380",
-    "max_nm": "1200",
+    "max_nm": "1014.253",
+    "min_nm": "365.113",
     "status": "SPECIFIED"
    },
-   "basis": "nd 1.5 vd 40.0 solved to the vacuum C, d and F lines"
+   "copied_from": {
+    "catalog_version": "2026-12-03.1",
+    "material_id": "HOYA_E-FD13",
+    "source_edition": "HOYA glass catalogue 2017-04-01"
+   }
   },
   {
-   "material_id": "MODEL_E_SK5_ND1P5_VD40P0",
-   "display_name": "MODEL_E_SK5_ND1P5_VD40P0",
+   "material_id": "E_SK5",
+   "display_name": "E_SK5",
    "dispersion": {
-    "kind": "SELLMEIER",
-    "b": [
-     "1.16739793495",
-     "0.113481205901",
-     "12.2224185673"
+    "kind": "POWER_SERIES",
+    "coefficients": [
+     "2.48616859",
+     "-0.00962090414",
+     "0.0146866348",
+     "-0.000117877135",
+     "0.0000443876615",
+     "-0.00000205228288"
     ],
-    "c_um2": [
-     "0.0035",
-     "0.0125",
-     "90"
+    "exponents": [
+     0,
+     2,
+     -2,
+     -4,
+     -6,
+     -8
     ]
    },
-   "valid_band_nm": {
-    "min_nm": "380",
-    "max_nm": "1200",
-    "status": "SPECIFIED"
+   "basis": "Catalog coefficients from refractiveindex.info (CC0), specs/hikari/optical/E-SK5.yml. Reference temperature modeled. Thermal shift and bulk loss unmodeled.",
+   "index_reference": {
+    "wavelength": "AIR",
+    "index": "RELATIVE_TO_AIR",
+    "reference_air": {
+     "model": "EDLEN_1953_OPTICSTUDIO",
+     "temperature_c": "23",
+     "pressure_pa": "101325"
+    },
+    "source_band_nm": [
+     "400",
+     "700"
+    ],
+    "stated_by": "PUBLISHER",
+    "basis": "Air wavelengths and relative indices assumed at 23 C and one atmosphere."
    },
-   "basis": "nd 1.5 vd 40.0 solved to the vacuum C, d and F lines"
+   "valid_band_nm": {
+    "min_nm": "400.111",
+    "max_nm": "700.187",
+    "status": "SPECIFIED"
+   }
   },
   {
-   "material_id": "MODEL_PMMA_ND1P5_VD40P0",
-   "display_name": "MODEL_PMMA_ND1P5_VD40P0",
+   "basis": "Sellmeier law: the Sellmeier formula of PMMA (N. Sultanova, S. Kasarova, I. Nikolov. Dispersion properties of optical polymers. Acta Physica Polonica A 116, 585-587 (2009) (fit of the experimental data with the Sellmeier dispersion formula: Mikhail Polyanskiy); refractiveindex.info database page organic/(C5H8O2)n - poly(methyl methacrylate)/nk/Sultanova.yml (CC0 1.0)); the source does not state its wavelength or index convention (evaluated as vacuum wavelength, absolute index); no measured bulk loss stated (not zero loss); copied from public optical catalog 2026-12-03.1",
    "dispersion": {
-    "kind": "SELLMEIER",
     "b": [
-     "1.16739793495",
-     "0.113481205901",
-     "12.2224185673"
+     "1.1819"
     ],
     "c_um2": [
-     "0.0035",
-     "0.0125",
-     "90"
-    ]
+     "0.011313"
+    ],
+    "kind": "SELLMEIER"
    },
+   "display_name": "PMMA (acrylic), Sultanova 2009",
+   "index_reference": {
+    "index": "NOT_STATED",
+    "source_band_nm": [
+     "436.8",
+     "1052"
+    ],
+    "stated_by": "NOT_STATED",
+    "wavelength": "NOT_STATED"
+   },
+   "material_id": "PMMA_SULTANOVA2009",
    "valid_band_nm": {
-    "min_nm": "380",
-    "max_nm": "1200",
+    "max_nm": "1052",
+    "min_nm": "436.8",
     "status": "SPECIFIED"
    },
-   "basis": "nd 1.5 vd 40.0 solved to the vacuum C, d and F lines"
+   "copied_from": {
+    "catalog_version": "2026-12-03.1",
+    "material_id": "PMMA_SULTANOVA2009",
+    "source_edition": "N. Sultanova, S. Kasarova, I. Nikolov. Dispersion properties of optical polymers. Acta Physica Polonica A 116, 585-587 (2009) (fit of the experimental data with the Sellmeier dispersion formula: Mikhail Polyanskiy)"
+   }
   }
- ]
+ ],
+ "system_aperture": {
+  "kind": "ENTRANCE_PUPIL_DIAMETER",
+  "object_conjugate": "INFINITE",
+  "primary_wavelength_nm": 587.721865,
+  "value": 3.3,
+  "entrance_pupil_z_mm": 0.0
+ }
 }

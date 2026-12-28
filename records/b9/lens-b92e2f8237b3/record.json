@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.1",
  "record_id": "lens-b92e2f8237b3",
- "record_revision": 1,
+ "record_revision": 2,
  "title": "20–60 mm constant f/2.8 full-frame zoom at 60 mm",
  "native_project": {
   "path": "records/b9/lens-b92e2f8237b3/project.json",
@@ -26,7 +26,16 @@
   ],
   "configuration_count": 2,
   "powered_group_count": 15,
-  "powered_element_count": 19
+  "powered_element_count": 19,
+  "aperture_validity": {
+   "state": "STOP_BLOCKING",
+   "stop_blocks_light": true,
+   "basis": "The plate extends from the 12.678350891985579 mm opening radius to a 15.215 mm outer radius.",
+   "consequence": "The opaque annulus supports stop-dependent evaluation. The limiting aperture depends on ray height at every surface.",
+   "eligible_for_stop_dependent_evaluation": true,
+   "satisfies_stop_dependent_constraints": false,
+   "satisfaction_basis": "Plate geometry alone does not establish pupil transmission or illumination."
+  }
  },
  "configurations": [
   {
@@ -54,7 +63,7 @@
       "field": "on_axis",
       "wavelength_nm": 587.7218645194317
      },
-     "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter.",
+     "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter. The axial paraxial limit is Stop.",
      "system_aperture": true
     },
     "nominal_f_number": {
@@ -62,6 +71,12 @@
      "basis": "SOURCE_STATED",
      "definition": "Nominal full-aperture design setting at infinity.",
      "system_aperture": true
+    },
+    "stop_opening_diameter_mm": {
+     "value": 25.356701783971157,
+     "basis": "PROJECT_DECLARED",
+     "definition": "Twice the native stop opening radius.",
+     "system_aperture": false
     }
    }
   },
@@ -91,8 +106,14 @@
       "wavelength_nm": 587.7218645194317,
       "object_distance_mm": 1000.0
      },
-     "definition": "Reciprocal of twice the admitted axial marginal ray's reduced image angle.",
+     "definition": "Reciprocal of twice the admitted axial marginal ray's reduced image angle. The axial paraxial limit is Stop.",
      "system_aperture": true
+    },
+    "stop_opening_diameter_mm": {
+     "value": 25.356701783971157,
+     "basis": "PROJECT_DECLARED",
+     "definition": "Twice the native stop opening radius.",
+     "system_aperture": false
     }
    }
   }
@@ -118,5 +139,5 @@
   ]
  },
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline.",
- "record_hash": "3409dea9aeaf9a74240a10b5a8c65b3cd71508404ee2f80ff8e666ea0de0f748"
+ "record_hash": "e241bac3c35d0e1e86467f4bb082c61f8fb71d077524d8cb0e92fcc003e6cb39"
 }

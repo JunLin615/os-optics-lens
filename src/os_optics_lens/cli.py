@@ -191,7 +191,7 @@ def build_parser() -> JsonArgumentParser:
         "Give the request as JSON (positional, --request FILE, or - for stdin), as an acceptance fixture\n"
         "(--fixture FILE), or build a single query from quick flags. On Windows PowerShell prefer\n"
         "--request FILE: the shell strips double quotes from inline JSON. --limit, --cursor, --detail,\n"
-        "--fields and --max-output-bytes may be combined with a single-query document. See\n"
+        "--fields, --per-family and --max-output-bytes may be combined with a single-query document. See\n"
         "`os-optics-lens help request`.",
         [f"{PROG} search --request brief.json",
          f"{PROG} search --mode specification --filter design_type=camera_lens "

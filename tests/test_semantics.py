@@ -61,6 +61,21 @@ class StopGates(unittest.TestCase):
             self.assertEqual((entry["outcome"], entry["reason"]), ("UNCONFIRMED", "FACT_MISSING"))
             self.assertEqual(candidate["shortfalls"], [])
 
+    def test_sampled_cones_are_independent_of_paraxial_limits(self) -> None:
+        # The stop rim passes at f/1.5 despite a slower paraxial limit.
+        for name, outcome in (("sampled_entrance_pupil_f_number", "MATCH"),
+                              ("entrance_pupil_f_number", "DOES_NOT_MATCH")):
+            entry, _ = evaluate("lens-84669c99a4a3", {"fact": f"aperture.{name}", "op": "lte", "value": 1.51})
+            self.assertEqual(entry["outcome"], outcome)
+        # No stop plate. One objective passes its nominal cone and another clips it.
+        for record_id, na, outcome in (("lens-2c6e0c7cfe95", 0.25, "MATCH"),
+                                       ("lens-06e20626839b", 0.9, "DOES_NOT_MATCH")):
+            constraint = {"fact": "aperture.sampled_object_numerical_aperture", "op": "gte", "value": na}
+            entry, _ = evaluate(record_id, constraint)
+            self.assertEqual(entry["outcome"], outcome)
+            gated, _ = evaluate(record_id, {**constraint, "requires_blocking_stop": True})
+            self.assertEqual(gated["reason"], "STOP_NOT_ELIGIBLE")
+
     def test_paraxial_working_convention(self) -> None:
         entry, _ = evaluate("lens-4b0f1b325f72",
                             {"fact": "aperture.paraxial_working_f_number", "op": "lte", "value": 4})

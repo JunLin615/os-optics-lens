@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-29fb38e6a39f",
- "record_revision": 4,
+ "record_revision": 5,
  "title": "5-element f/2 lens, 35 mm, 31.10 deg half field",
  "design": {
   "lens_type": "camera_lens",
@@ -52,9 +52,9 @@
    587.56
   ],
   "sampling_wavelengths_air_nm": [
-   587.56
+   587.399978076
   ],
-  "sampling_wavelengths_basis": "The model uses the helium d line at 587.56 nm.",
+  "sampling_wavelengths_basis": "The Project uses 587.56 nm in vacuum as a modelling wavelength. The air equivalent is computed at 20 C and 101325 Pa. The helium d line at 587.5618 nm in air is a different wavelength.",
   "incident_weights": [
    1
   ],
@@ -67,11 +67,11 @@
    "max_nm": 700.0,
    "basis": "MODELLING_CONVENTION: the prescription states a reference wavelength but no design band, so the model glasses are fitted over 400-700 nm and no wider validity is claimed."
   },
-  "wavelength_precision": "One reference wavelength at the printed precision; no rounding is applied.",
+  "wavelength_precision": "Vacuum sample as configured. Air equivalent rounded to 9 decimal places in nm.",
   "sampling_span_nm": {
-   "min_nm": 587.06,
-   "max_nm": 588.06,
-   "basis": "SINGLE_WAVELENGTH_BAND",
+   "min_nm": 587.56,
+   "max_nm": 587.56,
+   "basis": "SPAN_OF_STATED_SAMPLING_WAVELENGTHS",
    "eligible_for": "DISCOVERY_ONLY"
   },
   "continuous_coverage_nm": {
@@ -143,7 +143,7 @@
   }
  },
  "materials": {
-  "basis": "Each glass is modelled from the printed nd and Abbe number: a two-term Cauchy curve through (nd, Vd), then a three-term Sellmeier with fixed poles fitted to it over the stated band. The model index is scaled by 1.0002772, the engine's air index at the d line, so that the index ratio at a glass-air surface is the printed nd.",
+  "basis": "A two-term Cauchy curve from the printed nd and Vd is scaled by 1.0002772 for an absolute-index fit using a three-term Sellmeier model with fixed poles over the stated band.",
   "model_glasses": [
    {
     "model_id": "M-1.4980-81.00",
@@ -255,7 +255,7 @@
  "approximations": [
   {
    "code": "ND_VD_DISPERSION_MODEL",
-   "description": "the prescription states nd and Vd only. A two-term Cauchy curve is solved exactly from those two values and a three-term Sellmeier with fixed poles is fitted to it. The relative index at the reference wavelength is the source's nd; the dispersion curve is a model."
+   "description": "The fitted dispersion is a model. A two-term Cauchy curve uses the printed nd and Vd. A three-term absolute Sellmeier model with fixed poles approximates that scaled curve. See the model index residuals below."
   },
   {
    "code": "CLEAR_APERTURES_DERIVED",
@@ -263,7 +263,7 @@
   },
   {
    "code": "ABSOLUTE_INDEX_CONVENTION",
-   "description": "The engine treats a model glass as an absolute refractive index and a gap as air at 20 C and 101325 Pa (n = 1.0002772 at the d line), so the ratio it uses at a glass-air surface is nd / 1.0002772. The model glasses are fitted to nd * 1.0002772 to make that ratio the printed nd."
+   "description": "At 587.56 nm in vacuum the engine divides the absolute model index by 1.0002724241 for air at 20 C and 101325 Pa. The fit scale of 1.0002772 contributes a relative excess of 4.775 ppm. Including the fit residual, the glass/air ratio minus the nominal nd ranges from +1.924e-05 to +5.818e-05 across the Project glasses."
   },
   {
    "code": "STOP_FROM_DERIVED_APERTURE",
@@ -368,7 +368,7 @@
    "basis": "os-optics 0.19.0 (b44a33d), collimated input at 587.56 nm vacuum. Chief ray aimed to within 1e-6 mm of stop centre. Each of four rings at 0.25, 0.5, 0.75 and 0.999 of the axial paraxial entrance radius around that launch samples eight azimuths 45° apart. Counts require every face in order and detection on image_plane. These samples show vignetting without measuring relative illumination. Pupil rays transmitted by object half angle (chief excluded) — 0° 24/32, 9.33° 24/32, 15.55° 24/32, 21.77° 24/32, 26.435° 19/32, 27.99° 17/32, 29.545° 16/32, 31.1° 14/32.",
    "wavelength_nm": 587.56,
    "transmitted_beam_fraction": {
-    "definition": "Sequential clear-aperture footprint area relative to the axial footprint. Use the fitted glasses, an air index of 1.0002772 and a 481 × 481 grid of 0.05 mm pitch normal to the optical axis centred on each stop-centred launch. This geometric area estimate omits wall effects and receiver truncation. Separate native path counts include both.",
+    "definition": "Sequential clear-aperture footprint area relative to the axial footprint. Use the fitted glasses, the fit scale 1.0002772 as a fixed approximation for air and a 481 × 481 grid of 0.05 mm pitch normal to the optical axis centred on each stop-centred launch. This geometric area estimate omits wall effects and receiver truncation. Separate native path counts include both.",
     "samples": [
      {
       "field_fraction": 0.0,
@@ -404,7 +404,7 @@
      }
     ]
    },
-   "project_revision": 4
+   "project_revision": 5
   },
   "max_image_height_mm": 21.31924483
  },
@@ -416,6 +416,6 @@
   "height_mm": 24.0,
   "basis": "the prescription states no image format. The full-frame facet is a discovery classification: the source gives the ratios SO'/f' = 1.85 and SO'/YB = 3.08, a half image diagonal YB of about 0.60 f' (21.0 mm at this scale), and the full-field chief ray of the committed Project reaches 21.32 mm, 98.6 % of the 21.63 mm half diagonal of a 36 x 24 mm frame."
  },
- "record_hash": "db8335fdfd1b3693ba511f687baa568c2916e254816d6f61241155bd3df5d948",
+ "record_hash": "0a6a86dec755c7aee5e4d77d2940e824542070c115f6ae2e5dcaf787fc90d2eb",
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline."
 }

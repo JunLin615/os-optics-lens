@@ -2,12 +2,12 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.1",
  "record_id": "lens-2a83f7140acc",
- "record_revision": 1,
+ "record_revision": 2,
  "title": "Miniature 50× zoom at 8.507 mm (100 mm equivalent)",
  "native_project": {
   "path": "records/2a/lens-2a83f7140acc/project.json",
-  "sha256": "d2e1afceffc5ded9503f17109df176863de6e7a32302f5906b58f16eb99c3d7a",
-  "engine_version": "0.14.0",
+  "sha256": "502790d796c4bcf10bf82d8a43ad29abb00ebad179f648771c0ea860a15e1323",
+  "engine_version": "0.19.0",
   "opening_outcome": "ACCEPTED"
  },
  "design": {
@@ -26,7 +26,16 @@
   ],
   "configuration_count": 2,
   "powered_group_count": 13,
-  "powered_element_count": 16
+  "powered_element_count": 16,
+  "aperture_validity": {
+   "state": "STOP_BLOCKING",
+   "stop_blocks_light": true,
+   "basis": "Modelled the opaque plate out to the 3.94272 mm edge radius of L08. The opening and axial position are unchanged.",
+   "consequence": "The physical iris limits the axial paraxial cone in each indexed configuration. Field coverage and relative illumination are unconfirmed.",
+   "eligible_for_stop_dependent_evaluation": true,
+   "satisfies_stop_dependent_constraints": true,
+   "satisfaction_basis": "Only the axial paraxial f-number for the stated conjugate and vacuum wavelength is established."
+  }
  },
  "configurations": [
   {
@@ -45,7 +54,7 @@
    },
    "aperture": {
     "entrance_pupil_f_number": {
-     "value": 3.0195933189732282,
+     "value": 6.271819988162796,
      "basis": "PROJECT_DERIVED",
      "conditions": {
       "method": "axial_paraxial_clear_apertures",
@@ -81,7 +90,7 @@
    },
    "aperture": {
     "paraxial_working_f_number": {
-     "value": 3.023725472041097,
+     "value": 6.274536653783029,
      "basis": "PROJECT_DERIVED",
      "conditions": {
       "method": "axial_paraxial_clear_apertures",
@@ -115,5 +124,11 @@
   ]
  },
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline.",
- "record_hash": "381a275245ca428a9dc028c80c5a460497816b1f89f632c8f77780df07529936"
+ "record_hash": "54f173e002e4d314d07da374d40fb2cdd04884217205ce7328581c422b8854d1",
+ "approximations": [
+  {
+   "code": "NARROW_FINITE_CONE",
+   "detail": "Focus1p5m retains a parallel Gaussian evaluation bundle at the object plane. Diffraction prevents a Gaussian waist there from filling the narrow pupil with a diverging beam without clipping. The working f-number uses geometric rays from the waist point, independent of the Gaussian bundle."
+  }
+ ]
 }

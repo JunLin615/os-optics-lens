@@ -7,7 +7,7 @@
    "optical_role": "lens",
    "custom_part": {
     "custom_part_key": "LENS",
-    "description": "Eyepiece 22.82 mm (3 elements, 1 aperture stop)"
+    "description": "Eyepiece 25.41 mm (3 elements, 1 aperture stop)"
    },
    "nominal_pose": {
     "position_mm": [
@@ -52,7 +52,7 @@
     "model_kind": "GAUSSIAN_BEAM",
     "wavelength_nm": 486.266176,
     "power_w": 0.001,
-    "waist_radius_mm": 3.0,
+    "waist_radius_mm": 3.251199999984,
     "waist_position_mm": 0.0,
     "m2": 1.0,
     "polarization": {
@@ -86,7 +86,7 @@
     "model_kind": "GAUSSIAN_BEAM",
     "wavelength_nm": 550.150191,
     "power_w": 0.001,
-    "waist_radius_mm": 3.0,
+    "waist_radius_mm": 3.251199999984,
     "waist_position_mm": 0.0,
     "m2": 1.0,
     "polarization": {
@@ -120,7 +120,7 @@
     "model_kind": "GAUSSIAN_BEAM",
     "wavelength_nm": 587.721865,
     "power_w": 0.001,
-    "waist_radius_mm": 3.0,
+    "waist_radius_mm": 3.251199999984,
     "waist_position_mm": 0.0,
     "m2": 1.0,
     "polarization": {
@@ -154,7 +154,7 @@
     "model_kind": "GAUSSIAN_BEAM",
     "wavelength_nm": 656.450687,
     "power_w": 0.001,
-    "waist_radius_mm": 3.0,
+    "waist_radius_mm": 3.251199999984,
     "waist_position_mm": 0.0,
     "m2": 1.0,
     "polarization": {
@@ -170,7 +170,7 @@
     "position_mm": [
      0.0,
      0.0,
-     62.67025615634205
+     64.1133384289054
     ],
     "quaternion_wxyz": [
      1.0,
@@ -196,7 +196,7 @@
  "optical_models": [
   {
    "model_id": "LENS",
-   "display_name": "Eyepiece 22.82 mm",
+   "display_name": "Eyepiece 25.41 mm",
    "model": {
     "model_kind": "COMPOUND",
     "model_version": "1",
@@ -349,12 +349,12 @@
      }
     ],
     "media": [
-     "MODEL_UBK7_ND1P5_VD40P0"
+     "UBK7"
     ],
     "edge_radius_mm": "15",
     "valid_band_nm": {
-     "min_nm": "380",
-     "max_nm": "1200",
+     "min_nm": "400.112",
+     "max_nm": "700.189",
      "status": "DERIVED"
     },
     "approximations": [
@@ -392,12 +392,12 @@
      }
     ],
     "media": [
-     "MODEL_UBK7_ND1P5_VD40P0"
+     "UBK7"
     ],
     "edge_radius_mm": "15",
     "valid_band_nm": {
-     "min_nm": "380",
-     "max_nm": "1200",
+     "min_nm": "400.112",
+     "max_nm": "700.189",
      "status": "DERIVED"
     },
     "approximations": [
@@ -443,13 +443,13 @@
      }
     ],
     "media": [
-     "MODEL_UBK7_ND1P5_VD40P0",
-     "MODEL_SFN4_ND1P5_VD40P0"
+     "UBK7",
+     "APPROX_SFN4"
     ],
     "edge_radius_mm": "15",
     "valid_band_nm": {
-     "min_nm": "380",
-     "max_nm": "1200",
+     "min_nm": "435.121",
+     "max_nm": "700.189",
      "status": "DERIVED"
     },
     "approximations": [
@@ -464,50 +464,87 @@
  ],
  "model_materials": [
   {
-   "material_id": "MODEL_SFN4_ND1P5_VD40P0",
-   "display_name": "MODEL_SFN4_ND1P5_VD40P0",
+   "material_id": "APPROX_SFN4",
+   "display_name": "APPROX_SFN4",
    "dispersion": {
-    "kind": "SELLMEIER",
-    "b": [
-     "1.16739793495",
-     "0.113481205901",
-     "12.2224185673"
+    "kind": "POWER_SERIES",
+    "coefficients": [
+     "2.9223799417941825",
+     "0.048515344481032806",
+     "0.00020135460626213207"
     ],
-    "c_um2": [
-     "0.0035",
-     "0.0125",
-     "90"
+    "exponents": [
+     0,
+     -2,
+     -4
     ]
    },
-   "valid_band_nm": {
-    "min_nm": "380",
-    "max_nm": "1200",
-    "status": "SPECIFIED"
+   "basis": "Representative dense flint nd=1.7506 Vd=27.7. Two-term Cauchy model in air (n squared expanded exactly). Matches nd and the F-C difference. Partial dispersion assumed, with unknown spectral error. Visible ray tracing only.",
+   "index_reference": {
+    "wavelength": "AIR",
+    "index": "RELATIVE_TO_AIR",
+    "reference_air": {
+     "model": "EDLEN_1953_OPTICSTUDIO",
+     "temperature_c": "20",
+     "pressure_pa": "101325"
+    },
+    "source_band_nm": [
+     "435",
+     "701"
+    ],
+    "stated_by": "PUBLISHER",
+    "basis": "Air wavelengths and relative indices assumed at 20 C and one atmosphere."
    },
-   "basis": "nd 1.5 vd 40.0 solved to the vacuum C, d and F lines"
+   "valid_band_nm": {
+    "min_nm": "435.121",
+    "max_nm": "701.19",
+    "status": "SPECIFIED"
+   }
   },
   {
-   "material_id": "MODEL_UBK7_ND1P5_VD40P0",
-   "display_name": "MODEL_UBK7_ND1P5_VD40P0",
+   "material_id": "UBK7",
+   "display_name": "UBK7",
    "dispersion": {
     "kind": "SELLMEIER",
     "b": [
-     "1.16739793495",
-     "0.113481205901",
-     "12.2224185673"
+     "1.01237433",
+     "0.258985218",
+     "1.00021628"
     ],
     "c_um2": [
-     "0.0035",
-     "0.0125",
-     "90"
+     "0.00588328615",
+     "0.0190239921",
+     "104.079777"
     ]
    },
-   "valid_band_nm": {
-    "min_nm": "380",
-    "max_nm": "1200",
-    "status": "SPECIFIED"
+   "basis": "SCHOTT UBK7 historical glass coefficients (glass code 517643). Assumed visible use at 400-700 nm in air. No thermal or loss correction supplied.",
+   "index_reference": {
+    "wavelength": "AIR",
+    "index": "RELATIVE_TO_AIR",
+    "reference_air": {
+     "model": "EDLEN_1953_OPTICSTUDIO",
+     "temperature_c": "20",
+     "pressure_pa": "101325"
+    },
+    "source_band_nm": [
+     "400",
+     "700"
+    ],
+    "stated_by": "PUBLISHER",
+    "basis": "Air wavelengths and relative indices assumed at 20 C and one atmosphere."
    },
-   "basis": "nd 1.5 vd 40.0 solved to the vacuum C, d and F lines"
+   "valid_band_nm": {
+    "min_nm": "400.112",
+    "max_nm": "700.189",
+    "status": "SPECIFIED"
+   }
   }
- ]
+ ],
+ "system_aperture": {
+  "kind": "ENTRANCE_PUPIL_DIAMETER",
+  "object_conjugate": "INFINITE",
+  "primary_wavelength_nm": 587.721865,
+  "value": 8.12799999996,
+  "entrance_pupil_z_mm": 0.0
+ }
 }

@@ -3,7 +3,7 @@
 import math
 import unittest
 
-from corpus_samples import samples
+from corpus_samples import read_json, samples
 
 VACUUM_LINE_SAMPLES = (4, 5, 6, 7, 8, 9, 10)
 CARRIED_OVER_SAMPLES = (31,)
@@ -18,6 +18,16 @@ def distortion_samples(record):
 def primary_index(record):
     spectrum = record["spectrum"]
     return spectrum["sampling_wavelengths_nm"].index(spectrum["primary_wavelength_nm"])
+
+
+def traced_angles(project, wavelength_nm):
+    """These sources rotate local +Z about Y into the field plane, measured from the +X optical axis."""
+    for component in project["components"]:
+        if component.get("source_model", {}).get("wavelength_nm") == wavelength_nm:
+            w, x, y, z = component["nominal_pose"]["quaternion_wxyz"]
+            if x or z:
+                raise AssertionError("expected source rotation about Y")
+            yield math.pi / 2 - 2 * math.atan2(y, w)
 
 
 def stop_centred(record):
@@ -83,13 +93,19 @@ class StopCentredFieldTrace(unittest.TestCase):
                 efl = record["first_order"]["effective_focal_length_mm"]["value"]
                 index = primary_index(record)
                 fields = {entry["field_deg"]: entry for entry in record["field"]["verification"]["fields"]}
+                project = read_json(folder / "project.json")
+                angles = sorted(traced_angles(project, record["spectrum"]["primary_wavelength_nm"]))
+                references = {}
+                for deg, angle in zip(sorted(fields), angles, strict=True):
+                    self.assertAlmostEqual(deg, math.degrees(angle), delta=5e-5)
+                    references[deg] = efl * math.tan(angle)
+                    self.assertAlmostEqual(fields[deg]["paraxial_image_height_mm"], references[deg], delta=1e-6)
                 sampled = set()
                 for entry in distortion_samples(record):
                     field = fields[entry["field_deg"]]
                     ray = field["chief_rays"][index]
                     self.assertEqual(ray["outcome"], TRANSMITTED)
-                    paraxial = efl * math.tan(math.radians(entry["field_deg"]))
-                    self.assertAlmostEqual(field["paraxial_image_height_mm"], paraxial, delta=1e-6)
+                    paraxial = references[entry["field_deg"]]
                     expected = (ray["image_height_mm"] - paraxial) / paraxial * 100
                     self.assertAlmostEqual(entry["value_percent"], expected, delta=1e-3)
                     self.assertEqual(entry["value_percent"], field["distortion_percent"])

@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-a30b625d7a66",
- "record_revision": 4,
+ "record_revision": 6,
  "title": "Stereo microscope objective 300 mm",
  "design": {
   "lens_type": "stereo_microscope_obj",
@@ -28,8 +28,8 @@
  },
  "native_project": {
   "path": "records/a3/lens-a30b625d7a66/project.json",
-  "sha256": "a63df939b26f1a6dca89a77827b2aa26f33e6194a939396973195a1f6056b32f",
-  "engine_version": "0.14.0",
+  "sha256": "ad1c65e8fcd095bf59db8076a06a8cb26f33163db0ae348215d09a1b797fb051",
+  "engine_version": "0.19.0",
   "catalog_version": null,
   "model_id": "LENS",
   "opening_outcome": "ACCEPTED",
@@ -100,24 +100,9 @@
  "aperture": {
   "entrance_pupil_diameter_mm": {
    "value": 50.0,
-   "definition": "entrance pupil diameter, the system aperture the design file states",
+   "definition": "entrance pupil diameter, the system aperture stated in the prescription",
    "basis": "SOURCE_STATED",
    "system_aperture": true
-  },
-  "image_space_f_number": {
-   "value": 5.999734,
-   "basis": "SOURCE_STATED",
-   "system_aperture": false
-  },
-  "paraxial_working_f_number_from_dump": {
-   "value": 5.999734,
-   "basis": "SOURCE_STATED",
-   "system_aperture": false
-  },
-  "working_f_number": {
-   "value": 6.004479,
-   "basis": "SOURCE_STATED",
-   "system_aperture": false
   },
   "entrance_pupil_f_number": {
    "value": 6.239969232246546,
@@ -129,7 +114,90 @@
     "field": "on_axis",
     "wavelength_nm": 587.722065
    },
-   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
+   "definition": "Axial paraxial estimate limited by L2/S1. Magnitude of EFL divided by paraxial entrance diameter."
+  },
+  "sampled_entrance_pupil_diameter_mm": {
+   "value": 50.0,
+   "basis": "PROJECT_DERIVED",
+   "conditions": {
+    "method": "axial_geometric_pupil",
+    "convention": "twice_entrance_height",
+    "conjugate": "infinite_to_finite",
+    "field": "on_axis",
+    "wavelength_nm": 587.722065
+   },
+   "definition": "Diameter of the sampled collimated bundle transmitted to the image plane."
+  },
+  "sampled_entrance_pupil_f_number": {
+   "value": 5.999733603054136,
+   "basis": "PROJECT_DERIVED",
+   "conditions": {
+    "method": "axial_geometric_pupil",
+    "convention": "efl_over_sampled_entrance_pupil_diameter",
+    "conjugate": "infinite_to_finite",
+    "field": "on_axis",
+    "wavelength_nm": 587.722065,
+    "sampled_entrance_pupil_diameter_mm": 50.0
+   },
+   "definition": "Magnitude of EFL divided by the sampled entrance diameter."
+  },
+  "sampled_working_f_number": {
+   "value": 6.0028440890314165,
+   "basis": "PROJECT_DERIVED",
+   "conditions": {
+    "method": "axial_geometric_pupil",
+    "convention": "reciprocal_twice_image_na",
+    "conjugate": "infinite_to_finite",
+    "field": "on_axis",
+    "wavelength_nm": 587.722065,
+    "sampled_entrance_pupil_diameter_mm": 50.0
+   },
+   "definition": "Reciprocal of twice the image-space NA of the transmitted marginal sample."
+  },
+  "verification": {
+   "method": "os-optics trace_system_pupil",
+   "project_revision": 6,
+   "wavelength_nm": 587.722065,
+   "medium": "vacuum",
+   "air_index": 1.0002724215862708,
+   "aiming_surface": "LENS/L2-S1",
+   "paraxial_limit": "L2/S1",
+   "axial_scan": "Meridional from axis to declared pupil edge in 64 equal steps in pupil radius, then 0.01 radius steps outside. Refine first failure by subdivision. Require every surface in sequence and a counted image_plane crossing.",
+   "last_pass_entrance_diameter_mm": 50.33042621612548,
+   "first_failure_entrance_diameter_mm": 50.33042669296264,
+   "first_failure_surface": "LENS/L2-S2",
+   "first_failure": "CLIPPED",
+   "launch_edge": "TRANSMITTED",
+   "field_sampling": "Normalized entrance plane radius 0 and 1/8 through 1 in steps of 1/8, 12 azimuths from +Y. Include all 97 samples. Move the source to +Y for finite fields or tilt the collimated beam toward +Y. Count only rays crossing every surface in order. The central pupil sample need not hit the stop centre.",
+   "fields": [
+    {
+     "field_angle_deg": 0.0,
+     "crossings": 97,
+     "counted": 97,
+     "counted_rim": 12,
+     "central_sample_image_y_mm": 0.0
+    },
+    {
+     "field_angle_deg": 2.0,
+     "crossings": 94,
+     "counted": 94,
+     "counted_rim": 9,
+     "central_sample_image_y_mm": 10.486891916640763
+    },
+    {
+     "field_angle_deg": 4.0,
+     "crossings": 92,
+     "counted": 92,
+     "counted_rim": 7,
+     "central_sample_image_y_mm": 21.06629256797481
+    }
+   ],
+   "native_run": {
+    "launch": "Gaussian",
+    "pupil_rays": 96,
+    "image_plane_pupil_arrivals": 96
+   },
+   "height_at_paraxial_limit_mm": 22.75074088570429
   }
  },
  "field": {
@@ -324,6 +392,10 @@
   {
    "code": "REVERSED_OBJECTIVE_MODEL",
    "detail": "The Project runs opposite to the objective's use: collimated light enters on the tube side and the image plane is the specimen plane at the paraxial focus. design.conjugate describes the Project, not the use. The source describes an objective that delivers a collimated beam from the specimen to the tube or zoom optics, so its use is the reverse of this Project."
+  },
+  {
+   "code": "GEOMETRIC_PUPIL_SAMPLING",
+   "detail": "Use the entrance image of LENS/L2-S1 at the primary wavelength to define the field sampling plane. This is an aiming convention based on the paraxial limiting rim. No diaphragm is assumed. Use collimated rays for the aperture scan. The Gaussian evaluation waist at the source samples a narrower bundle. The geometric samples establish neither Gaussian validity nor throughput."
   }
  ],
  "unsupported_constructs": [],
@@ -334,6 +406,6 @@
   "field": "NOT_CHECKED",
   "notes": []
  },
- "record_hash": "0aa901626bf5454d94a5ae636118a8ed956a2350b4de22bec0a54ca00e84e25c",
+ "record_hash": "492afc33e42a6b34849aa8589e099b5cb01e132aba0df986ce4f787b48148df4",
  "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(..., sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline. Recompute it from the committed record.json after parsing the JSON, not from the file's bytes."
 }

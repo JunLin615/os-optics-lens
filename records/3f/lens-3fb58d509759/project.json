@@ -7,7 +7,7 @@
    "optical_role": "lens",
    "custom_part": {
     "custom_part_key": "LENS",
-    "description": "Eyepiece 11.24 mm f/5 (4 elements, 1 aperture stop)"
+    "description": "Eyepiece 10 mm (4 elements, 1 aperture stop)"
    },
    "nominal_pose": {
     "position_mm": [
@@ -52,7 +52,7 @@
     "model_kind": "GAUSSIAN_BEAM",
     "wavelength_nm": 486.266176,
     "power_w": 0.001,
-    "waist_radius_mm": 3.0,
+    "waist_radius_mm": 0.800008169312,
     "waist_position_mm": 0.0,
     "m2": 1.0,
     "polarization": {
@@ -86,7 +86,7 @@
     "model_kind": "GAUSSIAN_BEAM",
     "wavelength_nm": 550.150191,
     "power_w": 0.001,
-    "waist_radius_mm": 3.0,
+    "waist_radius_mm": 0.800008169312,
     "waist_position_mm": 0.0,
     "m2": 1.0,
     "polarization": {
@@ -120,7 +120,7 @@
     "model_kind": "GAUSSIAN_BEAM",
     "wavelength_nm": 587.721865,
     "power_w": 0.001,
-    "waist_radius_mm": 3.0,
+    "waist_radius_mm": 0.800008169312,
     "waist_position_mm": 0.0,
     "m2": 1.0,
     "polarization": {
@@ -154,7 +154,7 @@
     "model_kind": "GAUSSIAN_BEAM",
     "wavelength_nm": 656.450687,
     "power_w": 0.001,
-    "waist_radius_mm": 3.0,
+    "waist_radius_mm": 0.800008169312,
     "waist_position_mm": 0.0,
     "m2": 1.0,
     "polarization": {
@@ -196,7 +196,7 @@
  "optical_models": [
   {
    "model_id": "LENS",
-   "display_name": "Eyepiece 11.24 mm f/5",
+   "display_name": "Eyepiece 10 mm",
    "model": {
     "model_kind": "COMPOUND",
     "model_version": "1",
@@ -366,12 +366,12 @@
      }
     ],
     "media": [
-     "MODEL_SK5_ND1P5_VD40P0"
+     "SK5"
     ],
     "edge_radius_mm": "11",
     "valid_band_nm": {
-     "min_nm": "380",
-     "max_nm": "1200",
+     "min_nm": "400.112",
+     "max_nm": "700.189",
      "status": "DERIVED"
     },
     "approximations": [
@@ -417,13 +417,13 @@
      }
     ],
     "media": [
-     "MODEL_SK5_ND1P5_VD40P0",
-     "MODEL_FD110_ND1P5_VD40P0"
+     "SK5",
+     "HOYA_FD110"
     ],
     "edge_radius_mm": "11.5",
     "valid_band_nm": {
-     "min_nm": "380",
-     "max_nm": "1200",
+     "min_nm": "400.112",
+     "max_nm": "700.189",
      "status": "DERIVED"
     },
     "approximations": [
@@ -461,12 +461,12 @@
      }
     ],
     "media": [
-     "MODEL_SK5_ND1P5_VD40P0"
+     "SK5"
     ],
     "edge_radius_mm": "11",
     "valid_band_nm": {
-     "min_nm": "380",
-     "max_nm": "1200",
+     "min_nm": "400.112",
+     "max_nm": "700.189",
      "status": "DERIVED"
     },
     "approximations": [
@@ -512,13 +512,13 @@
      }
     ],
     "media": [
-     "MODEL_SK10_ND1P5_VD40P0",
-     "MODEL_E_SF5_ND1P5_VD40P0"
+     "SK10",
+     "E_SF5"
     ],
     "edge_radius_mm": "6",
     "valid_band_nm": {
-     "min_nm": "380",
-     "max_nm": "1200",
+     "min_nm": "400.112",
+     "max_nm": "700.187",
      "status": "DERIVED"
     },
     "approximations": [
@@ -533,96 +533,257 @@
  ],
  "model_materials": [
   {
-   "material_id": "MODEL_E_SF5_ND1P5_VD40P0",
-   "display_name": "MODEL_E_SF5_ND1P5_VD40P0",
+   "material_id": "E_SF5",
+   "display_name": "E_SF5",
    "dispersion": {
-    "kind": "SELLMEIER",
-    "b": [
-     "1.16739793495",
-     "0.113481205901",
-     "12.2224185673"
+    "kind": "POWER_SERIES",
+    "coefficients": [
+     "2.71201742",
+     "-0.0111228641",
+     "0.0276913413",
+     "0.00113193687",
+     "-0.000024225064",
+     "0.00000891515336"
     ],
-    "c_um2": [
-     "0.0035",
-     "0.0125",
-     "90"
+    "exponents": [
+     0,
+     2,
+     -2,
+     -4,
+     -6,
+     -8
     ]
    },
-   "valid_band_nm": {
-    "min_nm": "380",
-    "max_nm": "1200",
-    "status": "SPECIFIED"
+   "basis": "Catalog coefficients from refractiveindex.info (CC0), specs/hikari/optical/E-SF5.yml. Reference temperature modeled. Thermal shift and bulk loss unmodeled.",
+   "index_reference": {
+    "wavelength": "AIR",
+    "index": "RELATIVE_TO_AIR",
+    "reference_air": {
+     "model": "EDLEN_1953_OPTICSTUDIO",
+     "temperature_c": "23",
+     "pressure_pa": "101325"
+    },
+    "source_band_nm": [
+     "400",
+     "700"
+    ],
+    "stated_by": "PUBLISHER",
+    "basis": "Air wavelengths and relative indices assumed at 23 C and one atmosphere."
    },
-   "basis": "nd 1.5 vd 40.0 solved to the vacuum C, d and F lines"
+   "valid_band_nm": {
+    "min_nm": "400.111",
+    "max_nm": "700.187",
+    "status": "SPECIFIED"
+   }
   },
   {
-   "material_id": "MODEL_FD110_ND1P5_VD40P0",
-   "display_name": "MODEL_FD110_ND1P5_VD40P0",
-   "dispersion": {
-    "kind": "SELLMEIER",
-    "b": [
-     "1.16739793495",
-     "0.113481205901",
-     "12.2224185673"
+   "basis": "power series law: the power-series formula of HOYA FD110 (HOYA glass catalogue 2017-04-01; refractiveindex.info database page specs/hoya/optical/FD110.yml (CC0 1.0)); wavelength in air, index relative to air (20 C, 101325 Pa); copied from public optical catalog 2026-12-03.1",
+   "bulk_loss": {
+    "basis": "measured extinction coefficient k of HOYA FD110 (refractiveindex.info page specs/hoya/optical/FD110.yml, as tabulated; zero rows are not measured loss)",
+    "k": [
+     "0.0000059622",
+     "0.0000023879",
+     "0.0000011651",
+     "0.00000067075",
+     "0.00000030787",
+     "0.00000019437",
+     "0.00000013421",
+     "0.000000096707",
+     "0.000000068222",
+     "0.000000030745",
+     "0.000000038351",
+     "0.000000051986",
+     "0.000000050361",
+     "0.000000029916",
+     "0.000000018649",
+     "0.000000019127",
+     "0.0000000066082",
+     "0.0000000067675",
+     "0.0000000071656",
+     "0.000000015135",
+     "0.000000015931",
+     "0.000000016728",
+     "0.000000016887",
+     "0.0000000087579",
+     "0.0000000095541",
+     "0.00000001035",
+     "0.000000044653",
+     "0.000000071835",
+     "0.00000007423"
     ],
-    "c_um2": [
-     "0.0035",
-     "0.0125",
-     "90"
+    "kind": "EXTINCTION_COEFFICIENT",
+    "wavelength_nm": [
+     "370",
+     "380",
+     "390",
+     "400",
+     "420",
+     "440",
+     "460",
+     "480",
+     "500",
+     "550",
+     "600",
+     "650",
+     "700",
+     "750",
+     "780",
+     "800",
+     "830",
+     "850",
+     "900",
+     "950",
+     "1000",
+     "1050",
+     "1060",
+     "1100",
+     "1200",
+     "1300",
+     "1400",
+     "1500",
+     "1550"
     ]
    },
+   "dispersion": {
+    "coefficients": [
+     "3.0534415",
+     "-0.01275181",
+     "0.040609369",
+     "0.0022706109",
+     "-0.000078086606",
+     "0.000019874026"
+    ],
+    "exponents": [
+     0,
+     2,
+     -2,
+     -4,
+     -6,
+     -8
+    ],
+    "kind": "POWER_SERIES"
+   },
+   "display_name": "HOYA FD110",
+   "index_reference": {
+    "basis": "glass catalogue convention: the formula takes wavelengths in air and gives the index relative to air at 20 C and 101325 Pa (the glass's reference temperature, 1 atm)",
+    "index": "RELATIVE_TO_AIR",
+    "reference_air": {
+     "model": "EDLEN_1953_OPTICSTUDIO",
+     "pressure_pa": "101325",
+     "temperature_c": "20"
+    },
+    "source_band_nm": [
+     "365.01",
+     "1013.98"
+    ],
+    "stated_by": "CATALOGUE_FORMAT",
+    "wavelength": "AIR"
+   },
+   "material_id": "HOYA_FD110",
+   "thermo_optic": {
+    "basis": "Schott dn/dT coefficients of HOYA FD110 (refractiveindex.info thermal_dispersion formula A), reference temperature 20 C (the page states 293 K)",
+    "d0": "-0.00000129676",
+    "d1": "0",
+    "d2": "0",
+    "e0": "0",
+    "e1": "0",
+    "kind": "SCHOTT_DN_DT",
+    "lambda_tk_um": "0",
+    "reference_temperature_c": "20"
+   },
    "valid_band_nm": {
-    "min_nm": "380",
-    "max_nm": "1200",
+    "max_nm": "1014.253",
+    "min_nm": "365.113",
     "status": "SPECIFIED"
    },
-   "basis": "nd 1.5 vd 40.0 solved to the vacuum C, d and F lines"
+   "copied_from": {
+    "catalog_version": "2026-12-03.1",
+    "material_id": "HOYA_FD110",
+    "source_edition": "HOYA glass catalogue 2017-04-01"
+   }
   },
   {
-   "material_id": "MODEL_SK10_ND1P5_VD40P0",
-   "display_name": "MODEL_SK10_ND1P5_VD40P0",
+   "material_id": "SK10",
+   "display_name": "SK10",
    "dispersion": {
     "kind": "SELLMEIER",
     "b": [
-     "1.16739793495",
-     "0.113481205901",
-     "12.2224185673"
+     "1.3165874",
+     "0.271655949",
+     "0.968687543"
     ],
     "c_um2": [
-     "0.0035",
-     "0.0125",
-     "90"
+     "0.00712229232",
+     "0.0244417004",
+     "105.081566"
     ]
    },
-   "valid_band_nm": {
-    "min_nm": "380",
-    "max_nm": "1200",
-    "status": "SPECIFIED"
+   "basis": "SCHOTT SK10 historical glass coefficients (glass code 623569). Assumed visible use at 400-700 nm in air. No thermal or loss correction supplied.",
+   "index_reference": {
+    "wavelength": "AIR",
+    "index": "RELATIVE_TO_AIR",
+    "reference_air": {
+     "model": "EDLEN_1953_OPTICSTUDIO",
+     "temperature_c": "20",
+     "pressure_pa": "101325"
+    },
+    "source_band_nm": [
+     "400",
+     "700"
+    ],
+    "stated_by": "PUBLISHER",
+    "basis": "Air wavelengths and relative indices assumed at 20 C and one atmosphere."
    },
-   "basis": "nd 1.5 vd 40.0 solved to the vacuum C, d and F lines"
+   "valid_band_nm": {
+    "min_nm": "400.112",
+    "max_nm": "700.189",
+    "status": "SPECIFIED"
+   }
   },
   {
-   "material_id": "MODEL_SK5_ND1P5_VD40P0",
-   "display_name": "MODEL_SK5_ND1P5_VD40P0",
+   "material_id": "SK5",
+   "display_name": "SK5",
    "dispersion": {
     "kind": "SELLMEIER",
     "b": [
-     "1.16739793495",
-     "0.113481205901",
-     "12.2224185673"
+     "0.991463823",
+     "0.495982121",
+     "0.987393925"
     ],
     "c_um2": [
-     "0.0035",
-     "0.0125",
-     "90"
+     "0.00522730467",
+     "0.0172733646",
+     "98.3594579"
     ]
    },
-   "valid_band_nm": {
-    "min_nm": "380",
-    "max_nm": "1200",
-    "status": "SPECIFIED"
+   "basis": "SCHOTT SK5 historical glass coefficients (glass code 589613). Assumed visible use at 400-700 nm in air. No thermal or loss correction supplied.",
+   "index_reference": {
+    "wavelength": "AIR",
+    "index": "RELATIVE_TO_AIR",
+    "reference_air": {
+     "model": "EDLEN_1953_OPTICSTUDIO",
+     "temperature_c": "20",
+     "pressure_pa": "101325"
+    },
+    "source_band_nm": [
+     "400",
+     "700"
+    ],
+    "stated_by": "PUBLISHER",
+    "basis": "Air wavelengths and relative indices assumed at 20 C and one atmosphere."
    },
-   "basis": "nd 1.5 vd 40.0 solved to the vacuum C, d and F lines"
+   "valid_band_nm": {
+    "min_nm": "400.112",
+    "max_nm": "700.189",
+    "status": "SPECIFIED"
+   }
   }
- ]
+ ],
+ "system_aperture": {
+  "kind": "ENTRANCE_PUPIL_DIAMETER",
+  "object_conjugate": "INFINITE",
+  "primary_wavelength_nm": 587.721865,
+  "value": 2.00002042328,
+  "entrance_pupil_z_mm": 0.0
+ }
 }

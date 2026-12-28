@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-58def2b840ef",
- "record_revision": 1,
+ "record_revision": 4,
  "title": "10-element f/3.597 lens, 19.299 mm, 36.08 deg half field, zoom position 3",
  "design": {
   "lens_type": "camera_lens",
@@ -30,19 +30,19 @@
   "element_count_basis": "Counted from the transcribed surface table: a run of surfaces that carries an index is one element, a cemented interface stays inside its element.",
   "aspheric_element_count": 4,
   "aperture_validity": {
-   "state": "stop_blocking",
+   "state": "STOP_BLOCKING",
    "stop_blocks_light": true,
-   "basis": "The imported aperture stop is an opaque plate with a finite opening.",
+   "basis": "The plate extends from the 6.812882 mm opening radius to a 11.9149 mm outer radius.",
    "eligible_for_stop_dependent_evaluation": true,
    "satisfies_stop_dependent_constraints": false,
-   "satisfaction_basis": "No field-dependent MTF, relative-illumination or pupil measurement is recorded for this record, so a stop-dependent match is not claimed.",
-   "consequence": "The record may be evaluated against a stop-dependent constraint, but it cannot satisfy one until pupil or field evidence is added."
+   "satisfaction_basis": "Plate geometry alone does not establish pupil transmission or illumination.",
+   "consequence": "The opaque annulus supports stop-dependent evaluation. The limiting aperture depends on ray height at every surface."
   }
  },
  "native_project": {
   "path": "records/58/lens-58def2b840ef/project.json",
-  "sha256": "f5332e059fe4b7591b910f7b7f86bea449165b7226220ddc08cb494598fe10ae",
-  "engine_version": "0.14.0",
+  "sha256": "0a17f70ee8b93ff88a232622913623d654564b13c4a09c0e115cfaeeb5ca4f59",
+  "engine_version": "0.19.0",
   "catalog_version": null,
   "instance_id": "LENS",
   "model_id": "LENS",
@@ -53,9 +53,9 @@
    587.56
   ],
   "sampling_wavelengths_air_nm": [
-   587.56
+   587.399978076
   ],
-  "sampling_wavelengths_basis": "The model uses the helium d line at 587.56 nm.",
+  "sampling_wavelengths_basis": "The Project uses 587.56 nm in vacuum as a modelling wavelength. The air equivalent is computed at 20 C and 101325 Pa. The helium d line at 587.5618 nm in air is a different wavelength.",
   "incident_weights": [
    1
   ],
@@ -68,11 +68,11 @@
    "max_nm": 700.0,
    "basis": "MODELLING_CONVENTION: the prescription states a reference wavelength but no design band, so the model glasses are fitted over 400-700 nm and no wider validity is claimed."
   },
-  "wavelength_precision": "One reference wavelength at the printed precision; no rounding is applied.",
+  "wavelength_precision": "Vacuum sample as configured. Air equivalent rounded to 9 decimal places in nm.",
   "sampling_span_nm": {
-   "min_nm": 587.06,
-   "max_nm": 588.06,
-   "basis": "SINGLE_WAVELENGTH_BAND",
+   "min_nm": 587.56,
+   "max_nm": 587.56,
+   "basis": "SPAN_OF_STATED_SAMPLING_WAVELENGTHS",
    "eligible_for": "DISCOVERY_ONLY"
   },
   "continuous_coverage_nm": {
@@ -118,16 +118,10 @@
   }
  },
  "aperture": {
-  "f_number": {
-   "value": 3.597,
-   "basis": "SOURCE_STATED",
-   "definition": "F-number as printed for the example",
-   "system_aperture": true
-  },
   "stop_opening_diameter_mm": {
    "value": 13.625764,
-   "basis": "SOURCE_STATED",
-   "definition": "Diameter of the modelled stop opening, from the source table.",
+   "basis": "DERIVED",
+   "definition": "Twice the native opening radius, solved from the nominal f-number and the paraxial ray at the stop.",
    "system_aperture": false
   },
   "entrance_pupil_f_number": {
@@ -140,11 +134,17 @@
     "field": "on_axis",
     "wavelength_nm": 587.56
    },
-   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
+   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter. The axial paraxial limit is L5/S2."
+  },
+  "nominal_f_number": {
+   "value": 3.597,
+   "basis": "SOURCE_STATED",
+   "definition": "F-number as printed for the example",
+   "system_aperture": true
   }
  },
  "materials": {
-  "basis": "Each glass is modelled from the printed nd and Abbe number: a two-term Cauchy curve through (nd, Vd), then a three-term Sellmeier with fixed poles fitted to it over the stated band. The model index is scaled by 1.0002772, the engine's air index at the d line, so that the index ratio at a glass-air surface is the printed nd.",
+  "basis": "A two-term Cauchy curve from the printed nd and Vd is scaled by 1.0002772 for an absolute-index fit using a three-term Sellmeier model with fixed poles over the stated band.",
   "model_glasses": [
    {
     "model_id": "M-1.4590-90.28",
@@ -432,11 +432,15 @@
   },
   {
    "code": "ABSOLUTE_INDEX_CONVENTION",
-   "description": "The engine treats a model glass as an absolute refractive index and a gap as air at 20 C and 101325 Pa (n = 1.0002772 at the d line), so the ratio it uses at a glass-air surface is nd / 1.0002772. The model glasses are fitted to nd * 1.0002772 to make that ratio the printed nd."
+   "description": "At 587.56 nm in vacuum the engine divides the absolute model index by 1.0002724241 for air at 20 C and 101325 Pa. The fit scale of 1.0002772 contributes a relative excess of 4.775 ppm. Including the fit residual, the glass/air ratio minus the nominal nd ranges from +1.632e-05 to +9.191e-05 across the Project glasses."
   },
   {
    "code": "STOP_FROM_DERIVED_APERTURE",
-   "description": "the prescription states the f-number but not the stop diameter. The modelled stop opening is solved so that the paraxial marginal ray reproduces the printed f-number."
+   "description": "The prescription gives the nominal f-number. The modeled opening comes from the paraxial marginal ray for that target. Other clear apertures can limit the admitted cone."
+  },
+  {
+   "code": "STOP_PLATE_OUTER_RADIUS",
+   "description": "The modeled plate extends to the assembly envelope to intercept rays outside the opening across the lens cross section."
   }
  ],
  "unsupported_constructs": [],
@@ -463,6 +467,6 @@
   "height_mm": 15.7,
   "basis": "SOURCE_STATED: the stated image height is the 23.6 x 15.7 mm frame diagonal."
  },
- "record_hash": "048a1d538c6b47e6c32f5b6e9b02f004a4ead15998bcf05a8bc602ceab3387cc",
+ "record_hash": "3e32d4300607ee374268d182111b7e1836c715877d93b721dbe28e0ceb9b6d61",
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline."
 }

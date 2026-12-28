@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.1",
  "record_id": "lens-ae7573d8fd52",
- "record_revision": 1,
+ "record_revision": 3,
  "title": "95 mm f/4 floating-focus prime for Wide instant film",
  "design": {
   "design_scope": "COMPLETE_SYSTEM",
@@ -22,12 +22,21 @@
   ],
   "configuration_count": 2,
   "powered_element_count": 7,
-  "powered_group_count": 4
+  "powered_group_count": 4,
+  "aperture_validity": {
+   "state": "STOP_BLOCKING",
+   "stop_blocks_light": true,
+   "basis": "The plate extends from the 12.192288558153058 mm opening radius to a 22 mm outer radius.",
+   "consequence": "The opaque annulus supports stop-dependent evaluation. The limiting aperture depends on ray height at every surface.",
+   "eligible_for_stop_dependent_evaluation": true,
+   "satisfies_stop_dependent_constraints": false,
+   "satisfaction_basis": "Plate geometry alone does not establish pupil transmission or illumination."
+  }
  },
  "native_project": {
   "path": "records/ae/lens-ae7573d8fd52/project.json",
-  "sha256": "fa1514c3383c7b104d4affe9707821857e9fd21cd635373bcc7eafa56b3099d0",
-  "engine_version": "0.14.0",
+  "sha256": "7b8f8217c8acdfbf58251df30606a80f6c26b51b741be1487591cb848d1fae50",
+  "engine_version": "0.19.0",
   "opening_outcome": "ACCEPTED"
  },
  "spectrum": {
@@ -66,7 +75,7 @@
       "field": "on_axis",
       "wavelength_nm": 587.7218645194317
      },
-     "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter.",
+     "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter. The axial paraxial limit is Stop.",
      "system_aperture": true
     },
     "nominal_f_number": {
@@ -74,6 +83,12 @@
      "basis": "SOURCE_STATED",
      "system_aperture": true,
      "definition": "Tested physical iris setting at infinity in the contributed study."
+    },
+    "stop_opening_diameter_mm": {
+     "value": 24.384577116306115,
+     "basis": "PROJECT_DECLARED",
+     "definition": "Twice the native stop opening radius.",
+     "system_aperture": false
     }
    },
    "first_order": {
@@ -114,8 +129,27 @@
       "wavelength_nm": 587.7218645194317,
       "object_distance_mm": 711.8315723339001
      },
-     "definition": "Reciprocal of twice the admitted axial marginal ray's reduced image angle.",
+     "definition": "Reciprocal of twice the admitted axial marginal ray's reduced image angle. The axial paraxial limit is Stop.",
      "system_aperture": true
+    },
+    "object_numerical_aperture": {
+     "value": 0.012604288,
+     "basis": "PROJECT_DERIVED",
+     "system_aperture": false,
+     "definition": "On-axis object NA in air reached in a sampled meridional scan. Larger angles and other fields remain unconfirmed.",
+     "conditions": {
+      "wavelength_nm": 587.7218645194317,
+      "field": "on_axis",
+      "point_pupil_sine": 0.0126008555484546,
+      "admitted_sine_fraction": 1.0,
+      "observation_id": "image_plane"
+     }
+    },
+    "stop_opening_diameter_mm": {
+     "value": 24.384577116306115,
+     "basis": "PROJECT_DECLARED",
+     "definition": "Twice the native stop opening radius.",
+     "system_aperture": false
     }
    },
    "first_order": {
@@ -142,5 +176,9 @@
   }
  ],
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline.",
- "record_hash": "35c2c0f79443b8645c7e32128f0c941d6aefa7d0f8eaa2bc8396072b3ef0cdc2"
+ "record_hash": "9eeafc888ebfb8033e0d477779619201edab7734e7ce570cb2b2657a571bbed7",
+ "evidence_extract": {
+  "path": "records/ae/lens-ae7573d8fd52/evidence.json",
+  "sha256": "e43919cf143fd04594d608abd839e1fd527f15e383c0c64db89f29c1d9941ddc"
+ }
 }
