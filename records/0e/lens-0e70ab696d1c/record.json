@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-0e70ab696d1c",
- "record_revision": 2,
+ "record_revision": 3,
  "title": "135 mm f/1.2 full-frame infinity-optimized portrait lens",
  "design": {
   "design_scope": "COMPLETE_SYSTEM",
@@ -22,7 +22,16 @@
   "configuration_count": 1,
   "powered_element_count": 11,
   "powered_group_count": 8,
-  "conjugate": "INFINITE_TO_FINITE"
+  "conjugate": "INFINITE_TO_FINITE",
+  "aperture_validity": {
+   "state": "STOP_BLOCKING",
+   "stop_blocks_light": true,
+   "basis": "The plate extends from the 36.591995780875244 mm opening radius to a 43.5 mm outer radius.",
+   "consequence": "The opaque annulus supports stop-dependent evaluation. The limiting aperture depends on ray height at every surface.",
+   "eligible_for_stop_dependent_evaluation": true,
+   "satisfies_stop_dependent_constraints": false,
+   "satisfaction_basis": "Plate geometry alone does not establish pupil transmission or illumination."
+  }
  },
  "image_format": {
   "format_facets": [
@@ -49,8 +58,14 @@
     "field": "on_axis",
     "wavelength_nm": 587.7218659920183
    },
-   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter.",
+   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter. The axial paraxial limit is STOP.",
    "system_aperture": true
+  },
+  "stop_opening_diameter_mm": {
+   "value": 73.18399156175049,
+   "basis": "PROJECT_DECLARED",
+   "definition": "Twice the native stop opening radius.",
+   "system_aperture": false
   }
  },
  "first_order": {
@@ -72,7 +87,7 @@
   "model_id": "P135"
  },
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline.",
- "record_hash": "1a6c81035d61be17b1ab7ff7a706c058deab59ac4060c2299d17afd53c2649a5",
+ "record_hash": "43080533b26a23f24f266eb18bcdaa52714553d0ea7e8b1e03265a9f09c66b87",
  "spectrum": {
   "primary_wavelength_nm": 587.7218659920183,
   "sampling_wavelengths_nm": [
