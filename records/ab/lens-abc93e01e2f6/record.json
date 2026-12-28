@@ -1,0 +1,488 @@
+{
+  "schema": "opensci.lens.record",
+  "record_schema_version": "1.1",
+  "record_id": "lens-abc93e01e2f6",
+  "record_revision": 1,
+  "title": "197.211 mm machine-vision lens, 104.376 mm working distance (defocused receiver)",
+  "design": {
+    "lens_type": "machine_vision_lens",
+    "design_family_id": "fam-56aa6d290d4d",
+    "design_scope": "COMPLETE_SYSTEM",
+    "function_tags": [
+      "imaging"
+    ],
+    "application_tags": [
+      "machine vision"
+    ],
+    "structure_tags": [
+      "fixed_focal_length",
+      "refractive",
+      "cemented_group"
+    ],
+    "configuration_count": 1,
+    "aperture_validity": {
+      "state": "STOP_BLOCKING",
+      "stop_blocks_light": true,
+      "eligible_for_stop_dependent_evaluation": true,
+      "basis": "The circular diaphragm has opaque material beyond the opening.",
+      "consequence": "The admitted cone depends on the configured focus and lens rims.",
+      "satisfies_stop_dependent_constraints": true,
+      "satisfaction_basis": "Sampled axial admission and stop-centred chief rays at the specified wavelength."
+    },
+    "conjugate": "FINITE_TO_FINITE"
+  },
+  "native_project": {
+    "path": "records/ab/lens-abc93e01e2f6/project.json",
+    "sha256": "5967aec1352826c14ac151ab5a93e7d2049b14d23732ae5dd84c1dd691607440",
+    "engine_version": "0.19.0",
+    "opening_outcome": "ACCEPTED"
+  },
+  "spectrum": {
+    "basis": "PROJECT_DECLARED",
+    "sampling_wavelengths_nm": [
+      546.2191590714472
+    ],
+    "primary_wavelength_nm": 546.2191590714472,
+    "sampling_wavelengths_air_nm": [
+      546.07
+    ],
+    "wavelength_precision": "Vacuum wavelength converted from the selected air line at 20 C and 101325 Pa.",
+    "sampling_span_nm": {
+      "min_nm": 546.2191590714472,
+      "max_nm": 546.2191590714472,
+      "eligible_for": "DISCOVERY_ONLY",
+      "basis": "PROJECT_DECLARED"
+    },
+    "continuous_coverage_nm": {
+      "state": "UNCONFIRMED",
+      "min_nm": null,
+      "max_nm": null
+    },
+    "band_facets": [
+      "visible"
+    ]
+  },
+  "evidence_extract": {
+    "path": "records/ab/lens-abc93e01e2f6/evidence.json",
+    "sha256": "004a278272237e36f1c9948c0608ef326be1664dad10cb38d83b003438629de1"
+  },
+  "approximations": [
+    {
+      "code": "MONOCHROMATIC_POWER_MODEL",
+      "detail": "The index heading specifies d. For green imaging, invert the isolated thick-lens powers in air for the index near each nd at an assumed 546.07 nm air line. The constant indices are model estimates. No chromatic correction or continuous band is established."
+    },
+    {
+      "code": "TRANSMITTED_PRISM_PATH",
+      "detail": "Model only the transmitted image path through 35 mm of plane-parallel crown glass with assumed relative index 1.518722. Split ratio, side port and coatings are unknown."
+    },
+    {
+      "code": "STOP_POSITION",
+      "detail": "Interpret the listed distance after the stop as the air gap to the first face of the next lens. The rear-face reading would put the stop inside that lens."
+    },
+    {
+      "code": "FOOTPRINT_RADII",
+      "detail": "Circular clear and edge radii bound the sampled real footprints with at least 0.25 mm radial allowance. The iris surrounds the largest sampled stop intercept at the test cone with at least 0.02 mm radial allowance. The field edge is solved at the receiver."
+    },
+    {
+      "code": "FIXED_RECEIVER_DEFOCUS",
+      "detail": "The fixed receiver is displaced from paraxial focus. This is a starting geometry with residual blur. Use the measured chief angles and spot sizes when selecting it."
+    },
+    {
+      "code": "FINITE_LAUNCH",
+      "detail": "The finite Gaussian beam starts 1 mm after its waist. Geometric pupil samples launch from the waist plane, including when translated off axis."
+    }
+  ],
+  "unsupported_constructs": [],
+  "validation": {
+    "project_check": "ACCEPTED",
+    "field": "MATCHED",
+    "optical_solids": "VALID",
+    "solids_findings": [
+      {
+        "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+        "severity": "INFO",
+        "instance_id": "Unit4",
+        "surface_id": "S1",
+        "other_surface_id": "S2",
+        "message": "element Unit4: the GLASS5 between S1 and S2 is 12.8166 mm thick at its edge, 54% of its clear diameter 23.8 mm, above the review ratio 35%. For comparison, a typical mounted lens has an edge thickness of 4% to 12% of its clear diameter."
+      },
+      {
+        "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+        "severity": "INFO",
+        "instance_id": "Unit4",
+        "surface_id": "S2",
+        "other_surface_id": "S3",
+        "message": "element Unit4: the GLASS6 between S2 and S3 is 11.2382 mm thick at its edge, 47% of its clear diameter 23.8 mm, above the review ratio 35%. For comparison, a typical mounted lens has an edge thickness of 4% to 12% of its clear diameter."
+      },
+      {
+        "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+        "severity": "WARNING",
+        "instance_id": "Plate",
+        "surface_id": "S1",
+        "other_surface_id": "S2",
+        "message": "element Plate: the GLASS7 between S1 and S2 is 35 mm thick at its edge, 180% of its clear diameter 19.4 mm (more than 150%). For comparison, a typical mounted lens has an edge thickness of 4% to 12% of its clear diameter. A surface edged smaller than the outline states its own edge_radius_mm"
+      },
+      {
+        "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+        "severity": "INFO",
+        "instance_id": "Unit7",
+        "surface_id": "S1",
+        "other_surface_id": "S2",
+        "message": "element Unit7: the GLASS8 between S1 and S2 is 5.8795 mm thick at its edge, 43% of its clear diameter 13.6 mm, above the review ratio 35%. For comparison, a typical mounted lens has an edge thickness of 4% to 12% of its clear diameter."
+      },
+      {
+        "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+        "severity": "INFO",
+        "instance_id": "Unit8",
+        "surface_id": "S1",
+        "other_surface_id": "S2",
+        "message": "element Unit8: the GLASS9 between S1 and S2 is 9.5594 mm thick at its edge, 87% of its clear diameter 11 mm, above the review ratio 35%. For comparison, a typical mounted lens has an edge thickness of 4% to 12% of its clear diameter."
+      },
+      {
+        "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+        "severity": "INFO",
+        "instance_id": "Unit9",
+        "surface_id": "S1",
+        "other_surface_id": "S2",
+        "message": "element Unit9: the GLASS10 between S1 and S2 is 18.1977 mm thick at its edge, 42% of its clear diameter 43.4 mm, above the review ratio 35%. For comparison, a typical mounted lens has an edge thickness of 4% to 12% of its clear diameter."
+      }
+    ],
+    "engine_version": "0.19.0"
+  },
+  "materials": {
+    "note": "Printed d-line data and element focal lengths in air used to infer the separate monochromatic model. The plane-parallel material is unspecified.",
+    "lens_data": [
+      {
+        "material_id": "GLASS1",
+        "nd": 1.5111,
+        "vd": 60.48,
+        "isolated_focal_length_mm": 187.654
+      },
+      {
+        "material_id": "GLASS2",
+        "nd": 2.1042,
+        "vd": 17.02,
+        "isolated_focal_length_mm": 66.643
+      },
+      {
+        "material_id": "GLASS3",
+        "nd": 2.1042,
+        "vd": 17.02,
+        "isolated_focal_length_mm": -71.22
+      },
+      {
+        "material_id": "GLASS4",
+        "nd": 1.4378,
+        "vd": 94.52,
+        "isolated_focal_length_mm": 48.071
+      },
+      {
+        "material_id": "GLASS5",
+        "nd": 1.6889,
+        "vd": 31.19,
+        "isolated_focal_length_mm": -18.332
+      },
+      {
+        "material_id": "GLASS6",
+        "nd": 1.5796,
+        "vd": 53.71,
+        "isolated_focal_length_mm": 29.511
+      },
+      {
+        "material_id": "GLASS8",
+        "nd": 1.575,
+        "vd": 41.51,
+        "isolated_focal_length_mm": 19.751
+      },
+      {
+        "material_id": "GLASS9",
+        "nd": 1.883,
+        "vd": 40.85,
+        "isolated_focal_length_mm": -10.263
+      },
+      {
+        "material_id": "GLASS10",
+        "nd": 1.8467,
+        "vd": 23.78,
+        "isolated_focal_length_mm": 132.778
+      }
+    ]
+  },
+  "first_order": {
+    "effective_focal_length_mm": {
+      "value": 197.21079392356808,
+      "basis": "ENGINE_COMPUTED",
+      "definition": "Native paraxial analysis through all lens and plate components in optical order, in air.",
+      "conditions": {
+        "wavelength_nm": 546.2191590714472,
+        "conjugate": "finite_to_finite",
+        "medium": "air",
+        "image_plane": "image_plane",
+        "object_distance_mm": 104.376
+      }
+    },
+    "back_focal_length_mm": {
+      "value": -578.5937600971649,
+      "basis": "ENGINE_COMPUTED",
+      "definition": "Native paraxial analysis through all lens and plate components in optical order, from the last vertex to infinity-conjugate focus.",
+      "conditions": {
+        "wavelength_nm": 546.2191590714472,
+        "conjugate": "finite_to_finite",
+        "medium": "air",
+        "image_plane": "image_plane",
+        "object_distance_mm": 104.376
+      }
+    },
+    "total_track_mm": {
+      "value": 282.617,
+      "basis": "PROJECT_DERIVED",
+      "definition": "First vertex to the fixed image plane along +Z."
+    },
+    "final_powered_vertex_to_sensor_mm": {
+      "value": 24.954,
+      "basis": "PROJECT_DERIVED",
+      "definition": "Last powered vertex to the receiver along +Z.",
+      "conditions": {
+        "includes_cover_glass": false
+      }
+    },
+    "object_to_first_optical_surface_mm": {
+      "value": 104.376,
+      "basis": "PROJECT_DERIVED",
+      "definition": "Working distance in air from Gaussian waist to first surface vertex."
+    }
+  },
+  "aperture": {
+    "stop_opening_diameter_mm": {
+      "value": 11.36,
+      "basis": "PROJECT_DECLARED",
+      "definition": "Diameter of the blocking iris.",
+      "system_aperture": true
+    },
+    "paraxial_working_f_number": {
+      "value": 18.31630544065885,
+      "basis": "PROJECT_DERIVED",
+      "conditions": {
+        "method": "axial_paraxial_clear_apertures",
+        "convention": "paraxial_image_space_marginal_ray",
+        "conjugate": "finite_to_finite",
+        "field": "on_axis",
+        "wavelength_nm": 546.2191590714472,
+        "object_distance_mm": 104.376
+      },
+      "definition": "Reciprocal of twice the admitted axial marginal ray's reduced image angle."
+    },
+    "object_numerical_aperture": {
+      "value": 0.0830130883357556,
+      "basis": "PROJECT_DERIVED",
+      "definition": "Largest tested transmitting axial n sin(theta) immediately inside the real marginal limit.",
+      "system_aperture": true,
+      "source": {
+        "path": "records/ab/lens-abc93e01e2f6/evidence.json",
+        "sha256": "004a278272237e36f1c9948c0608ef326be1664dad10cb38d83b003438629de1",
+        "section": "pupil"
+      },
+      "conditions": {
+        "wavelength_nm": 546.2191590714472,
+        "conjugate": "finite_to_finite",
+        "medium": "air",
+        "image_plane": "image_plane",
+        "object_distance_mm": 104.376,
+        "field": "on_axis",
+        "method": "geometric rays from the object plane"
+      }
+    }
+  },
+  "field": {
+    "kind": "OBJECT_HEIGHT",
+    "basis": "PROJECT_DERIVED",
+    "definition": "Geometric chief-ray coverage at the fixed receiver. See pupil evidence for clipping and spot sizes.",
+    "conditions": {
+      "wavelength_nm": 546.2191590714472,
+      "conjugate": "finite_to_finite",
+      "medium": "air",
+      "image_plane": "image_plane",
+      "object_distance_mm": 104.376
+    },
+    "max_object_height_mm": 6.041024516850185,
+    "field_points_mm": [
+      0.0,
+      1.5102561292125463,
+      3.0205122584250925,
+      4.530768387637639,
+      6.041024516850185
+    ],
+    "verification": {
+      "state": "MATCHED",
+      "basis": "At every stated point the stop-centred chief meets the complete ordered surface sequence and lands on the active receiver. Pupil samples are assessed separately.",
+      "wavelength_nm": [
+        546.2191590714472
+      ],
+      "wavelength_medium": "vacuum",
+      "project_revision": 1,
+      "traced_by": "os-optics 0.19.0 trace_system_pupil with stop-centre residual below 1e-6 mm.",
+      "fields": [
+        {
+          "paraxial_image_height_mm": 0.0,
+          "chief_rays": [
+            {
+              "outcome": "TRANSMITTED",
+              "image_height_mm": 0.0,
+              "stop_centred": true
+            }
+          ],
+          "object_height_mm": 0.0
+        },
+        {
+          "paraxial_image_height_mm": 4.57892721251091,
+          "chief_rays": [
+            {
+              "outcome": "TRANSMITTED",
+              "image_height_mm": 4.6237744694894545,
+              "stop_centred": true
+            }
+          ],
+          "object_height_mm": 1.5102561292125463
+        },
+        {
+          "paraxial_image_height_mm": 9.15785442502182,
+          "chief_rays": [
+            {
+              "outcome": "TRANSMITTED",
+              "image_height_mm": 9.246511370045635,
+              "stop_centred": true
+            }
+          ],
+          "object_height_mm": 3.0205122584250925
+        },
+        {
+          "paraxial_image_height_mm": 13.73678163753273,
+          "chief_rays": [
+            {
+              "outcome": "TRANSMITTED",
+              "image_height_mm": 13.869160155726913,
+              "stop_centred": true
+            }
+          ],
+          "object_height_mm": 4.530768387637639
+        },
+        {
+          "paraxial_image_height_mm": 18.31570885004364,
+          "chief_rays": [
+            {
+              "outcome": "TRANSMITTED",
+              "image_height_mm": 18.500000001594074,
+              "stop_centred": true
+            }
+          ],
+          "object_height_mm": 6.041024516850185
+        }
+      ]
+    }
+  },
+  "image_format": {
+    "image_circle_diameter_mm": {
+      "value": 37.00000000318815,
+      "basis": "PROJECT_DERIVED",
+      "definition": "Twice the radial edge chief-ray height. Geometric coverage only.",
+      "eligible_for": "DISCOVERY_ONLY",
+      "source": {
+        "path": "records/ab/lens-abc93e01e2f6/evidence.json",
+        "sha256": "004a278272237e36f1c9948c0608ef326be1664dad10cb38d83b003438629de1",
+        "section": "pupil"
+      },
+      "conditions": {
+        "wavelength_nm": 546.2191590714472,
+        "conjugate": "finite_to_finite",
+        "medium": "air",
+        "image_plane": "image_plane",
+        "object_distance_mm": 104.376,
+        "object_height_mm": 6.041024516850185
+      }
+    }
+  },
+  "performance": [
+    {
+      "metric": "max_abs_object_chief_angle",
+      "value_deg": 0.24587118315718914,
+      "basis": "PROJECT_DERIVED",
+      "definition": "Largest absolute angle to the optical axis on the object side among stop-centred chief rays.",
+      "conditions": {
+        "wavelength_nm": 546.2191590714472,
+        "conjugate": "finite_to_finite",
+        "medium": "air",
+        "image_plane": "image_plane",
+        "object_distance_mm": 104.376,
+        "object_height_mm": 6.041024516850185
+      },
+      "source": {
+        "path": "records/ab/lens-abc93e01e2f6/evidence.json",
+        "sha256": "004a278272237e36f1c9948c0608ef326be1664dad10cb38d83b003438629de1",
+        "section": "pupil"
+      },
+      "sampled_field_fractions": [
+        0,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ]
+    },
+    {
+      "metric": "edge_rms_spot_radius",
+      "value_um": 124.96645950634213,
+      "basis": "PROJECT_DERIVED",
+      "definition": "Geometric RMS about centroid of transmitted ring samples at the fixed receiver.",
+      "conditions": {
+        "wavelength_nm": 546.2191590714472,
+        "conjugate": "finite_to_finite",
+        "medium": "air",
+        "image_plane": "image_plane",
+        "object_distance_mm": 104.376,
+        "object_height_mm": 6.041024516850185,
+        "method": "96 unweighted samples across six pupil rings",
+        "transmitted_samples": 96,
+        "test_radius_in_projected_pupil_units": 0.9968787244755066
+      },
+      "source": {
+        "path": "records/ab/lens-abc93e01e2f6/evidence.json",
+        "sha256": "004a278272237e36f1c9948c0608ef326be1664dad10cb38d83b003438629de1",
+        "section": "pupil"
+      }
+    },
+    {
+      "metric": "magnification",
+      "value": -3.031887852624297,
+      "basis": "PROJECT_DERIVED",
+      "definition": "Signed paraxial transverse magnification in mm/mm at the finite Gaussian image, 1/(C WD + D) from the native matrix in air.",
+      "conditions": {
+        "wavelength_nm": 546.2191590714472,
+        "conjugate": "finite_to_finite",
+        "medium": "air",
+        "image_plane": "image_plane",
+        "object_distance_mm": 104.376
+      }
+    },
+    {
+      "metric": "edge_magnification",
+      "value": -3.0623944580910343,
+      "basis": "PROJECT_DERIVED",
+      "definition": "Signed transverse ratio at the fixed receiver in mm/mm from stop-centred chief-ray heights.",
+      "source": {
+        "path": "records/ab/lens-abc93e01e2f6/evidence.json",
+        "sha256": "004a278272237e36f1c9948c0608ef326be1664dad10cb38d83b003438629de1",
+        "section": "pupil"
+      },
+      "conditions": {
+        "wavelength_nm": 546.2191590714472,
+        "conjugate": "finite_to_finite",
+        "medium": "air",
+        "image_plane": "image_plane",
+        "object_distance_mm": 104.376,
+        "object_height_mm": 6.041024516850185
+      }
+    }
+  ],
+  "record_hash": "c335ee13dc26ceb25380fd5fd557da3caee3519110d0b6ea460573d975c51361",
+  "record_hash_method": "SHA-256 of UTF-8 json.dumps(body, sort_keys=True, ensure_ascii=False) without record_hash or record_hash_method and with no trailing newline."
+}
