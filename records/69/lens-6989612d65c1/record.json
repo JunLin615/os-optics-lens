@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-6989612d65c1",
- "record_revision": 1,
+ "record_revision": 3,
  "title": "Camera lens zoom position at 28.75 mm f/3.6",
  "design": {
   "lens_type": "camera_lens",
@@ -27,7 +27,7 @@
   "aperture_validity": {
    "state": "STOP_NOT_BLOCKING",
    "stop_blocks_light": false,
-   "basis": "The file marks this surface as the stop, but another surface's clear semi-diameter is smaller, so the plate does not limit the beam.",
+   "basis": "The prescription identifies this surface as the stop. Another surface has a smaller clear semi-diameter.",
    "consequence": "The Project is not eligible for stop-dependent evaluation; its first-order geometry remains usable as a reference.",
    "eligible_for_stop_dependent_evaluation": false,
    "satisfies_stop_dependent_constraints": false,
@@ -36,51 +36,31 @@
  },
  "native_project": {
   "path": "records/69/lens-6989612d65c1/project.json",
-  "sha256": "7702f3ce7cd0fd930146f47d83ea631c8e17165e2029b6fc4d410164e6277e7f",
-  "engine_version": "0.14.0"
+  "sha256": "a581f88167ca7a252afad8287079599291a7825411be034f2623df27c439162e",
+  "engine_version": "0.19.0"
  },
  "spectrum": {
   "sampling_wavelengths_nm": [
-   486.266178,
-   550.150192,
-   587.721866,
-   656.450688
+   486.266176,
+   550.150191,
+   587.721865,
+   656.450687
   ],
   "sampling_wavelengths_basis": "DERIVED: air wavelengths at the reference environment, converted to vacuum with the engine air model.",
   "sampling_wavelengths_air_nm": [
    486.1327,
-   587.5618000000001,
-   656.2725,
    550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0,
-   550.0
+   587.5618,
+   656.2725
   ],
-  "primary_wavelength_nm": 587.721866,
+  "primary_wavelength_nm": 587.721865,
   "band_facets": [
    "visible"
   ],
-  "wavelength_precision": "Vacuum nanometres, full precision, as the engine evaluates them.",
+  "wavelength_precision": "Vacuum samples rounded to 0.000001 nm after iterating the air conversion at 20 C and 101325 Pa.",
   "sampling_span_nm": {
-   "min_nm": 486.266178,
-   "max_nm": 656.450688,
+   "min_nm": 486.266176,
+   "max_nm": 656.450687,
    "basis": "SPAN_OF_STATED_SAMPLING_WAVELENGTHS",
    "eligible_for": "DISCOVERY_ONLY"
   },
@@ -88,25 +68,25 @@
    "state": "UNCONFIRMED",
    "min_nm": null,
    "max_nm": null,
-   "note": "The file states its sampling wavelengths only; it states no operating band."
+   "note": "The prescription gives sampling wavelengths only. The operating band remains unconfirmed."
   }
  },
  "first_order": {
   "effective_focal_length_mm": {
-   "value": 28.748327705972994,
+   "value": 28.748327705615605,
    "basis": "ENGINE_COMPUTED",
-   "definition": "Paraxial EFL at 587.721866 nm",
+   "definition": "Paraxial EFL at 587.721865 nm",
    "conditions": "Primary wavelength (vacuum), object at infinity."
   },
   "back_focal_length_mm": {
-   "value": 43.92714365318764,
+   "value": 43.92714365267336,
    "basis": "ENGINE_COMPUTED",
    "definition": "Paraxial distance from the final surface vertex to the rear focal point",
    "conditions": {
     "distance_kind": "paraxial_focal_distance",
     "from": "final_optical_surface_vertex",
     "to": "paraxial_rear_focal_point",
-    "wavelength_nm": 587.721866
+    "wavelength_nm": 587.721865
    }
   },
   "total_track_mm": {
@@ -119,12 +99,12 @@
    }
   },
   "engine_check": {
-   "engine_version": "0.14.0",
+   "engine_version": "0.19.0",
    "basis": "ENGINE_COMPUTED",
    "method": "Thick-lens ABCD through the committed Project at the primary wavelength",
-   "effective_focal_length_mm": 28.748327705972994,
-   "back_focal_length_mm": 43.92714365318764,
-   "wavelength_nm": 587.721866
+   "effective_focal_length_mm": 28.748327705615605,
+   "back_focal_length_mm": 43.92714365267336,
+   "wavelength_nm": 587.721865
   }
  },
  "aperture": {
@@ -138,17 +118,17 @@
    "value": 16.478,
    "basis": "PROJECT_DECLARED",
    "system_aperture": false,
-   "definition": "Diameter of the aperture stop's clear opening as the file states it"
+   "definition": "Clear diameter of the aperture stop as prescribed"
   },
   "entrance_pupil_f_number": {
-   "value": 3.5554588205908164,
+   "value": 3.555458820650967,
    "basis": "PROJECT_DERIVED",
    "conditions": {
     "method": "axial_paraxial_clear_apertures",
     "convention": "efl_over_admitted_entrance_pupil_diameter",
     "conjugate": "infinite_to_finite",
     "field": "on_axis",
-    "wavelength_nm": 587.721866
+    "wavelength_nm": 587.721865
    },
    "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
   }
@@ -257,11 +237,11 @@
  "approximations": [
   {
    "code": "GLASS_ND_VD_SELLMEIER",
-   "description": "The file states model glasses by nd and vd only. Each is modelled as a three-term Sellmeier solved through the vacuum C, d and F lines with the stated Abbe number and a normal-glass partial dispersion of 0.60; the d-line index is exact."
+   "description": "For glasses specified by nd and Vd alone, the three-term Sellmeier model assumes a normal-glass partial dispersion of 0.60. It retains the original fit at vacuum F, d and C samples of 486.266178, 587.721866 and 656.450688 nm. Source wavelengths are evaluated independently."
   },
   {
    "code": "ASPHERE_EVEN_TERMS",
-   "description": "Aspheric terms are carried as the even polynomial coefficients a4..a18 the format holds; the file states no odd term for these surfaces."
+   "description": "The Project uses even aspheric coefficients a4..a18. The prescription gives no odd terms for these surfaces."
   }
  ],
  "unsupported_constructs": [],
@@ -269,10 +249,10 @@
   "project_check": "ACCEPTED",
   "optical_solids": "VALID",
   "paraxial": "NOT_CHECKED",
-  "engine_version": "0.14.0",
+  "engine_version": "0.19.0",
   "solids_findings": [],
   "evidence_notes": []
  },
  "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline",
- "record_hash": "885d041a80bdba67febaeb43bc728e5af39bb42f269007003dcdde8a2d7bde0d"
+ "record_hash": "037148f0c00480e807fae805b42b7c44b8ed7f1969c76fae88dc7aa62be45db8"
 }

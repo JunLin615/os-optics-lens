@@ -53,15 +53,20 @@
       "controlled": true,
       "description": "Object and image conjugates of the configuration (design.conjugate)."
     },
+    "native_orientation": {
+      "level": "configuration",
+      "controlled": true,
+      "description": "Direction of light through a reversed objective in the native Project. An absent value leaves orientation unconfirmed."
+    },
     "field_kind": {
       "level": "configuration",
       "controlled": true,
-      "description": "How the design file states its field: angular, object height or image height (field.kind)."
+      "description": "Field coordinate in this configuration (angular, object height or image height, from field.kind)."
     },
     "system_aperture": {
       "level": "configuration",
       "controlled": false,
-      "description": "Name of the aperture fact the design file declares as its system aperture (aperture.<name>.system_aperture true)."
+      "description": "Name of the aperture fact marked as the system aperture in this configuration (aperture.<name>.system_aperture true)."
     },
     "module_role": {
       "level": "record",
@@ -145,6 +150,7 @@
     "image_format": ["aps_c", "full_frame"],
     "module_role": ["front_camera", "main_camera", "telephoto", "ultrawide"],
     "conjugate": ["finite_to_finite", "finite_to_infinite", "infinite_to_finite", "infinite_to_infinite"],
+    "native_orientation": ["reversed_tube_to_specimen"],
     "field_kind": ["angular", "image_height", "object_height"],
     "stop_state": ["no_stop", "stop_blocking", "stop_not_blocking"]
   },
@@ -187,6 +193,7 @@
     }
   },
   "lens_type_mapping": {
+    "beam_expander": {"design_type": "beam_expander"},
     "camera": {"design_type": "camera_lens"},
     "camera_cooke": {"design_type": "camera_lens"},
     "camera_lens": {"design_type": "camera_lens"},

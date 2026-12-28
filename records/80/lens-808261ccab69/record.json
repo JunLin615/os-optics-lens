@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-808261ccab69",
- "record_revision": 4,
+ "record_revision": 7,
  "title": "Camera lens 105 mm f/2.8",
  "design": {
   "lens_type": "camera_lens",
@@ -29,7 +29,7 @@
   "aperture_validity": {
    "state": "STOP_BLOCKING",
    "stop_blocks_light": true,
-   "basis": "The imported stop plate reaches the clear aperture of the glass beside it, so it blocks light outside its opening.",
+   "basis": "The modeled stop plate reaches the clear aperture of the glass beside it, so it blocks light outside its opening.",
    "consequence": "The record may be evaluated against stop-dependent constraints, but no field-resolved pupil or illumination evidence is claimed.",
    "eligible_for_stop_dependent_evaluation": true,
    "satisfies_stop_dependent_constraints": false,
@@ -39,7 +39,7 @@
  "native_project": {
   "path": "records/80/lens-808261ccab69/project.json",
   "sha256": "98762c4f85eb9d22c76b8222a9312be6810ad7b7c3c5df5f1c0a4a301b49e16d",
-  "engine_version": "0.14.0",
+  "engine_version": "0.19.0",
   "catalog_version": "2026-11-25.1",
   "instance_id": "LENS",
   "model_id": "LENS",
@@ -94,7 +94,7 @@
    "definition": "Twice the paraxial image height at the outer modeled angle. Geometric coverage remains unconfirmed.",
    "calculation_conditions": {
     "method_basis": "PARAXIAL",
-    "project_revision": 4,
+    "project_revision": 7,
     "wavelength_nm": 587.721865,
     "wavelength_medium": "vacuum",
     "efl_mm": 103.36023236307881,
@@ -194,7 +194,7 @@
     656.450687
    ],
    "wavelength_medium": "vacuum",
-   "project_revision": 4,
+   "project_revision": 7,
    "paraxial_reference": "image height = EFL * tan(theta) for a rectilinear projection",
    "traced_by": "os-optics 0.19.0 (main d1c3d60) run of this revision's Project: each field source's beam axis, moved in launch height by a meridional real-ray solve through the surfaces' profiles until it crosses the aperture-stop plane at the stop centre (within 1e-06 mm) at its own wavelength, is traced as that source's chief path; a field with no such ray is reported with stop_centred false and the surface where the committed source's own beam axis stops.",
    "fields": [
@@ -268,17 +268,17 @@
   }
  },
  "materials": {
-  "basis": "The Project uses named catalog glasses as approximations to the source nd and vd values.",
+  "basis": "Named catalog glasses approximate stated nd and Vd. Catalog values use the Project laws relative to air at 20 C and 101325 Pa at the air F, d and C lines. Differences are catalog minus stated.",
   "model_glasses": [
    {
     "material_id": "OHARA_S-LAH55VS",
     "written_as": "ID:OHARA_S-LAH55VS",
     "stated_nd": 1.83481,
     "stated_vd": 42.73,
-    "catalog_nd": 1.8353,
-    "catalog_vd": 42.7346,
-    "index_difference": 0.00049,
-    "abbe_difference": 0.0046,
+    "catalog_nd": 1.834784333,
+    "catalog_vd": 42.7573638,
+    "index_difference": -2.5667e-05,
+    "abbe_difference": 0.0273638,
     "basis": "SOURCE_STATED (nd, vd). The Project substitutes the nearest named catalog glass and uses its catalog dispersion curve."
    },
    {
@@ -286,10 +286,10 @@
     "written_as": "ID:OHARA_S-NBH56",
     "stated_nd": 1.85451,
     "stated_vd": 25.15,
-    "catalog_nd": 1.85529,
-    "catalog_vd": 24.796,
-    "index_difference": 0.00078,
-    "abbe_difference": 0.354,
+    "catalog_nd": 1.854757334,
+    "catalog_vd": 24.8084758,
+    "index_difference": 0.000247334,
+    "abbe_difference": -0.3415242,
     "basis": "SOURCE_STATED (nd, vd). The Project substitutes the nearest named catalog glass and uses its catalog dispersion curve."
    },
    {
@@ -297,10 +297,10 @@
     "written_as": "ID:HIKARI_Q-PSKH1S",
     "stated_nd": 1.59319,
     "stated_vd": 67.9,
-    "catalog_nd": 1.593007,
-    "catalog_vd": 67.8265,
-    "index_difference": 0.000183,
-    "abbe_difference": 0.0735,
+    "catalog_nd": 1.59256624,
+    "catalog_vd": 67.8691264,
+    "index_difference": -0.00062376,
+    "abbe_difference": -0.0308736,
     "basis": "SOURCE_STATED (nd, vd). The Project substitutes the nearest named catalog glass and uses its catalog dispersion curve."
    },
    {
@@ -308,10 +308,10 @@
     "written_as": "ID:HIKARI_J-PKH1",
     "stated_nd": 1.5186,
     "stated_vd": 69.89,
-    "catalog_nd": 1.519009,
-    "catalog_vd": 69.8607,
-    "index_difference": 0.000409,
-    "abbe_difference": 0.0293,
+    "catalog_nd": 1.518589197,
+    "catalog_vd": 69.9019936,
+    "index_difference": -1.0803e-05,
+    "abbe_difference": 0.0119936,
     "basis": "SOURCE_STATED (nd, vd). The Project substitutes the nearest named catalog glass and uses its catalog dispersion curve."
    },
    {
@@ -319,10 +319,10 @@
     "written_as": "ID:OHARA_S-NBH8",
     "stated_nd": 1.72047,
     "stated_vd": 34.71,
-    "catalog_nd": 1.720935,
-    "catalog_vd": 34.7035,
-    "index_difference": 0.000465,
-    "abbe_difference": 0.0065,
+    "catalog_nd": 1.720449521,
+    "catalog_vd": 34.7201924,
+    "index_difference": -2.0479e-05,
+    "abbe_difference": 0.0101924,
     "basis": "SOURCE_STATED (nd, vd). The Project substitutes the nearest named catalog glass and uses its catalog dispersion curve."
    },
    {
@@ -330,10 +330,10 @@
     "written_as": "ID:HOYA_FDS18",
     "stated_nd": 1.94595,
     "stated_vd": 17.98,
-    "catalog_nd": 1.946516,
-    "catalog_vd": 17.9744,
-    "index_difference": 0.000566,
-    "abbe_difference": 0.0056,
+    "catalog_nd": 1.945944543,
+    "catalog_vd": 17.9842567,
+    "index_difference": -5.457e-06,
+    "abbe_difference": 0.0042567,
     "basis": "SOURCE_STATED (nd, vd). The Project substitutes the nearest named catalog glass and uses its catalog dispersion curve."
    },
    {
@@ -341,10 +341,10 @@
     "written_as": "ID:OHARA_S-LAH55V",
     "stated_nd": 1.83481,
     "stated_vd": 42.72,
-    "catalog_nd": 1.8353,
-    "catalog_vd": 42.7157,
-    "index_difference": 0.00049,
-    "abbe_difference": 0.0043,
+    "catalog_nd": 1.834784171,
+    "catalog_vd": 42.738464,
+    "index_difference": -2.5829e-05,
+    "abbe_difference": 0.018464,
     "basis": "SOURCE_STATED (nd, vd). The Project substitutes the nearest named catalog glass and uses its catalog dispersion curve."
    },
    {
@@ -352,10 +352,10 @@
     "written_as": "ID:HIKARI_J-LASFH21",
     "stated_nd": 1.95375,
     "stated_vd": 32.33,
-    "catalog_nd": 1.954292,
-    "catalog_vd": 32.3244,
-    "index_difference": 0.000542,
-    "abbe_difference": 0.0056,
+    "catalog_nd": 1.953735499,
+    "catalog_vd": 32.3418881,
+    "index_difference": -1.4501e-05,
+    "abbe_difference": 0.0118881,
     "basis": "SOURCE_STATED (nd, vd). The Project substitutes the nearest named catalog glass and uses its catalog dispersion curve."
    },
    {
@@ -363,10 +363,10 @@
     "written_as": "ID:HIKARI_J-LASFH17",
     "stated_nd": 2.00069,
     "stated_vd": 25.46,
-    "catalog_nd": 2.00125,
-    "catalog_vd": 25.4479,
-    "index_difference": 0.00056,
-    "abbe_difference": 0.0121,
+    "catalog_nd": 2.000673947,
+    "catalog_vd": 25.4618171,
+    "index_difference": -1.6053e-05,
+    "abbe_difference": 0.0018171,
     "basis": "SOURCE_STATED (nd, vd). The Project substitutes the nearest named catalog glass and uses its catalog dispersion curve."
    },
    {
@@ -374,10 +374,10 @@
     "written_as": "ID:HIKARI_J-LASF013",
     "stated_nd": 1.8044,
     "stated_vd": 39.61,
-    "catalog_nd": 1.804888,
-    "catalog_vd": 39.5945,
-    "index_difference": 0.000488,
-    "abbe_difference": 0.0155,
+    "catalog_nd": 1.804379367,
+    "catalog_vd": 39.6149234,
+    "index_difference": -2.0633e-05,
+    "abbe_difference": 0.0049234,
     "basis": "SOURCE_STATED (nd, vd). The Project substitutes the nearest named catalog glass and uses its catalog dispersion curve."
    },
    {
@@ -385,10 +385,10 @@
     "written_as": "ID:OHARA_S-BSL7",
     "stated_nd": 1.5168,
     "stated_vd": 64.14,
-    "catalog_nd": 1.516736,
-    "catalog_vd": 64.1251,
-    "index_difference": 6.4e-05,
-    "abbe_difference": 0.0149,
+    "catalog_nd": 1.516316543,
+    "catalog_vd": 64.1601566,
+    "index_difference": -0.000483457,
+    "abbe_difference": 0.0201566,
     "basis": "SOURCE_STATED (nd, vd). The Project substitutes the nearest named catalog glass and uses its catalog dispersion curve."
    }
   ]
@@ -396,7 +396,7 @@
  "approximations": [
   {
    "code": "APERTURES_DERIVED",
-   "description": "the prescription file states one outline per element and no clear aperture. the stop is sized for the stated f-number; every surface of one element shares one clear semi-diameter, the smaller of (the unvignetted aperture for the axial marginal ray plus the chief ray of the stated half field) and (the radius at which the steepest surface of that element has a sag of half the adjacent glass thickness), never below 1.02 x the marginal ray height"
+   "description": "The prescription states one outline per element and no clear aperture. The stop is sized for the stated f-number; every surface of one element shares one clear semi-diameter, the smaller of (the unvignetted aperture for the axial marginal ray plus the chief ray of the stated half field) and (the radius at which the steepest surface of that element has a sag of half the adjacent glass thickness), never below 1.02 x the marginal ray height"
   },
   {
    "code": "GLASS_MATCHED_BY_ND_VD",
@@ -412,7 +412,7 @@
   "project_check": "ACCEPTED",
   "optical_solids": "VALID",
   "paraxial": "MATCHED",
-  "engine_version": "0.18.0",
+  "engine_version": "0.19.0",
   "solids_findings": [],
   "evidence_notes": []
  },
@@ -427,7 +427,7 @@
    "condition": "nominal configuration, object at infinity, at the image plane the Project places",
    "trace_conditions": {
     "method_basis": "TRACED",
-    "project_revision": 4,
+    "project_revision": 7,
     "wavelength_nm": 587.721865,
     "wavelength_medium": "vacuum",
     "paraxial_reference_efl_mm": 103.36023236307881,
@@ -444,7 +444,7 @@
    "condition": "nominal configuration, object at infinity, at the image plane the Project places",
    "trace_conditions": {
     "method_basis": "TRACED",
-    "project_revision": 4,
+    "project_revision": 7,
     "wavelength_nm": 587.721865,
     "wavelength_medium": "vacuum",
     "paraxial_reference_efl_mm": 103.36023236307881,
@@ -453,5 +453,5 @@
   }
  ],
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline.",
- "record_hash": "b9de30849ff04c581d5b40674328a17bbeb0907506cb694e2843ae38159b473e"
+ "record_hash": "1689c8005fbd1d0deeac7e9265cd875efadb231382d75567d4c04a132985cd5a"
 }

@@ -30,6 +30,12 @@ Record vacuum wavelengths of native sources at computational precision. If a lin
 in air, convert it once at the modeled atmospheric conditions. Check the Project's illumination
 wavelengths against each material and optical model's valid band after rounding.
 
+For a wavelength in air, solve λvac = λair × n_air(λvac) with
+`os_optics.prescription.ir.air_to_vacuum_nm`, then apply `rounded_vacuum_nm` once.
+At 20 °C and 101325 Pa, F, d and C at 486.1327, 587.5618 and 656.2725 nm in air
+correspond to 486.266176, 587.721865 and 656.450687 nm in vacuum. Keep the actual
+input wavelength on historical calculations, including glass fits.
+
 Keep the index reference (air or vacuum), dispersion law and wavelength basis explicit. An index
 printed in a patent or glass catalogue, such as nd, is normally relative to air at the glass's
 reference conditions; declare it with an air index reference rather than as an absolute index. A single

@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-ae04159f5bf5",
- "record_revision": 6,
+ "record_revision": 9,
  "title": "Camera lens 20 mm f/2.8",
  "design": {
   "lens_type": "camera_lens",
@@ -38,7 +38,7 @@
  },
  "native_project": {
   "path": "records/ae/lens-ae04159f5bf5/project.json",
-  "sha256": "7a96aab18dde0e4c9e9e1cdf18e72ba5ea26e3d93be1c368ae13b344d83e418d",
+  "sha256": "24cb1f48ec646c1e6df78563969e2637ca33d910701b50b8e9267005d2afbb25",
   "engine_version": "0.19.0",
   "catalog_version": "2026-11-25.1",
   "instance_id": "LENS",
@@ -94,7 +94,7 @@
    "definition": "Twice the paraxial image height at the outer modeled angle. Geometric coverage remains unconfirmed.",
    "calculation_conditions": {
     "method_basis": "PARAXIAL",
-    "project_revision": 6,
+    "project_revision": 9,
     "wavelength_nm": 587.721865,
     "wavelength_medium": "vacuum",
     "efl_mm": 20.010159387991994,
@@ -186,7 +186,7 @@
   "projection": "RECTILINEAR",
   "verification": {
    "state": "MATCHED",
-   "basis": "Stop-centred check: MATCHED when the stop-centred chief ray of every declared field passes every surface of the Project in order and reaches the image plane at each sampling wavelength; CLIPPED when one does not, and verified_half_field_deg is then the largest declared field up to which every one does. The difference from the paraxial height is the modelled distortion, not a mismatch. Retraced at the vacuum sampling wavelengths of this revision with each field's chief ray aimed at the stop centre. The committed 47.2466 deg field sources are not stop-centred: their beam axis crosses the stop plane 4.98 to 5.26 mm off axis, inside the 6.249 mm opening, and then meets the side wall of L7-S3 (#289). The revision 1 trace with os-optics 0.14.0 (23.68 to 24.13 mm, +10.5 % from the paraxial height) is not reproduced by this stop-centred trace. Revision 5 enlarges the L2-S1, L2-S2, L3-S2 and L4-S1 clear semi-diameters to pass this ray (see APERTURES_DERIVED).",
+   "basis": "Stop-centred check: MATCHED when the stop-centred chief ray of every declared field passes every surface of the Project in order and reaches the image plane at each sampling wavelength; CLIPPED when one does not, and verified_half_field_deg is then the largest declared field up to which every one does. The difference from the paraxial height is the modelled distortion, not a mismatch. Retraced at the vacuum sampling wavelengths of this revision with each field's chief ray aimed at the stop centre. The saved sources use these axes. The revision 1 trace with os-optics 0.14.0 (23.68 to 24.13 mm, +10.5 % from the paraxial height) is not reproduced by this stop-centred trace. Revision 5 enlarges the L2-S1, L2-S2, L3-S2 and L4-S1 clear semi-diameters to pass this ray (see APERTURES_DERIVED).",
    "wavelength_aggregation": "every sampling wavelength traced separately; distortion is taken at the d line",
    "wavelength_nm": [
     486.266176,
@@ -194,9 +194,9 @@
     656.450687
    ],
    "wavelength_medium": "vacuum",
-   "project_revision": 6,
+   "project_revision": 9,
    "paraxial_reference": "image height = EFL * tan(theta) for a rectilinear projection",
-   "traced_by": "os-optics 0.19.0 (main d1c3d60) run of this revision's Project: each field's chief ray launched as a narrow beam, its height moved until it crosses the aperture-stop plane at the stop centre (within 1e-06 mm) by a meridional real-ray solve through the surfaces' profiles, traced separately at each sampling wavelength; a field with no such ray is reported with stop_centred false and the surface where the committed field source's own beam axis stops.",
+   "traced_by": "os-optics 0.19.0 (main b44a33d) geometric trace of the saved source axes. Each axis is aimed at its own wavelength by a reverse meridional solve from the stop centre through the surface profiles. Each physical trace crosses the stop within 1e-06 mm of centre and meets every surface in order.",
    "fields": [
     {
      "field_deg": 0.0,
@@ -268,17 +268,17 @@
   }
  },
  "materials": {
-  "basis": "The Project uses named catalog glasses as approximations to the source nd and vd values.",
+  "basis": "Named catalog glasses approximate stated nd and Vd. Catalog values use the Project laws relative to air at 20 C and 101325 Pa at the air F, d and C lines. Differences are catalog minus stated.",
   "model_glasses": [
    {
     "material_id": "CDGM_H-ZK9A",
     "written_as": "ID:CDGM_H-ZK9A",
     "stated_nd": 1.62041,
     "stated_vd": 60.4,
-    "catalog_nd": 1.620862,
-    "catalog_vd": 60.3348,
-    "index_difference": 0.000452,
-    "abbe_difference": 0.0652,
+    "catalog_nd": 1.620411729,
+    "catalog_vd": 60.3682421,
+    "index_difference": 1.729e-06,
+    "abbe_difference": -0.0317579,
     "basis": "SOURCE_STATED (nd, vd). The Project substitutes the nearest named catalog glass and uses its catalog dispersion curve."
    },
    {
@@ -286,10 +286,10 @@
     "written_as": "ID:SCHOTT_N-SF56",
     "stated_nd": 1.7847,
     "stated_vd": 26.1,
-    "catalog_nd": 1.785213,
-    "catalog_vd": 26.0824,
-    "index_difference": 0.000513,
-    "abbe_difference": 0.0176,
+    "catalog_nd": 1.784702648,
+    "catalog_vd": 26.0953058,
+    "index_difference": 2.648e-06,
+    "abbe_difference": -0.0046942,
     "basis": "SOURCE_STATED (nd, vd). The Project substitutes the nearest named catalog glass and uses its catalog dispersion curve."
    },
    {
@@ -297,10 +297,10 @@
     "written_as": "ID:HIKARI_J-LAK8",
     "stated_nd": 1.713,
     "stated_vd": 54.0,
-    "catalog_nd": 1.713464,
-    "catalog_vd": 53.9385,
-    "index_difference": 0.000464,
-    "abbe_difference": 0.0615,
+    "catalog_nd": 1.712986123,
+    "catalog_vd": 53.9676021,
+    "index_difference": -1.3877e-05,
+    "abbe_difference": -0.0323979,
     "basis": "SOURCE_STATED (nd, vd). The Project substitutes the nearest named catalog glass and uses its catalog dispersion curve."
    },
    {
@@ -308,10 +308,10 @@
     "written_as": "ID:HIKARI_J-SF4",
     "stated_nd": 1.7552,
     "stated_vd": 27.6,
-    "catalog_nd": 1.755694,
-    "catalog_vd": 27.5641,
-    "index_difference": 0.000494,
-    "abbe_difference": 0.0359,
+    "catalog_nd": 1.755194002,
+    "catalog_vd": 27.5775983,
+    "index_difference": -5.998e-06,
+    "abbe_difference": -0.0224017,
     "basis": "SOURCE_STATED (nd, vd). The Project substitutes the nearest named catalog glass and uses its catalog dispersion curve."
    },
    {
@@ -319,10 +319,10 @@
     "written_as": "ID:HOYA_M-TAF1",
     "stated_nd": 1.77279,
     "stated_vd": 49.4,
-    "catalog_nd": 1.772998,
-    "catalog_vd": 49.4377,
-    "index_difference": 0.000208,
-    "abbe_difference": 0.0377,
+    "catalog_nd": 1.772502486,
+    "catalog_vd": 49.4646206,
+    "index_difference": -0.000287514,
+    "abbe_difference": 0.0646206,
     "basis": "SOURCE_STATED (nd, vd). The Project substitutes the nearest named catalog glass and uses its catalog dispersion curve."
    },
    {
@@ -330,10 +330,10 @@
     "written_as": "ID:CDGM_H-F6",
     "stated_nd": 1.62588,
     "stated_vd": 35.6,
-    "catalog_nd": 1.625407,
-    "catalog_vd": 35.5687,
-    "index_difference": 0.000473,
-    "abbe_difference": 0.0313,
+    "catalog_nd": 1.624950059,
+    "catalog_vd": 35.5851729,
+    "index_difference": -0.000929941,
+    "abbe_difference": -0.0148271,
     "basis": "SOURCE_STATED (nd, vd). The Project substitutes the nearest named catalog glass and uses its catalog dispersion curve."
    },
    {
@@ -341,10 +341,10 @@
     "written_as": "ID:SF5",
     "stated_nd": 1.6727,
     "stated_vd": 32.2,
-    "catalog_nd": 1.67317,
-    "catalog_vd": 32.1949,
-    "index_difference": 0.00047,
-    "abbe_difference": 0.0051,
+    "catalog_nd": 1.672697492,
+    "catalog_vd": 32.2098475,
+    "index_difference": -2.508e-06,
+    "abbe_difference": 0.0098475,
     "basis": "SOURCE_STATED (nd, vd). The Project substitutes the nearest named catalog glass and uses its catalog dispersion curve."
    },
    {
@@ -352,10 +352,10 @@
     "written_as": "ID:HIKARI_J-BAF3",
     "stated_nd": 1.58267,
     "stated_vd": 46.5,
-    "catalog_nd": 1.583108,
-    "catalog_vd": 46.4714,
-    "index_difference": 0.000438,
-    "abbe_difference": 0.0286,
+    "catalog_nd": 1.582666573,
+    "catalog_vd": 46.4941576,
+    "index_difference": -3.427e-06,
+    "abbe_difference": -0.0058424,
     "basis": "SOURCE_STATED (nd, vd). The Project substitutes the nearest named catalog glass and uses its catalog dispersion curve."
    }
   ]
@@ -363,7 +363,7 @@
  "approximations": [
   {
    "code": "APERTURES_DERIVED",
-   "description": "the prescription file states one outline per element and no clear aperture. the stop is sized for the stated f-number; every surface of one element shares one clear semi-diameter, the smaller of (the unvignetted aperture for the axial marginal ray plus the chief ray of the stated half field) and (the radius at which the steepest surface of that element has a sag of half the adjacent glass thickness), never below 1.02 x the marginal ray height. Where a surface was smaller than the axial cone needs, it is enlarged to 1.02 times the larger of the paraxial marginal ray that the stop admits and the real ray through the stop rim, at the F, d and C lines, as far as 0.40 mm of glass across each element out to its outline and 0.15 mm of air to the neighbouring members allow (0.02 mm of air for the exact cone where the prescription's own air space closes there); a surface whose profile would cross the other surface of its glass inside its clear aperture is not enlarged past that point. Enlarged: L7-S3 5.764 to 6.485 mm, L8-S1 5.880 to 6.635 mm. The stop plate now reaches the larger outline of the elements beside it (7.195 mm). Every surface passes the paraxial marginal ray that the stop admits and the real ray through the stop rim, so the stop limits the axial cone at the F, d and C lines. The rule's chief-ray term is met at the full stated half field: each surface the stop-centred 47.2466 deg chief ray met outside its clear semi-diameter at the F, d or C line is enlarged to 1.02 times its largest height there, inside the element outline: L2-S1 9.814 to 12.777 mm, L2-S2 9.045 to 9.249 mm, L3-S2 6.644 to 7.091 mm, L4-S1 5.831 to 6.452 mm."
+   "description": "The prescription states one outline per element and no clear aperture. The stop is sized for the stated f-number; every surface of one element shares one clear semi-diameter, the smaller of (the unvignetted aperture for the axial marginal ray plus the chief ray of the stated half field) and (the radius at which the steepest surface of that element has a sag of half the adjacent glass thickness), never below 1.02 x the marginal ray height. Where a surface was smaller than the axial cone needs, it is enlarged to 1.02 times the larger of the paraxial marginal ray that the stop admits and the real ray through the stop rim, at the F, d and C lines, as far as 0.40 mm of glass across each element out to its outline and 0.15 mm of air to the neighbouring members allow (0.02 mm of air for the exact cone where the prescription's own air space closes there); a surface whose profile would cross the other surface of its glass inside its clear aperture is not enlarged past that point. Enlarged: L7-S3 5.764 to 6.485 mm, L8-S1 5.880 to 6.635 mm. The stop plate now reaches the larger outline of the elements beside it (7.195 mm). Every surface passes the paraxial marginal ray that the stop admits and the real ray through the stop rim, so the stop limits the axial cone at the F, d and C lines. The rule's chief-ray term is met at the full stated half field: each surface the stop-centred 47.2466 deg chief ray met outside its clear semi-diameter at the F, d or C line is enlarged to 1.02 times its largest height there, inside the element outline: L2-S1 9.814 to 12.777 mm, L2-S2 9.045 to 9.249 mm, L3-S2 6.644 to 7.091 mm, L4-S1 5.831 to 6.452 mm."
   },
   {
    "code": "GLASS_MATCHED_BY_ND_VD",
@@ -375,7 +375,7 @@
   },
   {
    "code": "OUTLINE_REDUCED_TO_CLEAR",
-   "description": "Neighbouring element outlines overlap where the file's air gap is narrow, so the named surfaces were edged down in 10 per cent steps until the bodies cleared: attempt 1: 18, 19, 6, 7."
+   "description": "Neighbouring element outlines overlap where the prescribed air gap is narrow, so the named surfaces were edged down in 10 per cent steps until the bodies cleared: attempt 1: 18, 19, 6, 7."
   }
  ],
  "unsupported_constructs": [],
@@ -398,11 +398,11 @@
    "condition": "nominal configuration, object at infinity, at the image plane the Project places",
    "trace_conditions": {
     "method_basis": "TRACED",
-    "project_revision": 6,
+    "project_revision": 9,
     "wavelength_nm": 587.721865,
     "wavelength_medium": "vacuum",
     "paraxial_reference_efl_mm": 20.010159387991994,
-    "traced_by": "os-optics 0.19.0 (main d1c3d60) run of this revision's Project: each field's chief ray launched as a narrow beam, its height moved until it crosses the aperture-stop plane at the stop centre (within 1e-06 mm) by a meridional real-ray solve through the surfaces' profiles, traced separately at each sampling wavelength; a field with no such ray is reported with stop_centred false and the surface where the committed field source's own beam axis stops."
+    "traced_by": "os-optics 0.19.0 (main b44a33d) geometric trace of the saved source axes. Each axis is aimed at its own wavelength by a reverse meridional solve from the stop centre through the surface profiles. Each physical trace crosses the stop within 1e-06 mm of centre and meets every surface in order."
    }
   },
   {
@@ -415,14 +415,14 @@
    "condition": "nominal configuration, object at infinity, at the image plane the Project places",
    "trace_conditions": {
     "method_basis": "TRACED",
-    "project_revision": 6,
+    "project_revision": 9,
     "wavelength_nm": 587.721865,
     "wavelength_medium": "vacuum",
     "paraxial_reference_efl_mm": 20.010159387991994,
-    "traced_by": "os-optics 0.19.0 (main d1c3d60) run of this revision's Project: each field's chief ray launched as a narrow beam, its height moved until it crosses the aperture-stop plane at the stop centre (within 1e-06 mm) by a meridional real-ray solve through the surfaces' profiles, traced separately at each sampling wavelength; a field with no such ray is reported with stop_centred false and the surface where the committed field source's own beam axis stops."
+    "traced_by": "os-optics 0.19.0 (main b44a33d) geometric trace of the saved source axes. Each axis is aimed at its own wavelength by a reverse meridional solve from the stop centre through the surface profiles. Each physical trace crosses the stop within 1e-06 mm of centre and meets every surface in order."
    }
   }
  ],
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline.",
- "record_hash": "4567649f334bb7886a6eb7b1285a35173cddb267fa9d25d01e63addce545cb80"
+ "record_hash": "89f0813d2324afb181f0c2ec89967bd78ba3a1f96b50dc8d9447c77e037f80c3"
 }

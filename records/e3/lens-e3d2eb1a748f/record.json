@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-e3d2eb1a748f",
- "record_revision": 4,
+ "record_revision": 6,
  "title": "Camera lens 49 mm f/1.41",
  "design": {
   "lens_type": "camera_lens",
@@ -29,7 +29,7 @@
   "aperture_validity": {
    "state": "STOP_BLOCKING",
    "stop_blocks_light": true,
-   "basis": "The imported stop is an annulus whose edge radius exceeds its opening radius, so it blocks light outside the opening. The other surfaces carry derived clear apertures, and the stop opening is not claimed to be the smallest aperture in the system.",
+   "basis": "The modeled stop is an annulus whose edge radius exceeds its opening radius, so it blocks light outside the opening. The other surfaces carry derived clear apertures, and the stop opening is not claimed to be the smallest aperture in the system.",
    "consequence": "The record may be evaluated against stop-dependent constraints, but no field-resolved pupil or illumination evidence is claimed.",
    "eligible_for_stop_dependent_evaluation": true,
    "satisfies_stop_dependent_constraints": false,
@@ -89,7 +89,7 @@
    "definition": "Twice the paraxial image height at the outer modelled field. Geometric coverage remains unconfirmed.",
    "calculation_conditions": {
     "method_basis": "PARAXIAL",
-    "project_revision": 4,
+    "project_revision": 6,
     "wavelength_nm": 587.721865,
     "wavelength_medium": "vacuum",
     "efl_mm": 48.99243353351181,
@@ -186,7 +186,7 @@
     656.450687
    ],
    "wavelength_medium": "vacuum",
-   "project_revision": 4,
+   "project_revision": 6,
    "paraxial_reference": "image height = EFL * tan(theta) for a rectilinear projection",
    "traced_by": "os-optics 0.18.0 run of this revision's Project: each field source moved across its beam until its chief ray crosses the aperture-stop plane at the stop centre (within 1e-06 mm), traced separately at each sampling wavelength.",
    "verified_half_field_deg": 8.7164,
@@ -215,7 +215,7 @@
     },
     {
      "field_deg": 8.7164,
-     "paraxial_image_height_mm": 7.511248,
+     "paraxial_image_height_mm": 7.511263,
      "chief_rays": [
       {
        "wavelength_nm": 486.266176,
@@ -233,11 +233,11 @@
        "image_height_mm": 7.444938
       }
      ],
-     "distortion_percent": -0.9122
+     "distortion_percent": -0.9123
     },
     {
      "field_deg": 12.452,
-     "paraxial_image_height_mm": 10.818308,
+     "paraxial_image_height_mm": 10.818329,
      "chief_rays": [
       {
        "wavelength_nm": 486.266176,
@@ -532,7 +532,7 @@
  "approximations": [
   {
    "code": "APERTURES_DERIVED",
-   "description": "the prescription file states one outline per element and no clear aperture. The stop is sized for the stated f-number; each surface's clear semi-diameter is the unvignetted envelope of the axial marginal ray and the chief ray of the modelled field, capped where the surface profile stops being defined, and reduced 7 per cent at each retry while the Engine refuses the geometry."
+   "description": "The prescription states one outline per element and no clear aperture. The stop is sized for the stated f-number; each surface's clear semi-diameter is the unvignetted envelope of the axial marginal ray and the chief ray of the modelled field, capped where the surface profile stops being defined, and reduced 7 per cent at each retry while the Engine refuses the geometry."
   },
   {
    "code": "GLASS_MODELLED_FROM_ND_VD",
@@ -565,13 +565,13 @@
    "metric": "distortion",
    "basis": "DERIVED",
    "field_deg": 8.7164,
-   "value_percent": -0.9122,
+   "value_percent": -0.9123,
    "definition": "signed radial distortion at the stated field angle: the traced chief ray's image height against the paraxial reference, positive outward",
    "reference_projection": "RECTILINEAR",
    "condition": "nominal configuration, object at infinity, at the image plane the Project places",
    "trace_conditions": {
     "method_basis": "TRACED",
-    "project_revision": 4,
+    "project_revision": 6,
     "wavelength_nm": 587.721865,
     "wavelength_medium": "vacuum",
     "paraxial_reference_efl_mm": 48.99243353351181,
@@ -580,5 +580,5 @@
   }
  ],
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False)",
- "record_hash": "0998d64f667bfa0727fdebea862f680f24aa791d19b7346ae141119d586b0f4d"
+ "record_hash": "37374915d15520b89ff6ef992fc4ef9cce09dfbf46b2714a6da7c5e31d6d1047"
 }

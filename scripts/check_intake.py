@@ -26,7 +26,7 @@ from os_optics_lens.errors import ERROR, WARNING, Finding, finding  # noqa: E402
 from os_optics_lens.normalize import configuration_views  # noqa: E402
 from os_optics_lens.paraxial_aperture import calculate  # noqa: E402
 from os_optics_lens.project_facts import (  # noqa: E402
-    PARAXIAL_F_NUMBER_CONVENTIONS, PROJECT_BASES, _basis, _native_spectrum, is_checked_paraxial_fact,
+    PARAXIAL_F_NUMBER_CONVENTIONS, PROJECT_BASES, _axis, _basis, _dot, _native_spectrum, is_checked_paraxial_fact,
 )
 
 ENGINE_REPOSITORY = "https://github.com/JunLin615/os-optics"
@@ -445,7 +445,7 @@ def duplicate_projects(records: list[NormalizedRecord], selected: set[str]) -> l
 def compare_first_order(record: NormalizedRecord, configuration_id: str | None,
                         results: list[dict[str, Any]]) -> list[Finding]:
     view = next((view for view in record.views if view.configuration_id == configuration_id), None)
-    if view is None or not results:
+    if view is None:
         return []
     primary = view.view.get("spectrum", {}).get("primary_wavelength_nm")
     if primary is None and configuration_id is None:
@@ -480,9 +480,24 @@ def compare_first_order(record: NormalizedRecord, configuration_id: str | None,
 
 def native_first_order(project: Any, payload: dict[str, Any], configuration_id: str | None,
                        paraxial_analysis: Any) -> list[dict[str, Any]]:
-    lenses = [component["instance_id"] for component in payload["components"] if component.get("optical_role") == "lens"]
-    if len(lenses) != 1:
+    components = payload["components"]
+    train = [c for c in components if c.get("optical_role") in ("lens", "filter")]
+    if not train:
         return []
+    if len(train) > 1:
+        # Use configured poses. A lens can face backwards and the design axis need not be world +Z.
+        # The Engine checks coaxiality, vertex order and consistency with the illuminating sources.
+        axis = _axis(train[0]["nominal_pose"])
+        if axis is None:
+            return []
+        for source in components:
+            if source.get("source_model"):
+                direction = _axis(source["nominal_pose"])
+                if direction and abs(_dot(axis, direction)) > 1 - 1e-9:
+                    axis = direction
+                    break
+        train.sort(key=lambda c: _dot(c["nominal_pose"]["position_mm"], axis))
+    lenses = [c["instance_id"] for c in train]
     wavelengths = _native_spectrum(payload, None).get("sampling_wavelengths_nm", [])
     results = []
     for wavelength in wavelengths:
@@ -1016,6 +1031,9 @@ def check_native(record: NormalizedRecord, require_aperture_fact: bool = False) 
         row = {"configuration_id": cid, "solids": None if solids is None else solids["status"]}
         if solids is not None:
             row["solids_findings"] = solids_finding_keys(solids.get("issues"))
+            if solids.get("issues"):
+                row["solids_measurements"] = [{k: v for k, v in issue.items() if k not in ("message", "location")}
+                                              for issue in solids["issues"]]
         report["configurations"].append(row)
         if not state["ok"] or (solids is not None and solids["status"] != "VALID"):
             row["engine_error"] = state.get("problems") or solids
@@ -1027,7 +1045,7 @@ def check_native(record: NormalizedRecord, require_aperture_fact: bool = False) 
         samples = native_first_order(project, payload, cid, paraxial_analysis)
         row["first_order"] = samples
         if not samples:
-            row["first_order_unconfirmed"] = "Expected one lens component and at least one native source wavelength."
+            row["first_order_unconfirmed"] = "Expected an optical train of lenses or filters with a resolved axis and a native source wavelength."
         problems.extend(compare_first_order(record, cid, samples))
         raw_view = raw_views.get(cid, {})
         conjugate = raw_view.get("design", {}).get("conjugate") or ""
@@ -1036,21 +1054,38 @@ def check_native(record: NormalizedRecord, require_aperture_fact: bool = False) 
         row["paraxial_aperture"] = aperture
         problems.extend(check_aperture(record, cid, raw_view, aperture, require_aperture_fact))
         problems.extend(flush_stop_warnings(record, cid, aperture))
-    report["stored_solids_findings"] = solids_finding_keys(
-        (record.record.get("validation") or {}).get("solids_findings"))
-    checked = solids_finding_keys([dict(zip(SOLIDS_KEY, key)) for row in report["configurations"]
-                                   for key in row.get("solids_findings", [])])
-    report["solids_findings_differ"] = checked != report["stored_solids_findings"]
+    stored = (record.record.get("validation") or {}).get("solids_findings")
+    report["stored_solids_findings"] = solids_finding_keys(stored)
+    measured = [key for row in report["configurations"] for key in row.get("solids_findings", [])]
+    if not all("solids_findings" in row for row in report["configurations"]):
+        comparison = "NOT_MEASURED"
+    elif not isinstance(stored, list):
+        comparison = "NOT_RECORDED"
+    else:
+        comparison = compare_solids(report["stored_solids_findings"], measured)
+    report["solids_comparison"] = comparison
+    report["solids_findings_differ"] = {"DIFFER": True, "MATCH": False}.get(comparison)
     return report, problems
 
 
-SOLIDS_KEY = ("code", "member_id", "surface_id", "other_surface_id")
+SOLIDS_KEY = ("code", "instance_id", "member_id", "surface_id", "other_instance_id", "other_member_id", "other_surface_id")
+
+
+def compare_solids(stored: list[list[Any]], measured: list[list[Any]]) -> str:
+    """Compare the union over configurations. A legacy key can only confirm the fields it records."""
+    def compatible(old: list[Any], new: list[Any]) -> bool:
+        return old[0] == new[0] and all(a is None or a == b for a, b in zip(old[1:], new[1:]))
+
+    if (any(not any(compatible(old, new) for new in measured) for old in stored)
+            or any(not any(compatible(old, new) for old in stored) for new in measured)):
+        return "DIFFER"
+    if any(new not in stored for new in measured) or any(old not in measured for old in stored):
+        return "LOCATION_UNCONFIRMED"
+    return "MATCH"
 
 
 def solids_finding_keys(issues: Any) -> list[list[Any]]:
-    """The sorted, distinct [code, member_id, surface_id, other_surface_id] of optical-solids findings, as the engine
-    reports them (`optical_solids.issues`) or a record stores them (`validation.solids_findings`) (#249). The report
-    gives both so that a sweep on one selected engine commit lists the records whose stored findings differ."""
+    """Sorted, distinct codes and component, member and surface identifiers on both bodies."""
     keys = {tuple(issue.get(name) for name in SOLIDS_KEY)
             for issue in (issues if isinstance(issues, list) else []) if isinstance(issue, dict)}
     return [list(key) for key in sorted(keys, key=lambda key: tuple("" if v is None else str(v) for v in key))]

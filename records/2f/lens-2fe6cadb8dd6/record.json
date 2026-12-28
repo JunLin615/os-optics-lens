@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-2fe6cadb8dd6",
- "record_revision": 5,
+ "record_revision": 7,
  "title": "Macro camera lens 99.97 mm f/4",
  "design": {
   "lens_type": "camera_lens",
@@ -93,7 +93,7 @@
    "definition": "Twice the paraxial image height at the outer modeled angle. Geometric coverage remains unconfirmed.",
    "calculation_conditions": {
     "method_basis": "PARAXIAL",
-    "project_revision": 5,
+    "project_revision": 7,
     "wavelength_nm": 587.721865,
     "wavelength_medium": "vacuum",
     "efl_mm": 99.96847476610303,
@@ -193,7 +193,7 @@
     656.450687
    ],
    "wavelength_medium": "vacuum",
-   "project_revision": 5,
+   "project_revision": 7,
    "paraxial_reference": "image height = EFL * tan(theta) for a rectilinear projection",
    "traced_by": "os-optics 0.19.0 (main d1c3d60) run of this revision's Project: each field source's beam axis, moved in launch height by a meridional real-ray solve through the surfaces' profiles until it crosses the aperture-stop plane at the stop centre (within 1e-06 mm) at its own wavelength, is traced as that source's chief path; a field with no such ray is reported with stop_centred false and the surface where the committed source's own beam axis stops.",
    "fields": [
@@ -267,17 +267,17 @@
   }
  },
  "materials": {
-  "basis": "The Project uses named catalog glasses as approximations to the source nd and vd values.",
+  "basis": "Named catalog glasses approximate stated nd and Vd. Catalog values use the Project laws relative to air at 20 C and 101325 Pa at the air F, d and C lines. Differences are catalog minus stated.",
   "model_glasses": [
    {
     "material_id": "HIKARI_NIFS-A",
     "written_as": "ID:HIKARI_NIFS-A",
     "stated_nd": 1.45851,
     "stated_vd": 67.93,
-    "catalog_nd": 1.458855,
-    "catalog_vd": 67.7974,
-    "index_difference": 0.000345,
-    "abbe_difference": 0.1326,
+    "catalog_nd": 1.458452029,
+    "catalog_vd": 67.8341341,
+    "index_difference": -5.7971e-05,
+    "abbe_difference": -0.0958659,
     "basis": "SOURCE_STATED (nd, vd). The Project substitutes the nearest named catalog glass and uses its catalog dispersion curve."
    },
    {
@@ -285,10 +285,10 @@
     "written_as": "ID:HIKARI_NICF-A",
     "stated_nd": 1.43388,
     "stated_vd": 95.57,
-    "catalog_nd": 1.434256,
-    "catalog_vd": 95.198,
-    "index_difference": 0.000376,
-    "abbe_difference": 0.372,
+    "catalog_nd": 1.433861245,
+    "catalog_vd": 95.2796478,
+    "index_difference": -1.8755e-05,
+    "abbe_difference": -0.2903522,
     "basis": "SOURCE_STATED (nd, vd). The Project substitutes the nearest named catalog glass and uses its catalog dispersion curve."
    }
   ]
@@ -296,7 +296,7 @@
  "approximations": [
   {
    "code": "APERTURES_DERIVED",
-   "description": "the prescription file states one outline per element and no clear aperture. the stop is sized for the stated f-number; every surface of one element shares one clear semi-diameter, the smaller of (the unvignetted aperture for the axial marginal ray plus the chief ray of the stated half field) and (the radius at which the steepest surface of that element has a sag of half the adjacent glass thickness), never below 1.02 x the marginal ray height. Where a surface was smaller than the axial cone needs, it is enlarged to 1.02 times the larger of the paraxial marginal ray that the stop admits and the real ray through the stop rim, at the F, d and C lines, as far as 0.40 mm of glass across each element out to its outline and 0.15 mm of air to the neighbouring members allow (0.02 mm of air for the exact cone where the prescription's own air space closes there); a surface whose profile would cross the other surface of its glass inside its clear aperture is not enlarged past that point. Enlarged: L5-S2 6.149 to 9.569 mm, L6-S1 6.345 to 9.553 mm. The stop plate ended at its opening, so it did not block light; it now reaches the larger outline of the elements beside it (15.090 mm). Every surface passes the paraxial marginal ray that the stop admits and the real ray through the stop rim, so the stop limits the axial cone at the F, d and C lines."
+   "description": "The prescription states one outline per element and no clear aperture. The stop is sized for the stated f-number; every surface of one element shares one clear semi-diameter, the smaller of (the unvignetted aperture for the axial marginal ray plus the chief ray of the stated half field) and (the radius at which the steepest surface of that element has a sag of half the adjacent glass thickness), never below 1.02 x the marginal ray height. Where a surface was smaller than the axial cone needs, it is enlarged to 1.02 times the larger of the paraxial marginal ray that the stop admits and the real ray through the stop rim, at the F, d and C lines, as far as 0.40 mm of glass across each element out to its outline and 0.15 mm of air to the neighbouring members allow (0.02 mm of air for the exact cone where the prescription's own air space closes there); a surface whose profile would cross the other surface of its glass inside its clear aperture is not enlarged past that point. Enlarged: L5-S2 6.149 to 9.569 mm, L6-S1 6.345 to 9.553 mm. The stop plate ended at its opening, so it did not block light; it now reaches the larger outline of the elements beside it (15.090 mm). Every surface passes the paraxial marginal ray that the stop admits and the real ray through the stop rim, so the stop limits the axial cone at the F, d and C lines."
   },
   {
    "code": "GLASS_MATCHED_BY_ND_VD",
@@ -308,7 +308,7 @@
   },
   {
    "code": "OUTLINE_REDUCED_TO_CLEAR",
-   "description": "Neighbouring element outlines overlap where the file's air gap is narrow, so the named surfaces were edged down in 10 per cent steps until the bodies cleared: attempt 1: 11, 12, attempt 2: 11, 12, attempt 3: 11, 12, attempt 4: 11, 12, attempt 5: 11, 12, attempt 6: 11, 12."
+   "description": "Neighbouring element outlines overlap where the prescribed air gap is narrow, so the named surfaces were edged down in 10 per cent steps until the bodies cleared: attempt 1: 11, 12, attempt 2: 11, 12, attempt 3: 11, 12, attempt 4: 11, 12, attempt 5: 11, 12, attempt 6: 11, 12."
   }
  ],
  "unsupported_constructs": [],
@@ -331,7 +331,7 @@
    "condition": "nominal configuration, object at infinity, at the image plane the Project places",
    "trace_conditions": {
     "method_basis": "TRACED",
-    "project_revision": 5,
+    "project_revision": 7,
     "wavelength_nm": 587.721865,
     "wavelength_medium": "vacuum",
     "paraxial_reference_efl_mm": 99.96847476610303,
@@ -348,7 +348,7 @@
    "condition": "nominal configuration, object at infinity, at the image plane the Project places",
    "trace_conditions": {
     "method_basis": "TRACED",
-    "project_revision": 5,
+    "project_revision": 7,
     "wavelength_nm": 587.721865,
     "wavelength_medium": "vacuum",
     "paraxial_reference_efl_mm": 99.96847476610303,
@@ -357,5 +357,5 @@
   }
  ],
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline.",
- "record_hash": "8d9b7a3df6ee66873bd216f9ef727f5f2e13f7e0cf8814dd55caa785349176c9"
+ "record_hash": "545a582ec43d21bf0ca6d9afbfebd91c37534bb11bb7cdfd5a3db2c1c2a238c4"
 }
