@@ -2,10 +2,10 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-efd7c9a51436",
- "record_revision": 4,
- "title": "Optical system 1.001 mm f/0.55",
+ "record_revision": 5,
+ "title": "Reversed microscope objective 1.001 mm",
  "design": {
-  "lens_type": null,
+  "lens_type": "microscope_objective",
   "design_family_id": "fam-efd7c9a51436",
   "design_scope": "COMPLETE_SYSTEM",
   "aperture_validity": {
@@ -15,28 +15,29 @@
    "eligible_for_stop_dependent_evaluation": false,
    "satisfies_stop_dependent_constraints": false,
    "satisfaction_basis": "No aperture stop is declared, so no stop-dependent match is claimed.",
-   "consequence": "The record is not eligible for stop-dependent evaluation; a stop-dependent constraint stays unconfirmed. First-order and structural facts, and paraxial aperture facts computed from the clear apertures, remain usable."
+   "consequence": "The first lens rim sets the sampled axial pupil. No independent diaphragm is available, and the paraxial focus falls before the last vertex."
   },
   "structure_tags": [
    "fixed_focal_length"
   ],
-  "application_tags": [],
+  "application_tags": [
+   "microscopy"
+  ],
   "conjugate": "INFINITE_TO_FINITE",
   "configuration_count": 1
  },
  "native_project": {
   "path": "records/ef/lens-efd7c9a51436/project.json",
-  "sha256": "3b98071d0f3e47d2070f2b090becf112a3b04d6d7d09b0dacf7f6f95d36e29f4",
-  "engine_version": "0.14.0",
+  "sha256": "2a9c20813b2a6e7c18562760fc5e8f808216a8af1b108bd53c2d5d2c2fa097df",
+  "engine_version": "0.19.0",
   "catalog_version": null,
   "model_id": "LENS",
-  "opening_outcome": "ACCEPTED",
-  "optical_validation": "PARAXIAL_MATCH"
+  "opening_outcome": "ACCEPTED"
  },
  "spectrum": {
   "sampling_wavelengths_nm": [
    486.26647615134164,
-   587.7220645720764,
+   587.722065,
    656.4511870828724
   ],
   "sampling_wavelengths_basis": "SOURCE_STATED air wavelengths at 20 C and 101325 Pa, converted once to vacuum with the engine's own air model (6432.8 / 2949810 / 25540, material_physics.air_index_exact)",
@@ -46,7 +47,7 @@
    656.273
   ],
   "wavelength_precision": "full precision as used by the Project and its material models; a reviewer may pass these values to the engine unchanged. Rounded values in this document or in prose are for display only",
-  "primary_wavelength_nm": 587.7220645720764,
+  "primary_wavelength_nm": 587.722065,
   "sampling_span_nm": {
    "min_nm": 486.26647615134164,
    "max_nm": 656.4511870828724,
@@ -66,56 +67,100 @@
  },
  "first_order": {
   "effective_focal_length_mm": {
-   "value": 1.001135943501079,
+   "value": 1.0011359435251552,
    "basis": "ENGINE_COMPUTED",
    "definition": "Paraxial effective focal length of the native Project.",
    "conditions": {
-    "wavelength_nm": 587.7220645720764
+    "wavelength_nm": 587.722065
    }
   },
   "back_focal_length_mm": {
-   "value": -0.005920823742929316,
+   "value": -0.005920823741585748,
    "basis": "ENGINE_COMPUTED",
    "definition": "Distance from the last optical surface vertex to the paraxial rear focal point.",
    "conditions": {
-    "wavelength_nm": 587.7220645720764
+    "wavelength_nm": 587.722065
    }
   },
   "total_track_mm": {
    "value": 5.270856,
-   "basis": "SOURCE_STATED",
-   "definition": "first surface vertex to the image plane along the axis"
+   "basis": "PROJECT_DERIVED",
+   "definition": "First surface vertex to the native image plane.",
+   "conditions": {
+    "conjugate": "infinite_to_finite"
+   }
   },
   "engine_check": {
-   "engine_version": "0.14.0",
+   "engine_version": "0.19.0",
    "method": "thick-lens paraxial ABCD through the committed Project's COMPOUND unit",
-   "wavelength_nm": 587.7220645720764,
-   "effective_focal_length_mm": 1.001135943501079,
-   "back_focal_length_mm": -0.005920823742929316,
+   "wavelength_nm": 587.722065,
+   "effective_focal_length_mm": 1.0011359435251552,
+   "back_focal_length_mm": -0.005920823741585748,
    "basis": "ENGINE_COMPUTED"
   }
  },
  "aperture": {
-  "f_number": {
-   "value": 0.55,
-   "definition": "Nominal image-space f-number.",
-   "basis": "SOURCE_STATED",
-   "system_aperture": true
+  "prescription_dump_check": {
+   "definition": "External f-numbers retained for comparison only. These values do not establish the admitted aperture.",
+   "image_space_f_number": 0.55,
+   "paraxial_working_f_number_from_dump": 0.55,
+   "working_f_number": 0.5483119,
+   "f_number": 0.55
   },
-  "image_space_f_number": {
-   "value": 0.55,
+  "nominal_specimen_numerical_aperture": {
+   "value": 0.95,
    "basis": "SOURCE_STATED",
-   "system_aperture": false
+   "definition": "Specimen-side NA in objective use. The specimen is on the image side of the reversed Project."
   },
-  "paraxial_working_f_number_from_dump": {
-   "value": 0.55,
-   "basis": "SOURCE_STATED",
-   "system_aperture": false
+  "sampled_entrance_pupil_diameter_mm": {
+   "value": 1.8202470657946215,
+   "basis": "PROJECT_DERIVED",
+   "definition": "Twice the last transmitted launch radius for tube-side input and specimen-side image.",
+   "conditions": {
+    "method": "axial_geometric_pupil",
+    "field": "on_axis",
+    "conjugate": "infinite_to_finite",
+    "wavelength_nm": 587.722065,
+    "convention": "twice_entrance_height"
+   }
   },
-  "working_f_number": {
-   "value": 0.5483119,
-   "basis": "SOURCE_STATED",
-   "system_aperture": false
+  "sampled_entrance_pupil_f_number": {
+   "value": 0.5500000315001817,
+   "basis": "PROJECT_DERIVED",
+   "definition": "EFL divided by the sampled pupil diameter for tube-side input and specimen-side image.",
+   "conditions": {
+    "method": "axial_geometric_pupil",
+    "field": "on_axis",
+    "conjugate": "infinite_to_finite",
+    "wavelength_nm": 587.722065,
+    "sampled_entrance_pupil_diameter_mm": 1.8202470657946215,
+    "convention": "efl_over_sampled_entrance_pupil_diameter"
+   }
+  },
+  "sampled_working_f_number": {
+   "value": 0.5481626468771168,
+   "basis": "PROJECT_DERIVED",
+   "definition": "Reciprocal of twice the marginal image NA for tube-side input and specimen-side image.",
+   "conditions": {
+    "method": "axial_geometric_pupil",
+    "field": "on_axis",
+    "conjugate": "infinite_to_finite",
+    "wavelength_nm": 587.722065,
+    "sampled_entrance_pupil_diameter_mm": 1.8202470657946215,
+    "convention": "reciprocal_twice_image_na"
+   }
+  },
+  "verification": {
+   "method": "Four axial scans of 65 uniformly spaced collimated launch heights, refining the first loss of full-sequence transmission to the native plane. Initial upper bound is 1.01 times the first clear radius.",
+   "engine_version": "0.19.0",
+   "wavelength_nm": 587.722065,
+   "transmitted_radius_mm": 0.9101235328973107,
+   "rejected_radius_mm": 0.9101235876873796,
+   "image_na": 0.9121380357609198,
+   "project_revision": 5,
+   "wavelength_medium": "vacuum",
+   "first_clipping_surface": "L1/S1",
+   "native_evaluation": "The Gaussian waist is at the launch plane at 80 percent of the last transmitted radius. All 96 pupil samples reached the receiver."
   }
  },
  "field": {
@@ -310,21 +355,24 @@
   },
   {
    "code": "REVERSED_OBJECTIVE_MODEL",
-   "detail": "The Project runs opposite to the objective's use: collimated light enters on the tube side and the image plane is the specimen plane at the paraxial focus. design.conjugate describes the Project, not the use. The source states neither a tube length nor infinity correction, so the conjugate of its use is not established and the collimated tube-side input is a modelling choice."
+   "detail": "The Project runs opposite to the objective's use: collimated light enters on the tube side and the image plane is the specimen plane near the paraxial focus. design.conjugate describes the Project, not the use. The source states neither a tube length nor infinity correction, so the conjugate of its use is not established and the collimated tube-side input is a modelling choice."
   },
   {
    "code": "COVER_PLATE_NOT_IN_SOURCE",
-   "detail": "The Project's last element L6 is a 0.06 mm N-BK7 plane-parallel plate whose back face is the image plane, 0.0956 mm behind L5. The source's Embodiment 1 (f = 1.0, NA 0.95, WD 0.107) lists twelve surfaces, r1 to r12, and states no cover glass, slide or plate, and neither a tube length nor infinity correction, so the plate is not a source surface. Its thickness at this scale matches a 0.17 mm cover glass for a focal length of about 2.8 mm, so it is kept as an assumed cover glass on the specimen side; the stated working distance (0.107) is not reproduced by the Project's 0.0956 mm air space to the plate."
+   "detail": "The Project's last element L6 is a 0.06 mm N-BK7 plane-parallel plate whose back face is 0.000020 mm before the image plane, 0.0956 mm behind L5. The source's Embodiment 1 (f = 1.0, NA 0.95, WD 0.107) lists twelve surfaces, r1 to r12, and states no cover glass, slide or plate, and neither a tube length nor infinity correction, so the plate is not a source surface. Its thickness at this scale matches a 0.17 mm cover glass for a focal length of about 2.8 mm, so it is kept as an assumed cover glass on the specimen side; the stated working distance (0.107) is not reproduced by the Project's 0.0956 mm air space to the plate."
   }
  ],
  "unsupported_constructs": [],
  "validation": {
   "project_check": "ACCEPTED",
   "optical_solids": "VALID",
-  "paraxial": "MATCHED",
+  "paraxial": "NOT_CHECKED",
   "field": "NOT_CHECKED",
-  "notes": []
+  "notes": [
+   "The paraxial focus is inside the assumed cover. No downstream paraxial f-number is confirmed. Real image angles are measured after refraction back into air."
+  ],
+  "engine_version": "0.19.0"
  },
- "record_hash": "8b7bb10dc5a9d325f6261fc60fa7de4e92d56e6f5e07f2dea13694cb004f9879",
+ "record_hash": "0108c7b184a09c3c2f914a44229816ec7deb81788c0c7da00b8a808fee6e04cd",
  "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(..., sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline. Recompute it from the committed record.json after parsing the JSON, not from the file's bytes."
 }
