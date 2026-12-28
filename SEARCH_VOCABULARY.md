@@ -13,6 +13,10 @@ Use controlled English terms as optional facets on the same native records. The 
 
 Design scope, spectral band and image format remain separate facets. Give each published term one canonical spelling. Resolve synonyms at query intake. For example, `cell phone` and `smartphone` can resolve to `mobile imaging`. An ambiguous phrase such as `objective` needs a more specific facet value. Assign each term from the optical design, its documented application or evidence about its performance.
 
+Use `cinematography` for motion-picture applications. Pair it with `super_35` or `full_frame` for
+the intended image format. Check the traced diameter at the configured image plane for the
+required diagonal. A geometric f-number alone cannot establish transmission or T-stop.
+
 ## Terms to consider as coverage grows
 
 These terms describe possible search tasks. Use them when records provide a meaningful distinction for retrieval and the term can be assigned consistently.

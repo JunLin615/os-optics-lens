@@ -11,10 +11,10 @@ replacing spaces and hyphens with underscores, and accept aliases.
 | `design_scope` | record | complete_system, lens_group or singlet |
 | `design_type` | record | kind of prescription, mapped from design.lens_type (camera_lens, microscope_objective, endoscope_objective, ...) |
 | `function` | record | what the prescription does to light (imaging, illumination, collimation, ...) |
-| `application` | record | documented use (photography, microscopy, endoscopy, mobile_imaging, ...) |
+| `application` | record | documented use (photography, cinematography, microscopy, endoscopy, mobile_imaging, ...) |
 | `structure` | record | layout or property (aspheric, cemented_group, double_gauss, refractive, ...) |
 | `band` | configuration | spectral band of the sampled wavelengths; discovery only, never coverage |
-| `image_format` | configuration | nominal format (full_frame, aps_c, ...); use image_format dimensions and the image circle for coverage |
+| `image_format` | configuration | nominal format (full_frame, super_35, aps_c); use image_format dimensions and the image circle for coverage |
 | `conjugate` | configuration | infinite_to_finite, finite_to_finite, ... |
 | `native_orientation` | configuration | reversed_tube_to_specimen for objectives traced from the tube side toward the specimen. Absence leaves orientation unconfirmed. |
 | `field_kind` | configuration | how the design states its field: angular, object height or image height |
