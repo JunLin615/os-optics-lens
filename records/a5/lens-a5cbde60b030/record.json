@@ -2,8 +2,8 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-a5cbde60b030",
- "record_revision": 4,
- "title": "Camera lens 2.9575 mm",
+ "record_revision": 5,
+ "title": "Fisheye camera lens 2.9575 mm",
  "design": {
   "lens_type": "camera_lens",
   "design_family_id": "fam-1f56a7e5bac0",
@@ -12,16 +12,18 @@
    "imaging"
   ],
   "application_tags": [
-   "photography"
+   "photography",
+   "wide_field"
   ],
   "structure_tags": [
    "fixed_focal_length",
-   "refractive"
+   "refractive",
+   "cemented_group"
   ],
   "conjugate": "INFINITE_TO_FINITE",
   "configuration_count": 1,
-  "powered_element_count": 9,
-  "powered_group_count": 7,
+  "powered_element_count": 10,
+  "powered_group_count": 8,
   "aspheric_element_count": 0,
   "aperture_validity": {
    "state": "STOP_BLOCKING",
@@ -35,7 +37,7 @@
  },
  "native_project": {
   "path": "records/a5/lens-a5cbde60b030/project.json",
-  "sha256": "c811ab4168675a007aadfb064d2b486e609a0fe3aad9e319604a60f326714f80",
+  "sha256": "b9e0ac484ed2d65696f84efba32d61348e2dff5ee2f93996502c57b8e58b3410",
   "engine_version": "0.19.0"
  },
  "spectrum": {
@@ -91,7 +93,7 @@
    }
   },
   "total_track_mm": {
-   "value": 64.66,
+   "value": 63.661,
    "basis": "PROJECT_DERIVED",
    "definition": "First surface vertex to the image plane along the axis",
    "conditions": {
@@ -116,7 +118,7 @@
    "definition": "Diameter of the stop opening."
   },
   "nominal_f_number": {
-   "value": 1.9,
+   "value": 1.8,
    "basis": "SOURCE_STATED",
    "system_aperture": false,
    "definition": "Nominal image-space f-number."
@@ -131,102 +133,297 @@
     "field": "on_axis",
     "conjugate": "infinite_to_finite"
    }
+  },
+  "entrance_pupil_f_number": {
+   "value": 1.8644400541565063,
+   "basis": "PROJECT_DERIVED",
+   "conditions": {
+    "method": "axial_paraxial_clear_apertures",
+    "convention": "efl_over_admitted_entrance_pupil_diameter",
+    "conjugate": "infinite_to_finite",
+    "field": "on_axis",
+    "wavelength_nm": 656.450687
+   },
+   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
   }
  },
  "field": {
   "kind": "ANGULAR",
   "basis": "PROJECT_DERIVED",
-  "definition": "Geometric transmission probes only. No downstream paraxial focus establishes an imaging field at this conjugate.",
+  "definition": "Object-space angles from infinity measured through the stop center. Field-edge image quality and continuous coverage remain unconfirmed.",
+  "half_field_deg": 89.6,
+  "full_field_deg": 179.2,
+  "field_points_deg": [
+   0,
+   10,
+   20,
+   30,
+   40,
+   50,
+   60,
+   70,
+   80,
+   85,
+   89.6
+  ],
   "verification": {
-   "state": "TRACED",
-   "basis": "Probe the stated angles below 90 degrees, adding an intermediate angle for a single off-axis sample. Angles at or above 90 degrees cannot launch forward through the pupil. At each vacuum wavelength and field angle sample the projected primary pupil center and four cardinal points at each of 0.5 and 0.999 radius. Count only the complete axial surface sequence reaching the active image plane. RMS radius is unweighted about the centroid of the arriving samples. It does not establish resolution or illumination.",
+   "state": "MATCHED",
+   "basis": "A match means the chief ray passed every optical surface in order and reached the active receiver at each tested wavelength and angle. Only sampled geometric transmission is established. The measured heights describe the projection, with no rectilinear requirement.",
    "engine_version": "0.19.0",
-   "project_revision": 4,
-   "wavelength_medium": "vacuum",
    "wavelength_nm": [
     486.266176,
     550.150191,
     587.721865,
     656.450687
    ],
+   "wavelength_medium": "vacuum",
+   "project_revision": 5,
+   "paraxial_reference": "Primary EFL times tan(field angle) gives the hypothetical rectilinear height. The chief ray provides the actual geometric height.",
+   "traced_by": "os-optics 0.19.0 sequential ray trace from infinity in the positive X meridian. Aim through the extended optical profiles to the stop center within 1e-9 mm at each wavelength, then trace with clear apertures and obstructions restored.",
    "fields": [
     {
-     "field_deg": 0.0,
-     "arrivals": [
-      5,
-      5,
-      5,
-      5
-     ],
-     "center_height_mm": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ],
-     "sample_rms_radius_mm": [
-      0.1255092,
-      0.12440034,
-      0.12325615,
-      0.12086855
+     "field_deg": 0,
+     "paraxial_image_height_mm": 0.0,
+     "chief_rays": [
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 0.0
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 0.0
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 0.0
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 0.0
+      }
      ]
     },
     {
-     "field_deg": 30.0,
-     "arrivals": [
-      6,
-      6,
-      6,
-      6
-     ],
-     "center_height_mm": [
-      1.65913509,
-      1.64942683,
-      1.64561891,
-      1.64084574
-     ],
-     "sample_rms_radius_mm": [
-      0.14132834,
-      0.14038332,
-      0.13923517,
-      0.13676813
+     "field_deg": 10,
+     "paraxial_image_height_mm": 0.5214799,
+     "chief_rays": [
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 0.51514066
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 0.51542334
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 0.51585015
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 0.51679914
+      }
      ]
     },
     {
-     "field_deg": 60.0,
-     "arrivals": [
-      0,
-      0,
-      0,
-      0
-     ],
-     "center_height_mm": [
-      null,
-      null,
-      null,
-      null
-     ],
-     "sample_rms_radius_mm": [
-      null,
-      null,
-      null,
-      null
+     "field_deg": 20,
+     "paraxial_image_height_mm": 1.07642723,
+     "chief_rays": [
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 1.02829061
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 1.0288267
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 1.02966826
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 1.03155011
+      }
+     ]
+    },
+    {
+     "field_deg": 30,
+     "paraxial_image_height_mm": 1.70749004,
+     "chief_rays": [
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 1.53745111
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 1.53818451
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 1.53941781
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 1.54220187
+      }
+     ]
+    },
+    {
+     "field_deg": 40,
+     "paraxial_image_height_mm": 2.48160317,
+     "chief_rays": [
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 2.0406009
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 2.0414536
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 2.04304696
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 2.04669142
+      }
+     ]
+    },
+    {
+     "field_deg": 50,
+     "paraxial_image_height_mm": 3.52456298,
+     "chief_rays": [
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 2.53566446
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 2.53654402
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 2.53846054
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 2.54291748
+      }
+     ]
+    },
+    {
+     "field_deg": 60,
+     "paraxial_image_height_mm": 5.12247011,
+     "chief_rays": [
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 3.02044029
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 3.0212498
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 3.02345194
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 3.02867414
+      }
+     ]
+    },
+    {
+     "field_deg": 70,
+     "paraxial_image_height_mm": 8.12555319,
+     "chief_rays": [
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 3.49244041
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 3.4930903
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 3.49554536
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 3.50149436
+      }
+     ]
+    },
+    {
+     "field_deg": 80,
+     "paraxial_image_height_mm": 16.77258628,
+     "chief_rays": [
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 3.94853284
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 3.94895224
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 3.95163737
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 3.95829065
+      }
+     ]
+    },
+    {
+     "field_deg": 85,
+     "paraxial_image_height_mm": 33.80391674,
+     "chief_rays": [
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 4.16927846
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 4.16956331
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 4.1723584
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 4.17936068
+      }
+     ]
+    },
+    {
+     "field_deg": 89.6,
+     "paraxial_image_height_mm": 423.61798592,
+     "chief_rays": [
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 4.36719201
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 4.36734396
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 4.37023796
+      },
+      {
+       "outcome": "TRANSMITTED",
+       "image_height_mm": 4.37756033
+      }
      ]
     }
-   ],
-   "stated_field": {
-    "basis": "SOURCE_STATED",
-    "field_type_flag": 0,
-    "kind": "ANGULAR",
-    "full_field_deg": 180.0,
-    "half_field_deg": 90.0,
-    "field_points_deg": [
-     30.0,
-     60.0,
-     90.0
-    ],
-    "definition": "Field angles."
-   }
+   ]
   }
  },
  "materials": {
@@ -239,16 +436,16 @@
    "description": "Assumed material assignments from the named grades, with each law limited to its Project band in vacuum nm. S_BSL7 as OHARA_S-BSL7, S_FSL5 as OHARA_S-FSL5, S_LAH66 as OHARA_S-LAH66, S_LAL18 as OHARA_S-LAL18, S_TIH4 as OHARA_S-TIH4, S_TIH53 as OHARA_S-TIH53, S_TIM35 as OHARA_S-TIM35."
   },
   {
-   "code": "FIXED_OBSERVATION",
-   "description": "Keep the saved receiver position. Its distance from the last surface is independent of the computed back focal length."
-  },
-  {
    "code": "PARAXIAL_ENTRANCE_PUPIL",
    "description": "Project the tightest axial clear aperture (STOP) into object space at 587.721865 nm for the geometric pupil. Real rays can vignette. Gaussian sources sample the interior separately."
   },
   {
-   "code": "NO_EXTERNAL_REAR_FOCUS",
-   "description": "The paraxial rear focus is at or before the last vertex. The observation samples ray propagation only. No real external image is established."
+   "code": "PLATE_RECEIVER",
+   "description": "The prescription gives no air gap after the flat plate ending at z = 63.66 mm. Model reception at that face with a virtual plane 0.001 mm downstream in air to keep the transmitted ray distinct from the glass boundary. Actual detector clearance is unknown."
+  },
+  {
+   "code": "INFINITY_FIELD_MODEL",
+   "description": "Use collimated fields for the distant scene. The d-line signed paraxial distance from the final glass surface is slightly negative. Projected ray positions at the receiver do not establish a real external paraxial focus or sensor resolution."
   }
  ],
  "unsupported_constructs": [],
@@ -284,15 +481,20 @@
    }
   ],
   "evidence_notes": [
-   "Paraxial f-number unconfirmed because the axial path does not establish a finite cone with a downstream first-order image.",
+   "A downstream paraxial image supports a calculated f-number only at 656.450687 nm. The 486.266176, 550.150191 and 587.721865 nm lines have no confirmed external paraxial image.",
    "Axial geometric probe at each source wavelength, as fractions of its own paraxial entrance radius (0, 0.25, 0.5, 0.7, 0.8, 0.9, 0.944, 0.975, 0.999, 1.001). A 1 means passage through the complete axial surface sequence and detection at image_plane. Gaussian waist factors refer to this radius.",
    "486.266176 nm, radius 0.795022038 mm limited by STOP, 1111111100, waist factor 0.8.",
    "550.150191 nm, radius 0.794496171 mm limited by STOP, 1111111100, waist factor 0.8.",
    "587.721865 nm, radius 0.794489633 mm limited by STOP, 1111111100, waist factor 0.8.",
-   "656.450687 nm, radius 0.7947302 mm limited by STOP, 1111111100, waist factor 0.8."
+   "656.450687 nm, radius 0.7947302 mm limited by STOP, 1111111100, waist factor 0.8.",
+   "At each line and field trace a 41 by 41 square grid normal to the incident direction centered on the aimed chief ray. Extend one primary entrance pupil diameter to each side. Include only complete rays on the receiver. RMS radii are unweighted distances about the centroid, in mm. These samples do not measure illumination or resolution.",
+   "0 degrees in wavelength order. Rays reaching the receiver out of 1681 were 293, 293, 293, 293. RMS radii were 0.0056148, 0.0058236, 0.0050089, 0.0029059.",
+   "30 degrees in wavelength order. Rays reaching the receiver out of 1681 were 315, 315, 315, 315. RMS radii were 0.0049632, 0.0050882, 0.0044265, 0.0025882.",
+   "60 degrees in wavelength order. Rays reaching the receiver out of 1681 were 327, 327, 327, 327. RMS radii were 0.0052680, 0.0036408, 0.0031144, 0.0027239.",
+   "89.6 degrees in wavelength order. Rays reaching the receiver out of 1681 were 328, 328, 328, 330. RMS radii were 0.0097033, 0.0069120, 0.0065974, 0.0072081."
   ],
-  "field": "TRACED"
+  "field": "MATCHED"
  },
  "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline",
- "record_hash": "127ccb53ae40658cbfd17900ada40c12ad43ead97060c783eba140b2fd149ecc"
+ "record_hash": "ded5857922a331bee22a7fac6dc4e4d6e76bf84ab6bd4484f1b7430ea6f3647a"
 }
