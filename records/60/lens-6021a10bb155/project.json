@@ -7,7 +7,7 @@
    "optical_role": "lens",
    "custom_part": {
     "custom_part_key": "LENS",
-    "description": "Telescope 282.7 mm (7 elements, 0 aperture stops)"
+    "description": "Telescope 420 mm (7 elements, 0 aperture stops)"
    },
    "nominal_pose": {
     "position_mm": [
@@ -52,7 +52,7 @@
     "model_kind": "GAUSSIAN_BEAM",
     "wavelength_nm": 486.266176,
     "power_w": 0.001,
-    "waist_radius_mm": 3.0,
+    "waist_radius_mm": 28.0,
     "waist_position_mm": 0.0,
     "m2": 1.0,
     "polarization": {
@@ -86,7 +86,7 @@
     "model_kind": "GAUSSIAN_BEAM",
     "wavelength_nm": 550.150191,
     "power_w": 0.001,
-    "waist_radius_mm": 3.0,
+    "waist_radius_mm": 28.0,
     "waist_position_mm": 0.0,
     "m2": 1.0,
     "polarization": {
@@ -120,7 +120,7 @@
     "model_kind": "GAUSSIAN_BEAM",
     "wavelength_nm": 587.721865,
     "power_w": 0.001,
-    "waist_radius_mm": 3.0,
+    "waist_radius_mm": 28.0,
     "waist_position_mm": 0.0,
     "m2": 1.0,
     "polarization": {
@@ -154,7 +154,7 @@
     "model_kind": "GAUSSIAN_BEAM",
     "wavelength_nm": 656.450687,
     "power_w": 0.001,
-    "waist_radius_mm": 3.0,
+    "waist_radius_mm": 28.0,
     "waist_position_mm": 0.0,
     "m2": 1.0,
     "polarization": {
@@ -196,7 +196,7 @@
  "optical_models": [
   {
    "model_id": "LENS",
-   "display_name": "Telescope 282.7 mm",
+   "display_name": "Telescope 420 mm",
    "model": {
     "model_kind": "COMPOUND",
     "model_version": "1",
@@ -396,13 +396,13 @@
      }
     ],
     "media": [
-     "MODEL_E_F2_ND1P5_VD40P0",
-     "MODEL_BK7_ND1P5_VD40P0"
+     "HOYA_E-F2",
+     "SCHOTT_BK7"
     ],
     "edge_radius_mm": "35",
     "valid_band_nm": {
      "min_nm": "380",
-     "max_nm": "1200",
+     "max_nm": "1014.253",
      "status": "DERIVED"
     },
     "approximations": [
@@ -440,7 +440,7 @@
      }
     ],
     "media": [
-     "MODEL_BK7_ND1P5_VD40P0"
+     "SCHOTT_BK7"
     ],
     "edge_radius_mm": "35",
     "valid_band_nm": {
@@ -491,13 +491,13 @@
      }
     ],
     "media": [
-     "MODEL_SF10_ND1P5_VD40P0",
-     "MODEL_BAF8_ND1P5_VD40P0"
+     "SF10",
+     "BAF8"
     ],
     "edge_radius_mm": "20",
     "valid_band_nm": {
-     "min_nm": "380",
-     "max_nm": "1200",
+     "min_nm": "400.112",
+     "max_nm": "700.189",
      "status": "DERIVED"
     },
     "approximations": [
@@ -543,13 +543,13 @@
      }
     ],
     "media": [
-     "MODEL_K3_ND1P5_VD40P0",
-     "MODEL_N_SF2_ND1P5_VD40P0"
+     "K3",
+     "N-SF2"
     ],
     "edge_radius_mm": "19",
     "valid_band_nm": {
-     "min_nm": "380",
-     "max_nm": "1200",
+     "min_nm": "400.112",
+     "max_nm": "700.189",
      "status": "DERIVED"
     },
     "approximations": [
@@ -585,7 +585,7 @@
      }
     ],
     "media": [
-     "MODEL_BK7_ND1P5_VD40P0"
+     "SCHOTT_BK7"
     ],
     "edge_radius_mm": "16.1828976236",
     "valid_band_nm": {
@@ -626,7 +626,7 @@
      }
     ],
     "media": [
-     "MODEL_BK7_ND1P5_VD40P0"
+     "SCHOTT_BK7"
     ],
     "edge_radius_mm": "15.8528833436",
     "valid_band_nm": {
@@ -667,7 +667,7 @@
      }
     ],
     "media": [
-     "MODEL_BK7_ND1P5_VD40P0"
+     "SCHOTT_BK7"
     ],
     "edge_radius_mm": "15.2394858823",
     "valid_band_nm": {
@@ -687,142 +687,584 @@
  ],
  "model_materials": [
   {
-   "material_id": "MODEL_BAF8_ND1P5_VD40P0",
-   "display_name": "MODEL_BAF8_ND1P5_VD40P0",
+   "material_id": "BAF8",
+   "display_name": "BAF8",
    "dispersion": {
     "kind": "SELLMEIER",
     "b": [
-     "1.16739793495",
-     "0.113481205901",
-     "12.2224185673"
+     "1.44967157",
+     "0.131600677",
+     "0.939224513"
     ],
     "c_um2": [
-     "0.0035",
-     "0.0125",
-     "90"
+     "0.00919052911",
+     "0.0425730108",
+     "112.153963"
     ]
    },
-   "valid_band_nm": {
-    "min_nm": "380",
-    "max_nm": "1200",
-    "status": "SPECIFIED"
+   "basis": "SCHOTT BAF8 historical glass coefficients (glass code 624470). Assumed visible use at 400-700 nm in air. No thermal or loss correction supplied.",
+   "index_reference": {
+    "wavelength": "AIR",
+    "index": "RELATIVE_TO_AIR",
+    "reference_air": {
+     "model": "EDLEN_1953_OPTICSTUDIO",
+     "temperature_c": "20",
+     "pressure_pa": "101325"
+    },
+    "source_band_nm": [
+     "400",
+     "700"
+    ],
+    "stated_by": "PUBLISHER",
+    "basis": "Air wavelengths and relative indices assumed at 20 C and one atmosphere."
    },
-   "basis": "nd 1.5 vd 40.0 solved to the vacuum C, d and F lines"
+   "valid_band_nm": {
+    "min_nm": "400.112",
+    "max_nm": "700.189",
+    "status": "SPECIFIED"
+   }
   },
   {
-   "material_id": "MODEL_BK7_ND1P5_VD40P0",
-   "display_name": "MODEL_BK7_ND1P5_VD40P0",
-   "dispersion": {
-    "kind": "SELLMEIER",
-    "b": [
-     "1.16739793495",
-     "0.113481205901",
-     "12.2224185673"
+   "basis": "Sellmeier law: the Sellmeier formula of SCHOTT BK7 (SCHOTT glass catalogue (SCHOTT. status as of 1 June 2018 + Grp glass dec 2011. preferred. inquiry and obsolete data since 2006.)); wavelength in air, index relative to air (20 C, 101325 Pa); the manufacturer lists it as obsolete (as of SCHOTT. status as of 1 June 2018 + Grp glass dec 2011. preferred. inquiry and obsolete data since 2006.): kept for reproducing designs, not a statement of availability; copied from public optical catalog 2026-12-03.1",
+   "bulk_loss": {
+    "basis": "internal transmittance of SCHOTT BK7 as its catalogue states it (IT lines: wavelength, internal transmittance, sample thickness; the thickest sample per wavelength), bulk only: no surface reflection",
+    "internal_transmittance": [
+     "0.07",
+     "0.35",
+     "0.77",
+     "0.93",
+     "0.969",
+     "0.974",
+     "0.98",
+     "0.989",
+     "0.991",
+     "0.993",
+     "0.994",
+     "0.996",
+     "0.996",
+     "0.997",
+     "0.998",
+     "0.998",
+     "0.998",
+     "0.991",
+     "0.985",
+     "0.85",
+     "0.57"
     ],
-    "c_um2": [
-     "0.0035",
-     "0.0125",
-     "90"
+    "kind": "INTERNAL_TRANSMITTANCE",
+    "thickness_mm": [
+     "25",
+     "25",
+     "25",
+     "25",
+     "25",
+     "25",
+     "25",
+     "25",
+     "25",
+     "25",
+     "25",
+     "25",
+     "25",
+     "25",
+     "25",
+     "25",
+     "25",
+     "25",
+     "25",
+     "25",
+     "25"
+    ],
+    "wavelength_nm": [
+     "310",
+     "320",
+     "334",
+     "350",
+     "365",
+     "370",
+     "380",
+     "390",
+     "400",
+     "420",
+     "460",
+     "500",
+     "580",
+     "660",
+     "700",
+     "850",
+     "1060",
+     "1260",
+     "1529",
+     "1970.1",
+     "2325"
     ]
    },
+   "dispersion": {
+    "b": [
+     "1.03961212",
+     "0.231792344",
+     "1.01046945"
+    ],
+    "c_um2": [
+     "0.00600069867",
+     "0.0200179144",
+     "103.560653"
+    ],
+    "kind": "SELLMEIER"
+   },
+   "display_name": "SCHOTT BK7",
+   "index_reference": {
+    "basis": "glass catalogue convention: the formula takes wavelengths in air and gives the index relative to air at 20 C and 101325 Pa (the glass's reference temperature, 1 atm)",
+    "index": "RELATIVE_TO_AIR",
+    "reference_air": {
+     "model": "EDLEN_1953_OPTICSTUDIO",
+     "pressure_pa": "101325",
+     "temperature_c": "20"
+    },
+    "source_band_nm": [
+     "310",
+     "2325"
+    ],
+    "stated_by": "CATALOGUE_FORMAT",
+    "wavelength": "AIR"
+   },
+   "material_id": "SCHOTT_BK7",
+   "thermo_optic": {
+    "basis": "Schott dn/dT coefficients of SCHOTT BK7 (the catalogue's TD line), reference temperature 20 C",
+    "d0": "0.00000186",
+    "d1": "0.0000000131",
+    "d2": "-0.0000000000137",
+    "e0": "0.000000434",
+    "e1": "0.000000000627",
+    "kind": "SCHOTT_DN_DT",
+    "lambda_tk_um": "0.17",
+    "reference_temperature_c": "20"
+   },
    "valid_band_nm": {
-    "min_nm": "380",
-    "max_nm": "1200",
+    "max_nm": "2325.623",
+    "min_nm": "310.089",
     "status": "SPECIFIED"
    },
-   "basis": "nd 1.5 vd 40.0 solved to the vacuum C, d and F lines"
+   "copied_from": {
+    "catalog_version": "2026-12-03.1",
+    "material_id": "SCHOTT_BK7",
+    "source_edition": "SCHOTT. status as of 1 June 2018 + Grp glass dec 2011. preferred. inquiry and obsolete data since 2006."
+   }
   },
   {
-   "material_id": "MODEL_E_F2_ND1P5_VD40P0",
-   "display_name": "MODEL_E_F2_ND1P5_VD40P0",
-   "dispersion": {
-    "kind": "SELLMEIER",
-    "b": [
-     "1.16739793495",
-     "0.113481205901",
-     "12.2224185673"
+   "basis": "power series law: the power-series formula of HOYA E-F2 (HOYA glass catalogue 2017-04-01; refractiveindex.info database page specs/hoya/optical/E-F2.yml (CC0 1.0)); wavelength in air, index relative to air (20 C, 101325 Pa); copied from public optical catalog 2026-12-03.1",
+   "bulk_loss": {
+    "basis": "measured extinction coefficient k of HOYA E-F2 (refractiveindex.info page specs/hoya/optical/E-F2.yml, as tabulated; zero rows are not measured loss)",
+    "k": [
+     "0.0000054927",
+     "0.0000018034",
+     "0.00000066722",
+     "0.0000002927",
+     "0.00000015658",
+     "0.000000088048",
+     "0.000000067167",
+     "0.00000006649",
+     "0.00000005773",
+     "0.00000004401",
+     "0.000000021939",
+     "0.000000023933",
+     "0.000000036335",
+     "0.000000033523",
+     "0.000000011949",
+     "0.000000012427",
+     "0.000000012745",
+     "0.000000013223",
+     "0.000000013542",
+     "0.000000014338",
+     "0.000000015135",
+     "0.000000015931",
+     "0.000000016728",
+     "0.000000016887",
+     "0.0000000087579",
+     "0.0000000095541",
+     "0.00000001035",
+     "0.00000007826",
+     "0.000000059833",
+     "0.000000061827"
     ],
-    "c_um2": [
-     "0.0035",
-     "0.0125",
-     "90"
+    "kind": "EXTINCTION_COEFFICIENT",
+    "wavelength_nm": [
+     "360",
+     "370",
+     "380",
+     "390",
+     "400",
+     "420",
+     "440",
+     "460",
+     "480",
+     "500",
+     "550",
+     "600",
+     "650",
+     "700",
+     "750",
+     "780",
+     "800",
+     "830",
+     "850",
+     "900",
+     "950",
+     "1000",
+     "1050",
+     "1060",
+     "1100",
+     "1200",
+     "1300",
+     "1400",
+     "1500",
+     "1550"
     ]
    },
+   "dispersion": {
+    "coefficients": [
+     "2.5561822",
+     "-0.010237038",
+     "0.022470348",
+     "0.00084580679",
+     "-0.000033087089",
+     "0.0000071054919"
+    ],
+    "exponents": [
+     0,
+     2,
+     -2,
+     -4,
+     -6,
+     -8
+    ],
+    "kind": "POWER_SERIES"
+   },
+   "display_name": "HOYA E-F2",
+   "index_reference": {
+    "basis": "glass catalogue convention: the formula takes wavelengths in air and gives the index relative to air at 20 C and 101325 Pa (the glass's reference temperature, 1 atm)",
+    "index": "RELATIVE_TO_AIR",
+    "reference_air": {
+     "model": "EDLEN_1953_OPTICSTUDIO",
+     "pressure_pa": "101325",
+     "temperature_c": "20"
+    },
+    "source_band_nm": [
+     "365.01",
+     "1013.98"
+    ],
+    "stated_by": "CATALOGUE_FORMAT",
+    "wavelength": "AIR"
+   },
+   "material_id": "HOYA_E-F2",
+   "thermo_optic": {
+    "basis": "Schott dn/dT coefficients of HOYA E-F2 (refractiveindex.info thermal_dispersion formula A), reference temperature 20 C (the page states 293 K)",
+    "d0": "0.00000138841",
+    "d1": "0",
+    "d2": "0",
+    "e0": "0",
+    "e1": "0",
+    "kind": "SCHOTT_DN_DT",
+    "lambda_tk_um": "0",
+    "reference_temperature_c": "20"
+   },
    "valid_band_nm": {
-    "min_nm": "380",
-    "max_nm": "1200",
+    "max_nm": "1014.253",
+    "min_nm": "365.113",
     "status": "SPECIFIED"
    },
-   "basis": "nd 1.5 vd 40.0 solved to the vacuum C, d and F lines"
+   "copied_from": {
+    "catalog_version": "2026-12-03.1",
+    "material_id": "HOYA_E-F2",
+    "source_edition": "HOYA glass catalogue 2017-04-01"
+   }
   },
   {
-   "material_id": "MODEL_K3_ND1P5_VD40P0",
-   "display_name": "MODEL_K3_ND1P5_VD40P0",
+   "material_id": "K3",
+   "display_name": "K3",
    "dispersion": {
     "kind": "SELLMEIER",
     "b": [
-     "1.16739793495",
-     "0.113481205901",
-     "12.2224185673"
+     "1.08999358",
+     "0.181850015",
+     "0.936478693"
     ],
     "c_um2": [
-     "0.0035",
-     "0.0125",
-     "90"
+     "0.00670233559",
+     "0.0254232565",
+     "113.486321"
     ]
    },
-   "valid_band_nm": {
-    "min_nm": "380",
-    "max_nm": "1200",
-    "status": "SPECIFIED"
+   "basis": "SCHOTT K3 historical glass coefficients (glass code 518590). Assumed visible use at 400-700 nm in air. No thermal or loss correction supplied.",
+   "index_reference": {
+    "wavelength": "AIR",
+    "index": "RELATIVE_TO_AIR",
+    "reference_air": {
+     "model": "EDLEN_1953_OPTICSTUDIO",
+     "temperature_c": "20",
+     "pressure_pa": "101325"
+    },
+    "source_band_nm": [
+     "400",
+     "700"
+    ],
+    "stated_by": "PUBLISHER",
+    "basis": "Air wavelengths and relative indices assumed at 20 C and one atmosphere."
    },
-   "basis": "nd 1.5 vd 40.0 solved to the vacuum C, d and F lines"
+   "valid_band_nm": {
+    "min_nm": "400.112",
+    "max_nm": "700.189",
+    "status": "SPECIFIED"
+   }
   },
   {
-   "material_id": "MODEL_N_SF2_ND1P5_VD40P0",
-   "display_name": "MODEL_N_SF2_ND1P5_VD40P0",
-   "dispersion": {
-    "kind": "SELLMEIER",
-    "b": [
-     "1.16739793495",
-     "0.113481205901",
-     "12.2224185673"
+   "basis": "Sellmeier law: the Sellmeier formula of SCHOTT N-SF2 (SCHOTT glass catalogue (SCHOTT. status as of 1 June 2018 + Grp glass dec 2011. preferred. inquiry and obsolete data since 2006.)); wavelength in air, index relative to air (20 C, 101325 Pa); copied from public optical catalog 2026-12-03.1",
+   "bulk_loss": {
+    "basis": "internal transmittance of SCHOTT N-SF2 as its catalogue states it (IT lines: wavelength, internal transmittance, sample thickness; the thickest sample per wavelength), bulk only: no surface reflection",
+    "internal_transmittance": [
+     "0.007",
+     "0.06",
+     "0.4",
+     "0.68",
+     "0.83",
+     "0.865",
+     "0.926",
+     "0.949",
+     "0.961",
+     "0.975",
+     "0.986",
+     "0.987",
+     "0.984",
+     "0.984",
+     "0.987",
+     "0.997",
+     "0.984",
+     "0.93",
+     "0.76",
+     "0.67"
     ],
-    "c_um2": [
-     "0.0035",
-     "0.0125",
-     "90"
+    "kind": "INTERNAL_TRANSMITTANCE",
+    "thickness_mm": [
+     "25",
+     "25",
+     "25",
+     "25",
+     "25",
+     "25",
+     "25",
+     "25",
+     "25",
+     "25",
+     "25",
+     "25",
+     "25",
+     "25",
+     "25",
+     "25",
+     "25",
+     "25",
+     "25",
+     "25"
+    ],
+    "wavelength_nm": [
+     "365",
+     "370",
+     "380",
+     "390",
+     "400",
+     "405",
+     "420",
+     "436",
+     "460",
+     "500",
+     "546",
+     "580",
+     "620",
+     "660",
+     "700",
+     "1060",
+     "1530",
+     "1970",
+     "2325",
+     "2500"
     ]
    },
+   "dispersion": {
+    "b": [
+     "1.47343127",
+     "0.163681849",
+     "1.36920899"
+    ],
+    "c_um2": [
+     "0.0109019098",
+     "0.0585683687",
+     "127.404933"
+    ],
+    "kind": "SELLMEIER"
+   },
+   "display_name": "N-SF2",
+   "index_reference": {
+    "basis": "glass catalogue convention: the formula takes wavelengths in air and gives the index relative to air at 20 C and 101325 Pa (the glass's reference temperature, 1 atm)",
+    "index": "RELATIVE_TO_AIR",
+    "reference_air": {
+     "model": "EDLEN_1953_OPTICSTUDIO",
+     "pressure_pa": "101325",
+     "temperature_c": "20"
+    },
+    "source_band_nm": [
+     "365",
+     "2500"
+    ],
+    "stated_by": "CATALOGUE_FORMAT",
+    "wavelength": "AIR"
+   },
+   "material_id": "N-SF2",
+   "thermo_optic": {
+    "basis": "Schott dn/dT coefficients of SCHOTT N-SF2 (the catalogue's TD line), reference temperature 20 C",
+    "d0": "0.0000031",
+    "d1": "0.0000000175",
+    "d2": "0.0000000000662",
+    "e0": "0.000000751",
+    "e1": "0.000000000899",
+    "kind": "SCHOTT_DN_DT",
+    "lambda_tk_um": "0.277",
+    "reference_temperature_c": "20"
+   },
    "valid_band_nm": {
-    "min_nm": "380",
-    "max_nm": "1200",
+    "max_nm": "2500.67",
+    "min_nm": "365.103",
     "status": "SPECIFIED"
    },
-   "basis": "nd 1.5 vd 40.0 solved to the vacuum C, d and F lines"
+   "copied_from": {
+    "catalog_version": "2026-12-03.1",
+    "material_id": "N-SF2",
+    "source_edition": "SCHOTT. status as of 1 June 2018 + Grp glass dec 2011. preferred. inquiry and obsolete data since 2006."
+   }
   },
   {
-   "material_id": "MODEL_SF10_ND1P5_VD40P0",
-   "display_name": "MODEL_SF10_ND1P5_VD40P0",
-   "dispersion": {
-    "kind": "SELLMEIER",
-    "b": [
-     "1.16739793495",
-     "0.113481205901",
-     "12.2224185673"
+   "basis": "Sellmeier law: the Sellmeier formula of SCHOTT SF10 (SCHOTT glass catalogue (SCHOTT. status as of 1 June 2018 + Grp glass dec 2011. preferred. inquiry and obsolete data since 2006.)); wavelength in air, index relative to air (20 C, 101325 Pa); copied from public optical catalog 2026-12-03.1",
+   "bulk_loss": {
+    "basis": "internal transmittance of SCHOTT SF10 as its catalogue states it (IT lines: wavelength, internal transmittance, sample thickness; the thickest sample per wavelength), bulk only: no surface reflection",
+    "internal_transmittance": [
+     "0.06",
+     "0.37",
+     "0.69",
+     "0.79",
+     "0.92",
+     "0.961",
+     "0.978",
+     "0.989",
+     "0.995",
+     "0.995",
+     "0.993",
+     "0.993",
+     "0.995",
+     "0.997",
+     "0.987",
+     "0.92",
+     "0.76",
+     "0.69"
     ],
-    "c_um2": [
-     "0.0035",
-     "0.0125",
-     "90"
+    "kind": "INTERNAL_TRANSMITTANCE",
+    "thickness_mm": [
+     "25",
+     "25",
+     "25",
+     "25",
+     "25",
+     "25",
+     "25",
+     "25",
+     "25",
+     "25",
+     "25",
+     "25",
+     "25",
+     "25",
+     "25",
+     "25",
+     "25",
+     "25"
+    ],
+    "wavelength_nm": [
+     "380",
+     "390",
+     "400",
+     "405",
+     "420",
+     "436",
+     "460",
+     "500",
+     "546",
+     "580",
+     "620",
+     "660",
+     "700",
+     "1060",
+     "1530",
+     "1970",
+     "2325",
+     "2500"
     ]
    },
+   "dispersion": {
+    "b": [
+     "1.61625977",
+     "0.259229334",
+     "1.07762317"
+    ],
+    "c_um2": [
+     "0.0127534559",
+     "0.0581983954",
+     "116.60768"
+    ],
+    "kind": "SELLMEIER"
+   },
+   "display_name": "SF10",
+   "index_reference": {
+    "basis": "glass catalogue convention: the formula takes wavelengths in air and gives the index relative to air at 20 C and 101325 Pa (the glass's reference temperature, 1 atm)",
+    "index": "RELATIVE_TO_AIR",
+    "reference_air": {
+     "model": "EDLEN_1953_OPTICSTUDIO",
+     "pressure_pa": "101325",
+     "temperature_c": "20"
+    },
+    "source_band_nm": [
+     "380",
+     "2500"
+    ],
+    "stated_by": "CATALOGUE_FORMAT",
+    "wavelength": "AIR"
+   },
+   "material_id": "SF10",
+   "thermo_optic": {
+    "basis": "Schott dn/dT coefficients of SCHOTT SF10 (the catalogue's TD line), reference temperature 20 C",
+    "d0": "0.00000531",
+    "d1": "0.0000000159",
+    "d2": "-0.0000000000407",
+    "e0": "0.00000128",
+    "e1": "0.00000000132",
+    "kind": "SCHOTT_DN_DT",
+    "lambda_tk_um": "0.27",
+    "reference_temperature_c": "20"
+   },
    "valid_band_nm": {
-    "min_nm": "380",
-    "max_nm": "1200",
+    "max_nm": "2500.67",
+    "min_nm": "380.107",
     "status": "SPECIFIED"
    },
-   "basis": "nd 1.5 vd 40.0 solved to the vacuum C, d and F lines"
+   "copied_from": {
+    "catalog_version": "2026-12-03.1",
+    "material_id": "SF10",
+    "source_edition": "SCHOTT. status as of 1 June 2018 + Grp glass dec 2011. preferred. inquiry and obsolete data since 2006."
+   }
   }
- ]
+ ],
+ "system_aperture": {
+  "kind": "ENTRANCE_PUPIL_DIAMETER",
+  "object_conjugate": "INFINITE",
+  "primary_wavelength_nm": 587.721865,
+  "value": 70.0,
+  "entrance_pupil_z_mm": 0.0
+ }
 }
