@@ -7,7 +7,7 @@
    "optical_role": "lens",
    "custom_part": {
     "custom_part_key": "LENS",
-    "description": "Eyepiece 35.9 mm (4 elements, 1 aperture stop)"
+    "description": "Eyepiece 21.65 mm (4 elements, 1 aperture stop)"
    },
    "nominal_pose": {
     "position_mm": [
@@ -52,7 +52,7 @@
     "model_kind": "GAUSSIAN_BEAM",
     "wavelength_nm": 486.266176,
     "power_w": 0.001,
-    "waist_radius_mm": 3.0,
+    "waist_radius_mm": 2.4000000000000004,
     "waist_position_mm": 0.0,
     "m2": 1.0,
     "polarization": {
@@ -86,7 +86,7 @@
     "model_kind": "GAUSSIAN_BEAM",
     "wavelength_nm": 550.150191,
     "power_w": 0.001,
-    "waist_radius_mm": 3.0,
+    "waist_radius_mm": 2.4000000000000004,
     "waist_position_mm": 0.0,
     "m2": 1.0,
     "polarization": {
@@ -120,7 +120,7 @@
     "model_kind": "GAUSSIAN_BEAM",
     "wavelength_nm": 587.721865,
     "power_w": 0.001,
-    "waist_radius_mm": 3.0,
+    "waist_radius_mm": 2.4000000000000004,
     "waist_position_mm": 0.0,
     "m2": 1.0,
     "polarization": {
@@ -154,7 +154,7 @@
     "model_kind": "GAUSSIAN_BEAM",
     "wavelength_nm": 656.450687,
     "power_w": 0.001,
-    "waist_radius_mm": 3.0,
+    "waist_radius_mm": 2.4000000000000004,
     "waist_position_mm": 0.0,
     "m2": 1.0,
     "polarization": {
@@ -170,7 +170,7 @@
     "position_mm": [
      0.0,
      0.0,
-     51.34479081153582
+     40.73139205940984
     ],
     "quaternion_wxyz": [
      1.0,
@@ -196,7 +196,7 @@
  "optical_models": [
   {
    "model_id": "LENS",
-   "display_name": "Eyepiece 35.9 mm",
+   "display_name": "Eyepiece 21.65 mm",
    "model": {
     "model_kind": "COMPOUND",
     "model_version": "1",
@@ -366,12 +366,12 @@
      }
     ],
     "media": [
-     "MODEL_TAF5_ND1P5_VD40P0"
+     "HOYA_TAF5"
     ],
     "edge_radius_mm": "9.5",
     "valid_band_nm": {
      "min_nm": "380",
-     "max_nm": "1200",
+     "max_nm": "1014.253",
      "status": "DERIVED"
     },
     "approximations": [
@@ -423,12 +423,12 @@
      }
     ],
     "media": [
-     "MODEL_TAFD5F_ND1P5_VD40P0"
+     "HOYA_TAFD5F"
     ],
     "edge_radius_mm": "11",
     "valid_band_nm": {
      "min_nm": "380",
-     "max_nm": "1200",
+     "max_nm": "1014.253",
      "status": "DERIVED"
     },
     "approximations": [
@@ -480,12 +480,12 @@
      }
     ],
     "media": [
-     "MODEL_E_LASF04_ND1P5_VD40P0"
+     "E_LASF04"
     ],
     "edge_radius_mm": "11",
     "valid_band_nm": {
-     "min_nm": "380",
-     "max_nm": "1200",
+     "min_nm": "400.111",
+     "max_nm": "700.187",
      "status": "DERIVED"
     },
     "approximations": [
@@ -537,12 +537,12 @@
      }
     ],
     "media": [
-     "MODEL_SF59_ND1P5_VD40P0"
+     "SF59"
     ],
     "edge_radius_mm": "10",
     "valid_band_nm": {
-     "min_nm": "380",
-     "max_nm": "1200",
+     "min_nm": "400.112",
+     "max_nm": "700.189",
      "status": "DERIVED"
     },
     "approximations": [
@@ -557,96 +557,337 @@
  ],
  "model_materials": [
   {
-   "material_id": "MODEL_E_LASF04_ND1P5_VD40P0",
-   "display_name": "MODEL_E_LASF04_ND1P5_VD40P0",
+   "material_id": "E_LASF04",
+   "display_name": "E_LASF04",
    "dispersion": {
-    "kind": "SELLMEIER",
-    "b": [
-     "1.16739793495",
-     "0.113481205901",
-     "12.2224185673"
+    "kind": "POWER_SERIES",
+    "coefficients": [
+     "3.20360786",
+     "-0.00877554777",
+     "0.0332446054",
+     "-0.000432887979",
+     "0.000134715955",
+     "-0.000004716471"
     ],
-    "c_um2": [
-     "0.0035",
-     "0.0125",
-     "90"
+    "exponents": [
+     0,
+     2,
+     -2,
+     -4,
+     -6,
+     -8
     ]
    },
-   "valid_band_nm": {
-    "min_nm": "380",
-    "max_nm": "1200",
-    "status": "SPECIFIED"
+   "basis": "Catalog coefficients from refractiveindex.info (CC0), specs/hikari/optical/E-LASF04.yml. Reference temperature modeled. Thermal shift and bulk loss unmodeled.",
+   "index_reference": {
+    "wavelength": "AIR",
+    "index": "RELATIVE_TO_AIR",
+    "reference_air": {
+     "model": "EDLEN_1953_OPTICSTUDIO",
+     "temperature_c": "23",
+     "pressure_pa": "101325"
+    },
+    "source_band_nm": [
+     "400",
+     "700"
+    ],
+    "stated_by": "PUBLISHER",
+    "basis": "Air wavelengths and relative indices assumed at 23 C and one atmosphere."
    },
-   "basis": "nd 1.5 vd 40.0 solved to the vacuum C, d and F lines"
+   "valid_band_nm": {
+    "min_nm": "400.111",
+    "max_nm": "700.187",
+    "status": "SPECIFIED"
+   }
   },
   {
-   "material_id": "MODEL_SF59_ND1P5_VD40P0",
-   "display_name": "MODEL_SF59_ND1P5_VD40P0",
+   "material_id": "SF59",
+   "display_name": "SF59",
    "dispersion": {
     "kind": "SELLMEIER",
     "b": [
-     "1.16739793495",
-     "0.113481205901",
-     "12.2224185673"
+     "2.05775824",
+     "0.528644661",
+     "1.00043574"
     ],
     "c_um2": [
-     "0.0035",
-     "0.0125",
-     "90"
+     "0.0167799599",
+     "0.0655335804",
+     "110.002549"
     ]
    },
-   "valid_band_nm": {
-    "min_nm": "380",
-    "max_nm": "1200",
-    "status": "SPECIFIED"
+   "basis": "SCHOTT SF59 historical glass coefficients (glass code 952204). Assumed visible use at 400-700 nm in air. No thermal or loss correction supplied.",
+   "index_reference": {
+    "wavelength": "AIR",
+    "index": "RELATIVE_TO_AIR",
+    "reference_air": {
+     "model": "EDLEN_1953_OPTICSTUDIO",
+     "temperature_c": "20",
+     "pressure_pa": "101325"
+    },
+    "source_band_nm": [
+     "400",
+     "700"
+    ],
+    "stated_by": "PUBLISHER",
+    "basis": "Air wavelengths and relative indices assumed at 20 C and one atmosphere."
    },
-   "basis": "nd 1.5 vd 40.0 solved to the vacuum C, d and F lines"
+   "valid_band_nm": {
+    "min_nm": "400.112",
+    "max_nm": "700.189",
+    "status": "SPECIFIED"
+   }
   },
   {
-   "material_id": "MODEL_TAF5_ND1P5_VD40P0",
-   "display_name": "MODEL_TAF5_ND1P5_VD40P0",
-   "dispersion": {
-    "kind": "SELLMEIER",
-    "b": [
-     "1.16739793495",
-     "0.113481205901",
-     "12.2224185673"
+   "basis": "power series law: the power-series formula of HOYA TAF5 (HOYA glass catalogue 2017-04-01; refractiveindex.info database page specs/hoya/optical/TAF5.yml (CC0 1.0)); wavelength in air, index relative to air (20 C, 101325 Pa); the manufacturer accepts no new orders for it (as of 20170401 HOYA Optical Glass Catalog(Include Obsolete glasses)): kept for reproducing designs, not a statement of availability; copied from public optical catalog 2026-12-03.1",
+   "bulk_loss": {
+    "basis": "measured extinction coefficient k of HOYA TAF5 (refractiveindex.info page specs/hoya/optical/TAF5.yml, as tabulated; zero rows are not measured loss)",
+    "k": [
+     "0.0000093393",
+     "0.0000069404",
+     "0.000004229",
+     "0.000002833",
+     "0.0000018218",
+     "0.0000011573",
+     "0.00000074875",
+     "0.00000044408",
+     "0.00000025214",
+     "0.00000017228",
+     "0.00000011671",
+     "0.000000050514",
+     "0.000000031655",
+     "0.000000014672",
+     "0.00000001531",
+     "0.000000011955",
+     "0.000000017542",
+     "0.00000003354",
+     "0.000000020732",
+     "0.000000016736"
     ],
-    "c_um2": [
-     "0.0035",
-     "0.0125",
-     "90"
+    "kind": "EXTINCTION_COEFFICIENT",
+    "wavelength_nm": [
+     "300",
+     "310",
+     "320",
+     "330",
+     "340",
+     "350",
+     "360",
+     "370",
+     "380",
+     "390",
+     "400",
+     "420",
+     "440",
+     "460",
+     "480",
+     "500",
+     "550",
+     "600",
+     "650",
+     "700"
     ]
    },
+   "dispersion": {
+    "coefficients": [
+     "3.2191571",
+     "-0.015310562",
+     "0.02636257",
+     "0.0010534452",
+     "-0.000061660412",
+     "0.0000039733897"
+    ],
+    "exponents": [
+     0,
+     2,
+     -2,
+     -4,
+     -6,
+     -8
+    ],
+    "kind": "POWER_SERIES"
+   },
+   "display_name": "HOYA TAF5",
+   "index_reference": {
+    "basis": "glass catalogue convention: the formula takes wavelengths in air and gives the index relative to air at 20 C and 101325 Pa (the glass's reference temperature, 1 atm)",
+    "index": "RELATIVE_TO_AIR",
+    "reference_air": {
+     "model": "EDLEN_1953_OPTICSTUDIO",
+     "pressure_pa": "101325",
+     "temperature_c": "20"
+    },
+    "source_band_nm": [
+     "365.01",
+     "1013.98"
+    ],
+    "stated_by": "CATALOGUE_FORMAT",
+    "wavelength": "AIR"
+   },
+   "material_id": "HOYA_TAF5",
+   "thermo_optic": {
+    "basis": "Schott dn/dT coefficients of HOYA TAF5 (refractiveindex.info thermal_dispersion formula A), reference temperature 20 C (the page states 293 K)",
+    "d0": "0.00000456416",
+    "d1": "0",
+    "d2": "0",
+    "e0": "0",
+    "e1": "0",
+    "kind": "SCHOTT_DN_DT",
+    "lambda_tk_um": "0",
+    "reference_temperature_c": "20"
+   },
    "valid_band_nm": {
-    "min_nm": "380",
-    "max_nm": "1200",
+    "max_nm": "1014.253",
+    "min_nm": "365.113",
     "status": "SPECIFIED"
    },
-   "basis": "nd 1.5 vd 40.0 solved to the vacuum C, d and F lines"
+   "copied_from": {
+    "catalog_version": "2026-12-03.1",
+    "material_id": "HOYA_TAF5",
+    "source_edition": "HOYA glass catalogue 2017-04-01"
+   }
   },
   {
-   "material_id": "MODEL_TAFD5F_ND1P5_VD40P0",
-   "display_name": "MODEL_TAFD5F_ND1P5_VD40P0",
-   "dispersion": {
-    "kind": "SELLMEIER",
-    "b": [
-     "1.16739793495",
-     "0.113481205901",
-     "12.2224185673"
+   "basis": "power series law: the power-series formula of HOYA TAFD5F (HOYA glass catalogue 2017-04-01; refractiveindex.info database page specs/hoya/optical/TAFD5F.yml (CC0 1.0)); wavelength in air, index relative to air (20 C, 101325 Pa); copied from public optical catalog 2026-12-03.1",
+   "bulk_loss": {
+    "basis": "measured extinction coefficient k of HOYA TAFD5F (refractiveindex.info page specs/hoya/optical/TAFD5F.yml, as tabulated; zero rows are not measured loss)",
+    "k": [
+     "0.0000099619",
+     "0.000004375",
+     "0.0000021069",
+     "0.0000010947",
+     "0.00000065362",
+     "0.00000038644",
+     "0.00000024557",
+     "0.00000017885",
+     "0.0000001134",
+     "0.00000007435",
+     "0.000000045817",
+     "0.000000044192",
+     "0.000000026832",
+     "0.0000000079657",
+     "0.000000004379",
+     "0.000000004777",
+     "0.000000010355",
+     "0.000000016736",
+     "0.000000011949",
+     "0.000000012427",
+     "0.000000012745",
+     "0.000000026473",
+     "0.000000020323",
+     "0.000000021518",
+     "0.000000022714",
+     "0.000000015931",
+     "0.000000016728",
+     "0.000000016887",
+     "0.000000017525",
+     "0.000000019118",
+     "0.000000020711",
+     "0.000000055844",
+     "0.000000071835",
+     "0.00000007423"
     ],
-    "c_um2": [
-     "0.0035",
-     "0.0125",
-     "90"
+    "kind": "EXTINCTION_COEFFICIENT",
+    "wavelength_nm": [
+     "320",
+     "330",
+     "340",
+     "350",
+     "360",
+     "370",
+     "380",
+     "390",
+     "400",
+     "420",
+     "440",
+     "460",
+     "480",
+     "500",
+     "550",
+     "600",
+     "650",
+     "700",
+     "750",
+     "780",
+     "800",
+     "830",
+     "850",
+     "900",
+     "950",
+     "1000",
+     "1050",
+     "1060",
+     "1100",
+     "1200",
+     "1300",
+     "1400",
+     "1500",
+     "1550"
     ]
    },
+   "dispersion": {
+    "coefficients": [
+     "3.275546",
+     "-0.014470354",
+     "0.030922062",
+     "0.00073289981",
+     "0.0000046573307",
+     "0.0000018242746"
+    ],
+    "exponents": [
+     0,
+     2,
+     -2,
+     -4,
+     -6,
+     -8
+    ],
+    "kind": "POWER_SERIES"
+   },
+   "display_name": "HOYA TAFD5F",
+   "index_reference": {
+    "basis": "glass catalogue convention: the formula takes wavelengths in air and gives the index relative to air at 20 C and 101325 Pa (the glass's reference temperature, 1 atm)",
+    "index": "RELATIVE_TO_AIR",
+    "reference_air": {
+     "model": "EDLEN_1953_OPTICSTUDIO",
+     "pressure_pa": "101325",
+     "temperature_c": "20"
+    },
+    "source_band_nm": [
+     "365.01",
+     "1013.98"
+    ],
+    "stated_by": "CATALOGUE_FORMAT",
+    "wavelength": "AIR"
+   },
+   "material_id": "HOYA_TAFD5F",
+   "thermo_optic": {
+    "basis": "Schott dn/dT coefficients of HOYA TAFD5F (refractiveindex.info thermal_dispersion formula A), reference temperature 20 C (the page states 293 K)",
+    "d0": "0.00000279",
+    "d1": "0.00000000881",
+    "d2": "-0.000000000025",
+    "e0": "0.000000725",
+    "e1": "0.000000000724",
+    "kind": "SCHOTT_DN_DT",
+    "lambda_tk_um": "0.197",
+    "reference_temperature_c": "20"
+   },
    "valid_band_nm": {
-    "min_nm": "380",
-    "max_nm": "1200",
+    "max_nm": "1014.253",
+    "min_nm": "365.113",
     "status": "SPECIFIED"
    },
-   "basis": "nd 1.5 vd 40.0 solved to the vacuum C, d and F lines"
+   "copied_from": {
+    "catalog_version": "2026-12-03.1",
+    "material_id": "HOYA_TAFD5F",
+    "source_edition": "HOYA glass catalogue 2017-04-01"
+   }
   }
- ]
+ ],
+ "system_aperture": {
+  "kind": "ENTRANCE_PUPIL_DIAMETER",
+  "object_conjugate": "INFINITE",
+  "primary_wavelength_nm": 587.721865,
+  "value": 6.0,
+  "entrance_pupil_z_mm": 0.0
+ }
 }

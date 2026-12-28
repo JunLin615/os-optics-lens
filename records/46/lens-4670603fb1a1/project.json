@@ -7,7 +7,7 @@
    "optical_role": "lens",
    "custom_part": {
     "custom_part_key": "LENS",
-    "description": "Eyepiece 24.37 mm (4 elements, 1 aperture stop)"
+    "description": "Eyepiece 23.836 mm (4 elements, 1 aperture stop)"
    },
    "nominal_pose": {
     "position_mm": [
@@ -52,7 +52,7 @@
     "model_kind": "GAUSSIAN_BEAM",
     "wavelength_nm": 486.266176,
     "power_w": 0.001,
-    "waist_radius_mm": 3.0,
+    "waist_radius_mm": 5.079999999984,
     "waist_position_mm": 0.0,
     "m2": 1.0,
     "polarization": {
@@ -86,7 +86,7 @@
     "model_kind": "GAUSSIAN_BEAM",
     "wavelength_nm": 550.150191,
     "power_w": 0.001,
-    "waist_radius_mm": 3.0,
+    "waist_radius_mm": 5.079999999984,
     "waist_position_mm": 0.0,
     "m2": 1.0,
     "polarization": {
@@ -120,7 +120,7 @@
     "model_kind": "GAUSSIAN_BEAM",
     "wavelength_nm": 587.721865,
     "power_w": 0.001,
-    "waist_radius_mm": 3.0,
+    "waist_radius_mm": 5.079999999984,
     "waist_position_mm": 0.0,
     "m2": 1.0,
     "polarization": {
@@ -154,7 +154,7 @@
     "model_kind": "GAUSSIAN_BEAM",
     "wavelength_nm": 656.450687,
     "power_w": 0.001,
-    "waist_radius_mm": 3.0,
+    "waist_radius_mm": 5.079999999984,
     "waist_position_mm": 0.0,
     "m2": 1.0,
     "polarization": {
@@ -170,7 +170,7 @@
     "position_mm": [
      0.0,
      0.0,
-     74.81730628370411
+     74.64388254826562
     ],
     "quaternion_wxyz": [
      1.0,
@@ -196,7 +196,7 @@
  "optical_models": [
   {
    "model_id": "LENS",
-   "display_name": "Eyepiece 24.37 mm",
+   "display_name": "Eyepiece 23.836 mm",
    "model": {
     "model_kind": "COMPOUND",
     "model_version": "1",
@@ -462,12 +462,12 @@
      }
     ],
     "media": [
-     "MODEL_PSK2_ND1P5_VD40P0"
+     "PSK2"
     ],
     "edge_radius_mm": "11.554795806",
     "valid_band_nm": {
-     "min_nm": "380",
-     "max_nm": "1200",
+     "min_nm": "400.112",
+     "max_nm": "700.189",
      "status": "DERIVED"
     },
     "approximations": [
@@ -505,7 +505,7 @@
      }
     ],
     "media": [
-     "MODEL_SF53_ND1P5_VD40P0"
+     "SCHOTT_SF53"
     ],
     "edge_radius_mm": "5.9702949126",
     "valid_band_nm": {
@@ -548,73 +548,22 @@
    "basis": "nd 1.568730036286 vd 63.08301351783 solved to the vacuum C, d and F lines"
   },
   {
-   "material_id": "MODEL_PSK2_ND1P5_VD40P0",
-   "display_name": "MODEL_PSK2_ND1P5_VD40P0",
+   "material_id": "PSK2",
+   "display_name": "PSK2",
    "dispersion": {
     "kind": "SELLMEIER",
     "b": [
-     "1.16739793495",
-     "0.113481205901",
-     "12.2224185673"
+     "1.17976082",
+     "0.246686581",
+     "0.989456945"
     ],
     "c_um2": [
-     "0.0035",
-     "0.0125",
-     "90"
+     "0.00647987952",
+     "0.0204066657",
+     "95.2624655"
     ]
    },
-   "valid_band_nm": {
-    "min_nm": "380",
-    "max_nm": "1200",
-    "status": "SPECIFIED"
-   },
-   "basis": "nd 1.5 vd 40.0 solved to the vacuum C, d and F lines"
-  },
-  {
-   "material_id": "MODEL_SF53_ND1P5_VD40P0",
-   "display_name": "MODEL_SF53_ND1P5_VD40P0",
-   "dispersion": {
-    "kind": "SELLMEIER",
-    "b": [
-     "1.16739793495",
-     "0.113481205901",
-     "12.2224185673"
-    ],
-    "c_um2": [
-     "0.0035",
-     "0.0125",
-     "90"
-    ]
-   },
-   "valid_band_nm": {
-    "min_nm": "380",
-    "max_nm": "1200",
-    "status": "SPECIFIED"
-   },
-   "basis": "nd 1.5 vd 40.0 solved to the vacuum C, d and F lines"
-  },
-  {
-   "material_id": "SCHOTT_N-SK16",
-   "display_name": "SCHOTT N-SK16",
-   "dispersion": {
-    "kind": "SELLMEIER",
-    "b": [
-     "1.34317774",
-     "0.241144399",
-     "0.994317969"
-    ],
-    "c_um2": [
-     "0.00704687339",
-     "0.0229005",
-     "92.7508526"
-    ]
-   },
-   "valid_band_nm": {
-    "min_nm": "310.089",
-    "max_nm": "2500.67",
-    "status": "SPECIFIED"
-   },
-   "basis": "Sellmeier law: the Sellmeier formula of SCHOTT N-SK16 (SCHOTT glass catalogue 2017-01-20b); wavelength in air, index relative to air (20 C, 101325 Pa)",
+   "basis": "SCHOTT PSK2 historical glass coefficients (glass code 569631). Assumed visible use at 400-700 nm in air. No thermal or loss correction supplied.",
    "index_reference": {
     "wavelength": "AIR",
     "index": "RELATIVE_TO_AIR",
@@ -624,83 +573,16 @@
      "pressure_pa": "101325"
     },
     "source_band_nm": [
-     "310",
-     "2500"
-    ],
-    "stated_by": "CATALOGUE_FORMAT",
-    "basis": "glass catalogue convention: the formula takes wavelengths in air and gives the index relative to air at 20 C and 101325 Pa (the glass's reference temperature, 1 atm)"
-   },
-   "bulk_loss": {
-    "kind": "EXTINCTION_COEFFICIENT",
-    "wavelength_nm": [
-     "310",
-     "320",
-     "334",
-     "350",
-     "365",
-     "370",
-     "380",
-     "390",
      "400",
-     "405",
-     "420",
-     "436",
-     "460",
-     "500",
-     "546",
-     "580",
-     "620",
-     "660",
-     "700",
-     "1060",
-     "1530",
-     "1970",
-     "2325",
-     "2500"
+     "700"
     ],
-    "k": [
-     "0.0000038602",
-     "0.0000022483",
-     "0.00000097416",
-     "0.00000039737",
-     "0.00000017523",
-     "0.00000013725",
-     "0.00000008778",
-     "0.00000005586",
-     "0.000000038782",
-     "0.000000033961",
-     "0.000000028374",
-     "0.000000026623",
-     "0.000000023617",
-     "0.000000014389",
-     "0.000000010459",
-     "0.000000011111",
-     "0.000000013863",
-     "0.000000012643",
-     "0.0000000089305",
-     "0.000000016913",
-     "0.0000001333",
-     "0.00000080161",
-     "0.0000045602",
-     "0.00001072"
-    ],
-    "basis": "measured extinction coefficient k of SCHOTT N-SK16 (tabulated extinction; zero rows are not measured loss)"
+    "stated_by": "PUBLISHER",
+    "basis": "Air wavelengths and relative indices assumed at 20 C and one atmosphere."
    },
-   "thermo_optic": {
-    "kind": "SCHOTT_DN_DT",
-    "d0": "-0.0000000237",
-    "d1": "0.0000000132",
-    "d2": "-0.0000000000129",
-    "e0": "0.000000409",
-    "e1": "0.000000000517",
-    "lambda_tk_um": "0.17",
-    "reference_temperature_c": "20",
-    "basis": "Schott dn/dT coefficients of SCHOTT N-SK16 (thermal dispersion formula A), reference temperature 20 C (the page states 293 K)"
-   },
-   "copied_from": {
-    "catalog_version": "2026-11-25.1",
-    "material_id": "SCHOTT_N-SK16",
-    "source_edition": "SCHOTT glass catalogue 2017-01-20b"
+   "valid_band_nm": {
+    "min_nm": "400.112",
+    "max_nm": "700.189",
+    "status": "SPECIFIED"
    }
   },
   {
@@ -811,6 +693,123 @@
     "material_id": "SCHOTT_SF53",
     "source_edition": "SCHOTT. status as of 1 June 2018 + Grp glass dec 2011. preferred. inquiry and obsolete data since 2006."
    }
+  },
+  {
+   "material_id": "SCHOTT_N-SK16",
+   "display_name": "SCHOTT N-SK16",
+   "dispersion": {
+    "kind": "SELLMEIER",
+    "b": [
+     "1.34317774",
+     "0.241144399",
+     "0.994317969"
+    ],
+    "c_um2": [
+     "0.00704687339",
+     "0.0229005",
+     "92.7508526"
+    ]
+   },
+   "valid_band_nm": {
+    "min_nm": "310.089",
+    "max_nm": "2500.67",
+    "status": "SPECIFIED"
+   },
+   "basis": "Sellmeier law: the Sellmeier formula of SCHOTT N-SK16 (SCHOTT glass catalogue 2017-01-20b); wavelength in air, index relative to air (20 C, 101325 Pa)",
+   "index_reference": {
+    "wavelength": "AIR",
+    "index": "RELATIVE_TO_AIR",
+    "reference_air": {
+     "model": "EDLEN_1953_OPTICSTUDIO",
+     "temperature_c": "20",
+     "pressure_pa": "101325"
+    },
+    "source_band_nm": [
+     "310",
+     "2500"
+    ],
+    "stated_by": "CATALOGUE_FORMAT",
+    "basis": "glass catalogue convention: the formula takes wavelengths in air and gives the index relative to air at 20 C and 101325 Pa (the glass's reference temperature, 1 atm)"
+   },
+   "bulk_loss": {
+    "kind": "EXTINCTION_COEFFICIENT",
+    "wavelength_nm": [
+     "310",
+     "320",
+     "334",
+     "350",
+     "365",
+     "370",
+     "380",
+     "390",
+     "400",
+     "405",
+     "420",
+     "436",
+     "460",
+     "500",
+     "546",
+     "580",
+     "620",
+     "660",
+     "700",
+     "1060",
+     "1530",
+     "1970",
+     "2325",
+     "2500"
+    ],
+    "k": [
+     "0.0000038602",
+     "0.0000022483",
+     "0.00000097416",
+     "0.00000039737",
+     "0.00000017523",
+     "0.00000013725",
+     "0.00000008778",
+     "0.00000005586",
+     "0.000000038782",
+     "0.000000033961",
+     "0.000000028374",
+     "0.000000026623",
+     "0.000000023617",
+     "0.000000014389",
+     "0.000000010459",
+     "0.000000011111",
+     "0.000000013863",
+     "0.000000012643",
+     "0.0000000089305",
+     "0.000000016913",
+     "0.0000001333",
+     "0.00000080161",
+     "0.0000045602",
+     "0.00001072"
+    ],
+    "basis": "measured extinction coefficient k of SCHOTT N-SK16 (tabulated extinction; zero rows are not measured loss)"
+   },
+   "thermo_optic": {
+    "kind": "SCHOTT_DN_DT",
+    "d0": "-0.0000000237",
+    "d1": "0.0000000132",
+    "d2": "-0.0000000000129",
+    "e0": "0.000000409",
+    "e1": "0.000000000517",
+    "lambda_tk_um": "0.17",
+    "reference_temperature_c": "20",
+    "basis": "Schott dn/dT coefficients of SCHOTT N-SK16 (thermal dispersion formula A), reference temperature 20 C (the page states 293 K)"
+   },
+   "copied_from": {
+    "catalog_version": "2026-11-25.1",
+    "material_id": "SCHOTT_N-SK16",
+    "source_edition": "SCHOTT glass catalogue 2017-01-20b"
+   }
   }
- ]
+ ],
+ "system_aperture": {
+  "kind": "ENTRANCE_PUPIL_DIAMETER",
+  "object_conjugate": "INFINITE",
+  "primary_wavelength_nm": 587.721865,
+  "value": 12.69999999996,
+  "entrance_pupil_z_mm": 0.0
+ }
 }
