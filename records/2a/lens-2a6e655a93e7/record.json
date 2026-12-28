@@ -1,0 +1,144 @@
+{
+  "schema": "opensci.lens.record",
+  "record_schema_version": "1.0",
+  "record_id": "lens-2a6e655a93e7",
+  "record_revision": 1,
+  "title": "Tandem 25° prism spectrometer with 75 mm collimator and 125 mm camera",
+  "design": {
+    "lens_type": "spectrometer",
+    "design_family_id": "fam-2a6e655a93e7",
+    "design_scope": "COMPLETE_SYSTEM",
+    "configuration_count": 1,
+    "conjugate": "FINITE_TO_FINITE",
+    "structure_tags": [
+      "prism_based",
+      "refractive"
+    ],
+    "function_tags": [
+      "spectral_dispersion"
+    ],
+    "application_tags": [
+      "spectroscopy"
+    ],
+    "aperture_validity": {
+      "state": "STOP_BLOCKING",
+      "stop_blocks_light": true,
+      "eligible_for_stop_dependent_evaluation": true,
+      "basis": "An opaque plate surrounds the rectangular entrance slit. The collimator clear radius bounds the launched cone."
+    }
+  },
+  "native_project": {
+    "path": "records/2a/lens-2a6e655a93e7/project.json",
+    "sha256": "e7394d54d46985873b0efb415d319ae70c9c1b98b94de6d4ce96dbfe858732df",
+    "engine_version": "0.19.0",
+    "opening_outcome": "ACCEPTED"
+  },
+  "spectrum": {
+    "sampling_wavelengths_nm": [
+      450.12407625809965,
+      549.1499280314753,
+      550.1501905179593,
+      551.1504530260008,
+      650.1765298918847
+    ],
+    "primary_wavelength_nm": 550.1501905179593,
+    "band_facets": [
+      "visible"
+    ]
+  },
+  "aperture": {
+    "slit_width_mm": {
+      "value": 0.018,
+      "basis": "PROJECT_DECLARED",
+      "definition": "Modeled rectangular slit width along local X."
+    },
+    "slit_height_mm": {
+      "value": 0.4,
+      "basis": "PROJECT_DECLARED",
+      "definition": "Modeled rectangular slit height along local Y."
+    },
+    "collimator_clear_diameter_mm": {
+      "value": 10,
+      "basis": "PROJECT_DECLARED",
+      "definition": "Clear diameter of the ideal collimator 75 mm after the slit.",
+      "system_aperture": true
+    }
+  },
+  "image_format": {
+    "detector_width_mm": {
+      "value": 12.8,
+      "basis": "PROJECT_DECLARED",
+      "definition": "Modeled active width along the dispersion direction."
+    },
+    "detector_height_mm": {
+      "value": 1.28,
+      "basis": "PROJECT_DECLARED",
+      "definition": "Modeled active height across the dispersion direction."
+    }
+  },
+  "performance": [
+    {
+      "metric": "spectral_line_separation",
+      "definition": "Absolute separation along detector u of the two extreme axial wavelength samples.",
+      "basis": "PROJECT_DERIVED",
+      "conditions": {
+        "wavelength_nm": [
+          450.12407625809965,
+          650.1765298918847
+        ],
+        "wavelength_medium": "vacuum",
+        "plane": "detector",
+        "conjugate": "finite_to_finite"
+      },
+      "source": {
+        "path": "records/2a/lens-2a6e655a93e7/evidence.json",
+        "sha256": "fddb0b1fa9776957842a176eb49d3796e13243bedc5618f1571b2ff8a0de399f",
+        "section": "detector_mapping"
+      },
+      "value_mm": 7.414927
+    },
+    {
+      "metric": "one_slit_width_interval",
+      "definition": "Geometric wavelength interval for one projected slit width at the central line. Adjacent lines give the local dispersion slope.",
+      "basis": "PROJECT_DERIVED",
+      "conditions": {
+        "wavelength_nm": [
+          549.1499280314753,
+          550.1501905179593,
+          551.1504530260008
+        ],
+        "wavelength_medium": "vacuum",
+        "plane": "detector",
+        "conjugate": "finite_to_finite"
+      },
+      "source": {
+        "path": "records/2a/lens-2a6e655a93e7/evidence.json",
+        "sha256": "fddb0b1fa9776957842a176eb49d3796e13243bedc5618f1571b2ff8a0de399f",
+        "section": "detector_mapping"
+      },
+      "value_nm": 0.906747
+    }
+  ],
+  "approximations": [
+    {
+      "code": "IDEAL_THIN_LENSES",
+      "detail": "A 75 mm collimator and 125 mm camera straddle two 25° SF66 prisms at minimum deviation for the central line. Both deviate toward +X. The 1280 × 128 detector uses 10 µm pitch."
+    },
+    {
+      "code": "AXIS_MAPPING",
+      "detail": "Geometric slit mapping only. Bulk absorption is unspecified, and finite Gaussian beams clip at the slit. No claim for resolving power, line profile or efficiency."
+    }
+  ],
+  "validation": {
+    "engine_version": "0.19.0",
+    "project_check": "ACCEPTED",
+    "optical_solids": "VALID",
+    "solids_findings": []
+  },
+  "evidence_extract": {
+    "path": "records/2a/lens-2a6e655a93e7/evidence.json",
+    "sha256": "fddb0b1fa9776957842a176eb49d3796e13243bedc5618f1571b2ff8a0de399f"
+  },
+  "record_hash": "094b366728716e797ff881bbcc554ee4396ee4ee43d009b63cf4a1de102d841c",
+  "record_hash_method": "SHA-256 over parsed JSON excluding record_hash and record_hash_method, using json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8 without a trailing newline."
+}

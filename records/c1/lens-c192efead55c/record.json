@@ -1,0 +1,198 @@
+{
+  "schema": "opensci.lens.record",
+  "record_schema_version": "1.0",
+  "record_id": "lens-c192efead55c",
+  "record_revision": 1,
+  "title": "MWIR germanium front asphere 25 mm f/2.5",
+  "design": {
+    "lens_type": "camera_lens",
+    "design_family_id": "fam-c192efead55c",
+    "design_scope": "COMPLETE_SYSTEM",
+    "function_tags": [
+      "imaging"
+    ],
+    "application_tags": [
+      "thermal_imaging"
+    ],
+    "structure_tags": [
+      "fixed_focal_length",
+      "refractive",
+      "aspheric"
+    ],
+    "conjugate": "INFINITE_TO_FINITE",
+    "configuration_count": 1,
+    "powered_element_count": 1,
+    "powered_group_count": 1,
+    "aspheric_element_count": 1,
+    "aperture_validity": {
+      "state": "STOP_BLOCKING",
+      "stop_blocks_light": true,
+      "basis": "The stop has an opaque annulus outside its opening.",
+      "consequence": "Other apertures can also limit the admitted beam.",
+      "eligible_for_stop_dependent_evaluation": true,
+      "satisfies_stop_dependent_constraints": false,
+      "satisfaction_basis": "No stop-dependent performance match is claimed."
+    }
+  },
+  "native_project": {
+    "path": "records/c1/lens-c192efead55c/project.json",
+    "engine_version": "0.19.0",
+    "sha256": "f94f3dd13038883f0b099a24efdcf2ae9ac07f79537c250ad418267d3eb2d55e"
+  },
+  "spectrum": {
+    "sampling_wavelengths_nm": [
+      3750,
+      4250,
+      4750
+    ],
+    "primary_wavelength_nm": 4250,
+    "band_facets": [
+      "mid_wave_infrared"
+    ],
+    "wavelength_precision": "Vacuum nanometres at full computational precision.",
+    "sampling_wavelengths_basis": "Three native sources for the MWIR design.",
+    "sampling_span_nm": {
+      "min_nm": 3750,
+      "max_nm": 4750,
+      "basis": "SPAN_OF_STATED_SAMPLING_WAVELENGTHS",
+      "eligible_for": "DISCOVERY_ONLY"
+    },
+    "continuous_coverage_nm": {
+      "state": "UNCONFIRMED",
+      "min_nm": null,
+      "max_nm": null,
+      "note": "Three discrete samples at 0 °C."
+    }
+  },
+  "first_order": {
+    "effective_focal_length_mm": {
+      "value": 25,
+      "basis": "ENGINE_COMPUTED",
+      "definition": "Paraxial effective focal length in air.",
+      "conditions": {
+        "wavelength_nm": 4250
+      }
+    },
+    "back_focal_length_mm": {
+      "value": 12.5,
+      "basis": "ENGINE_COMPUTED",
+      "definition": "Paraxial focus distance from the rear stop at z = 15.5032478655 mm. The rear refracting surface is at z = 4 mm.",
+      "conditions": {
+        "wavelength_nm": 4250,
+        "distance_kind": "paraxial_focal_distance",
+        "from": "cold_stop",
+        "to": "paraxial_rear_focal_point"
+      }
+    },
+    "total_track_mm": {
+      "value": 28.00324786545658,
+      "basis": "PROJECT_DERIVED",
+      "definition": "First vertex to detector plane on axis.",
+      "conditions": {
+        "from": "first_optical_surface_vertex",
+        "to": "image_plane"
+      }
+    },
+    "engine_check": {
+      "engine_version": "0.19.0",
+      "basis": "ENGINE_COMPUTED",
+      "method": "Paraxial ray transfer through the native Project in air.",
+      "effective_focal_length_mm": 25,
+      "back_focal_length_mm": 12.5,
+      "wavelength_nm": 4250
+    }
+  },
+  "aperture": {
+    "stop_opening_diameter_mm": {
+      "value": 5.0,
+      "basis": "PROJECT_DECLARED",
+      "system_aperture": false,
+      "definition": "Diameter of the stop opening."
+    },
+    "entrance_pupil_f_number": {
+      "value": 2.5,
+      "basis": "PROJECT_DERIVED",
+      "conditions": {
+        "method": "axial_paraxial_clear_apertures",
+        "convention": "efl_over_admitted_entrance_pupil_diameter",
+        "conjugate": "infinite_to_finite",
+        "field": "on_axis",
+        "wavelength_nm": 4250
+      },
+      "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
+    },
+    "entrance_pupil_diameter_mm": {
+      "value": 10,
+      "basis": "PROJECT_DECLARED",
+      "system_aperture": true,
+      "definition": "Axial entrance pupil diameter at 4250 nm in vacuum.",
+      "conditions": {
+        "wavelength_nm": 4250,
+        "field": "on_axis",
+        "conjugate": "infinite_to_finite"
+      }
+    }
+  },
+  "field": {
+    "basis": "PROJECT_DERIVED",
+    "kind": "ANGULAR",
+    "half_field_deg": 3,
+    "full_field_deg": 6,
+    "field_points_deg": [
+      0,
+      1.5,
+      3
+    ],
+    "definition": "Sampled XZ field angles relative to +Z. Full field by rotational symmetry of the optics. Coverage on the detector diagonal and image quality are unconfirmed.",
+    "verification": {
+      "state": "TRACED",
+      "engine_version": "0.19.0",
+      "basis": "At each sampled wavelength launch meridional axes on 0, ±0.50 and ±0.95 of the 5 mm primary entrance radius projected to z = 25 mm. All 45 axes reach the active detector. For a 3° input the center sample at 4250 nm arrives at x = 1.322224 mm. Across wavelengths and pupil samples at this field x ranges from 1.29152 to 1.63154 mm."
+    }
+  },
+  "materials": {
+    "policy": "Temperature-dependent germanium law evaluated at 0 °C. Absolute refractive index on vacuum wavelengths. Bulk transmission is unconfirmed.",
+    "model_glasses": []
+  },
+  "approximations": [
+    {
+      "code": "IDEAL_COLD_SHIELD",
+      "description": "Opaque annulus with 5 mm opening 12.5 mm ahead of the detector. No dewar window, expansion or thermal emission model. Detector temperature is unspecified."
+    },
+    {
+      "code": "DESIGN_CONIC",
+      "description": "At 4250 nm and 0 °C the front surface has radius 25(n - 1) mm and conic -1/n² for the relative index n. The plane rear surface leaves spherical aberration. The detector is fixed at paraxial focus."
+    },
+    {
+      "code": "PARAXIAL_ENTRANCE_PUPIL",
+      "description": "The rear aperture limits the on-axis paraxial beam. Cold-stop efficiency, athermalization and continuous coverage are unconfirmed."
+    }
+  ],
+  "unsupported_constructs": [],
+  "validation": {
+    "project_check": "ACCEPTED",
+    "optical_solids": "VALID",
+    "paraxial": "NOT_CHECKED",
+    "engine_version": "0.19.0",
+    "solids_findings": [],
+    "evidence_notes": [
+      "Objective at 0 °C and 101325 Pa. The 320 × 256 detector has 12 µm pitch and 3.84 × 3.072 mm active area. At 4250 nm even an axial ray at 95% pupil radius misses the paraxial focus by 0.07959 mm. Use the geometry for further correction.",
+      "Unspecified bulk loss, Gaussian truncation and aberration limit power and Gaussian spot estimates. Only geometric field intercepts and first-order results are reported."
+    ],
+    "field": "TRACED"
+  },
+  "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline",
+  "record_hash": "1a0db11946bfe0853960c7f32406003426b86d726100823677e4259ffc3987a2",
+  "image_format": {
+    "detector_width_mm": {
+      "value": 3.84,
+      "basis": "PROJECT_DECLARED",
+      "definition": "Active detector width."
+    },
+    "detector_height_mm": {
+      "value": 3.072,
+      "basis": "PROJECT_DECLARED",
+      "definition": "Active detector height."
+    }
+  }
+}
