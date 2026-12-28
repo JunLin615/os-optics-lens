@@ -1,0 +1,522 @@
+{
+ "schema": "opensci.project",
+ "project_schema_version": "2.0",
+ "components": [
+  {
+   "instance_id": "LENS",
+   "optical_role": "lens",
+   "custom_part": {
+    "custom_part_key": "LENS",
+    "description": "15 mm f/8 wide-angle triplet"
+   },
+   "nominal_pose": {
+    "position_mm": [
+     0.0,
+     0.0,
+     0
+    ],
+    "quaternion_wxyz": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "selected_parameters": [],
+   "retained_dofs": [],
+   "optical_model_id": "LENS"
+  },
+  {
+   "instance_id": "BEAM1",
+   "optical_role": "source",
+   "custom_part": {
+    "custom_part_key": "BEAM1",
+    "description": "Axial probe at 480.131877 nm"
+   },
+   "nominal_pose": {
+    "position_mm": [
+     0.0,
+     0.0,
+     -90.0
+    ],
+    "quaternion_wxyz": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "selected_parameters": [],
+   "retained_dofs": [],
+   "source_model": {
+    "model_kind": "GAUSSIAN_BEAM",
+    "wavelength_nm": 480.131877,
+    "power_w": 0.001,
+    "waist_radius_mm": 0.7507232153488109,
+    "waist_position_mm": 0.0,
+    "m2": 1.0,
+    "polarization": {
+     "kind": "UNPOLARIZED"
+    }
+   }
+  },
+  {
+   "instance_id": "BEAM2",
+   "optical_role": "source",
+   "custom_part": {
+    "custom_part_key": "BEAM2",
+    "description": "Axial probe at 546.149141 nm"
+   },
+   "nominal_pose": {
+    "position_mm": [
+     0.0,
+     0.0,
+     -90.0
+    ],
+    "quaternion_wxyz": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "selected_parameters": [],
+   "retained_dofs": [],
+   "source_model": {
+    "model_kind": "GAUSSIAN_BEAM",
+    "wavelength_nm": 546.149141,
+    "power_w": 0.001,
+    "waist_radius_mm": 0.75,
+    "waist_position_mm": 0.0,
+    "m2": 1.0,
+    "polarization": {
+     "kind": "UNPOLARIZED"
+    }
+   }
+  },
+  {
+   "instance_id": "BEAM3",
+   "optical_role": "source",
+   "custom_part": {
+    "custom_part_key": "BEAM3",
+    "description": "Axial probe at 644.174945 nm"
+   },
+   "nominal_pose": {
+    "position_mm": [
+     0.0,
+     0.0,
+     -90.0
+    ],
+    "quaternion_wxyz": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "selected_parameters": [],
+   "retained_dofs": [],
+   "source_model": {
+    "model_kind": "GAUSSIAN_BEAM",
+    "wavelength_nm": 644.174945,
+    "power_w": 0.001,
+    "waist_radius_mm": 0.7492749684703458,
+    "waist_position_mm": 0.0,
+    "m2": 1.0,
+    "polarization": {
+     "kind": "UNPOLARIZED"
+    }
+   }
+  }
+ ],
+ "observations": [
+  {
+   "observation_id": "image_plane",
+   "pose": {
+    "position_mm": [
+     0.0,
+     0.0,
+     19.966207212564072
+    ],
+    "quaternion_wxyz": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "aperture": {
+    "shape": "circle",
+    "radius_mm": 11.5,
+    "center_offset_mm": [
+     0.0,
+     0.0
+    ],
+    "obstruction_radius_mm": 0.0
+   },
+   "absorbing": true,
+   "medium": "air"
+  }
+ ],
+ "targets": [],
+ "materials": [],
+ "design_intent": "OPTICAL_SYSTEM",
+ "optical_models": [
+  {
+   "model_id": "LENS",
+   "display_name": "15 mm f/8 wide-angle triplet",
+   "model": {
+    "model_kind": "COMPOUND",
+    "model_version": "1",
+    "members": [
+     {
+      "member_id": "L1",
+      "model_id": "LENS-L1",
+      "pose": {
+       "position_mm": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "quaternion_wxyz": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     {
+      "member_id": "STOP",
+      "model_id": "LENS-STOP",
+      "pose": {
+       "position_mm": [
+        0.0,
+        0.0,
+        2.7385506671324777
+       ],
+       "quaternion_wxyz": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     {
+      "member_id": "L4",
+      "model_id": "LENS-L4",
+      "pose": {
+       "position_mm": [
+        0.0,
+        0.0,
+        3.1771013342649557
+       ],
+       "quaternion_wxyz": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     {
+      "member_id": "L6",
+      "model_id": "LENS-L6",
+      "pose": {
+       "position_mm": [
+        0.0,
+        0.0,
+        5.177101334264956
+       ],
+       "quaternion_wxyz": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     }
+    ],
+    "envelope": {
+     "kind": "CYLINDER",
+     "diameter_mm": "8.82",
+     "z_min_mm": "-4.2",
+     "z_max_mm": "19.3567519186491",
+     "status": "DERIVED"
+    },
+    "ports": [
+     {
+      "port_id": "IN",
+      "role": "INPUT",
+      "point_mm": [
+       "0",
+       "0",
+       "0"
+      ],
+      "direction": [
+       "0",
+       "0",
+       "1"
+      ],
+      "status": "DERIVED"
+     },
+     {
+      "port_id": "OUT",
+      "role": "OUTPUT",
+      "point_mm": [
+       "0",
+       "0",
+       "7.77710133426496"
+      ],
+      "direction": [
+       "0",
+       "0",
+       "1"
+      ],
+      "status": "DERIVED"
+     }
+    ]
+   }
+  },
+  {
+   "model_id": "LENS-L1",
+   "display_name": "Group starting at surface 1",
+   "model": {
+    "model_kind": "SURFACE_SEQUENCE",
+    "model_version": "2",
+    "fidelity": "SURFACE_PRESCRIPTION",
+    "surfaces": [
+     {
+      "surface_id": "S1",
+      "vertex_z_mm": "0",
+      "clear_radius_mm": "3.2",
+      "edge_radius_mm": "3.2",
+      "traced": "TRANSMITTED",
+      "status": "SPECIFIED",
+      "radius_mm": "8.22881445118286",
+      "conic": "0",
+      "aspheric_coefficients": [
+       "0.00023410584597836"
+      ]
+     },
+     {
+      "surface_id": "S2",
+      "vertex_z_mm": "2.3",
+      "clear_radius_mm": "2.2",
+      "edge_radius_mm": "2.2",
+      "traced": "TRANSMITTED",
+      "status": "SPECIFIED",
+      "radius_mm": "50.3546073247851"
+     }
+    ],
+    "media": [
+     "CROWN"
+    ],
+    "edge_radius_mm": "3.2",
+    "valid_band_nm": {
+     "min_nm": "480.131877",
+     "max_nm": "644.174945",
+     "status": "SPECIFIED"
+    },
+    "approximations": [
+     "EDGE_AS_OPAQUE_RIM",
+     "GHOST_REFLECTIONS_NOT_TRACED",
+     "IDEAL_SURFACE_FIGURE",
+     "NOMINAL_PRESCRIPTION"
+    ],
+    "status": "SPECIFIED"
+   }
+  },
+  {
+   "model_id": "LENS-STOP",
+   "display_name": "Iris",
+   "model": {
+    "model_kind": "APERTURE_STOP",
+    "model_version": "1",
+    "opening_radius_mm": "0.790938663754578",
+    "edge_radius_mm": "1.09093866375458",
+    "plane_z_mm": "0",
+    "status": "SPECIFIED"
+   }
+  },
+  {
+   "model_id": "LENS-L4",
+   "display_name": "Group starting at surface 4",
+   "model": {
+    "model_kind": "SURFACE_SEQUENCE",
+    "model_version": "2",
+    "fidelity": "SURFACE_PRESCRIPTION",
+    "surfaces": [
+     {
+      "surface_id": "S1",
+      "vertex_z_mm": "0",
+      "clear_radius_mm": "1.8",
+      "edge_radius_mm": "1.8",
+      "traced": "TRANSMITTED",
+      "status": "SPECIFIED",
+      "radius_mm": "-11.6638666459603",
+      "conic": "0",
+      "aspheric_coefficients": [
+       "-0.0011510935070213"
+      ]
+     },
+     {
+      "surface_id": "S2",
+      "vertex_z_mm": "1.2",
+      "clear_radius_mm": "2.35",
+      "edge_radius_mm": "2.35",
+      "traced": "TRANSMITTED",
+      "status": "SPECIFIED",
+      "radius_mm": "14.5030051462799"
+     }
+    ],
+    "media": [
+     "FLINT"
+    ],
+    "edge_radius_mm": "2.35",
+    "valid_band_nm": {
+     "min_nm": "480.131877",
+     "max_nm": "644.174945",
+     "status": "SPECIFIED"
+    },
+    "approximations": [
+     "EDGE_AS_OPAQUE_RIM",
+     "GHOST_REFLECTIONS_NOT_TRACED",
+     "IDEAL_SURFACE_FIGURE",
+     "NOMINAL_PRESCRIPTION"
+    ],
+    "status": "SPECIFIED"
+   }
+  },
+  {
+   "model_id": "LENS-L6",
+   "display_name": "Group starting at surface 6",
+   "model": {
+    "model_kind": "SURFACE_SEQUENCE",
+    "model_version": "2",
+    "fidelity": "SURFACE_PRESCRIPTION",
+    "surfaces": [
+     {
+      "surface_id": "S1",
+      "vertex_z_mm": "0",
+      "clear_radius_mm": "3.6",
+      "edge_radius_mm": "3.6",
+      "traced": "TRANSMITTED",
+      "status": "SPECIFIED",
+      "radius_mm": "67.6949707608243"
+     },
+     {
+      "surface_id": "S2",
+      "vertex_z_mm": "2.6",
+      "clear_radius_mm": "4.2",
+      "edge_radius_mm": "4.2",
+      "traced": "TRANSMITTED",
+      "status": "SPECIFIED",
+      "radius_mm": "-8.52592953339528",
+      "conic": "0",
+      "aspheric_coefficients": [
+       "0.0000625344660166815"
+      ]
+     }
+    ],
+    "media": [
+     "CROWN"
+    ],
+    "edge_radius_mm": "4.2",
+    "valid_band_nm": {
+     "min_nm": "480.131877",
+     "max_nm": "644.174945",
+     "status": "SPECIFIED"
+    },
+    "approximations": [
+     "EDGE_AS_OPAQUE_RIM",
+     "GHOST_REFLECTIONS_NOT_TRACED",
+     "IDEAL_SURFACE_FIGURE",
+     "NOMINAL_PRESCRIPTION"
+    ],
+    "status": "SPECIFIED"
+   }
+  }
+ ],
+ "model_materials": [
+  {
+   "material_id": "CROWN",
+   "display_name": "CROWN",
+   "dispersion": {
+    "kind": "TABULATED",
+    "wavelength_nm": [
+     "480.131877",
+     "546.149141",
+     "644.174945"
+    ],
+    "refractive_index": [
+     "1.773",
+     "1.767",
+     "1.761"
+    ],
+    "interpolation": "PCHIP",
+    "origin": "SOURCE_TABLE"
+   },
+   "valid_band_nm": {
+    "min_nm": "480.131877",
+    "max_nm": "644.174945",
+    "status": "SPECIFIED"
+   },
+   "basis": "Synthetic glass model with three design values and unknown interpolation error. No melt data.",
+   "index_reference": {
+    "wavelength": "VACUUM",
+    "index": "RELATIVE_TO_AIR",
+    "reference_air": {
+     "temperature_c": "20",
+     "pressure_pa": "101325"
+    },
+    "source_band_nm": [
+     "480.131877",
+     "644.174945"
+    ],
+    "stated_by": "PUBLISHER",
+    "basis": "Design indices relative to air at 20 C and 101325 Pa. Three samples at 480, 546 and 644 nm in air, expressed in vacuum."
+   }
+  },
+  {
+   "material_id": "FLINT",
+   "display_name": "FLINT",
+   "dispersion": {
+    "kind": "TABULATED",
+    "wavelength_nm": [
+     "480.131877",
+     "546.149141",
+     "644.174945"
+    ],
+    "refractive_index": [
+     "1.784",
+     "1.77",
+     "1.758"
+    ],
+    "interpolation": "PCHIP",
+    "origin": "SOURCE_TABLE"
+   },
+   "valid_band_nm": {
+    "min_nm": "480.131877",
+    "max_nm": "644.174945",
+    "status": "SPECIFIED"
+   },
+   "basis": "Synthetic glass model with three design values and unknown interpolation error. No melt data.",
+   "index_reference": {
+    "wavelength": "VACUUM",
+    "index": "RELATIVE_TO_AIR",
+    "reference_air": {
+     "temperature_c": "20",
+     "pressure_pa": "101325"
+    },
+    "source_band_nm": [
+     "480.131877",
+     "644.174945"
+    ],
+    "stated_by": "PUBLISHER",
+    "basis": "Design indices relative to air at 20 C and 101325 Pa. Three samples at 480, 546 and 644 nm in air, expressed in vacuum."
+   }
+  }
+ ]
+}
