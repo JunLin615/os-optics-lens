@@ -2,8 +2,8 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-2b4374c584c9",
- "record_revision": 4,
- "title": "Camera lens 25.39 mm",
+ "record_revision": 5,
+ "title": "Finite reduction objective 25.39 mm",
  "design": {
   "lens_type": "camera_lens",
   "design_family_id": "fam-0d2affe4a96c",
@@ -18,7 +18,7 @@
    "fixed_focal_length",
    "refractive"
   ],
-  "conjugate": "INFINITE_TO_FINITE",
+  "conjugate": "FINITE_TO_FINITE",
   "configuration_count": 1,
   "powered_element_count": 6,
   "powered_group_count": 5,
@@ -35,7 +35,7 @@
  },
  "native_project": {
   "path": "records/2b/lens-2b4374c584c9/project.json",
-  "sha256": "b2effd81a25d05a15292ca19fbfd9e13c450405dbb33b7cf5031b5eaa70201f0",
+  "sha256": "05c19eb2ad6502b3cc0105ccb41d38cb25d65de4754e1c7d27b03eb8c074b00b",
   "engine_version": "0.19.0"
  },
  "spectrum": {
@@ -91,7 +91,7 @@
    }
   },
   "total_track_mm": {
-   "value": 51.185243163881665,
+   "value": 49.00663678990515,
    "basis": "PROJECT_DERIVED",
    "definition": "First surface vertex to the image plane along the axis",
    "conditions": {
@@ -106,6 +106,15 @@
    "effective_focal_length_mm": 25.390064200835116,
    "back_focal_length_mm": -0.1780389263280443,
    "wavelength_nm": 587.721865
+  },
+  "working_distance_mm": {
+   "value": 418.9828999420841,
+   "basis": "PROJECT_DERIVED",
+   "definition": "Finite object plane to the first glass vertex in air.",
+   "conditions": {
+    "object_z_mm": -418.9828999420841,
+    "first_vertex_z_mm": 0.0
+   }
   }
  },
  "aperture": {
@@ -113,7 +122,7 @@
    "value": 8.012768,
    "basis": "SOURCE_STATED",
    "system_aperture": false,
-   "definition": "Diameter of the aperture stop's clear opening stated with the prescription. The Project carries no aperture-stop model, so this value is not a Project fact."
+   "definition": "Nominal opening corresponding to the internal cemented interface. There is no separate diaphragm."
   },
   "nominal_entrance_pupil_diameter_mm": {
    "value": 15.24,
@@ -129,109 +138,49 @@
    "conditions": {
     "wavelength_nm": 587.721865,
     "field": "on_axis",
-    "conjugate": "infinite_to_finite"
+    "conjugate": "finite_to_finite"
    }
+  },
+  "nominal_f_number": {
+   "value": 0.75,
+   "basis": "SOURCE_STATED",
+   "system_aperture": false,
+   "definition": "Design target of the five-component form. Aperture convention unspecified. The physical apertures of this scaled variant admit a narrower cone."
+  },
+  "paraxial_working_f_number": {
+   "value": 1.8558039101421429,
+   "basis": "PROJECT_DERIVED",
+   "conditions": {
+    "method": "axial_paraxial_clear_apertures",
+    "convention": "paraxial_image_space_marginal_ray",
+    "conjugate": "finite_to_finite",
+    "field": "on_axis",
+    "wavelength_nm": 587.721865,
+    "object_distance_mm": 418.9828999420841
+   },
+   "definition": "Reciprocal of twice the admitted axial marginal ray's reduced image angle."
   }
  },
  "field": {
-  "basis": "PROJECT_DERIVED",
-  "kind": "ANGULAR",
-  "half_field_deg": 9.0,
-  "full_field_deg": 18.0,
-  "field_points_deg": [
+  "kind": "OBJECT_HEIGHT",
+  "max_object_height_mm": 72.42004200724291,
+  "field_points_mm": [
    0.0,
-   6.0,
-   9.0
+   23.963045671704126,
+   48.05808649816131,
+   72.42004200724291
   ],
-  "definition": "Sampled angles from infinity through the primary entrance pupil. The center and at least five of nine geometric samples crossed the full train to the active image plane at each angle and source wavelength. Clipping is possible. Image quality remains unconfirmed.",
+  "basis": "PROJECT_DERIVED",
+  "definition": "Finite object heights from the axial pupil projection. The central and at least half the in-pupil samples arrive at each field and vacuum wavelength. Edge vignetting is possible.",
   "verification": {
    "state": "TRACED",
-   "basis": "Probe the stated angles below 90 degrees, adding an intermediate angle for a single off-axis sample. Angles at or above 90 degrees cannot launch forward through the pupil. At each vacuum wavelength and field angle sample the projected primary pupil center and four cardinal points at each of 0.5 and 0.999 radius. Count only the complete axial surface sequence reaching the active image plane. RMS radius is unweighted about the centroid of the arriving samples. It does not establish resolution or illumination.",
    "engine_version": "0.19.0",
-   "project_revision": 4,
-   "wavelength_medium": "vacuum",
-   "wavelength_nm": [
-    486.266176,
-    550.150191,
-    587.721865,
-    656.450687
-   ],
-   "fields": [
-    {
-     "field_deg": 0.0,
-     "arrivals": [
-      5,
-      5,
-      5,
-      5
-     ],
-     "center_height_mm": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ],
-     "sample_rms_radius_mm": [
-      0.52722536,
-      0.52062896,
-      0.51712988,
-      0.51145509
-     ]
-    },
-    {
-     "field_deg": 6.0,
-     "arrivals": [
-      9,
-      7,
-      7,
-      5
-     ],
-     "center_height_mm": [
-      3.42616687,
-      3.41957528,
-      3.41666342,
-      3.41252903
-     ],
-     "sample_rms_radius_mm": [
-      0.94863792,
-      0.83030464,
-      0.82545057,
-      0.53492899
-     ]
-    },
-    {
-     "field_deg": 9.0,
-     "arrivals": [
-      9,
-      9,
-      6,
-      6
-     ],
-     "center_height_mm": [
-      5.04115242,
-      5.03427732,
-      5.03124301,
-      5.02694359
-     ],
-     "sample_rms_radius_mm": [
-      0.98563993,
-      0.97678433,
-      0.78466981,
-      0.77897058
-     ]
-    }
-   ],
-   "stated_field": {
-    "basis": "SOURCE_STATED",
-    "field_type_flag": 0,
-    "kind": "ANGULAR",
-    "full_field_deg": 18.0,
-    "half_field_deg": 9.0,
-    "field_points_deg": [
-     6.0,
-     9.0
-    ],
-    "definition": "Field angles."
+   "project_revision": 5,
+   "basis": "Geometric rays to the primary projected pupil, measured at the fixed reduction plane.",
+   "source": {
+    "path": "records/2b/lens-2b4374c584c9/evidence.json",
+    "sha256": "0112565e06e8e4f2308fb7d7af1f2292beb30178323330454ff6f61470c38f37",
+    "section": "finite_field"
    }
   }
  },
@@ -242,19 +191,19 @@
  "approximations": [
   {
    "code": "MATERIAL_ASSIGNMENT",
-   "description": "Assumed material assignments from the named grades, with each law limited to its Project band in vacuum nm. B270, H_LAK12 as CDGM_H-LAK12, LAK09, SF18, SK4."
+   "description": "Modeled grades for the scaled variant. SK4 and SF18 differ from the specified D-line indices and LAK09 differs in dispersion beyond the stated precision. H-LAK12 and B270 agree within that precision. Exact grade identities are unconfirmed."
   },
   {
-   "code": "FIXED_OBSERVATION",
-   "description": "Keep the saved receiver position. Its distance from the last surface is independent of the computed back focal length."
+   "code": "FINITE_REDUCTION",
+   "description": "At 587.721865 nm vacuum use the stated 16:1 reduction on the scaled variant. For the air-to-air vertex matrix (height, slope), set object distance to (1/m − D)/C with m = −1/16. The paraxial image is 1.408840086 mm past the last vertex. The negative back focal length describes infinity only."
+  },
+  {
+   "code": "SCALED_VARIANT",
+   "description": "Retain the 0.254-scale variant with its own radii, clear diameters and intergroup gaps. Its second and fourth air spaces are 11.876941 and 3.379036 mm, versus 7.70128 and 8.14578 mm from direct scaling. The 1.6764 mm scaled image gap does not define this variant. No second linked focus state is specified."
   },
   {
    "code": "PARAXIAL_ENTRANCE_PUPIL",
-   "description": "Project the tightest axial clear aperture (L3/S2) into object space at 587.721865 nm for the geometric pupil. Real rays can vignette. Gaussian sources sample the interior separately."
-  },
-  {
-   "code": "NO_EXTERNAL_REAR_FOCUS",
-   "description": "The paraxial rear focus is at or before the last vertex. The observation samples ray propagation only. No real external image is established."
+   "description": "Use the projected L3/S2 clear radius at the primary line for finite geometric point launches. The waist parameter has no Gaussian interpretation. Rays can clip at the rim. The nominal aperture of the wider design is unconfirmed."
   }
  ],
  "unsupported_constructs": [],
@@ -302,15 +251,17 @@
    }
   ],
   "evidence_notes": [
-   "Paraxial f-number unconfirmed at every sampled wavelength. The path does not establish a finite admitted cone with a downstream paraxial image.",
-   "Axial geometric probe at each source wavelength, as fractions of its own paraxial entrance radius (0, 0.25, 0.5, 0.7, 0.8, 0.9, 0.944, 0.975, 0.999, 1.001). A 1 means passage through the complete axial surface sequence and detection at image_plane. Gaussian waist factors refer to this radius.",
-   "486.266176 nm, radius 7.76969484 mm limited by L3/S2, 1111111100, waist factor 0.8.",
-   "550.150191 nm, radius 7.71952772 mm limited by L3/S2, 1111111100, waist factor 0.8.",
-   "587.721865 nm, radius 7.69743268 mm limited by L3/S2, 1111111100, waist factor 0.8.",
-   "656.450687 nm, radius 7.6661014 mm limited by L3/S2, 1111111100, waist factor 0.8."
+   "Finite on-axis working f-number 1.83641053 at 486.266176 nm vacuum, limited by L3/S2.",
+   "Finite on-axis working f-number 1.84946863 at 550.150191 nm vacuum, limited by L3/S2.",
+   "Finite on-axis working f-number 1.85580391 at 587.721865 nm vacuum, limited by L3/S2.",
+   "Finite on-axis working f-number 1.86549554 at 656.450687 nm vacuum, limited by L3/S2."
   ],
   "field": "TRACED"
  },
  "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline",
- "record_hash": "8d49eaebd3efa2b8469901ce686fb4dc440b6e171c1e0d802f0f48e0f454d57e"
+ "record_hash": "3f5fc643ca5196ba68deae15987fc28acad28270f468af0e81e1e191f67a8f62",
+ "evidence_extract": {
+  "path": "records/2b/lens-2b4374c584c9/evidence.json",
+  "sha256": "0112565e06e8e4f2308fb7d7af1f2292beb30178323330454ff6f61470c38f37"
+ }
 }
