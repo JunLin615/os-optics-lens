@@ -402,7 +402,9 @@ with a stable `code`.
 light travels through it. A Project traced opposite to the design's use keeps that conjugate and
 lists `REVERSED_OBJECTIVE_MODEL`. It applies to a microscope or stereo microscope objective modelled
 from the tube side, with collimated light entering there and the specimen plane as the image plane,
-so the Project is `INFINITE_TO_FINITE`. Its `detail` says whether the source describes an
+so the Project is `INFINITE_TO_FINITE`. The index projects this marker alone as
+`design.native_orientation: REVERSED_TUBE_TO_SPECIMEN` in each configuration.
+The marker's `detail` says whether the source describes an
 infinity-corrected or afocal objective, whose use is the reverse of the Project, or states neither,
 in which case the collimated input is a modelling choice. `unsupported_constructs` lists what the source contains and this record does
 not represent. An accepted record has no construct in that list that affects the design.
