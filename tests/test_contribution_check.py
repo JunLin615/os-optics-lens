@@ -341,6 +341,14 @@ class ParaxialApertureCheck(unittest.TestCase):
         small = {"samples": [sample(587.7, 5.634, 5.636), sample(656.5, 5.634, 5.6345)]}
         self.assertEqual(check_intake.flush_stop_warnings(record, None, small), [])
 
+    def test_geometric_point_origin_ignores_gaussian_waist_offset(self):
+        from os_optics_lens.paraxial_aperture import object_position
+
+        source = {"model_kind": "GAUSSIAN_BEAM", "wavelength_nm": 550, "waist_position_mm": -1.0}
+        self.assertEqual(object_position([(-9, source)], 550), -10)
+        source["point_pupil_sine"] = 0.4
+        self.assertEqual(object_position([(-9, source)], 550), -9)
+
     def test_working_f_number_tracks_configured_object_and_leaves_unknown_open(self):
         project = axial_project()
         source = project["components"][0]["source_model"]
