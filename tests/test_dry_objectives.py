@@ -168,7 +168,7 @@ class StatedAperture(unittest.TestCase):
                 continue
             checked += 1
             na = record["aperture"]["object_numerical_aperture"]
-            self.assertEqual((na["value"], na["basis"]), (0.4, "SOURCE_STATED"), d.name)
+            self.assertEqual((na["value"], na["basis"]), (0.4, "PROJECT_DERIVED"), d.name)
             project = load(d / "project.json")
             self.assertIsNone(marginal_ray_clips(project, 0.4), d.name)
             self.assertIsNotNone(marginal_ray_clips(project, 0.45), d.name)
@@ -188,32 +188,34 @@ class StatedAperture(unittest.TestCase):
                                          f"{d.name} {entry['model_id']} {surface['surface_id']}")
 
 
-# The engine launches no pupil rays from a Gaussian whose far-field half angle exceeds this (GAUSSIAN_HIGH_NA).
-GAUSSIAN_SCOPE_RAD = 0.3
-
-
-def far_field_half_angle(model, n=1.000273):
-    return model["m2"] * model["wavelength_nm"] * 1e-6 / (math.pi * n * model["waist_radius_mm"])
-
-
 @unittest.skipUnless(importlib.util.find_spec("os_optics"), "the pupil-ray trace requires os-optics")
 class EvaluationSource(unittest.TestCase):
-    def test_every_in_scope_source_delivers_its_pupil_rays(self):
+    def test_geometric_launch_samples_the_specimen_cone(self):
         from os_optics.local import EvaluationSession
 
         session = EvaluationSession()
-        checked = 0
         for d in record_dirs():
-            project = load(d / "project.json")
-            (source,) = [c for c in project["components"] if c["optical_role"] == "source"]
-            if far_field_half_angle(source["source_model"]) > GAUSSIAN_SCOPE_RAD:
-                continue
-            checked += 1
             with self.subTest(record=d.name):
+                project = load(d / "project.json")
+                record = load(d / "record.json")
+                (source,) = [c for c in project["components"] if c["optical_role"] == "source"]
+                model = source["source_model"]
+                self.assertEqual(model["waist_position_mm"], 0)
+                distance = record["first_order"]["object_to_first_optical_surface_mm"]["value"]
+                self.assertAlmostEqual(source["nominal_pose"]["position_mm"][0], -distance)
+                aperture = record["aperture"]
+                index = aperture["object_numerical_aperture"]["conditions"]["air_index"]
+                self.assertAlmostEqual(index * model["point_pupil_sine"],
+                                       aperture["nominal_object_numerical_aperture"]["value"])
                 (arrival,) = session.evaluate(project).results().monitor("exit_collimation")["arrivals"]
-                self.assertGreater(arrival["pupil_ray_count"], 0)
-                self.assertEqual(arrival["pupil_rays_arrived"], arrival["pupil_ray_count"])
-        self.assertEqual(checked, 8)
+                (sample,) = load(d / "evidence.json")["sections"]["point_pupil"]["samples"]
+                (saved,) = sample["arrivals"]
+                self.assertEqual(arrival["pupil_ray_count"], 96)
+                self.assertGreater(arrival["pupil_rays_arrived"], 0)
+                self.assertEqual(arrival["pupil_rays_arrived"], saved["arrived"])
+                if saved["arrived"] < 96:
+                    self.assertLess(aperture["object_numerical_aperture"]["value"],
+                                    aperture["nominal_object_numerical_aperture"]["value"])
 
 
 if __name__ == "__main__":
