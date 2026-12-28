@@ -1,4 +1,4 @@
-"""Recompute the field verification of the angular field pilot from each record's own facts."""
+"""Recompute the field verification of the angular and finite field pilots from each record's own facts."""
 
 import math
 import unittest
@@ -254,6 +254,93 @@ class FieldVerificationLines(unittest.TestCase):
                                                - stored[row["field_deg"]]["chief_ray_image_height_mm"]))
                 self.assertEqual(worst, lines["reproduces_field_verification"]["maximum_absolute_height_difference_mm"])
                 self.assertLess(worst, 1e-6)
+
+
+class FiniteFieldPilot(unittest.TestCase):
+    """Finite-conjugate evidence keeps the two height conventions separate."""
+
+    def test_internal_focus_stop_and_field_states(self):
+        folder = record_dir("lens-932fc637fadd")
+        project = read_json(folder / "project.json")
+        record = read_json(folder / "record.json")
+        evidence = read_json(folder / "evidence.json")
+        [iris] = [entry["model"] for entry in project["optical_models"]
+                  if entry["model"]["model_kind"] == "APERTURE_STOP"]
+        self.assertGreater(float(iris["edge_radius_mm"]), float(iris["opening_radius_mm"]))
+        self.assertEqual(len(record["configurations"]), 2)
+        for cfg in record["configurations"]:
+            stated = cfg["aperture"]["stop_opening_diameter_mm"]
+            self.assertEqual(stated["basis"], "PROJECT_DERIVED")
+            self.assertEqual(stated["value"], 2 * float(iris["opening_radius_mm"]))
+            section = evidence["sections"][cfg["field"]["verification"]["source"]["section"]]
+            self.assertEqual(section["configuration_id"], cfg["configuration_id"])
+            self.assertEqual(section["field_kind"], cfg["field"]["kind"])
+            self.assertEqual(section["image_plane"]["origin_mm"], project["observations"][0]["pose"]["position_mm"])
+
+    def test_finite_reference_and_plane(self):
+        for rid, configuration, kind in (
+            ("lens-932fc637fadd", "Close", "OBJECT_HEIGHT"),
+            ("lens-f2b387d329d1", None, "IMAGE_HEIGHT"),
+        ):
+            with self.subTest(record_id=rid):
+                folder = record_dir(rid)
+                record = read_json(folder / "record.json")
+                project = read_json(folder / "project.json")
+                evidence = read_json(folder / "evidence.json")
+                self.assertEqual(record["record_hash"], record_hash(record))
+                self.assertEqual(evidence["record_revision"], record["record_revision"])
+                self.assertEqual(evidence["native_project_sha256"], sha256_lf((folder / "project.json").read_bytes()))
+                source = next(c for c in project["components"] if c["instance_id"] == "SRC")
+                field = record.get("field")
+                pupil = project["system_aperture"]
+                pose = source["nominal_pose"]
+                if configuration:
+                    cfg = next(c for c in project["configurations"] if c["configuration_id"] == configuration)
+                    pupil = cfg["system_aperture"]
+                    pose = next(c["nominal_pose"] for c in cfg["component_poses"] if c["instance_id"] == "SRC")
+                    field = next(c["field"] for c in record["configurations"] if c["configuration_id"] == configuration)
+                verification = field["verification"]
+                self.assertEqual(verification["source"]["sha256"], sha256_lf((folder / "evidence.json").read_bytes()))
+                section = evidence["sections"][verification["source"]["section"]]
+                self.assertEqual(section["configuration_id"], configuration)
+                self.assertEqual(section["field_kind"], kind)
+                self.assertEqual(section["conjugate"], "FINITE")
+                self.assertEqual(pupil["object_conjugate"], "FINITE")
+                self.assertEqual(section["aim"]["aimed_at"], "APERTURE_STOP_CENTRE")
+                self.assertEqual(section["axial_object_point_mm"], pose["position_mm"])
+                self.assertEqual(section["image_plane"]["origin_mm"], project["observations"][0]["pose"]["position_mm"])
+                self.assertEqual(section["chief_ray_wavelength_nm"], pupil["primary_wavelength_nm"])
+                self.assertEqual(section["state"], verification["state"])
+                column = "object_height_mm" if kind == "OBJECT_HEIGHT" else "requested_image_height_mm"
+                self.assertEqual([row[column] for row in rows(section)], field["field_points_mm"])
+                differences = []
+                failed = []
+                for point in rows(section):
+                    target = point[column]
+                    if kind == "OBJECT_HEIGHT":
+                        target = abs(target * section["first_order_reference"]["chief_ray_magnification"])
+                    self.assertAlmostEqual(point["first_order_height_mm"], target)
+                    if point["status"] != "EVALUATED":
+                        failed.append(point[column])
+                        self.assertIsNone(point["chief_ray_image_height_mm"])
+                        if kind == "IMAGE_HEIGHT":
+                            self.assertIsNone(point["solved_object_height_mm"])
+                        continue
+                    self.assertLessEqual(abs(point["stop_offset_mm"]), section["aim"]["tolerance_mm"])
+                    if kind == "IMAGE_HEIGHT":
+                        self.assertIsNotNone(point["solved_object_height_mm"])
+                        self.assertAlmostEqual(point["chief_ray_image_height_mm"], target,
+                                               delta=section["height_tolerance_mm"])
+                    if target:
+                        diff = (point["chief_ray_image_height_mm"] - target) / target
+                        differences.append(abs(diff))
+                        self.assertAlmostEqual(diff, point["relative_difference"])
+                self.assertEqual(failed, [f["value"] for f in section.get("not_evaluated", [])])
+                self.assertEqual(section["state"], "CLIPPED" if failed else "MATCHED")
+                self.assertLessEqual(max(differences), verification["relative_tolerance"])
+                self.assertAlmostEqual(max(differences), verification["maximum_absolute_relative_difference"])
+                self.assertNotIn("image_circle_diameter_mm", record.get("image_format", {}))
+                self.assertEqual(section["mtf"], "not evaluated")
 
 
 if __name__ == "__main__":
