@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-373d5bcb0366",
- "record_revision": 4,
+ "record_revision": 5,
  "title": "Macro camera lens 180 mm f/2.8",
  "design": {
   "lens_type": "camera_lens",
@@ -89,7 +89,7 @@
    "definition": "Twice the paraxial image height at the outer modelled field. Geometric coverage remains unconfirmed.",
    "calculation_conditions": {
     "method_basis": "PARAXIAL",
-    "project_revision": 4,
+    "project_revision": 5,
     "wavelength_nm": 587.721865,
     "wavelength_medium": "vacuum",
     "efl_mm": 174.60227361929398,
@@ -190,9 +190,9 @@
     656.450687
    ],
    "wavelength_medium": "vacuum",
-   "project_revision": 4,
+   "project_revision": 5,
    "paraxial_reference": "image height = EFL * tan(theta) for a rectilinear projection",
-   "traced_by": "os-optics 0.18.0 run of this revision's Project: each field source moved across its beam until its chief ray crosses the aperture-stop plane at the stop centre (within 1e-06 mm), traced separately at each sampling wavelength.",
+   "traced_by": "os-optics 0.19.0 (main b44a33d) geometric rays at each source angle and vacuum wavelength. Solve launch height by tracing backward from the stop centre through the profiles without rims or walls (aim tolerance 1e-06 mm), then trace forward with all physical openings and check the surface order.",
    "verified_half_field_deg": 0.0,
    "fields": [
     {
@@ -224,20 +224,17 @@
       {
        "wavelength_nm": 486.266176,
        "outcome": "BYPASSES_SURFACE",
-       "surface_id": "observation/image_plane",
-       "stop_centred": false
+       "surface_id": "LENS/L1-S1"
       },
       {
        "wavelength_nm": 587.721865,
        "outcome": "BYPASSES_SURFACE",
-       "surface_id": "observation/image_plane",
-       "stop_centred": false
+       "surface_id": "LENS/L1-S1"
       },
       {
        "wavelength_nm": 656.450687,
        "outcome": "BYPASSES_SURFACE",
-       "surface_id": "observation/image_plane",
-       "stop_centred": false
+       "surface_id": "LENS/L1-S1"
       }
      ],
      "distortion_percent": null
@@ -248,21 +245,18 @@
      "chief_rays": [
       {
        "wavelength_nm": 486.266176,
-       "outcome": "CLIPPED",
-       "surface_id": "LENS/L1-S2",
-       "stop_centred": false
+       "outcome": "BYPASSES_SURFACE",
+       "surface_id": "LENS/L1-S1"
       },
       {
        "wavelength_nm": 587.721865,
-       "outcome": "CLIPPED",
-       "surface_id": "LENS/L1-S2",
-       "stop_centred": false
+       "outcome": "BYPASSES_SURFACE",
+       "surface_id": "LENS/L1-S1"
       },
       {
        "wavelength_nm": 656.450687,
-       "outcome": "CLIPPED",
-       "surface_id": "LENS/L1-S2",
-       "stop_centred": false
+       "outcome": "BYPASSES_SURFACE",
+       "surface_id": "LENS/L1-S1"
       }
      ],
      "distortion_percent": null
@@ -596,5 +590,5 @@
  },
  "performance": [],
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False)",
- "record_hash": "376c5667949580f556e6bfbe8195843b71bc55e332e6388aa4e2f2a92c6647ca"
+ "record_hash": "28177bf11eed37bda73273b7ba7b08449cba612a8837a1268d74bc97ca483047"
 }

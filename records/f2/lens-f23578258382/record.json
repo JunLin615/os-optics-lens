@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-f23578258382",
- "record_revision": 4,
+ "record_revision": 5,
  "title": "Camera lens 50 mm f/1",
  "design": {
   "lens_type": "camera_lens",
@@ -89,7 +89,7 @@
    "definition": "Twice the paraxial image height at the outer modelled field. Geometric coverage remains unconfirmed.",
    "calculation_conditions": {
     "method_basis": "PARAXIAL",
-    "project_revision": 4,
+    "project_revision": 5,
     "wavelength_nm": 587.721865,
     "wavelength_medium": "vacuum",
     "efl_mm": 49.5495391734375,
@@ -186,9 +186,9 @@
     656.450687
    ],
    "wavelength_medium": "vacuum",
-   "project_revision": 4,
+   "project_revision": 5,
    "paraxial_reference": "image height = EFL * tan(theta) for a rectilinear projection",
-   "traced_by": "os-optics 0.18.0 run of this revision's Project: each field source moved across its beam until its chief ray crosses the aperture-stop plane at the stop centre (within 1e-06 mm), traced separately at each sampling wavelength.",
+   "traced_by": "os-optics 0.19.0 (main b44a33d) geometric rays at each source angle and vacuum wavelength. Solve launch height by tracing backward from the stop centre through the profiles without rims or walls (aim tolerance 1e-06 mm), then trace forward with all physical openings and check the surface order.",
    "verified_half_field_deg": 0.0,
    "fields": [
     {
@@ -241,21 +241,18 @@
      "chief_rays": [
       {
        "wavelength_nm": 486.266176,
-       "outcome": "CLIPPED",
-       "surface_id": "LENS/L6-S2",
-       "stop_centred": false
+       "outcome": "BYPASSES_SURFACE",
+       "surface_id": "LENS/L1-S1"
       },
       {
        "wavelength_nm": 587.721865,
-       "outcome": "CLIPPED",
-       "surface_id": "LENS/L6-S2",
-       "stop_centred": false
+       "outcome": "BYPASSES_SURFACE",
+       "surface_id": "LENS/L1-S1"
       },
       {
        "wavelength_nm": 656.450687,
-       "outcome": "CLIPPED",
-       "surface_id": "LENS/L6-S2",
-       "stop_centred": false
+       "outcome": "BYPASSES_SURFACE",
+       "surface_id": "LENS/L1-S1"
       }
      ],
      "distortion_percent": null
@@ -565,5 +562,5 @@
  },
  "performance": [],
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False)",
- "record_hash": "19927e80ae0252465fe7d62e318ee9e7bdd918f406e2b967fb10f54b59531087"
+ "record_hash": "e6b241230a7a054a5e5425a2c9150448826ac125c864b70384b370f84fa19153"
 }
