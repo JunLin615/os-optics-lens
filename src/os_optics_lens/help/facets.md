@@ -18,7 +18,7 @@ replacing spaces and hyphens with underscores, and accept aliases.
 | `conjugate` | configuration | infinite_to_finite, finite_to_finite, ... |
 | `native_orientation` | configuration | reversed_tube_to_specimen for objectives traced from the tube side toward the specimen. Absence leaves orientation unconfirmed. |
 | `field_kind` | configuration | how the design states its field: angular, object height or image height |
-| `system_aperture` | configuration | the aperture fact the design file declares (f_number, entrance_pupil_diameter_mm, ...) |
+| `system_aperture` | configuration | the configured system aperture (f_number, entrance_pupil_diameter_mm, ...) |
 | `module_role` | record | where a phone module sits in its device (design.module_role): main_camera, ultrawide, telephoto, front_camera; not what the prescription is. Another record value is indexed verbatim (UNKNOWN_TERM) and filters match it exactly |
 | `stop_state` | record | stop_blocking, stop_not_blocking or no_stop (design.aperture_validity.state) |
 | `evidence` | configuration | performance metrics and studies present (mtf, mtf_field_minimum, cra, relative_illumination, tolerance_study, ...) |

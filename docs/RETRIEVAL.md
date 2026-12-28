@@ -642,7 +642,7 @@ by a modeled stop or a lens surface's clear aperture. They remain scoped to thei
 configuration and vacuum wavelength. A source-stated nominal target supplies no searchable
 value on its own.
 
-The `system_aperture` facet names the aperture the design file declares. Constrain the quantity
+The `system_aperture` facet names the aperture fact marked as the system aperture for this configuration. Constrain the quantity
 the brief means. A record without it is FACT_MISSING, and `available_alternatives` shows which
 aperture facts it has.
 
