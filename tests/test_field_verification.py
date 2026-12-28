@@ -271,6 +271,7 @@ class FiniteFieldPilot(unittest.TestCase):
         for cfg in record["configurations"]:
             stated = cfg["aperture"]["stop_opening_diameter_mm"]
             self.assertEqual(stated["basis"], "PROJECT_DERIVED")
+            self.assertIs(stated["system_aperture"], True)
             self.assertEqual(stated["value"], 2 * float(iris["opening_radius_mm"]))
             section = evidence["sections"][cfg["field"]["verification"]["source"]["section"]]
             self.assertEqual(section["configuration_id"], cfg["configuration_id"])
@@ -306,6 +307,15 @@ class FiniteFieldPilot(unittest.TestCase):
                 self.assertEqual(section["field_kind"], kind)
                 self.assertEqual(section["conjugate"], "FINITE")
                 self.assertEqual(pupil["object_conjugate"], "FINITE")
+                aperture = record.get("aperture")
+                if configuration:
+                    aperture = next(c["aperture"] for c in record["configurations"]
+                                    if c["configuration_id"] == configuration)
+                self.assertEqual(pupil["kind"], "FLOAT_BY_STOP")
+                self.assertEqual([k for k, fact in aperture.items() if fact.get("system_aperture")],
+                                 ["stop_opening_diameter_mm"])
+                [stop] = [m["model"] for m in project["optical_models"] if m["model"]["model_kind"] == "APERTURE_STOP"]
+                self.assertEqual(aperture["stop_opening_diameter_mm"]["value"], 2 * float(stop["opening_radius_mm"]))
                 self.assertEqual(section["aim"]["aimed_at"], "APERTURE_STOP_CENTRE")
                 self.assertEqual(section["axial_object_point_mm"], pose["position_mm"])
                 self.assertEqual(section["image_plane"]["origin_mm"], project["observations"][0]["pose"]["position_mm"])
