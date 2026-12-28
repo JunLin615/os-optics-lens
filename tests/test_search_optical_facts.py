@@ -104,14 +104,19 @@ class Searches(unittest.TestCase):
                 self.assertEqual(reasons.get("t0"), "FACT_MISSING")
 
     def test_endoscope_specification(self) -> None:
-        request = {"mode": "specification", "filters": {"facets": {"application": ["endoscopy"]}},
+        objective, clipped = "lens-b43b78066318", "lens-48310b6c8b54"
+        request = {"mode": "specification",
+                   "filters": {"facets": {"application": ["endoscopy"]}, "record_ids": [objective, clipped]},
                    "constraints": [{"fact": "field.half_field_deg", "op": "gte", "value": 40}],
                    "include": ["MATCH", "UNCONFIRMED", "DOES_NOT_MATCH"], "limit": 50}
         result = query.search(INDEX, request)["result"]
-        self.assertTrue(result["candidates"])
-        for candidate in result["candidates"]:
-            self.assertEqual(candidate["outcome"], "UNCONFIRMED")
-            self.assertEqual(candidate["constraints"]["c0"]["reason"], "FACT_MISSING")
+        candidates = {c["record_id"]: c for c in result["candidates"]}
+        measured = candidates[objective]
+        self.assertEqual((measured["configuration_id"], measured["outcome"]), ("Wide", "MATCH"))
+        self.assertEqual([(c["configuration_id"], c["outcome"]) for c in measured["other_configurations"]],
+                         [("Near", "DOES_NOT_MATCH")])
+        self.assertEqual(candidates[clipped]["outcome"], "UNCONFIRMED")
+        self.assertEqual(candidates[clipped]["constraints"]["c0"]["reason"], "FACT_MISSING")
 
     def test_compare_and_inspect(self) -> None:
         ids = [r["record_id"] for r in camera_sample()[:3]]

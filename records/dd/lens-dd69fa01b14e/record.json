@@ -1,0 +1,498 @@
+{
+ "schema": "opensci.lens.record",
+ "record_schema_version": "1.1",
+ "record_id": "lens-dd69fa01b14e",
+ "record_revision": 1,
+ "title": "Variable-focus endoscope objective 1.327 to 1.987 mm",
+ "design": {
+  "lens_type": "endoscope_objective",
+  "design_family_id": "fam-282e5941d704",
+  "design_scope": "COMPLETE_SYSTEM",
+  "aperture_validity": {
+   "state": "STOP_BLOCKING",
+   "stop_blocks_light": true,
+   "eligible_for_stop_dependent_evaluation": true,
+   "satisfies_stop_dependent_constraints": true,
+   "basis": "The physical plate extends beyond the opening in both configurations.",
+   "satisfaction_basis": "Real-ray aperture and geometric field samples only."
+  },
+  "structure_tags": [
+   "cemented_group",
+   "zoom"
+  ],
+  "application_tags": [
+   "endoscopy",
+   "medical_imaging"
+  ],
+  "configuration_count": 2
+ },
+ "native_project": {
+  "path": "records/dd/lens-dd69fa01b14e/project.json",
+  "sha256": "53032fc2a9d1a4a4084d62cc2a5311bf77c5c9736fddad28898b117ea00285a3",
+  "engine_version": "0.19.0",
+  "opening_outcome": "ACCEPTED"
+ },
+ "spectrum": {
+  "sampling_wavelengths_nm": [
+   587.7220645720764
+  ],
+  "sampling_wavelengths_basis": "Evaluation at the d line converted from air to vacuum at 20 C and 101325 Pa.",
+  "sampling_wavelengths_air_nm": [
+   587.562
+  ],
+  "wavelength_precision": "Full computational vacuum wavelength.",
+  "primary_wavelength_nm": 587.7220645720764,
+  "sampling_span_nm": {
+   "min_nm": 587.7220645720764,
+   "max_nm": 587.7220645720764,
+   "basis": "PROJECT_DECLARED",
+   "eligible_for": "DISCOVERY_ONLY"
+  },
+  "continuous_coverage_nm": {
+   "min_nm": null,
+   "max_nm": null,
+   "state": "UNCONFIRMED",
+   "note": "the source states no operating wavelength range; the single d-line index pair does not establish continuous coverage"
+  },
+  "band_facets": [
+   "visible"
+  ]
+ },
+ "materials": {
+  "policy": "Treat the tabulated d-line indices as relative to air. Constant indices at the evaluation wavelength only."
+ },
+ "approximations": [
+  {
+   "code": "CONSTANT_INDEX_NO_DISPERSION",
+   "detail": "The d-line index and Abbe number do not establish a dispersion curve. No colour correction is claimed."
+  },
+  {
+   "code": "ENDPOINTS_ONLY",
+   "detail": "Objective and cover stack only, with no integral relay. The front working distance is 10 mm for normal viewing and 2.5 mm for near viewing. Use the tabulated endpoint spacings in order and a 0.050 mm rear gap. Intermediate positions and a reference projection remain unconfirmed."
+  },
+  {
+   "code": "MODELED_OPENING",
+   "detail": "The plate follows the second group, 0.09 mm ahead of S3. Its fixed radius comes from the paraxial marginal ray at the wide-end effective f-number. The outer edge spans the neighboring clear radii."
+  },
+  {
+   "code": "REAL_RAY_ENVELOPE",
+   "detail": "Each clear radius covers the largest modeled footprint across both states plus 0.020 mm, rounded up to a micrometre. The geometric probe samples nine fields including the stated half angle, through the centre, six annuli and the rim. The 2 mm observation radius is a diagnostic choice. The largest modeled optical element diameter is 2.952 mm. Housing and manufacturing allowances remain unknown."
+  },
+  {
+   "code": "POINT_PUPIL",
+   "detail": "The evaluation source is a geometric point pupil at the finite object, using the sine of the projected stop half-angle. Neither throughput nor Gaussian beam validity follows."
+  }
+ ],
+ "unsupported_constructs": [],
+ "validation": {
+  "project_check": "ACCEPTED",
+  "optical_solids": "VALID",
+  "engine_version": "0.19.0",
+  "paraxial": "NOT_CHECKED",
+  "field": "MATCHED"
+ },
+ "record_hash": "a9f3d6782a8479ae709ca64b4d60739a45cadbfaa8857f128dc4c3eaa8949f80",
+ "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(..., sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline. Recompute it from the committed record.json after parsing the JSON, not from the file's bytes.",
+ "configurations": [
+  {
+   "configuration_id": "Wide",
+   "label": "Wide field at 10 mm",
+   "conjugate": "FINITE_TO_FINITE",
+   "first_order": {
+    "total_track_mm": {
+     "value": 10.5,
+     "basis": "PROJECT_DERIVED",
+     "definition": "First vertex to native image plane.",
+     "conditions": {}
+    },
+    "working_distance_mm": {
+     "value": 10.0,
+     "basis": "PROJECT_DERIVED",
+     "definition": "Axial distance in air from the configured point source to the front surface vertex.",
+     "conditions": {}
+    },
+    "effective_focal_length_mm": {
+     "value": 1.3273338701279966,
+     "basis": "ENGINE_COMPUTED",
+     "conditions": {
+      "wavelength_nm": 587.7220645720764
+     },
+     "definition": "Paraxial analysis of L1, L2, L3, L4 and Cover in air. Signed focal length."
+    },
+    "back_focal_length_mm": {
+     "value": -0.11041854932116654,
+     "basis": "ENGINE_COMPUTED",
+     "conditions": {
+      "wavelength_nm": 587.7220645720764
+     },
+     "definition": "Paraxial analysis of L1, L2, L3, L4 and Cover in air. Signed rear focal distance from Cover/S3 for collimated input."
+    }
+   },
+   "aperture": {
+    "nominal_f_number": {
+     "value": 5.73,
+     "basis": "SOURCE_STATED",
+     "definition": "Effective f-number of the finite viewing state."
+    },
+    "paraxial_working_f_number": {
+     "value": 5.729994140778081,
+     "basis": "PROJECT_DERIVED",
+     "conditions": {
+      "method": "axial_paraxial_clear_apertures",
+      "convention": "paraxial_image_space_marginal_ray",
+      "conjugate": "finite_to_finite",
+      "field": "on_axis",
+      "wavelength_nm": 587.7220645720764,
+      "object_distance_mm": 10.0
+     },
+     "definition": "Reciprocal of twice the admitted axial marginal ray's reduced image angle."
+    },
+    "sampled_object_numerical_aperture": {
+     "value": 0.010518986629711383,
+     "basis": "PROJECT_DERIVED",
+     "definition": "Admitted axial object-space numerical aperture in air.",
+     "conditions": {
+      "wavelength_nm": 587.7220645720764,
+      "method": "axial_geometric_pupil",
+      "field": "on_axis",
+      "conjugate": "finite_to_finite",
+      "object_distance_mm": 10.0,
+      "convention": "object_index_times_sine_of_launch_half_angle"
+     },
+     "system_aperture": true
+    },
+    "sampled_working_f_number": {
+     "value": 5.603849559778651,
+     "basis": "PROJECT_DERIVED",
+     "definition": "Reciprocal of twice the marginal image-space NA in air.",
+     "conditions": {
+      "wavelength_nm": 587.7220645720764,
+      "method": "axial_geometric_pupil",
+      "field": "on_axis",
+      "conjugate": "finite_to_finite",
+      "object_distance_mm": 10.0,
+      "convention": "reciprocal_twice_image_na",
+      "sampled_object_numerical_aperture": 0.010518986629711383
+     }
+    },
+    "verification": {
+     "method": "Four scans of 33 collinear samples of the projected entrance radius, initially 0 to 1.15. Refine the first loss of complete transmission.",
+     "last_pass": 0.9965363025665281,
+     "first_loss": 0.996537399291992,
+     "pupil_rays_arrived": 84,
+     "pupil_rays_launched": 96,
+     "engine_version": "0.19.0",
+     "wavelength_nm": 587.7220645720764,
+     "project_revision": 1,
+     "launch": "The projected stop gives the paraxial launch cone. Its outer point-pupil samples may clip. The separate physical-stop grid uses real-ray aiming.",
+     "launch_sine": 0.010552669014524216,
+     "object_medium": "air"
+    }
+   },
+   "field": {
+    "kind": "ANGULAR",
+    "half_field_deg": 70.5,
+    "full_field_deg": 141.0,
+    "field_points_deg": [
+     0.0,
+     8.8125,
+     17.625,
+     26.4375,
+     35.25,
+     44.0625,
+     52.875,
+     61.6875,
+     70.5
+    ],
+    "basis": "PROJECT_DERIVED",
+    "definition": "Object-space angle of the stop-centred chief ray at the stated working distance. Geometric field only.",
+    "verification": {
+     "state": "MATCHED",
+     "engine_version": "0.19.0",
+     "wavelength_nm": 587.7220645720764,
+     "wavelength_medium": "vacuum",
+     "basis": "The chief ray and pupil rings are aimed at the physical opening. Counts require the complete surface sequence to the active receiver. Twelve azimuths from the field meridian for each of six equal-area zones at area midpoints and a separate rim ring at radius fraction 0.9999999. The aiming solver accepts up to 1e-8 mm per coordinate at the stop. MATCHED requires every sampled chief ray to reach the receiver through the full sequence.",
+     "columns": [
+      "field_deg",
+      "object_height_mm",
+      "chief_image_height_mm",
+      "passed_of_72",
+      "rim_passed_of_12"
+     ],
+     "rows": [
+      [
+       0.0,
+       0.0,
+       0.0,
+       72,
+       12
+      ],
+      [
+       8.8125,
+       1.737181413,
+       0.208145569,
+       72,
+       12
+      ],
+      [
+       17.625,
+       3.550029378,
+       0.413076673,
+       72,
+       12
+      ],
+      [
+       26.4375,
+       5.529605794,
+       0.611504595,
+       72,
+       12
+      ],
+      [
+       35.25,
+       7.805256018,
+       0.799971389,
+       72,
+       12
+      ],
+      [
+       44.0625,
+       10.589339096,
+       0.974712187,
+       72,
+       12
+      ],
+      [
+       52.875,
+       14.282862115,
+       1.13146247,
+       72,
+       12
+      ],
+      [
+       61.6875,
+       19.776636809,
+       1.265248551,
+       72,
+       12
+      ],
+      [
+       70.5,
+       29.567489282,
+       1.370328027,
+       72,
+       12
+      ]
+     ],
+     "project_revision": 1
+    },
+    "conditions": {
+     "conjugate": "finite_to_finite",
+     "object_distance_mm": 10.0,
+     "wavelength_nm": 587.7220645720764,
+     "method": "stop_centred_chief_ray"
+    }
+   }
+  },
+  {
+   "configuration_id": "Near",
+   "label": "Near focus at 2.5 mm",
+   "conjugate": "FINITE_TO_FINITE",
+   "first_order": {
+    "total_track_mm": {
+     "value": 10.5,
+     "basis": "PROJECT_DERIVED",
+     "definition": "First vertex to native image plane.",
+     "conditions": {}
+    },
+    "working_distance_mm": {
+     "value": 2.5,
+     "basis": "PROJECT_DERIVED",
+     "definition": "Axial distance in air from the configured point source to the front surface vertex.",
+     "conditions": {}
+    },
+    "effective_focal_length_mm": {
+     "value": 1.986923999910193,
+     "basis": "ENGINE_COMPUTED",
+     "conditions": {
+      "wavelength_nm": 587.7220645720764
+     },
+     "definition": "Paraxial analysis of L1, L2, L3, L4 and Cover in air. Signed focal length."
+    },
+    "back_focal_length_mm": {
+     "value": -1.5882838661429153,
+     "basis": "ENGINE_COMPUTED",
+     "conditions": {
+      "wavelength_nm": 587.7220645720764
+     },
+     "definition": "Paraxial analysis of L1, L2, L3, L4 and Cover in air. Signed rear focal distance from Cover/S3 for collimated input."
+    }
+   },
+   "aperture": {
+    "nominal_f_number": {
+     "value": 6.43,
+     "basis": "SOURCE_STATED",
+     "definition": "Effective f-number of the finite viewing state."
+    },
+    "paraxial_working_f_number": {
+     "value": 6.344618513960735,
+     "basis": "PROJECT_DERIVED",
+     "conditions": {
+      "method": "axial_paraxial_clear_apertures",
+      "convention": "paraxial_image_space_marginal_ray",
+      "conjugate": "finite_to_finite",
+      "field": "on_axis",
+      "wavelength_nm": 587.7220645720764,
+      "object_distance_mm": 2.5
+     },
+     "definition": "Reciprocal of twice the admitted axial marginal ray's reduced image angle."
+    },
+    "sampled_object_numerical_aperture": {
+     "value": 0.06449369699103044,
+     "basis": "PROJECT_DERIVED",
+     "definition": "Admitted axial object-space numerical aperture in air.",
+     "conditions": {
+      "wavelength_nm": 587.7220645720764,
+      "method": "axial_geometric_pupil",
+      "field": "on_axis",
+      "conjugate": "finite_to_finite",
+      "object_distance_mm": 2.5,
+      "convention": "object_index_times_sine_of_launch_half_angle"
+     },
+     "system_aperture": true
+    },
+    "sampled_working_f_number": {
+     "value": 6.272197914946991,
+     "basis": "PROJECT_DERIVED",
+     "definition": "Reciprocal of twice the marginal image-space NA in air.",
+     "conditions": {
+      "wavelength_nm": 587.7220645720764,
+      "method": "axial_geometric_pupil",
+      "field": "on_axis",
+      "conjugate": "finite_to_finite",
+      "object_distance_mm": 2.5,
+      "convention": "reciprocal_twice_image_na",
+      "sampled_object_numerical_aperture": 0.06449369699103044
+     }
+    },
+    "verification": {
+     "method": "Four scans of 33 collinear samples of the projected entrance radius, initially 0 to 1.15. Refine the first loss of complete transmission.",
+     "last_pass": 0.9943242073059081,
+     "first_loss": 0.994325304031372,
+     "pupil_rays_arrived": 84,
+     "pupil_rays_launched": 96,
+     "engine_version": "0.19.0",
+     "wavelength_nm": 587.7220645720764,
+     "project_revision": 1,
+     "launch": "The projected stop gives the paraxial launch cone. Its outer point-pupil samples may clip. The separate physical-stop grid uses real-ray aiming.",
+     "launch_sine": 0.06484263130765405,
+     "object_medium": "air"
+    }
+   },
+   "field": {
+    "kind": "ANGULAR",
+    "half_field_deg": 30.6,
+    "full_field_deg": 61.2,
+    "field_points_deg": [
+     0.0,
+     3.825,
+     7.65,
+     11.475,
+     15.3,
+     19.125,
+     22.95,
+     26.775,
+     30.6
+    ],
+    "basis": "PROJECT_DERIVED",
+    "definition": "Object-space angle of the stop-centred chief ray at the stated working distance. Geometric field only.",
+    "verification": {
+     "state": "MATCHED",
+     "engine_version": "0.19.0",
+     "wavelength_nm": 587.7220645720764,
+     "wavelength_medium": "vacuum",
+     "basis": "The chief ray and pupil rings are aimed at the physical opening. Counts require the complete surface sequence to the active receiver. Twelve azimuths from the field meridian for each of six equal-area zones at area midpoints and a separate rim ring at radius fraction 0.9999999. The aiming solver accepts up to 1e-8 mm per coordinate at the stop. MATCHED requires every sampled chief ray to reach the receiver through the full sequence.",
+     "columns": [
+      "field_deg",
+      "object_height_mm",
+      "chief_image_height_mm",
+      "passed_of_72",
+      "rim_passed_of_12"
+     ],
+     "rows": [
+      [
+       0.0,
+       0.0,
+       0.0,
+       72,
+       12
+      ],
+      [
+       3.825,
+       0.211455467,
+       0.174115195,
+       72,
+       12
+      ],
+      [
+       7.65,
+       0.424412731,
+       0.347821211,
+       72,
+       12
+      ],
+      [
+       11.475,
+       0.64042375,
+       0.52072789,
+       72,
+       12
+      ],
+      [
+       15.3,
+       0.861144983,
+       0.692483286,
+       72,
+       12
+      ],
+      [
+       19.125,
+       1.088400673,
+       0.862793092,
+       72,
+       12
+      ],
+      [
+       22.95,
+       1.324261132,
+       1.031440071,
+       72,
+       12
+      ],
+      [
+       26.775,
+       1.571144403,
+       1.198302859,
+       72,
+       12
+      ],
+      [
+       30.6,
+       1.831953501,
+       1.363372922,
+       72,
+       12
+      ]
+     ],
+     "project_revision": 1
+    },
+    "conditions": {
+     "conjugate": "finite_to_finite",
+     "object_distance_mm": 2.5,
+     "wavelength_nm": 587.7220645720764,
+     "method": "stop_centred_chief_ray"
+    }
+   }
+  }
+ ]
+}
