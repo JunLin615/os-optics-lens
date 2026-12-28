@@ -7,7 +7,7 @@
    "optical_role": "lens",
    "custom_part": {
     "custom_part_key": "LENS",
-    "description": "Microscope objective 22.29 mm f/2 (3 elements, 1 aperture stop)"
+    "description": "Microscope objective 20.044 mm (3 elements, 1 aperture stop)"
    },
    "nominal_pose": {
     "position_mm": [
@@ -52,7 +52,7 @@
     "model_kind": "GAUSSIAN_BEAM",
     "wavelength_nm": 486.266176,
     "power_w": 0.001,
-    "waist_radius_mm": 3.0,
+    "waist_radius_mm": 4.008830245944,
     "waist_position_mm": 0.0,
     "m2": 1.0,
     "polarization": {
@@ -86,7 +86,7 @@
     "model_kind": "GAUSSIAN_BEAM",
     "wavelength_nm": 550.150191,
     "power_w": 0.001,
-    "waist_radius_mm": 3.0,
+    "waist_radius_mm": 4.008830245944,
     "waist_position_mm": 0.0,
     "m2": 1.0,
     "polarization": {
@@ -120,7 +120,7 @@
     "model_kind": "GAUSSIAN_BEAM",
     "wavelength_nm": 587.721865,
     "power_w": 0.001,
-    "waist_radius_mm": 3.0,
+    "waist_radius_mm": 4.008830245944,
     "waist_position_mm": 0.0,
     "m2": 1.0,
     "polarization": {
@@ -154,7 +154,7 @@
     "model_kind": "GAUSSIAN_BEAM",
     "wavelength_nm": 656.450687,
     "power_w": 0.001,
-    "waist_radius_mm": 3.0,
+    "waist_radius_mm": 4.008830245944,
     "waist_position_mm": 0.0,
     "m2": 1.0,
     "polarization": {
@@ -170,7 +170,7 @@
     "position_mm": [
      0.0,
      0.0,
-     45.021905754418015
+     46.220707973197435
     ],
     "quaternion_wxyz": [
      1.0,
@@ -196,7 +196,7 @@
  "optical_models": [
   {
    "model_id": "LENS",
-   "display_name": "Microscope objective 22.29 mm f/2",
+   "display_name": "Microscope objective 20.044 mm",
    "model": {
     "model_kind": "COMPOUND",
     "model_version": "1",
@@ -357,8 +357,8 @@
      }
     ],
     "media": [
-     "MODEL_S_BSM21_ND1P5_VD40P0",
-     "MODEL_S_LAH53_ND1P5_VD40P0"
+     "OHARA_S-BSM21",
+     "OHARA_S-LAH53"
     ],
     "edge_radius_mm": "5.28345901399",
     "valid_band_nm": {
@@ -401,7 +401,7 @@
      }
     ],
     "media": [
-     "MODEL_S_LAH65V_ND1P5_VD40P0"
+     "OHARA_S-LAH65V"
     ],
     "edge_radius_mm": "5.08111136871",
     "valid_band_nm": {
@@ -452,13 +452,13 @@
      }
     ],
     "media": [
-     "MODEL_SK55_ND1P5_VD40P0",
-     "MODEL_S_TIH6_ND1P5_VD40P0"
+     "SK55",
+     "OHARA_S-TIH6"
     ],
     "edge_radius_mm": "4.57125713658",
     "valid_band_nm": {
-     "min_nm": "380",
-     "max_nm": "1200",
+     "min_nm": "400.112",
+     "max_nm": "700.189",
      "status": "DERIVED"
     },
     "approximations": [
@@ -473,119 +473,476 @@
  ],
  "model_materials": [
   {
-   "material_id": "MODEL_SK55_ND1P5_VD40P0",
-   "display_name": "MODEL_SK55_ND1P5_VD40P0",
+   "material_id": "SK55",
+   "display_name": "SK55",
    "dispersion": {
     "kind": "SELLMEIER",
     "b": [
-     "1.16739793495",
-     "0.113481205901",
-     "12.2224185673"
+     "1.15265225",
+     "0.43214529",
+     "1.03215169"
     ],
     "c_um2": [
-     "0.0035",
-     "0.0125",
-     "90"
+     "0.00582679114",
+     "0.0190244615",
+     "88.175046"
     ]
    },
-   "valid_band_nm": {
-    "min_nm": "380",
-    "max_nm": "1200",
-    "status": "SPECIFIED"
+   "basis": "SCHOTT SK55 historical glass coefficients (glass code 620601). Assumed visible use at 400-700 nm in air. No thermal or loss correction supplied.",
+   "index_reference": {
+    "wavelength": "AIR",
+    "index": "RELATIVE_TO_AIR",
+    "reference_air": {
+     "model": "EDLEN_1953_OPTICSTUDIO",
+     "temperature_c": "20",
+     "pressure_pa": "101325"
+    },
+    "source_band_nm": [
+     "400",
+     "700"
+    ],
+    "stated_by": "PUBLISHER",
+    "basis": "Air wavelengths and relative indices assumed at 20 C and one atmosphere."
    },
-   "basis": "nd 1.5 vd 40.0 solved to the vacuum C, d and F lines"
+   "valid_band_nm": {
+    "min_nm": "400.112",
+    "max_nm": "700.189",
+    "status": "SPECIFIED"
+   }
   },
   {
-   "material_id": "MODEL_S_BSM21_ND1P5_VD40P0",
-   "display_name": "MODEL_S_BSM21_ND1P5_VD40P0",
-   "dispersion": {
-    "kind": "SELLMEIER",
-    "b": [
-     "1.16739793495",
-     "0.113481205901",
-     "12.2224185673"
+   "basis": "Sellmeier law: the Sellmeier formula of OHARA S-BSM21 (OHARA glass catalogue 2017-11-30; refractiveindex.info database page specs/ohara/optical/S-BSM21.yml (CC0 1.0)); wavelength in air, index relative to air (25 C, 101325 Pa); the manufacturer lists it as obsolete (as of Updated 18.10.19): kept for reproducing designs, not a statement of availability; copied from public optical catalog 2026-12-03.1",
+   "bulk_loss": {
+    "basis": "measured extinction coefficient k of OHARA S-BSM21 (refractiveindex.info page specs/ohara/optical/S-BSM21.yml, as tabulated; zero rows are not measured loss)",
+    "k": [
+     "0.0000047943",
+     "0.0000017683",
+     "0.00000071179",
+     "0.00000032005",
+     "0.00000018711",
+     "0.00000010736",
+     "0.000000067557",
+     "0.000000036968",
+     "0.000000028124",
+     "0.000000025714",
+     "0.000000019146",
+     "0.000000015947",
+     "0.0000000087623",
+     "0.000000014345",
+     "0.000000015541",
+     "0.000000016736",
+     "0.000000012745",
+     "0.000000014338"
     ],
-    "c_um2": [
-     "0.0035",
-     "0.0125",
-     "90"
+    "kind": "EXTINCTION_COEFFICIENT",
+    "wavelength_nm": [
+     "340",
+     "350",
+     "360",
+     "370",
+     "380",
+     "390",
+     "400",
+     "420",
+     "440",
+     "460",
+     "480",
+     "500",
+     "550",
+     "600",
+     "650",
+     "700",
+     "800",
+     "900"
     ]
    },
+   "dispersion": {
+    "b": [
+     "1.47867898",
+     "0.0899501399",
+     "1.03056525"
+    ],
+    "c_um2": [
+     "0.00869705653",
+     "0.0399353993",
+     "108.550949"
+    ],
+    "kind": "SELLMEIER"
+   },
+   "display_name": "OHARA S-BSM21",
+   "index_reference": {
+    "basis": "glass catalogue convention: the formula takes wavelengths in air and gives the index relative to air at 25 C and 101325 Pa (the glass's reference temperature, 1 atm)",
+    "index": "RELATIVE_TO_AIR",
+    "reference_air": {
+     "model": "EDLEN_1953_OPTICSTUDIO",
+     "pressure_pa": "101325",
+     "temperature_c": "25"
+    },
+    "source_band_nm": [
+     "300",
+     "2400"
+    ],
+    "stated_by": "CATALOGUE_FORMAT",
+    "wavelength": "AIR"
+   },
+   "material_id": "OHARA_S-BSM21",
    "valid_band_nm": {
-    "min_nm": "380",
-    "max_nm": "1200",
+    "max_nm": "2400.632",
+    "min_nm": "300.085",
     "status": "SPECIFIED"
    },
-   "basis": "nd 1.5 vd 40.0 solved to the vacuum C, d and F lines"
+   "copied_from": {
+    "catalog_version": "2026-12-03.1",
+    "material_id": "OHARA_S-BSM21",
+    "source_edition": "OHARA glass catalogue 2017-11-30"
+   }
   },
   {
-   "material_id": "MODEL_S_LAH53_ND1P5_VD40P0",
-   "display_name": "MODEL_S_LAH53_ND1P5_VD40P0",
-   "dispersion": {
-    "kind": "SELLMEIER",
-    "b": [
-     "1.16739793495",
-     "0.113481205901",
-     "12.2224185673"
+   "basis": "Sellmeier law: the Sellmeier formula of OHARA S-LAH53 (OHARA glass catalogue 2017-11-30; refractiveindex.info database page specs/ohara/optical/S-LAH53.yml (CC0 1.0)); wavelength in air, index relative to air (25 C, 101325 Pa); copied from public optical catalog 2026-12-03.1",
+   "bulk_loss": {
+    "basis": "measured extinction coefficient k of OHARA S-LAH53 (refractiveindex.info page specs/ohara/optical/S-LAH53.yml, as tabulated; zero rows are not measured loss)",
+    "k": [
+     "0.0000076121",
+     "0.0000026949",
+     "0.0000012341",
+     "0.00000065702",
+     "0.00000038656",
+     "0.00000024196",
+     "0.00000017334",
+     "0.00000010525",
+     "0.000000074313",
+     "0.000000055324",
+     "0.00000004225",
+     "0.00000002795",
+     "0.000000017542",
+     "0.000000019137",
+     "0.000000015541",
+     "0.000000011152",
+     "0.000000012745",
+     "0.0000000071656",
+     "0.0000000079617",
+     "0.0000000095541",
+     "0.000000033473",
+     "0.000000051032",
+     "0.00000015844",
+     "0.00000050119",
+     "0.0000015552",
+     "0.000006274"
     ],
-    "c_um2": [
-     "0.0035",
-     "0.0125",
-     "90"
+    "kind": "EXTINCTION_COEFFICIENT",
+    "wavelength_nm": [
+     "340",
+     "350",
+     "360",
+     "370",
+     "380",
+     "390",
+     "400",
+     "420",
+     "440",
+     "460",
+     "480",
+     "500",
+     "550",
+     "600",
+     "650",
+     "700",
+     "800",
+     "900",
+     "1000",
+     "1200",
+     "1400",
+     "1600",
+     "1800",
+     "2000",
+     "2200",
+     "2400"
     ]
    },
+   "dispersion": {
+    "b": [
+     "1.91811619",
+     "0.253724399",
+     "1.39473885"
+    ],
+    "c_um2": [
+     "0.0102147684",
+     "0.0433176011",
+     "101.938021"
+    ],
+    "kind": "SELLMEIER"
+   },
+   "display_name": "OHARA S-LAH53",
+   "index_reference": {
+    "basis": "glass catalogue convention: the formula takes wavelengths in air and gives the index relative to air at 25 C and 101325 Pa (the glass's reference temperature, 1 atm)",
+    "index": "RELATIVE_TO_AIR",
+    "reference_air": {
+     "model": "EDLEN_1953_OPTICSTUDIO",
+     "pressure_pa": "101325",
+     "temperature_c": "25"
+    },
+    "source_band_nm": [
+     "340",
+     "2400"
+    ],
+    "stated_by": "CATALOGUE_FORMAT",
+    "wavelength": "AIR"
+   },
+   "material_id": "OHARA_S-LAH53",
+   "thermo_optic": {
+    "basis": "Schott dn/dT coefficients of OHARA S-LAH53 (refractiveindex.info thermal_dispersion formula A), reference temperature 25 C (the page states 298 K)",
+    "d0": "0.00000552",
+    "d1": "0.0000000163",
+    "d2": "0.00000000000271",
+    "e0": "0.000000893",
+    "e1": "0.000000000567",
+    "kind": "SCHOTT_DN_DT",
+    "lambda_tk_um": "0.188",
+    "reference_temperature_c": "25"
+   },
    "valid_band_nm": {
-    "min_nm": "380",
-    "max_nm": "1200",
+    "max_nm": "2400.632",
+    "min_nm": "340.095",
     "status": "SPECIFIED"
    },
-   "basis": "nd 1.5 vd 40.0 solved to the vacuum C, d and F lines"
+   "copied_from": {
+    "catalog_version": "2026-12-03.1",
+    "material_id": "OHARA_S-LAH53",
+    "source_edition": "OHARA glass catalogue 2017-11-30"
+   }
   },
   {
-   "material_id": "MODEL_S_LAH65V_ND1P5_VD40P0",
-   "display_name": "MODEL_S_LAH65V_ND1P5_VD40P0",
-   "dispersion": {
-    "kind": "SELLMEIER",
-    "b": [
-     "1.16739793495",
-     "0.113481205901",
-     "12.2224185673"
+   "basis": "Sellmeier law: the Sellmeier formula of OHARA S-LAH65V (OHARA glass catalogue 2017-11-30; refractiveindex.info database page specs/ohara/optical/S-LAH65V.yml (CC0 1.0)); wavelength in air, index relative to air (25 C, 101325 Pa); copied from public optical catalog 2026-12-03.1",
+   "bulk_loss": {
+    "basis": "measured extinction coefficient k of OHARA S-LAH65V (refractiveindex.info page specs/ohara/optical/S-LAH65V.yml, as tabulated; zero rows are not measured loss)",
+    "k": [
+     "0.0000056208",
+     "0.000002611",
+     "0.0000013821",
+     "0.00000080126",
+     "0.00000046558",
+     "0.00000029066",
+     "0.00000019033",
+     "0.00000012993",
+     "0.000000096955",
+     "0.000000064114",
+     "0.000000049366",
+     "0.00000003679",
+     "0.000000026832",
+     "0.000000015947",
+     "0.0000000087623",
+     "0.0000000095589",
+     "0.000000010355",
+     "0.0000000055732",
+     "0.0000000063694",
+     "0.0000000071656",
+     "0.0000000079617",
+     "0.0000000095541",
+     "0.000000033473",
+     "0.000000051032",
+     "0.00000015844",
+     "0.00000053407",
+     "0.0000016511",
+     "0.0000073656"
     ],
-    "c_um2": [
-     "0.0035",
-     "0.0125",
-     "90"
+    "kind": "EXTINCTION_COEFFICIENT",
+    "wavelength_nm": [
+     "320",
+     "330",
+     "340",
+     "350",
+     "360",
+     "370",
+     "380",
+     "390",
+     "400",
+     "420",
+     "440",
+     "460",
+     "480",
+     "500",
+     "550",
+     "600",
+     "650",
+     "700",
+     "800",
+     "900",
+     "1000",
+     "1200",
+     "1400",
+     "1600",
+     "1800",
+     "2000",
+     "2200",
+     "2400"
     ]
    },
+   "dispersion": {
+    "b": [
+     "1.81419034",
+     "0.361376301",
+     "1.32729484"
+    ],
+    "c_um2": [
+     "0.00874935029",
+     "0.0318352836",
+     "91.3406898"
+    ],
+    "kind": "SELLMEIER"
+   },
+   "display_name": "OHARA S-LAH65V",
+   "index_reference": {
+    "basis": "glass catalogue convention: the formula takes wavelengths in air and gives the index relative to air at 25 C and 101325 Pa (the glass's reference temperature, 1 atm)",
+    "index": "RELATIVE_TO_AIR",
+    "reference_air": {
+     "model": "EDLEN_1953_OPTICSTUDIO",
+     "pressure_pa": "101325",
+     "temperature_c": "25"
+    },
+    "source_band_nm": [
+     "365",
+     "2325"
+    ],
+    "stated_by": "CATALOGUE_FORMAT",
+    "wavelength": "AIR"
+   },
+   "material_id": "OHARA_S-LAH65V",
+   "thermo_optic": {
+    "basis": "Schott dn/dT coefficients of OHARA S-LAH65V (refractiveindex.info thermal_dispersion formula A), reference temperature 25 C (the page states 298 K)",
+    "d0": "0.00000297",
+    "d1": "0.0000000112",
+    "d2": "-0.0000000000384",
+    "e0": "0.000000613",
+    "e1": "0.00000000063",
+    "kind": "SCHOTT_DN_DT",
+    "lambda_tk_um": "0.204",
+    "reference_temperature_c": "25"
+   },
    "valid_band_nm": {
-    "min_nm": "380",
-    "max_nm": "1200",
+    "max_nm": "2325.613",
+    "min_nm": "365.101",
     "status": "SPECIFIED"
    },
-   "basis": "nd 1.5 vd 40.0 solved to the vacuum C, d and F lines"
+   "copied_from": {
+    "catalog_version": "2026-12-03.1",
+    "material_id": "OHARA_S-LAH65V",
+    "source_edition": "OHARA glass catalogue 2017-11-30"
+   }
   },
   {
-   "material_id": "MODEL_S_TIH6_ND1P5_VD40P0",
-   "display_name": "MODEL_S_TIH6_ND1P5_VD40P0",
-   "dispersion": {
-    "kind": "SELLMEIER",
-    "b": [
-     "1.16739793495",
-     "0.113481205901",
-     "12.2224185673"
+   "basis": "Sellmeier law: the Sellmeier formula of OHARA S-TIH6 (OHARA glass catalogue 2017-11-30; refractiveindex.info database page specs/ohara/optical/S-TIH6.yml (CC0 1.0)); wavelength in air, index relative to air (25 C, 101325 Pa); copied from public optical catalog 2026-12-03.1",
+   "bulk_loss": {
+    "basis": "measured extinction coefficient k of OHARA S-TIH6 (refractiveindex.info page specs/ohara/optical/S-TIH6.yml, as tabulated; zero rows are not measured loss)",
+    "k": [
+     "0.0000062428",
+     "0.0000022195",
+     "0.0000011069",
+     "0.00000063169",
+     "0.00000028232",
+     "0.00000016122",
+     "0.0000001115",
+     "0.000000084972",
+     "0.000000064177",
+     "0.000000030745",
+     "0.000000023933",
+     "0.000000031129",
+     "0.000000022326",
+     "0.000000012745",
+     "0.000000014338",
+     "0.000000015931",
+     "0.000000019118",
+     "0.000000033473",
+     "0.000000063822",
+     "0.00000020195",
+     "0.00000035405",
+     "0.00000075118",
+     "0.0000014271"
     ],
-    "c_um2": [
-     "0.0035",
-     "0.0125",
-     "90"
+    "kind": "EXTINCTION_COEFFICIENT",
+    "wavelength_nm": [
+     "370",
+     "380",
+     "390",
+     "400",
+     "420",
+     "440",
+     "460",
+     "480",
+     "500",
+     "550",
+     "600",
+     "650",
+     "700",
+     "800",
+     "900",
+     "1000",
+     "1200",
+     "1400",
+     "1600",
+     "1800",
+     "2000",
+     "2200",
+     "2400"
     ]
    },
+   "dispersion": {
+    "b": [
+     "1.77227611",
+     "0.34569125",
+     "2.40788501"
+    ],
+    "c_um2": [
+     "0.0131182633",
+     "0.0614479619",
+     "200.753254"
+    ],
+    "kind": "SELLMEIER"
+   },
+   "display_name": "OHARA S-TIH6",
+   "index_reference": {
+    "basis": "glass catalogue convention: the formula takes wavelengths in air and gives the index relative to air at 25 C and 101325 Pa (the glass's reference temperature, 1 atm)",
+    "index": "RELATIVE_TO_AIR",
+    "reference_air": {
+     "model": "EDLEN_1953_OPTICSTUDIO",
+     "pressure_pa": "101325",
+     "temperature_c": "25"
+    },
+    "source_band_nm": [
+     "370",
+     "2400"
+    ],
+    "stated_by": "CATALOGUE_FORMAT",
+    "wavelength": "AIR"
+   },
+   "material_id": "OHARA_S-TIH6",
+   "thermo_optic": {
+    "basis": "Schott dn/dT coefficients of OHARA S-TIH6 (refractiveindex.info thermal_dispersion formula A), reference temperature 25 C (the page states 298 K)",
+    "d0": "-0.00000443",
+    "d1": "0.0000000106",
+    "d2": "-0.0000000000314",
+    "e0": "0.000000945",
+    "e1": "0.00000000114",
+    "kind": "SCHOTT_DN_DT",
+    "lambda_tk_um": "0.303",
+    "reference_temperature_c": "25"
+   },
    "valid_band_nm": {
-    "min_nm": "380",
-    "max_nm": "1200",
+    "max_nm": "2400.632",
+    "min_nm": "370.102",
     "status": "SPECIFIED"
    },
-   "basis": "nd 1.5 vd 40.0 solved to the vacuum C, d and F lines"
+   "copied_from": {
+    "catalog_version": "2026-12-03.1",
+    "material_id": "OHARA_S-TIH6",
+    "source_edition": "OHARA glass catalogue 2017-11-30"
+   }
   }
- ]
+ ],
+ "system_aperture": {
+  "kind": "ENTRANCE_PUPIL_DIAMETER",
+  "object_conjugate": "INFINITE",
+  "primary_wavelength_nm": 587.721865,
+  "value": 10.02207561486,
+  "entrance_pupil_z_mm": 0.0
+ }
 }

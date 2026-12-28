@@ -7,7 +7,7 @@
    "optical_role": "lens",
    "custom_part": {
     "custom_part_key": "LENS",
-    "description": "Microscope objective 0.3906 mm f/7.5 (5 elements, 1 aperture stop)"
+    "description": "Microscope objective 1.1118 mm (5 elements, 1 aperture stop)"
    },
    "nominal_pose": {
     "position_mm": [
@@ -52,7 +52,7 @@
     "model_kind": "GAUSSIAN_BEAM",
     "wavelength_nm": 486.266176,
     "power_w": 0.001,
-    "waist_radius_mm": 0.0364836,
+    "waist_radius_mm": 0.056280560419724956,
     "waist_position_mm": 0.0,
     "m2": 1.0,
     "polarization": {
@@ -86,7 +86,7 @@
     "model_kind": "GAUSSIAN_BEAM",
     "wavelength_nm": 550.150191,
     "power_w": 0.001,
-    "waist_radius_mm": 0.0375462,
+    "waist_radius_mm": 0.056251573457959614,
     "waist_position_mm": 0.0,
     "m2": 1.0,
     "polarization": {
@@ -120,7 +120,7 @@
     "model_kind": "GAUSSIAN_BEAM",
     "wavelength_nm": 587.721865,
     "power_w": 0.001,
-    "waist_radius_mm": 0.0381781,
+    "waist_radius_mm": 0.05623869263938339,
     "waist_position_mm": 0.0,
     "m2": 1.0,
     "polarization": {
@@ -154,7 +154,7 @@
     "model_kind": "GAUSSIAN_BEAM",
     "wavelength_nm": 656.450687,
     "power_w": 0.001,
-    "waist_radius_mm": 0.0393886,
+    "waist_radius_mm": 0.05622052579305149,
     "waist_position_mm": 0.0,
     "m2": 1.0,
     "polarization": {
@@ -196,7 +196,7 @@
  "optical_models": [
   {
    "model_id": "LENS",
-   "display_name": "Microscope objective 0.3906 mm f/7.5",
+   "display_name": "Microscope objective 1.1118 mm",
    "model": {
     "model_kind": "COMPOUND",
     "model_version": "1",
@@ -306,7 +306,7 @@
     ],
     "envelope": {
      "kind": "CYLINDER",
-     "diameter_mm": "0.1483236690126",
+     "diameter_mm": "0.2",
      "z_min_mm": "0",
      "z_max_mm": "0.735965",
      "status": "DERIVED"
@@ -352,7 +352,7 @@
     "model_kind": "APERTURE_STOP",
     "model_version": "1",
     "opening_radius_mm": "0.0741618345063",
-    "edge_radius_mm": "0.0741618345063",
+    "edge_radius_mm": "0.1",
     "plane_z_mm": "0",
     "status": "SPECIFIED"
    }
@@ -391,13 +391,13 @@
      }
     ],
     "media": [
-     "MODEL_FCD1_ND1P5_VD40P0",
-     "MODEL_E_LASF01_ND1P5_VD40P0"
+     "GLASS_1",
+     "GLASS_2"
     ],
     "edge_radius_mm": "0.0741618345063",
     "valid_band_nm": {
-     "min_nm": "380",
-     "max_nm": "1200",
+     "min_nm": "480.132",
+     "max_nm": "660.179",
      "status": "DERIVED"
     },
     "approximations": [
@@ -443,13 +443,13 @@
      }
     ],
     "media": [
-     "MODEL_KZFS50_ND1P5_VD40P0",
-     "MODEL_FCD1_ND1P5_VD40P0"
+     "GLASS_3",
+     "GLASS_1"
     ],
     "edge_radius_mm": "0.067769348304",
     "valid_band_nm": {
-     "min_nm": "380",
-     "max_nm": "1200",
+     "min_nm": "480.132",
+     "max_nm": "660.179",
      "status": "DERIVED"
     },
     "approximations": [
@@ -495,13 +495,13 @@
      }
     ],
     "media": [
-     "MODEL_LAK6_ND1P5_VD40P0",
-     "MODEL_SF12_ND1P5_VD40P0"
+     "GLASS_4",
+     "GLASS_5"
     ],
     "edge_radius_mm": "0.0515986437039",
     "valid_band_nm": {
-     "min_nm": "380",
-     "max_nm": "1200",
+     "min_nm": "480.132",
+     "max_nm": "660.179",
      "status": "DERIVED"
     },
     "approximations": [
@@ -539,12 +539,12 @@
      }
     ],
     "media": [
-     "MODEL_TAF4_ND1P5_VD40P0"
+     "GLASS_6"
     ],
     "edge_radius_mm": "0.0229364815509",
     "valid_band_nm": {
-     "min_nm": "380",
-     "max_nm": "1200",
+     "min_nm": "480.132",
+     "max_nm": "660.179",
      "status": "DERIVED"
     },
     "approximations": [
@@ -582,12 +582,12 @@
      }
     ],
     "media": [
-     "MODEL_E_LAK011_ND1P5_VD40P0"
+     "GLASS_7"
     ],
     "edge_radius_mm": "0.052603462581",
     "valid_band_nm": {
-     "min_nm": "380",
-     "max_nm": "1200",
+     "min_nm": "480.132",
+     "max_nm": "660.179",
      "status": "DERIVED"
     },
     "approximations": [
@@ -602,165 +602,312 @@
  ],
  "model_materials": [
   {
-   "material_id": "MODEL_E_LAK011_ND1P5_VD40P0",
-   "display_name": "MODEL_E_LAK011_ND1P5_VD40P0",
+   "material_id": "GLASS_1",
+   "display_name": "Glass nd 1.497 Vd 81.61",
    "dispersion": {
-    "kind": "SELLMEIER",
-    "b": [
-     "1.16739793495",
-     "0.113481205901",
-     "12.2224185673"
+    "kind": "POWER_SERIES",
+    "coefficients": [
+     "2.213437038195967614271824902",
+     "0.009489177852138536881435015888",
+     "0.00001017021206789171919238512642"
     ],
-    "c_um2": [
-     "0.0035",
-     "0.0125",
-     "90"
+    "exponents": [
+     0,
+     -2,
+     -4
     ]
    },
-   "valid_band_nm": {
-    "min_nm": "380",
-    "max_nm": "1200",
-    "status": "SPECIFIED"
+   "model_glass": {
+    "kind": "CAUCHY_ND_VD",
+    "nd": "1.497",
+    "vd": "81.61"
    },
-   "basis": "nd 1.5 vd 40.0 solved to the vacuum C, d and F lines"
+   "index_reference": {
+    "wavelength": "AIR",
+    "index": "RELATIVE_TO_AIR",
+    "reference_air": {
+     "model": "EDLEN_1953_OPTICSTUDIO",
+     "temperature_c": "20",
+     "pressure_pa": "101325"
+    },
+    "source_band_nm": [
+     "480",
+     "660"
+    ],
+    "stated_by": "SOURCE_TEXT",
+    "basis": "Prescription index and Abbe pair interpreted in standard air for this visible model."
+   },
+   "valid_band_nm": {
+    "min_nm": "480.132",
+    "max_nm": "660.179",
+    "status": "DERIVED"
+   },
+   "basis": "Two-term Cauchy model at standard air wavelengths. Dispersion beyond the stated index and Abbe constraints is approximate."
   },
   {
-   "material_id": "MODEL_E_LASF01_ND1P5_VD40P0",
-   "display_name": "MODEL_E_LASF01_ND1P5_VD40P0",
+   "material_id": "GLASS_2",
+   "display_name": "Glass nd 1.7859 Vd 44.18",
    "dispersion": {
-    "kind": "SELLMEIER",
-    "b": [
-     "1.16739793495",
-     "0.113481205901",
-     "12.2224185673"
+    "kind": "POWER_SERIES",
+    "coefficients": [
+     "3.093789836400184357197770147",
+     "0.03276943629588326266535362049",
+     "0.00008677350530695920294419473886"
     ],
-    "c_um2": [
-     "0.0035",
-     "0.0125",
-     "90"
+    "exponents": [
+     0,
+     -2,
+     -4
     ]
    },
-   "valid_band_nm": {
-    "min_nm": "380",
-    "max_nm": "1200",
-    "status": "SPECIFIED"
+   "model_glass": {
+    "kind": "CAUCHY_ND_VD",
+    "nd": "1.7859",
+    "vd": "44.18"
    },
-   "basis": "nd 1.5 vd 40.0 solved to the vacuum C, d and F lines"
+   "index_reference": {
+    "wavelength": "AIR",
+    "index": "RELATIVE_TO_AIR",
+    "reference_air": {
+     "model": "EDLEN_1953_OPTICSTUDIO",
+     "temperature_c": "20",
+     "pressure_pa": "101325"
+    },
+    "source_band_nm": [
+     "480",
+     "660"
+    ],
+    "stated_by": "SOURCE_TEXT",
+    "basis": "Prescription index and Abbe pair interpreted in standard air for this visible model."
+   },
+   "valid_band_nm": {
+    "min_nm": "480.132",
+    "max_nm": "660.179",
+    "status": "DERIVED"
+   },
+   "basis": "Two-term Cauchy model at standard air wavelengths. Dispersion beyond the stated index and Abbe constraints is approximate."
   },
   {
-   "material_id": "MODEL_FCD1_ND1P5_VD40P0",
-   "display_name": "MODEL_FCD1_ND1P5_VD40P0",
+   "material_id": "GLASS_3",
+   "display_name": "Glass nd 1.74 Vd 31.7",
    "dispersion": {
-    "kind": "SELLMEIER",
-    "b": [
-     "1.16739793495",
-     "0.113481205901",
-     "12.2224185673"
+    "kind": "POWER_SERIES",
+    "coefficients": [
+     "2.905629453285153904722469583",
+     "0.0416748995111237123411161595",
+     "0.0001494338212412638363518994717"
     ],
-    "c_um2": [
-     "0.0035",
-     "0.0125",
-     "90"
+    "exponents": [
+     0,
+     -2,
+     -4
     ]
    },
-   "valid_band_nm": {
-    "min_nm": "380",
-    "max_nm": "1200",
-    "status": "SPECIFIED"
+   "model_glass": {
+    "kind": "CAUCHY_ND_VD",
+    "nd": "1.74",
+    "vd": "31.7"
    },
-   "basis": "nd 1.5 vd 40.0 solved to the vacuum C, d and F lines"
+   "index_reference": {
+    "wavelength": "AIR",
+    "index": "RELATIVE_TO_AIR",
+    "reference_air": {
+     "model": "EDLEN_1953_OPTICSTUDIO",
+     "temperature_c": "20",
+     "pressure_pa": "101325"
+    },
+    "source_band_nm": [
+     "480",
+     "660"
+    ],
+    "stated_by": "SOURCE_TEXT",
+    "basis": "Prescription index and Abbe pair interpreted in standard air for this visible model."
+   },
+   "valid_band_nm": {
+    "min_nm": "480.132",
+    "max_nm": "660.179",
+    "status": "DERIVED"
+   },
+   "basis": "Two-term Cauchy model at standard air wavelengths. Dispersion beyond the stated index and Abbe constraints is approximate."
   },
   {
-   "material_id": "MODEL_KZFS50_ND1P5_VD40P0",
-   "display_name": "MODEL_KZFS50_ND1P5_VD40P0",
+   "material_id": "GLASS_4",
+   "display_name": "Glass nd 1.6425 Vd 58.37",
    "dispersion": {
-    "kind": "SELLMEIER",
-    "b": [
-     "1.16739793495",
-     "0.113481205901",
-     "12.2224185673"
+    "kind": "POWER_SERIES",
+    "coefficients": [
+     "2.643236659937634887806938518",
+     "0.01874275604422279074203129539",
+     "0.000033225449451576764083660235"
     ],
-    "c_um2": [
-     "0.0035",
-     "0.0125",
-     "90"
+    "exponents": [
+     0,
+     -2,
+     -4
     ]
    },
-   "valid_band_nm": {
-    "min_nm": "380",
-    "max_nm": "1200",
-    "status": "SPECIFIED"
+   "model_glass": {
+    "kind": "CAUCHY_ND_VD",
+    "nd": "1.6425",
+    "vd": "58.37"
    },
-   "basis": "nd 1.5 vd 40.0 solved to the vacuum C, d and F lines"
+   "index_reference": {
+    "wavelength": "AIR",
+    "index": "RELATIVE_TO_AIR",
+    "reference_air": {
+     "model": "EDLEN_1953_OPTICSTUDIO",
+     "temperature_c": "20",
+     "pressure_pa": "101325"
+    },
+    "source_band_nm": [
+     "480",
+     "660"
+    ],
+    "stated_by": "SOURCE_TEXT",
+    "basis": "Prescription index and Abbe pair interpreted in standard air for this visible model."
+   },
+   "valid_band_nm": {
+    "min_nm": "480.132",
+    "max_nm": "660.179",
+    "status": "DERIVED"
+   },
+   "basis": "Two-term Cauchy model at standard air wavelengths. Dispersion beyond the stated index and Abbe constraints is approximate."
   },
   {
-   "material_id": "MODEL_LAK6_ND1P5_VD40P0",
-   "display_name": "MODEL_LAK6_ND1P5_VD40P0",
+   "material_id": "GLASS_5",
+   "display_name": "Glass nd 1.64769 Vd 33.8",
    "dispersion": {
-    "kind": "SELLMEIER",
-    "b": [
-     "1.16739793495",
-     "0.113481205901",
-     "12.2224185673"
+    "kind": "POWER_SERIES",
+    "coefficients": [
+     "2.61994146278969860158701315",
+     "0.03248465619864265825565373452",
+     "0.0001006943192559334583105259196"
     ],
-    "c_um2": [
-     "0.0035",
-     "0.0125",
-     "90"
+    "exponents": [
+     0,
+     -2,
+     -4
     ]
    },
-   "valid_band_nm": {
-    "min_nm": "380",
-    "max_nm": "1200",
-    "status": "SPECIFIED"
+   "model_glass": {
+    "kind": "CAUCHY_ND_VD",
+    "nd": "1.64769",
+    "vd": "33.8"
    },
-   "basis": "nd 1.5 vd 40.0 solved to the vacuum C, d and F lines"
+   "index_reference": {
+    "wavelength": "AIR",
+    "index": "RELATIVE_TO_AIR",
+    "reference_air": {
+     "model": "EDLEN_1953_OPTICSTUDIO",
+     "temperature_c": "20",
+     "pressure_pa": "101325"
+    },
+    "source_band_nm": [
+     "480",
+     "660"
+    ],
+    "stated_by": "SOURCE_TEXT",
+    "basis": "Prescription index and Abbe pair interpreted in standard air for this visible model."
+   },
+   "valid_band_nm": {
+    "min_nm": "480.132",
+    "max_nm": "660.179",
+    "status": "DERIVED"
+   },
+   "basis": "Two-term Cauchy model at standard air wavelengths. Dispersion beyond the stated index and Abbe constraints is approximate."
   },
   {
-   "material_id": "MODEL_SF12_ND1P5_VD40P0",
-   "display_name": "MODEL_SF12_ND1P5_VD40P0",
+   "material_id": "GLASS_6",
+   "display_name": "Glass nd 1.7865 Vd 50.0",
    "dispersion": {
-    "kind": "SELLMEIER",
-    "b": [
-     "1.16739793495",
-     "0.113481205901",
-     "12.2224185673"
+    "kind": "POWER_SERIES",
+    "coefficients": [
+     "3.106899155330170981493320888",
+     "0.02903850745343699035492910063",
+     "0.00006785180922887927213471143531"
     ],
-    "c_um2": [
-     "0.0035",
-     "0.0125",
-     "90"
+    "exponents": [
+     0,
+     -2,
+     -4
     ]
    },
-   "valid_band_nm": {
-    "min_nm": "380",
-    "max_nm": "1200",
-    "status": "SPECIFIED"
+   "model_glass": {
+    "kind": "CAUCHY_ND_VD",
+    "nd": "1.7865",
+    "vd": "50"
    },
-   "basis": "nd 1.5 vd 40.0 solved to the vacuum C, d and F lines"
+   "index_reference": {
+    "wavelength": "AIR",
+    "index": "RELATIVE_TO_AIR",
+    "reference_air": {
+     "model": "EDLEN_1953_OPTICSTUDIO",
+     "temperature_c": "20",
+     "pressure_pa": "101325"
+    },
+    "source_band_nm": [
+     "480",
+     "660"
+    ],
+    "stated_by": "SOURCE_TEXT",
+    "basis": "Prescription index and Abbe pair interpreted in standard air for this visible model."
+   },
+   "valid_band_nm": {
+    "min_nm": "480.132",
+    "max_nm": "660.179",
+    "status": "DERIVED"
+   },
+   "basis": "Two-term Cauchy model at standard air wavelengths. Dispersion beyond the stated index and Abbe constraints is approximate."
   },
   {
-   "material_id": "MODEL_TAF4_ND1P5_VD40P0",
-   "display_name": "MODEL_TAF4_ND1P5_VD40P0",
+   "material_id": "GLASS_7",
+   "display_name": "Glass nd 1.741 Vd 52.68",
    "dispersion": {
-    "kind": "SELLMEIER",
-    "b": [
-     "1.16739793495",
-     "0.113481205901",
-     "12.2224185673"
+    "kind": "POWER_SERIES",
+    "coefficients": [
+     "2.957243541718323495130712561",
+     "0.02533366229131174414652019799",
+     "0.00005425613717946546173344017599"
     ],
-    "c_um2": [
-     "0.0035",
-     "0.0125",
-     "90"
+    "exponents": [
+     0,
+     -2,
+     -4
     ]
    },
-   "valid_band_nm": {
-    "min_nm": "380",
-    "max_nm": "1200",
-    "status": "SPECIFIED"
+   "model_glass": {
+    "kind": "CAUCHY_ND_VD",
+    "nd": "1.741",
+    "vd": "52.68"
    },
-   "basis": "nd 1.5 vd 40.0 solved to the vacuum C, d and F lines"
+   "index_reference": {
+    "wavelength": "AIR",
+    "index": "RELATIVE_TO_AIR",
+    "reference_air": {
+     "model": "EDLEN_1953_OPTICSTUDIO",
+     "temperature_c": "20",
+     "pressure_pa": "101325"
+    },
+    "source_band_nm": [
+     "480",
+     "660"
+    ],
+    "stated_by": "SOURCE_TEXT",
+    "basis": "Prescription index and Abbe pair interpreted in standard air for this visible model."
+   },
+   "valid_band_nm": {
+    "min_nm": "480.132",
+    "max_nm": "660.179",
+    "status": "DERIVED"
+   },
+   "basis": "Two-term Cauchy model at standard air wavelengths. Dispersion beyond the stated index and Abbe constraints is approximate."
   }
- ]
+ ],
+ "system_aperture": {
+  "kind": "ENTRANCE_PUPIL_DIAMETER",
+  "object_conjugate": "INFINITE",
+  "primary_wavelength_nm": 587.721865,
+  "value": 0.14059673159845848,
+  "entrance_pupil_z_mm": 0.26555303555909715
+ }
 }
