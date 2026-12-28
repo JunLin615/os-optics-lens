@@ -57,7 +57,34 @@ python -m pip install "os-optics @ git+https://github.com/JunLin615/os-optics@ma
 python scripts/check_intake.py --base origin/main --output intake-report.json
 ```
 
-The check validates record, Project, evidence and original-source references, then opens each affected Project and checks all its native configurations. It reports `SOURCE_OUTSIDE_MODEL_BAND` for a source line outside the `valid_band_nm` of an optical model the Project declares, in each source state the engine runs: the Project's own sources when it has no configurations, and otherwise each configuration's, with its source models in place of the Project's. A band whose bounds are equal admits the engine's tolerance from `numerical_settings.design_point` of that source state, with a configuration's own values in place of the Project's where it states them: `multi_order_retarder_rel` for a multi-order retarder and `single_wavelength_rel` for any other declared model, or an exact match for a value the engine refuses. The check reads every declared band, whether or not the light reaches its model, and the engine's run stays authoritative. It warns `CONIC_SUSPECT` for a nonzero `conic` that equals one of the same surface's `aspheric_coefficients` or is smaller in magnitude than 1e-6, the trace of an aspheric term read into the conic column. It reports `MEMBER_SAG_OUTSIDE_ENVELOPE` when a conic or even-asphere surface of an unrotated, on-axis compound-unit member, over the radius the surface reaches, passes the unit envelope's `z_min_mm` or `z_max_mm` by more than 1e-6 mm, the engine's tolerance, without relying on the engine version. It reports `SOURCE_AIR_LINE` for a source line set to the air F, d or C value (486.1327, 587.5618 or 656.2725 nm), because the engine reads source wavelengths as vacuum wavelengths. It reports `STOP_STATE_WITHOUT_STOP` when the Project declares no `APERTURE_STOP` model but `design.aperture_validity` gives a state other than `NO_STOP`, or sets `stop_blocks_light` or `eligible_for_stop_dependent_evaluation` to true. For supported single-lens configurations, the report contains EFL and BFL recomputed at the native vacuum wavelengths. For those configurations, the check verifies indexable `ENGINE_COMPUTED` EFL and BFL against its results. Leave unsupported metrics absent. Each checked Project's report entry sets the optical-solids findings of the checked engine, per configuration as `solids_findings`, beside the record's stored `validation.solids_findings` as `stored_solids_findings`, each as sorted `[code, member_id, surface_id, other_surface_id]`, and `solids_findings_differ` says whether they differ, without a finding. Run without `--base` to check all Projects; a sweep on one engine commit then lists the records whose stored solids findings need reconciling.
+The check validates record, Project, evidence and original-source references, then opens each affected Project and checks all its native configurations. It reports `SOURCE_OUTSIDE_MODEL_BAND` for a source line outside the `valid_band_nm` of an optical model the Project declares, in each source state the engine runs: the Project's own sources when it has no configurations, and otherwise each configuration's, with its source models in place of the Project's. A band whose bounds are equal admits the engine's tolerance from `numerical_settings.design_point` of that source state, with a configuration's own values in place of the Project's where it states them: `multi_order_retarder_rel` for a multi-order retarder and `single_wavelength_rel` for any other declared model, or an exact match for a value the engine refuses. The check reads every declared band, whether or not the light reaches its model, and the engine's run stays authoritative. It warns `CONIC_SUSPECT` for a nonzero `conic` that equals one of the same surface's `aspheric_coefficients` or is smaller in magnitude than 1e-6, the trace of an aspheric term read into the conic column. It reports `MEMBER_SAG_OUTSIDE_ENVELOPE` when a conic or even-asphere surface of an unrotated, on-axis compound-unit member, over the radius the surface reaches, passes the unit envelope's `z_min_mm` or `z_max_mm` by more than 1e-6 mm, the engine's tolerance, without relying on the engine version. It reports `SOURCE_AIR_LINE` for a source line set to the air F, d or C value (486.1327, 587.5618 or 656.2725 nm), because the engine reads source wavelengths as vacuum wavelengths. It reports `STOP_STATE_WITHOUT_STOP` when the Project declares no `APERTURE_STOP` model but `design.aperture_validity` gives a state other than `NO_STOP`, or sets `stop_blocks_light` or `eligible_for_stop_dependent_evaluation` to true.
+
+Intake recomputes EFL and BFL at each configured vacuum wavelength through the lens and filter
+components in axial order. The engine checks the resulting path. A stored, indexable
+`ENGINE_COMPUTED` value that differs from the corresponding sample gives `FIRST_ORDER_MISMATCH`.
+A claim with no matching native result gives `FIRST_ORDER_UNCONFIRMED`. See the sample's
+`unconfirmed` engine error or the configuration's `first_order_unconfirmed` reason when applicable.
+Leave unsupported metrics absent.
+
+### Compare optical solids
+
+Run intake without `--base` for a snapshot on one engine commit. Each configuration reports
+`solids_findings` and, when present, `solids_measurements` (structured engine issues excluding
+message and location prose). The Project's `stored_solids_findings` comes from the record's
+`validation.solids_findings`. Both finding lists contain distinct, sorted
+`[code, instance_id, member_id, surface_id, other_instance_id, other_member_id, other_surface_id]`
+keys. The comparison concerns the union of keys across configurations. It does not compare
+severity or measured dimensions.
+
+| Project `solids_comparison` | `solids_findings_differ` | Interpretation |
+|---|---|---|
+| `MATCH` | `false` | The key sets agree, including two empty sets. |
+| `DIFFER` | `true` | At least one key on either side has no counterpart agreeing on the code and every recorded identifier. |
+| `LOCATION_UNCONFIRMED` | `null` | The keys are compatible but legacy identifiers are missing. Neither exact locations nor counts can be inferred from message text. |
+| `NOT_RECORDED` | `null` | The record carries no findings list. |
+| `NOT_MEASURED` | `null` | At least one configuration lacks an optical-solids report. |
+
+These comparisons are advisory. An invalid optical solid still fails intake.
 
 ### Check scope, parallelism and shards
 

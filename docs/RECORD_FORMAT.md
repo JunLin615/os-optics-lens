@@ -508,13 +508,13 @@ zoom positions and focus states apart in `configuration_id` and `label`, for exa
 `TeleNear`. Give each focus state its own `conjugate`. A finite object state gets the object
 distance in its source pose.
 
-The intake check recomputes `first_order` effective and back focal lengths only for a
-configuration with one lens component. In a Project whose groups are separate components, it
-reports `first_order_unconfirmed` for each configuration and does not check stored
-`ENGINE_COMPUTED` first-order values. Compute them with the `os-optics` paraxial analysis of the
-configured Project over every lens and filter component in the order light meets them, and state
-that method in the fact's `definition`. The axial paraxial f-number covers such a Project, so store
-its sample in every configuration.
+Compute `first_order` effective and back focal lengths with the `os-optics` paraxial analysis of
+the configured Project over every lens and filter component in the order light meets them.
+State the method in the fact's `definition`. Intake projects component poses along the configured
+axis, using the axial source direction when available. It checks stored `ENGINE_COMPUTED`
+lengths against the engine's results at the native vacuum wavelengths. A rear filter contributes
+to the path and defines the last vertex for BFL. Store the applicable axial paraxial f-number
+sample in each configuration.
 
 ### Compatibility
 
