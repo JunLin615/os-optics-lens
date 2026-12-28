@@ -85,6 +85,14 @@ class OriginalSourceSchema(unittest.TestCase):
         (self.root / self.source).unlink()
         self.assertIn(("MISSING_SOURCE", ""), self.errors())
 
+    def test_maintenance_accepts_the_solids_snapshot_as_a_file_only(self):
+        path = "maintenance/solids.json"
+        self.write(path, {"projects": {}})
+        self.assertFalse(self.errors())
+        (self.root / path).unlink()
+        (self.root / path).mkdir()
+        self.assertIn(("INVALID_MAINTENANCE_LAYOUT", ""), self.errors())
+
     def test_only_the_four_source_types_can_be_indexed(self):
         # Supplying a list of IDs cannot change the validation contract.
         path = "maintenance/source-exceptions.json"
