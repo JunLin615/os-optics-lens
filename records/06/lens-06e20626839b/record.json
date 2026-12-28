@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-06e20626839b",
- "record_revision": 2,
+ "record_revision": 3,
  "title": "Endoscope objective 0.3772 mm",
  "design": {
   "lens_type": "endoscope_objective",
@@ -29,8 +29,8 @@
  },
  "native_project": {
   "path": "records/06/lens-06e20626839b/project.json",
-  "sha256": "7e7f1f2ef56e5d3ec443198c4de2c9b4498dd85d4eba885a20330dabbb1cd1be",
-  "engine_version": "0.14.0",
+  "sha256": "3b838d73dae13c8640890d8eb409a291084aaddaa39754234de9aa57555c8646",
+  "engine_version": "0.19.0",
   "catalog_version": null,
   "model_id": "LENS",
   "opening_outcome": "ACCEPTED",
@@ -101,21 +101,6 @@
    "basis": "SOURCE_STATED",
    "system_aperture": true
   },
-  "image_space_f_number": {
-   "value": 0.01491691,
-   "basis": "SOURCE_STATED",
-   "system_aperture": false
-  },
-  "paraxial_working_f_number_from_dump": {
-   "value": 2.866043,
-   "basis": "SOURCE_STATED",
-   "system_aperture": false
-  },
-  "working_f_number": {
-   "value": 3.7994,
-   "basis": "SOURCE_STATED",
-   "system_aperture": false
-  },
   "paraxial_working_f_number": {
    "value": 1.8690563758458973,
    "basis": "PROJECT_DERIVED",
@@ -127,7 +112,79 @@
     "wavelength_nm": 620.168612,
     "object_distance_mm": 0.25
    },
-   "definition": "Reciprocal of twice the admitted axial marginal ray's reduced image angle."
+   "definition": "Axial paraxial estimate limited by L1/S2. Reciprocal of twice the absolute reduced image angle."
+  },
+  "sampled_object_numerical_aperture": {
+   "value": 0.8596812853280045,
+   "basis": "PROJECT_DERIVED",
+   "conditions": {
+    "method": "axial_geometric_pupil",
+    "convention": "object_index_times_sine_of_launch_half_angle",
+    "conjugate": "finite_to_finite",
+    "field": "on_axis",
+    "wavelength_nm": 620.168612,
+    "object_distance_mm": 0.25
+   },
+   "definition": "Object NA of the outer transmitted sample of the declared point cone in air."
+  },
+  "sampled_working_f_number": {
+   "value": 0.9830331485632053,
+   "basis": "PROJECT_DERIVED",
+   "conditions": {
+    "method": "axial_geometric_pupil",
+    "convention": "reciprocal_twice_image_na",
+    "conjugate": "finite_to_finite",
+    "field": "on_axis",
+    "wavelength_nm": 620.168612,
+    "object_distance_mm": 0.25,
+    "sampled_object_numerical_aperture": 0.8596812853280045
+   },
+   "definition": "Reciprocal of twice the image-space NA of the transmitted marginal sample."
+  },
+  "verification": {
+   "method": "os-optics trace_system_pupil",
+   "project_revision": 3,
+   "wavelength_nm": 620.168612,
+   "medium": "vacuum",
+   "air_index": 1.000271954167944,
+   "aiming_surface": "LENS/L1-S2",
+   "paraxial_limit": "L1/S2",
+   "axial_scan": "Meridional from axis to declared pupil edge in 64 equal steps in pupil radius, then 0.01 radius steps outside. Refine first failure by subdivision. Require every surface in sequence and a counted image_plane crossing.",
+   "last_pass_object_na": 0.8596812853280045,
+   "first_failure_object_na": 0.8596812894339821,
+   "first_failure_surface": "LENS/L1-S1",
+   "first_failure": "CLIPPED",
+   "launch_edge": "CLIPPED",
+   "field_sampling": "Normalized entrance plane radius 0 and 1/8 through 1 in steps of 1/8, 12 azimuths from +Y. Include all 97 samples. Move the source to +Y for finite fields or tilt the collimated beam toward +Y. Count only rays crossing every surface in order. The central pupil sample need not hit the stop centre.",
+   "fields": [
+    {
+     "object_height_mm": 0.0,
+     "crossings": 73,
+     "counted": 73,
+     "counted_rim": 0,
+     "central_sample_image_y_mm": 0.0
+    },
+    {
+     "object_height_mm": 0.055,
+     "crossings": 73,
+     "counted": 73,
+     "counted_rim": 0,
+     "central_sample_image_y_mm": -0.35769018619800286
+    },
+    {
+     "object_height_mm": 0.11,
+     "crossings": 73,
+     "counted": 70,
+     "counted_rim": 0,
+     "central_sample_image_y_mm": -0.7152563205719299
+    }
+   ],
+   "native_run": {
+    "launch": "point_pupil_sine",
+    "pupil_rays": 96,
+    "image_plane_pupil_arrivals": 84
+   },
+   "height_at_paraxial_limit_mm": 0.7535199102774773
   }
  },
  "field": {
@@ -211,6 +268,10 @@
   {
    "code": "SURFACE_FIGURE_NOMINAL",
    "detail": "nominal prescription surfaces; no figure, centring or surface-roughness error is modelled"
+  },
+  {
+   "code": "GEOMETRIC_PUPIL_SAMPLING",
+   "detail": "Use the entrance image of LENS/L1-S2 at the primary wavelength to define the field sampling plane. This is an aiming convention based on the paraxial limiting rim. No diaphragm is assumed. Launch the declared NA from the object point with a geometric pupil. The geometric samples establish neither Gaussian validity nor throughput."
   }
  ],
  "unsupported_constructs": [],
@@ -221,6 +282,6 @@
   "field": "NOT_CHECKED",
   "notes": []
  },
- "record_hash": "40696a5c0f6500d2b8488c2b2177839f7b079a02246f1ea925b900d0ce6b46c1",
+ "record_hash": "4be9b3037641af26376306e3c365efbfac16e4b11fac1c37d3b36556913be4de",
  "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(..., sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline. Recompute it from the committed record.json after parsing the JSON, not from the file's bytes."
 }

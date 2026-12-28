@@ -270,4 +270,11 @@ def calculate(project: Any, payload: dict, conjugate: str, wavelengths: list[flo
                             "limiting_aperture": limiting.label, **extra})
         except Unconfirmed as exc:
             unconfirmed.append({"wavelength_nm": wavelength, "reason": str(exc)})
-    return {"state": "CONFIRMED" if samples else "UNCONFIRMED", "samples": samples, "unconfirmed": unconfirmed}
+    report = {"state": "CONFIRMED" if samples else "UNCONFIRMED", "samples": samples, "unconfirmed": unconfirmed}
+    if samples:
+        report["limitation"] = (
+            "The limiting aperture applies to the axial paraxial ray only. Before changing clear radii, "
+            "trace real rays through the full sequence to the receiver at the stated pupil or object NA. "
+            "A paraxial rim limit alone cannot establish clipping."
+        )
+    return report

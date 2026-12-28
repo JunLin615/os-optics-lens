@@ -134,6 +134,33 @@ A stop plate whose outline ends at its opening blocks no light outside it, so th
 
 Record printed targets as `aperture.nominal_f_number` with `basis: SOURCE_STATED`. Supply a verified per-configuration fact for new or changed native Projects when the checker can compute it and a nominal value is recorded. If the checker reports `UNCONFIRMED`, leave the calculated field absent. A nominal target alone leaves a hard f-number constraint unconfirmed. The checker compares a stored Project fact with the recomputed result under the same conditions.
 
+### Sampled geometric aperture
+
+The intake report's `paraxial_aperture.limitation` explains the scope of a successful sample.
+A rim at the paraxial ray height can still pass the real marginal ray. Preserve the clear radii
+and check the real pupil before attributing a limit to clipping.
+
+The following `aperture` facts use `basis: PROJECT_DERIVED` and `conditions.method:
+axial_geometric_pupil`. They describe the outer transmitted sample of the working cone,
+bounded by the declared launch and the first failure found from the axis outwards. Require
+the full transmitted surface sequence and a counted crossing at the image plane. An element
+rim can set the limit without an explicit stop. These facts do not establish a continuous
+clear aperture, field coverage, image quality, Gaussian validity or throughput.
+
+| Member | Convention |
+|---|---|
+| `sampled_object_numerical_aperture` | Finite object, object index times sine of the launch half-angle |
+| `sampled_entrance_pupil_diameter_mm` | Infinite object, twice the collimated ray's entrance height |
+| `sampled_entrance_pupil_f_number` | Infinite object, magnitude of EFL divided by that diameter |
+| `sampled_working_f_number` | Reciprocal of twice the traced image-side numerical aperture, including the image medium index |
+
+Give the conjugate, on-axis field, vacuum `wavelength_nm`, convention and finite
+`object_distance_mm` where applicable. Keep the launch and sampled cone separate.
+`aperture.verification` can record the pupil grid, first failed sample, limiting surface,
+arrival counts and field checks for this revision. This check stays outside search.
+Sampling a plane chosen from the paraxial entrance image of a rim does not establish a
+physical diaphragm there.
+
 ### Stop validity: `design.aperture_validity`
 
 A record's eligibility for stop-dependent evaluation is machine-readable, not prose:

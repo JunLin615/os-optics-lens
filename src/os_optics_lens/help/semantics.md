@@ -105,6 +105,12 @@ and an object-side numerical aperture are different quantities. None is derived 
 substituted for another. The `system_aperture` facet names the one the design file declares.
 Constrain the quantity your brief means; a record without it is FACT_MISSING.
 
+A paraxial rim limit alone cannot establish clipping. For real axial rays use
+`aperture.sampled_entrance_pupil_diameter_mm` or `aperture.sampled_entrance_pupil_f_number`
+at infinity, or `aperture.sampled_object_numerical_aperture` at a finite object.
+`aperture.sampled_working_f_number` uses the image-side NA of that transmitted marginal ray.
+These samples can be limited by a lens rim without a separate stop.
+
 ## Back focus endpoints
 
 `first_order.back_focal_length_mm` is the paraxial distance from the last surface vertex to the
