@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-b35503f34080",
- "record_revision": 5,
+ "record_revision": 6,
  "title": "Camera lens zoom position at 103 mm f/5",
  "design": {
   "lens_type": "camera_lens",
@@ -89,7 +89,7 @@
    "definition": "Twice the paraxial image height at the outer modelled field. Geometric coverage remains unconfirmed.",
    "calculation_conditions": {
     "method_basis": "PARAXIAL",
-    "project_revision": 5,
+    "project_revision": 6,
     "wavelength_nm": 587.721865,
     "wavelength_medium": "vacuum",
     "efl_mm": 102.99993681986734,
@@ -190,9 +190,9 @@
     656.450687
    ],
    "wavelength_medium": "vacuum",
-   "project_revision": 5,
+   "project_revision": 6,
    "paraxial_reference": "image height = EFL * tan(theta) for a rectilinear projection",
-   "traced_by": "os-optics 0.18.0 run of this revision's Project: each field source moved across its beam until its chief ray crosses the aperture-stop plane at the stop centre (within 1e-06 mm), traced separately at each sampling wavelength.",
+   "traced_by": "os-optics 0.19.0 (main b44a33d) geometric rays at each source angle and vacuum wavelength. Solve launch height by tracing backward from the stop centre through the profiles without rims or walls (aim tolerance 1e-06 mm), then trace forward with all physical openings and check the surface order.",
    "verified_half_field_deg": 8.3031,
    "fields": [
     {
@@ -245,21 +245,18 @@
      "chief_rays": [
       {
        "wavelength_nm": 486.266176,
-       "outcome": "CLIPPED",
-       "surface_id": "LENS/L16-S1",
-       "stop_centred": false
+       "outcome": "BYPASSES_SURFACE",
+       "surface_id": "LENS/L1-S1"
       },
       {
        "wavelength_nm": 587.721865,
-       "outcome": "CLIPPED",
-       "surface_id": "LENS/L16-S1",
-       "stop_centred": false
+       "outcome": "BYPASSES_SURFACE",
+       "surface_id": "LENS/L1-S1"
       },
       {
        "wavelength_nm": 656.450687,
-       "outcome": "CLIPPED",
-       "surface_id": "LENS/L16-S1",
-       "stop_centred": false
+       "outcome": "BYPASSES_SURFACE",
+       "surface_id": "LENS/L1-S1"
       }
      ],
      "distortion_percent": null
@@ -794,14 +791,14 @@
    "condition": "nominal configuration, object at infinity, at the image plane the Project places",
    "trace_conditions": {
     "method_basis": "TRACED",
-    "project_revision": 5,
+    "project_revision": 6,
     "wavelength_nm": 587.721865,
     "wavelength_medium": "vacuum",
     "paraxial_reference_efl_mm": 102.99993681986734,
-    "traced_by": "os-optics 0.18.0 run of this revision's Project: each field source moved across its beam until its chief ray crosses the aperture-stop plane at the stop centre (within 1e-06 mm), traced separately at each sampling wavelength."
+    "traced_by": "os-optics 0.19.0 (main b44a33d) geometric rays at each source angle and vacuum wavelength. Solve launch height by tracing backward from the stop centre through the profiles without rims or walls (aim tolerance 1e-06 mm), then trace forward with all physical openings and check the surface order."
    }
   }
  ],
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False)",
- "record_hash": "335ae288f8670deba9a16739cf13af2ff7249e618fb7c59f21ac76c450128298"
+ "record_hash": "1da8c47761e4a8338efc1b778fcc3fcd29054c5deafe8551cf77e2b66a576cb6"
 }
