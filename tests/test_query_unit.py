@@ -109,6 +109,15 @@ class Facets(unittest.TestCase):
         mapping = vocab.map_lens_type("machine_vision_lens")
         self.assertEqual((mapping.design_type, tuple(mapping.applications)), ("camera_lens", ("machine_vision",)))
 
+    def test_finite_line_scan_relay_is_discoverable(self) -> None:
+        relay = "lens-441e20fb58d4"
+        filters = {"facets": {"design_type": ["relay_lens"], "application": ["machine_vision"],
+                              "conjugate": ["finite_to_finite"], "field_kind": ["object_height"]}}
+        candidates = search_all({"mode": "specification", "filters": filters, "per_family": 0,
+                                 "constraints": [{"fact": "first_order.working_distance_mm",
+                                                  "op": "gte", "value": 100}]})
+        self.assertIn(relay, {candidate["record_id"] for candidate in candidates})
+
     def test_counts_match_committed_records(self) -> None:
         vocab = load_vocabulary()
         records = committed_records()

@@ -61,6 +61,10 @@ os-optics-lens facets --facet design_type --facet image_format --facet band
 ```
 
 Each facet value counts distinct records. Filters accept aliases (`--filter image_format=ff`).
+For a finite line-scan relay, combine `--filter design_type=relay_lens` with
+`--filter application=machine_vision`, `--filter conjugate=finite_to_finite` and
+`--filter field_kind=object_height`. Check the active strip length and the traced object
+heights in the candidate before using it for a particular sensor.
 
 **2. Fields: what can be constrained.**
 
