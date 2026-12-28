@@ -99,7 +99,8 @@ class ContributionCheck(unittest.TestCase):
     def test_missing_optional_fact_and_source_value_do_not_gate(self):
         record = copy.deepcopy(self.seed)
         native = [{"wavelength_nm": WAVELENGTH_NM}]
-        self.assertEqual(check_intake.compare_first_order(record, None, []), [])
+        unconfirmed = check_intake.compare_first_order(record, None, [])
+        self.assertEqual([item.code for item in unconfirmed], ["FIRST_ORDER_UNCONFIRMED"] * 2)
         record.facts[""] = [fact for fact in record.facts[""]
                              if fact["fact_key"] == "first_order.effective_focal_length_mm"]
         record.facts[""][0].update(value_num=999.0, basis_class="SOURCE_STATED")
@@ -238,6 +239,58 @@ class ParaxialApertureCheck(unittest.TestCase):
             })
         return response["result"]["candidates"][0]
 
+    def test_configured_train_includes_rear_filter_and_rejects_bad_focal_lengths(self):
+        project = axial_project()
+        # A 5 mm plate (n=1.5) inserted at z=10 reduces the BFL to the new exit
+        # vertex by the air gap and the reduced thickness of the plate.
+        plate = copy.deepcopy(project["optical_models"][0])
+        plate["model_id"] = "PLATE"
+        del plate["model"]["surfaces"][0]["radius_mm"]
+        project["optical_models"].append(plate)
+        rear = dict(project["components"][1], instance_id="REAR", optical_role="filter", optical_model_id="PLATE")
+        rear["nominal_pose"] = dict(rear["nominal_pose"], position_mm=[0, 0, 30])
+        project["components"].insert(0, rear)
+        project["configurations"] = [{"configuration_id": "Near", "component_poses": [
+            {"instance_id": "REAR", "nominal_pose": dict(rear["nominal_pose"], position_mm=[0, 0, 10])}]}]
+
+        def configure(record):
+            record["record_schema_version"] = "1.1"
+            record["design"].pop("conjugate")
+            record.pop("field")
+            record["configurations"] = [{
+                "configuration_id": "Near", "conjugate": "INFINITE_TO_FINITE",
+                "first_order": record.pop("first_order"), "aperture": record.pop("aperture"),
+            }]
+            record["configurations"][0]["first_order"]["back_focal_length_mm"] = {
+                "value": 40, "basis": "ENGINE_COMPUTED", "conditions": {"wavelength_nm": WAVELENGTH_NM},
+            }
+
+        self.add(project, configure)
+        audit = check_intake.run(self.root, None)
+        [row] = audit["projects"][0]["configurations"]
+        [sample] = row["first_order"]
+        self.assertAlmostEqual(sample["effective_focal_length_mm"], 50)
+        self.assertAlmostEqual(sample["back_focal_length_mm"], 50 - 5 / 1.5 - 5 - 5 / 1.5)
+        [finding] = [item for item in audit["findings"] if item["severity"] == "error"]
+        self.assertEqual(finding["code"], "FIRST_ORDER_MISMATCH")
+        self.assertIn("configuration Near", finding["field"])
+
+    def test_train_follows_source_on_a_rotated_axis_and_keeps_engine_refusal(self):
+        project = axial_project()
+        front = project["components"][1]
+        rear = dict(front, instance_id="REAR")
+        project["components"].insert(0, rear)
+        for component, x in zip(project["components"], (-30, 200, 0, -25)):
+            component["nominal_pose"] = {"position_mm": [x, 0, 0],
+                                         "quaternion_wxyz": [0.5, 0.5, 0.5, 0.5]}
+        project["components"][1]["nominal_pose"]["quaternion_wxyz"] = [0.5, 0.5, -0.5, -0.5]
+        refusal = {"code": "PARAXIAL_NOT_COAXIAL"}
+        analyze = mock.Mock(return_value={"ok": False, "error": refusal})
+        [row] = check_intake.native_first_order(project, project, "Wide", analyze)
+        analyze.assert_called_once_with(project, {"configuration_id": "Wide", "components": ["LENS", "REAR"],
+                                                  "wavelength_nm": WAVELENGTH_NM})
+        self.assertEqual(row["unconfirmed"], refusal)
+
     def test_intake_requires_reproducible_f_number_and_search_uses_it(self):
         record = self.add(axial_project())
         project_path = record["native_project"]["path"]
@@ -340,6 +393,14 @@ class ParaxialApertureCheck(unittest.TestCase):
         self.assertIn("(6.0%)", warning.message)
         small = {"samples": [sample(587.7, 5.634, 5.636), sample(656.5, 5.634, 5.6345)]}
         self.assertEqual(check_intake.flush_stop_warnings(record, None, small), [])
+
+    def test_geometric_point_origin_ignores_gaussian_waist_offset(self):
+        from os_optics_lens.paraxial_aperture import object_position
+
+        source = {"model_kind": "GAUSSIAN_BEAM", "wavelength_nm": 550, "waist_position_mm": -1.0}
+        self.assertEqual(object_position([(-9, source)], 550), -10)
+        source["point_pupil_sine"] = 0.4
+        self.assertEqual(object_position([(-9, source)], 550), -9)
 
     def test_working_f_number_tracks_configured_object_and_leaves_unknown_open(self):
         project = axial_project()
@@ -910,9 +971,26 @@ class SolidsFindings(unittest.TestCase):
                    "message": "c"},
                   {"code": "OTHER"}, "not an issue"]
         self.assertEqual(check_intake.solids_finding_keys(issues), [
-            ["EDGE_THICKNESS_IMPLAUSIBLE", "L1", "S2", "S3"], ["EDGE_THICKNESS_IMPLAUSIBLE", "L4", "S2", "S3"],
-            ["OTHER", None, None, None]])
+            ["EDGE_THICKNESS_IMPLAUSIBLE", None, "L1", "S2", None, None, "S3"],
+            ["EDGE_THICKNESS_IMPLAUSIBLE", None, "L4", "S2", None, None, "S3"],
+            ["OTHER", None, None, None, None, None, None]])
         self.assertEqual(check_intake.solids_finding_keys(None), [])
+
+
+    def test_distinguish_legacy_locations_from_actual_differences(self):
+        key = check_intake.solids_finding_keys
+        compare = check_intake.compare_solids
+        issue = {"code": "EDGE_THICKNESS_IMPLAUSIBLE", "member_id": "L1", "surface_id": "S2"}
+        one, two = (dict(issue, instance_id=name) for name in ("A", "B"))
+        actual = key([one, two])
+        self.assertEqual(len(actual), 2)
+        self.assertEqual(compare(key([one, two]), actual * 2), "MATCH")
+        self.assertEqual(compare(key([one]), actual), "DIFFER")
+        self.assertEqual(compare(key([issue]), actual), "LOCATION_UNCONFIRMED")
+        self.assertEqual(compare(key([{"code": issue["code"]}]), actual), "LOCATION_UNCONFIRMED")
+        self.assertEqual(compare(key([dict(issue, member_id="L2")]), actual), "DIFFER")
+        self.assertEqual(compare(key([issue]), []), "DIFFER")
+        self.assertEqual(compare([], actual), "DIFFER")
 
 
 class ShardedRun(unittest.TestCase):
@@ -945,7 +1023,8 @@ class ShardedRun(unittest.TestCase):
                             for p in self.serial["projects"] for c in p["configurations"]))
         for project in self.serial["projects"]:
             if "engine_error" not in project:
-                self.assertIsInstance(project["solids_findings_differ"], bool)
+                self.assertEqual(project["solids_comparison"], "NOT_RECORDED")
+                self.assertIsNone(project["solids_findings_differ"])
                 self.assertIsInstance(project["stored_solids_findings"], list)
 
     def test_corpus_level_findings_appear_in_exactly_one_shard(self):

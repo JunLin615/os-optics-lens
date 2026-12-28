@@ -417,6 +417,13 @@ and `shortfalls` and `unknowns` identify the requirements that remain unmet or u
 
 **Candidate members:**
 
+- **`native_orientation`** is `REVERSED_TUBE_TO_SPECIMEN` when a microscope or stereo objective
+  is explicitly marked as traced in reverse. Collimated light enters the tube side and the
+  native image plane represents the specimen. This member survives budget compaction.
+  `inspect` returns the same scalar under `design.native_orientation`, available for constraints,
+  `--fields` and comparison. Filter with `--filter native_orientation=reversed_tube_to_specimen`.
+  The configuration facet and scalar are absent when orientation is unconfirmed.
+  `design.conjugate` alone never establishes direction relative to use.
 - **`structure`** can distinguish candidates with identical titles on the returned page. It uses
   the record's declared `powered_element_count` or `powered_group_count` only when at least two
   known values differ for that count. Missing counts stay absent. Explicit `fields` suppresses
@@ -635,7 +642,7 @@ by a modeled stop or a lens surface's clear aperture. They remain scoped to thei
 configuration and vacuum wavelength. A source-stated nominal target supplies no searchable
 value on its own.
 
-The `system_aperture` facet names the aperture the design file declares. Constrain the quantity
+The `system_aperture` facet names the aperture fact marked as the system aperture for this configuration. Constrain the quantity
 the brief means. A record without it is FACT_MISSING, and `available_alternatives` shows which
 aperture facts it has.
 
