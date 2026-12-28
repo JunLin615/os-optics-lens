@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-7aa9e8a2d25f",
- "record_revision": 5,
+ "record_revision": 6,
  "title": "Sonnar zoom position at 86.02 mm f/4",
  "design": {
   "lens_type": "camera_lens",
@@ -29,16 +29,16 @@
   "aperture_validity": {
    "state": "STOP_BLOCKING",
    "stop_blocks_light": true,
-   "basis": "The modeled stop plate reaches the clear aperture of the adjacent glass and blocks light outside its opening.",
-   "consequence": "The Project is eligible for stop-dependent evaluation, but no pupil sample or illumination result is recorded.",
+   "basis": "The plate extends from the 18.4355 mm opening radius to a 33.87 mm outer radius.",
+   "consequence": "The opaque annulus supports stop-dependent evaluation. The limiting aperture depends on ray height at every surface.",
    "eligible_for_stop_dependent_evaluation": true,
    "satisfies_stop_dependent_constraints": false,
-   "satisfaction_basis": "No field-resolved pupil sample or illumination measurement is recorded."
+   "satisfaction_basis": "Plate geometry alone does not establish pupil transmission or illumination."
   }
  },
  "native_project": {
   "path": "records/7a/lens-7aa9e8a2d25f/project.json",
-  "sha256": "014af12167e7ebbcfa7cc540a7fa328c5bda3696adb3ebd5b069fd96bb3fc807",
+  "sha256": "a95888ff0dc849a261e1735092381430a52c3674fd19c76972c0988e74bda318",
   "engine_version": "0.19.0",
   "catalog_version": "2026-11-25.1",
   "instance_id": "LENS",
@@ -128,7 +128,7 @@
   "stop_opening_diameter_mm": {
    "value": 36.871,
    "basis": "PROJECT_DECLARED",
-   "definition": "Diameter of the stop opening the prescription states and the Project declares",
+   "definition": "Twice the native stop opening radius.",
    "source_model_id": "LENS-STOP",
    "system_aperture": false
   },
@@ -142,7 +142,7 @@
     "field": "on_axis",
     "wavelength_nm": 587.721865
    },
-   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
+   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter. The axial paraxial limit is L7/S1."
   }
  },
  "materials": {
@@ -234,6 +234,10 @@
   {
    "code": "STOP_FROM_DECLARED_DIAMETER",
    "description": "the prescription states one diameter per surface; the stop opening and every clear semi-diameter in the Project are that number halved. the prescription states no vignetting function."
+  },
+  {
+   "code": "STOP_PLATE_OUTER_RADIUS",
+   "description": "The modeled plate extends to the assembly envelope to intercept rays outside the opening across the lens cross section."
   }
  ],
  "unsupported_constructs": [],
@@ -246,5 +250,5 @@
   "evidence_notes": []
  },
  "record_hash_method": "SHA-256 over the parsed record with record_hash and record_hash_method removed, serialized as json.dumps(body, sort_keys=True, ensure_ascii=False) in UTF-8 with no trailing newline",
- "record_hash": "f9840d528490ba63e7071d1252fd68d6a1d084b19b7c5e7f04815bdc0f600fcd"
+ "record_hash": "8806842b6ab62e4ca4b3f2d4ba73a3e8688dda4f56ccf5a142d8ddd1c56f4d8b"
 }

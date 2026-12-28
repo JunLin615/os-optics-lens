@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-14c79ea64b63",
- "record_revision": 3,
+ "record_revision": 4,
  "title": "4-element f/2.8 lens, 40 mm, 28.37 deg half field",
  "design": {
   "lens_type": "camera_lens",
@@ -29,19 +29,19 @@
   "element_count_basis": "Counted from the transcribed surface table: a run of surfaces that carries an index is one element, a cemented interface stays inside its element.",
   "aspheric_element_count": 2,
   "aperture_validity": {
-   "state": "stop_blocking",
+   "state": "STOP_BLOCKING",
    "stop_blocks_light": true,
-   "basis": "The modeled aperture stop is an opaque plate with a finite opening.",
+   "basis": "The plate extends from the 6.374944 mm opening radius to a 8.21628 mm outer radius.",
    "eligible_for_stop_dependent_evaluation": true,
    "satisfies_stop_dependent_constraints": false,
-   "satisfaction_basis": "No field-dependent MTF, relative-illumination or pupil measurement is recorded for this record, so a stop-dependent match is not claimed.",
-   "consequence": "The record may be evaluated against a stop-dependent constraint, but it cannot satisfy one until pupil or field evidence is added."
+   "satisfaction_basis": "Plate geometry alone does not establish pupil transmission or illumination.",
+   "consequence": "The opaque annulus supports stop-dependent evaluation. The limiting aperture depends on ray height at every surface."
   }
  },
  "native_project": {
   "path": "records/14/lens-14c79ea64b63/project.json",
-  "sha256": "654664848f22c028b1f417b5855d55e17049a35bea9006eab12fe6f5678a398f",
-  "engine_version": "0.14.0",
+  "sha256": "7a2b35a77af703c0f550317186c3295a3314ba91f10e32e6ebb4278392963bf8",
+  "engine_version": "0.19.0",
   "catalog_version": null,
   "instance_id": "LENS",
   "model_id": "LENS",
@@ -117,16 +117,10 @@
   }
  },
  "aperture": {
-  "f_number": {
-   "value": 2.8,
-   "basis": "SOURCE_STATED",
-   "definition": "F-number as printed for the example",
-   "system_aperture": true
-  },
   "stop_opening_diameter_mm": {
    "value": 12.749888,
-   "basis": "SOURCE_STATED",
-   "definition": "Diameter of the modelled stop opening, from the source table.",
+   "basis": "DERIVED",
+   "definition": "Twice the native opening radius, solved from the nominal f-number and the paraxial ray at the stop.",
    "system_aperture": false
   },
   "entrance_pupil_f_number": {
@@ -139,7 +133,13 @@
     "field": "on_axis",
     "wavelength_nm": 587.56
    },
-   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
+   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter. The axial paraxial limit is L3/S2."
+  },
+  "nominal_f_number": {
+   "value": 2.8,
+   "basis": "SOURCE_STATED",
+   "definition": "F-number as printed for the example",
+   "system_aperture": true
   }
  },
  "materials": {
@@ -288,7 +288,11 @@
   },
   {
    "code": "STOP_FROM_DERIVED_APERTURE",
-   "description": "the prescription states the f-number but not the stop diameter. The modelled stop opening is solved so that the paraxial marginal ray reproduces the printed f-number."
+   "description": "The prescription gives the nominal f-number. The modeled opening comes from the paraxial marginal ray for that target. Other clear apertures can limit the admitted cone."
+  },
+  {
+   "code": "STOP_PLATE_OUTER_RADIUS",
+   "description": "The modeled plate extends to the assembly envelope to intercept rays outside the opening across the lens cross section."
   }
  ],
  "unsupported_constructs": [],
@@ -315,6 +319,6 @@
   "height_mm": 24.0,
   "basis": "SOURCE_STATED: the stated image height is the 36 x 24 mm frame diagonal."
  },
- "record_hash": "e82c07614ec7c0ab5ce435742e46b011b017730b2478f2d6b9143973a9d4d737",
+ "record_hash": "b3d3bf335f4f4d710f2419e0082f713f0302bf87776a80362788a1c9176a97ff",
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline."
 }

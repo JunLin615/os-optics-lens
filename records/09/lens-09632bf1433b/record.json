@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-09632bf1433b",
- "record_revision": 5,
+ "record_revision": 6,
  "title": "Distagon 25 mm f/2.8",
  "design": {
   "lens_type": "camera_lens",
@@ -29,16 +29,16 @@
   "aperture_validity": {
    "state": "STOP_BLOCKING",
    "stop_blocks_light": true,
-   "basis": "The modeled stop plate reaches the clear aperture of the adjacent glass and blocks light outside its opening.",
-   "consequence": "The Project is eligible for stop-dependent evaluation, but no pupil sample or illumination result is recorded.",
+   "basis": "The plate extends from the 7.0295 mm opening radius to a 18.52 mm outer radius.",
+   "consequence": "The opaque annulus supports stop-dependent evaluation. The limiting aperture depends on ray height at every surface.",
    "eligible_for_stop_dependent_evaluation": true,
    "satisfies_stop_dependent_constraints": false,
-   "satisfaction_basis": "No field-resolved pupil sample or illumination measurement is recorded."
+   "satisfaction_basis": "Plate geometry alone does not establish pupil transmission or illumination."
   }
  },
  "native_project": {
   "path": "records/09/lens-09632bf1433b/project.json",
-  "sha256": "5c5b3b6cfa338fc7b3cd33bd3f4f87602e8cf0da4eb2cf206444dd75b7b83d20",
+  "sha256": "233c80d52ddb0fd7a96cc317fc003362489acdc31723032567326e670d8305bf",
   "engine_version": "0.19.0",
   "catalog_version": "2026-11-25.1",
   "instance_id": "LENS",
@@ -128,12 +128,12 @@
   "stop_opening_diameter_mm": {
    "value": 14.059,
    "basis": "PROJECT_DECLARED",
-   "definition": "Diameter of the stop opening the prescription states and the Project declares",
+   "definition": "Twice the native stop opening radius.",
    "source_model_id": "LENS-STOP",
    "system_aperture": false
   },
   "entrance_pupil_f_number": {
-   "value": 2.6053673200221326,
+   "value": 2.68312281231757,
    "basis": "PROJECT_DERIVED",
    "conditions": {
     "method": "axial_paraxial_clear_apertures",
@@ -142,7 +142,7 @@
     "field": "on_axis",
     "wavelength_nm": 587.721865
    },
-   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
+   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter. The axial paraxial limit is STOP."
   }
  },
  "materials": {
@@ -239,6 +239,10 @@
   {
    "code": "STOP_FROM_DECLARED_DIAMETER",
    "description": "the prescription states one diameter per surface; the stop opening and every clear semi-diameter in the Project are that number halved. the prescription states no vignetting function."
+  },
+  {
+   "code": "STOP_PLATE_OUTER_RADIUS",
+   "description": "The modeled plate extends to the assembly envelope to intercept rays outside the opening across the lens cross section."
   }
  ],
  "unsupported_constructs": [],
@@ -286,5 +290,5 @@
   "evidence_notes": []
  },
  "record_hash_method": "SHA-256 over the parsed record with record_hash and record_hash_method removed, serialized as json.dumps(body, sort_keys=True, ensure_ascii=False) in UTF-8 with no trailing newline",
- "record_hash": "e4a7f1826647920e0ee0effb1bde8cba1ccde8f9e7d7dcc782514df80d9311ff"
+ "record_hash": "fe4b089766862c72c2125d5418dc2551d7ed01d2d639afc26ba4bacb4754b717"
 }

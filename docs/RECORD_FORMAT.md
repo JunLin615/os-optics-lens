@@ -136,6 +136,13 @@ A stop plate whose outline ends at its opening blocks no light outside it, so th
 
 Record printed targets as `aperture.nominal_f_number` with `basis: SOURCE_STATED`. Supply a verified per-configuration fact for new or changed native Projects when the checker can compute it and a nominal value is recorded. If the checker reports `UNCONFIRMED`, leave the calculated field absent. A nominal target alone leaves a hard f-number constraint unconfirmed. The checker compares a stored Project fact with the recomputed result under the same conditions.
 
+For a circular diaphragm, `stop_opening_diameter_mm` describes twice the opening radius saved in
+the Project. A model solved to target a nominal f-number may use `DERIVED` for this diameter and
+record `STOP_FROM_DERIVED_APERTURE` in `approximations`. Intake flags a conflicting `SOURCE_STATED`
+diameter (`SOLVED_STOP_SOURCE_STATED`) or a solved diameter different from twice the sole native
+opening radius (`SOLVED_STOP_DIAMETER_MISMATCH`). Retrieval takes the native geometry where supported.
+The nominal target, physical diameter and admitted paraxial cone are separate quantities.
+
 ### Sampled geometric aperture
 
 The intake report's `paraxial_aperture.limitation` explains the scope of a successful sample.
@@ -176,6 +183,13 @@ A record's eligibility for stop-dependent evaluation is machine-readable, not pr
 | `eligible_for_stop_dependent_evaluation` | Whether the record may be evaluated at all against a stop-dependent constraint. |
 | `satisfies_stop_dependent_constraints` | Existing intake summary of whether the record carries evidence for stop-dependent matches. |
 | `satisfaction_basis` | Explanation of that intake summary. |
+
+A centered circular stop with an outer radius greater than its opening radius has an opaque
+annulus. Equal radii leave no blocking area outside the opening. For a single such plate, intake
+reports `STOP_PLATE_STATE_MISMATCH` if the recorded state or either eligibility or blocking flag
+contradicts the radii. Other surfaces can still set the axial limit. Compare their clear radii at
+the actual ray heights, since a smaller radius on another surface alone cannot identify the limiter.
+An aperture definition can name the limiting member or surface at the recorded wavelength.
 
 A blocking plate makes a Project eligible for analyses that require a physical stop. A match
 requires the result appropriate to the requested metric, such as a pupil sample or an illumination

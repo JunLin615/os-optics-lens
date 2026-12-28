@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-c4e10931420a",
- "record_revision": 8,
+ "record_revision": 9,
  "title": "Sonnar 100 mm f/2.8",
  "design": {
   "lens_type": "camera_lens",
@@ -29,16 +29,16 @@
   "aperture_validity": {
    "state": "STOP_BLOCKING",
    "stop_blocks_light": true,
-   "basis": "The modeled stop plate reaches the clear aperture of the adjacent glass and blocks light outside its opening.",
-   "consequence": "The Project is eligible for stop-dependent evaluation, but no pupil sample or illumination result is recorded.",
+   "basis": "The plate extends from the 12.0205 mm opening radius to a 15.745483603 mm outer radius.",
+   "consequence": "The opaque annulus supports stop-dependent evaluation. The limiting aperture depends on ray height at every surface.",
    "eligible_for_stop_dependent_evaluation": true,
    "satisfies_stop_dependent_constraints": false,
-   "satisfaction_basis": "No field-resolved pupil sample or illumination measurement is recorded."
+   "satisfaction_basis": "Plate geometry alone does not establish pupil transmission or illumination."
   }
  },
  "native_project": {
   "path": "records/c4/lens-c4e10931420a/project.json",
-  "sha256": "dfcad4801832c2b9da7fcc384502ff1ab62f3c15ab541f7450ec9a26118401d8",
+  "sha256": "76df46051272a9f855d901c63679fd32ca111ef67edf0f677945897577c8ddf8",
   "engine_version": "0.19.0",
   "catalog_version": "2026-11-25.1",
   "instance_id": "LENS",
@@ -128,7 +128,7 @@
   "stop_opening_diameter_mm": {
    "value": 24.041,
    "basis": "PROJECT_DECLARED",
-   "definition": "Diameter of the stop opening the prescription states and the Project declares",
+   "definition": "Twice the native stop opening radius.",
    "source_model_id": "LENS-STOP",
    "system_aperture": false
   },
@@ -142,7 +142,7 @@
     "field": "on_axis",
     "wavelength_nm": 587.721865
    },
-   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
+   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter. The axial paraxial limit is L2/S3."
   }
  },
  "materials": {
@@ -206,6 +206,10 @@
   {
    "code": "STOP_FROM_DECLARED_DIAMETER",
    "description": "the prescription states one diameter per surface; the stop opening and every clear semi-diameter in the Project are that number halved. the prescription states no vignetting function."
+  },
+  {
+   "code": "STOP_PLATE_OUTER_RADIUS",
+   "description": "The modeled plate spans 98% of the radial gap from the opening to the clearance limit at L2/S3."
   }
  ],
  "unsupported_constructs": [],
@@ -228,12 +232,12 @@
   "evidence_notes": []
  },
  "record_hash_method": "SHA-256 over the parsed record with record_hash and record_hash_method removed, serialized as json.dumps(body, sort_keys=True, ensure_ascii=False) in UTF-8 with no trailing newline",
- "record_hash": "0b99fc9eb8b179701231ddbe1d9d0603043c2c7557cdfea764ac233bea5d30e1",
+ "record_hash": "337435148b8daa9c125fff90f358f01e0c0263ec66b4be5af89ab2b79842efe4",
  "analysis_evidence": {
   "material_dispersion": {
    "status": "simulated",
    "definition": "Material uncertainty of the stated nd/vd glasses and its effect on the Strehl ratio over the field, on one common image plane per material set.",
-   "condition": "Historical study of revision 5 at its recorded vacuum wavelengths. os-optics 0.18.0; committed surfaces, stop and clear apertures; F, d, C and g lines; fields to a 21.635 mm image height (assumed: the source states no format); threshold 0.8.",
+   "condition": "Historical study of revision 5 with its original flush plate and recorded vacuum wavelengths. os-optics 0.18.0; committed surfaces, stop and clear apertures; F, d, C and g lines; fields to a 21.635 mm image height (assumed: the source states no format); threshold 0.8.",
    "source_glass_data": {
     "state": "NOT_RECOVERABLE",
     "definition": "The source states each glass by nd to four decimals and vd to one decimal, with no glass name, catalogue, partial dispersion or index at any other line. The original grades and their dispersion cannot be recovered from it.",
