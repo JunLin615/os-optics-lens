@@ -8,7 +8,7 @@ Use controlled English terms as optional facets on the same native records. The 
 | --- | --- | --- |
 | Optical function | Imaging, illumination, collimation, beam shaping, spectral dispersion, optical coupling | What the prescription does to light or produces at its output. A combined design can have more than one function. |
 | Design type | Camera lens, microscope objective, projection lens, telescope, spectrometer, condenser, collector, relay lens, collimator, beam expander | What kind of optical system or group an agent can retrieve. |
-| Application | Photography, mobile imaging, microscopy, endoscopy, projection display, machine vision, spectroscopy, astronomy | Where the source or contributor documents using the design. |
+| Application | Photography, mobile imaging, microscopy, endoscopy, projection display, machine vision, spectroscopy, astronomy, thermal imaging | Where the source or contributor documents using the design. |
 | Structure | Fixed focal length, zoom, refractive, reflective, catadioptric, folded, cemented group, aspheric, object-space telecentric, image-space telecentric | An optical layout or property supported by the source or native Project. |
 
 Design scope, spectral band and image format remain separate facets. Give each published term one canonical spelling. Resolve synonyms at query intake. For example, `cell phone` and `smartphone` can resolve to `mobile imaging`. An ambiguous phrase such as `objective` needs a more specific facet value. Assign each term from the optical design, its documented application or evidence about its performance.
@@ -23,7 +23,7 @@ These terms describe possible search tasks. Use them when records provide a mean
 | Illumination | Illumination homogenizer and light pipe as design types. Microlens array, Köhler illumination and critical illumination as structural or layout descriptions. LED lighting, display backlight and structured-light projection as applications. |
 | Laser and coupling | Beam scanning as a function, F-theta scan lens and fiber coupler as design types, and laser processing as an application. Afocal and anamorphic as optical properties. |
 | Spectroscopy | Czerny–Turner and Dyson as spectrometer architectures. Echelle, grating-based and prism-based as structural descriptions. |
-| Imaging and viewing | Macro lens, fisheye lens and head-up display optics as design types. Remote sensing, thermal imaging, near-eye display and microlithography as applications. Cooke triplet, Tessar and Double Gauss as architecture terms when supported by the source. Use a separate family ID for variants of a particular prescription. |
+| Imaging and viewing | Macro lens, fisheye lens and head-up display optics as design types. Remote sensing, near-eye display and microlithography as applications. Cooke triplet, Tessar and Double Gauss as architecture terms when supported by the source. Use a separate family ID for variants of a particular prescription. |
 | Mobile modules | `main_camera`, `ultrawide`, `telephoto` and `front_camera` as a module-role facet on phone prescriptions. The role says where the module sits in a device, not what the prescription is: the same camera-lens structure can serve any of them, so keep it separate from design type and application. Assign it only when the source or the contributor establishes the role. |
 
 ## Search facts by task
