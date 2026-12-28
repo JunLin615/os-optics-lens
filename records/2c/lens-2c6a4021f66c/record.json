@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-2c6a4021f66c",
- "record_revision": 3,
+ "record_revision": 6,
  "title": "Camera lens zoom position at 101.7 mm f/5.6",
  "design": {
   "lens_type": "camera_lens",
@@ -29,7 +29,7 @@
   "aperture_validity": {
    "state": "STOP_BLOCKING",
    "stop_blocks_light": true,
-   "basis": "The imported stop is an annulus whose edge radius exceeds its opening radius, so it blocks light outside the opening. The other surfaces carry derived clear apertures, and the stop opening is not claimed to be the smallest aperture in the system.",
+   "basis": "The modeled stop is an annulus whose edge radius exceeds its opening radius, so it blocks light outside the opening. The other surfaces carry derived clear apertures, and the stop opening is not claimed to be the smallest aperture in the system.",
    "consequence": "The record may be evaluated against stop-dependent constraints, but no field-resolved pupil or illumination evidence is claimed.",
    "eligible_for_stop_dependent_evaluation": true,
    "satisfies_stop_dependent_constraints": false,
@@ -89,7 +89,7 @@
    "definition": "Twice the paraxial image height at the outer modelled field. Geometric coverage remains unconfirmed.",
    "calculation_conditions": {
     "method_basis": "PARAXIAL",
-    "project_revision": 3,
+    "project_revision": 6,
     "wavelength_nm": 587.721865,
     "wavelength_medium": "vacuum",
     "efl_mm": 101.68809324156723,
@@ -186,9 +186,9 @@
     656.450687
    ],
    "wavelength_medium": "vacuum",
-   "project_revision": 3,
+   "project_revision": 6,
    "paraxial_reference": "image height = EFL * tan(theta) for a rectilinear projection",
-   "traced_by": "os-optics 0.18.0 run of this revision's Project: each field source moved across its beam until its chief ray crosses the aperture-stop plane at the stop centre (within 1e-06 mm), traced separately at each sampling wavelength.",
+   "traced_by": "os-optics 0.19.0 (main b44a33d) geometric rays at each source angle and vacuum wavelength. Solve launch height by tracing backward from the stop centre through the profiles without rims or walls (aim tolerance 1e-06 mm), then trace forward with all physical openings and check the surface order.",
    "verified_half_field_deg": 0.0,
    "fields": [
     {
@@ -215,50 +215,44 @@
     },
     {
      "field_deg": 10.5938,
-     "paraxial_image_height_mm": 19.019021,
+     "paraxial_image_height_mm": 19.018946,
      "chief_rays": [
       {
        "wavelength_nm": 486.266176,
        "outcome": "CLIPPED",
-       "surface_id": "LENS/L1-S2",
-       "stop_centred": false
+       "surface_id": "LENS/L1-S2"
       },
       {
        "wavelength_nm": 587.721865,
        "outcome": "CLIPPED",
-       "surface_id": "LENS/L1-S2",
-       "stop_centred": false
+       "surface_id": "LENS/L1-S2"
       },
       {
        "wavelength_nm": 656.450687,
        "outcome": "CLIPPED",
-       "surface_id": "LENS/L1-S2",
-       "stop_centred": false
+       "surface_id": "LENS/L1-S2"
       }
      ],
      "distortion_percent": null
     },
     {
      "field_deg": 15.1339,
-     "paraxial_image_height_mm": 27.502109,
+     "paraxial_image_height_mm": 27.502189,
      "chief_rays": [
       {
        "wavelength_nm": 486.266176,
        "outcome": "BYPASSES_SURFACE",
-       "surface_id": "LENS/L1-S1",
-       "stop_centred": false
+       "surface_id": "LENS/L1-S1"
       },
       {
        "wavelength_nm": 587.721865,
        "outcome": "BYPASSES_SURFACE",
-       "surface_id": "LENS/L1-S1",
-       "stop_centred": false
+       "surface_id": "LENS/L1-S1"
       },
       {
        "wavelength_nm": 656.450687,
        "outcome": "BYPASSES_SURFACE",
-       "surface_id": "LENS/L1-S1",
-       "stop_centred": false
+       "surface_id": "LENS/L1-S1"
       }
      ],
      "distortion_percent": null
@@ -658,7 +652,7 @@
  "approximations": [
   {
    "code": "APERTURES_DERIVED",
-   "description": "the prescription file states one outline per element and no clear aperture. The stop is sized for the stated f-number; each surface's clear semi-diameter is the unvignetted envelope of the axial marginal ray and the chief ray of the modelled field, capped where the surface profile stops being defined, and reduced 7 per cent at each retry while the Engine refuses the geometry."
+   "description": "The prescription states one outline per element and no clear aperture. The stop is sized for the stated f-number; each surface's clear semi-diameter is the unvignetted envelope of the axial marginal ray and the chief ray of the modelled field, capped where the surface profile stops being defined, and reduced 7 per cent at each retry while the Engine refuses the geometry."
   },
   {
    "code": "GLASS_MODELLED_FROM_ND_VD",
@@ -688,5 +682,5 @@
  },
  "performance": [],
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False)",
- "record_hash": "e5133b3f464c2033e01d6f08912e7055d701393d855694ecec7cf5b94a4b0c33"
+ "record_hash": "2662845ccc8c1a03be7afa99c653793593dec3f303f54855a2944f4e7596aa9b"
 }

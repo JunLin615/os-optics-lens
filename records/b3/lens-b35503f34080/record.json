@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-b35503f34080",
- "record_revision": 3,
+ "record_revision": 6,
  "title": "Camera lens zoom position at 103 mm f/5",
  "design": {
   "lens_type": "camera_lens",
@@ -29,7 +29,7 @@
   "aperture_validity": {
    "state": "STOP_BLOCKING",
    "stop_blocks_light": true,
-   "basis": "The imported stop plate is the smallest opening on the axis, so it blocks light outside it.",
+   "basis": "The modeled stop plate is the smallest opening on the axis, so it blocks light outside it.",
    "consequence": "The record may be evaluated against stop-dependent constraints, but no field-resolved pupil or illumination evidence is claimed.",
    "eligible_for_stop_dependent_evaluation": true,
    "satisfies_stop_dependent_constraints": false,
@@ -89,7 +89,7 @@
    "definition": "Twice the paraxial image height at the outer modelled field. Geometric coverage remains unconfirmed.",
    "calculation_conditions": {
     "method_basis": "PARAXIAL",
-    "project_revision": 3,
+    "project_revision": 6,
     "wavelength_nm": 587.721865,
     "wavelength_medium": "vacuum",
     "efl_mm": 102.99993681986734,
@@ -190,9 +190,9 @@
     656.450687
    ],
    "wavelength_medium": "vacuum",
-   "project_revision": 3,
+   "project_revision": 6,
    "paraxial_reference": "image height = EFL * tan(theta) for a rectilinear projection",
-   "traced_by": "os-optics 0.18.0 run of this revision's Project: each field source moved across its beam until its chief ray crosses the aperture-stop plane at the stop centre (within 1e-06 mm), traced separately at each sampling wavelength.",
+   "traced_by": "os-optics 0.19.0 (main b44a33d) geometric rays at each source angle and vacuum wavelength. Solve launch height by tracing backward from the stop centre through the profiles without rims or walls (aim tolerance 1e-06 mm), then trace forward with all physical openings and check the surface order.",
    "verified_half_field_deg": 8.3031,
    "fields": [
     {
@@ -219,7 +219,7 @@
     },
     {
      "field_deg": 8.3031,
-     "paraxial_image_height_mm": 15.031757,
+     "paraxial_image_height_mm": 15.031713,
      "chief_rays": [
       {
        "wavelength_nm": 486.266176,
@@ -237,29 +237,26 @@
        "image_height_mm": 15.1603
       }
      ],
-     "distortion_percent": 0.8579
+     "distortion_percent": 0.8582
     },
     {
      "field_deg": 11.8615,
-     "paraxial_image_height_mm": 21.633217,
+     "paraxial_image_height_mm": 21.633287,
      "chief_rays": [
       {
        "wavelength_nm": 486.266176,
-       "outcome": "CLIPPED",
-       "surface_id": "LENS/L16-S1",
-       "stop_centred": false
+       "outcome": "BYPASSES_SURFACE",
+       "surface_id": "LENS/L1-S1"
       },
       {
        "wavelength_nm": 587.721865,
-       "outcome": "CLIPPED",
-       "surface_id": "LENS/L16-S1",
-       "stop_centred": false
+       "outcome": "BYPASSES_SURFACE",
+       "surface_id": "LENS/L1-S1"
       },
       {
        "wavelength_nm": 656.450687,
-       "outcome": "CLIPPED",
-       "surface_id": "LENS/L16-S1",
-       "stop_centred": false
+       "outcome": "BYPASSES_SURFACE",
+       "surface_id": "LENS/L1-S1"
       }
      ],
      "distortion_percent": null
@@ -755,7 +752,7 @@
  "approximations": [
   {
    "code": "APERTURES_DERIVED",
-   "description": "the prescription file states one outline per element and no clear aperture. The stop is sized for the stated f-number; each surface's clear semi-diameter is the smaller of the unvignetted envelope of the axial marginal and the chief ray of the modelled field and the radius at which the steeper neighbouring surface sags half the glass thickness."
+   "description": "The prescription states one outline per element and no clear aperture. The stop is sized for the stated f-number; each surface's clear semi-diameter is the smaller of the unvignetted envelope of the axial marginal and the chief ray of the modelled field and the radius at which the steeper neighbouring surface sags half the glass thickness."
   },
   {
    "code": "GLASS_MODELLED_FROM_ND_VD",
@@ -788,20 +785,20 @@
    "metric": "distortion",
    "basis": "DERIVED",
    "field_deg": 8.3031,
-   "value_percent": 0.8579,
+   "value_percent": 0.8582,
    "definition": "signed radial distortion at the stated field angle: the traced chief ray's image height against the paraxial reference, positive outward",
    "reference_projection": "RECTILINEAR",
    "condition": "nominal configuration, object at infinity, at the image plane the Project places",
    "trace_conditions": {
     "method_basis": "TRACED",
-    "project_revision": 3,
+    "project_revision": 6,
     "wavelength_nm": 587.721865,
     "wavelength_medium": "vacuum",
     "paraxial_reference_efl_mm": 102.99993681986734,
-    "traced_by": "os-optics 0.18.0 run of this revision's Project: each field source moved across its beam until its chief ray crosses the aperture-stop plane at the stop centre (within 1e-06 mm), traced separately at each sampling wavelength."
+    "traced_by": "os-optics 0.19.0 (main b44a33d) geometric rays at each source angle and vacuum wavelength. Solve launch height by tracing backward from the stop centre through the profiles without rims or walls (aim tolerance 1e-06 mm), then trace forward with all physical openings and check the surface order."
    }
   }
  ],
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False)",
- "record_hash": "948d6ce0d081b5c1fd49a55ff05468bdc9495552b380f4f70012099134d9c748"
+ "record_hash": "1da8c47761e4a8338efc1b778fcc3fcd29054c5deafe8551cf77e2b66a576cb6"
 }

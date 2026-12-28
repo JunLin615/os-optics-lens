@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-2fd04ee9c066",
- "record_revision": 1,
+ "record_revision": 2,
  "title": "Topogon 100.2 mm f/4.5",
  "design": {
   "lens_type": "camera",
@@ -13,8 +13,8 @@
    "stop_blocks_light": true,
    "basis": "the aperture stop's plate extends beyond its opening",
    "eligible_for_stop_dependent_evaluation": true,
-   "satisfies_stop_dependent_constraints": false,
-   "satisfaction_basis": "Stop-dependent matching requires a field point or pupil sample."
+   "satisfies_stop_dependent_constraints": true,
+   "satisfaction_basis": "Axial and off-axis samples traced through the blocking stop to the receiver. Only the measured quantities are supported."
   },
   "structure_tags": [
    "fixed_focal_length"
@@ -27,8 +27,8 @@
  },
  "native_project": {
   "path": "records/2f/lens-2fd04ee9c066/project.json",
-  "sha256": "3179bfcdb72a2c7cf41b7e572b13db74d36dcea1a882002bc1713aaf8f03abad",
-  "engine_version": "0.14.0",
+  "sha256": "6e9ba0d2be3bba3991dd78858e08d7158dbea5e5081a858fe19c19bead820dc9",
+  "engine_version": "0.19.0",
   "catalog_version": null,
   "model_id": "LENS",
   "opening_outcome": "ACCEPTED",
@@ -97,27 +97,6 @@
   }
  },
  "aperture": {
-  "f_number": {
-   "value": 4.5,
-   "definition": "Nominal image-space f-number.",
-   "basis": "SOURCE_STATED",
-   "system_aperture": true
-  },
-  "image_space_f_number": {
-   "value": 4.5,
-   "basis": "SOURCE_STATED",
-   "system_aperture": false
-  },
-  "paraxial_working_f_number_from_dump": {
-   "value": 4.5,
-   "basis": "SOURCE_STATED",
-   "system_aperture": false
-  },
-  "working_f_number": {
-   "value": 4.511507,
-   "basis": "SOURCE_STATED",
-   "system_aperture": false
-  },
   "entrance_pupil_f_number": {
    "value": 4.5941085467643745,
    "basis": "PROJECT_DERIVED",
@@ -128,7 +107,97 @@
     "field": "on_axis",
     "wavelength_nm": 587.722065
    },
-   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
+   "definition": "Axial paraxial estimate limited by L2/S1. Magnitude of EFL divided by paraxial entrance diameter."
+  },
+  "nominal_f_number": {
+   "value": 4.5,
+   "definition": "Nominal f-number used to set the collimated launch diameter from the effective focal length.",
+   "basis": "SOURCE_STATED",
+   "system_aperture": true
+  },
+  "sampled_entrance_pupil_diameter_mm": {
+   "value": 22.276879227952723,
+   "basis": "PROJECT_DERIVED",
+   "conditions": {
+    "method": "axial_geometric_pupil",
+    "convention": "twice_entrance_height",
+    "conjugate": "infinite_to_finite",
+    "field": "on_axis",
+    "wavelength_nm": 587.722065
+   },
+   "definition": "Diameter of the sampled collimated bundle transmitted to the image plane."
+  },
+  "sampled_entrance_pupil_f_number": {
+   "value": 4.5,
+   "basis": "PROJECT_DERIVED",
+   "conditions": {
+    "method": "axial_geometric_pupil",
+    "convention": "efl_over_sampled_entrance_pupil_diameter",
+    "conjugate": "infinite_to_finite",
+    "field": "on_axis",
+    "wavelength_nm": 587.722065,
+    "sampled_entrance_pupil_diameter_mm": 22.276879227952723
+   },
+   "definition": "Magnitude of EFL divided by the sampled entrance diameter."
+  },
+  "sampled_working_f_number": {
+   "value": 4.510278025326415,
+   "basis": "PROJECT_DERIVED",
+   "conditions": {
+    "method": "axial_geometric_pupil",
+    "convention": "reciprocal_twice_image_na",
+    "conjugate": "infinite_to_finite",
+    "field": "on_axis",
+    "wavelength_nm": 587.722065,
+    "sampled_entrance_pupil_diameter_mm": 22.276879227952723
+   },
+   "definition": "Reciprocal of twice the image-space NA of the transmitted marginal sample."
+  },
+  "verification": {
+   "method": "os-optics trace_system_pupil",
+   "project_revision": 2,
+   "wavelength_nm": 587.722065,
+   "medium": "vacuum",
+   "air_index": 1.0002724215862708,
+   "aiming_surface": "LENS/STOP-stop",
+   "paraxial_limit": "L2/S1",
+   "axial_scan": "Meridional from axis to declared pupil edge in 64 equal steps in pupil radius, then 0.01 radius steps outside. Refine first failure by subdivision. Require every surface in sequence and a counted image_plane crossing.",
+   "last_pass_entrance_diameter_mm": 22.276879227952723,
+   "first_failure_entrance_diameter_mm": 22.276879440401597,
+   "first_failure_surface": "LENS/STOP-stop",
+   "first_failure": "CLIPPED",
+   "launch_edge": "TRANSMITTED",
+   "field_sampling": "Normalized entrance plane radius 0 and 1/8 through 1 in steps of 1/8, 12 azimuths from +Y. Include all 97 samples. Move the source to +Y for finite fields or tilt the collimated beam toward +Y. Count only rays crossing every surface in order. The central pupil sample need not hit the stop centre.",
+   "fields": [
+    {
+     "field_angle_deg": 0.0,
+     "crossings": 97,
+     "counted": 97,
+     "counted_rim": 12,
+     "central_sample_image_y_mm": 0.0
+    },
+    {
+     "field_angle_deg": 21.0,
+     "crossings": 74,
+     "counted": 0,
+     "counted_rim": 0,
+     "central_sample_image_y_mm": 38.476345207845284
+    },
+    {
+     "field_angle_deg": 32.5,
+     "crossings": 53,
+     "counted": 0,
+     "counted_rim": 0,
+     "central_sample_image_y_mm": 63.87818929566016
+    }
+   ],
+   "native_run": {
+    "launch": "Gaussian",
+    "pupil_rays": 96,
+    "image_plane_pupil_arrivals": 96
+   },
+   "stop_height_mm": 9.234440486414481,
+   "height_at_paraxial_limit_mm": 9.708000390275778
   }
  },
  "field": {
@@ -269,6 +338,10 @@
   {
    "code": "SURFACE_FIGURE_NOMINAL",
    "detail": "nominal prescription surfaces; no figure, centring or surface-roughness error is modelled"
+  },
+  {
+   "code": "GEOMETRIC_PUPIL_SAMPLING",
+   "detail": "Use the entrance image of LENS/STOP-stop at the primary wavelength to define the field sampling plane. Use collimated rays for the aperture scan. The Gaussian evaluation waist at the source samples a narrower bundle. The geometric samples establish neither Gaussian validity nor throughput."
   }
  ],
  "unsupported_constructs": [],
@@ -279,6 +352,6 @@
   "field": "NOT_CHECKED",
   "notes": []
  },
- "record_hash": "8c8514120e8634d1aab9444c019aed6a887ff902fd52d80bc8453a7f06301e15",
+ "record_hash": "8607888161da06e5f4f41928246b4b52cf60e4970a088f5739fbb46d92209a54",
  "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(..., sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline. Recompute it from the committed record.json after parsing the JSON, not from the file's bytes."
 }

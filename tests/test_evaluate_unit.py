@@ -44,11 +44,19 @@ NONBLOCKING_STOP = {"state": "STOP_NOT_BLOCKING", "stop_blocks_light": False,
 
 
 def nonblocking_stop_record() -> dict:
-    """US7821720 endoscope objective with its stop forced non-blocking. No committed record has a
-    non-blocking stop and stores working, image-space f-numbers or the entrance pupil, and this
-    record's own stop blocks light since #231 group A (issue #350), so the gate tests copy it."""
+    """Exercise stop eligibility on a copy with synthetic aperture facts."""
     record = load_record("lens-1509bddc863d")
     record["design"]["aperture_validity"] = dict(NONBLOCKING_STOP)
+    record["aperture"]["image_space_f_number"] = {"value": 2.8}
+    record["aperture"]["working_f_number"] = {"value": 2.9}
+    return record
+
+
+def eligible_stop_record() -> dict:
+    """Exercise the stop gate on a working f-number independent of the sampled pupil facts."""
+    record = load_record("lens-2fd04ee9c066")
+    record["design"]["aperture_validity"]["satisfies_stop_dependent_constraints"] = False
+    record["aperture"]["working_f_number"] = {"value": 4.511507}
     return record
 
 
@@ -244,7 +252,7 @@ class MirrorlessFixture(unittest.TestCase):
 
 class StopGates(unittest.TestCase):
     def test_eligible_but_not_satisfying_record(self):
-        record = load_record("lens-2fd04ee9c066")
+        record = eligible_stop_record()
         within = run(record, {"id": "w", "fact": "aperture.working_f_number", "op": "lte", "value": 5})
         self.assertEqual((within["outcome"], within["reason"]), ("UNCONFIRMED", "STOP_MATCH_NOT_SUPPORTED"))
         self.assertEqual(within["details"]["state"], "STOP_BLOCKING")
@@ -255,6 +263,7 @@ class StopGates(unittest.TestCase):
 
     def test_paraxial_working_convention_record(self):
         record = load_record("lens-4b0f1b325f72")
+        record["aperture"]["paraxial_working_f_number"] = {"value": 4.0}
         declared = run(record, {"fact": "aperture.paraxial_working_f_number", "op": "lte", "value": 4})
         self.assertEqual(declared["reason"], "STOP_MATCH_NOT_SUPPORTED")
         self.assertEqual(declared["id"], "c0")
@@ -945,7 +954,7 @@ class TargetsAndPreferences(unittest.TestCase):
         with self.assertRaises(ev.RequestError):
             ev.target_value(view, {"fact": "performance.distortion_range", "target": 0}, CTX)
         # Eligibility only: an eligible record whose stop cannot support a match still ranks.
-        value, reason, _ = ev.target_value(as_view(load_record("lens-2fd04ee9c066")),
+        value, reason, _ = ev.target_value(as_view(eligible_stop_record()),
                                            {"fact": "aperture.working_f_number", "target": 4}, CTX)
         self.assertEqual((value, reason), (4.511507, None))
         self.assertEqual(ev.target_value(as_view(nonblocking_stop_record()),

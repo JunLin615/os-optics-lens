@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-48310b6c8b54",
- "record_revision": 2,
+ "record_revision": 4,
  "title": "Endoscope objective 0.956 mm",
  "design": {
   "lens_type": "endoscope_objective",
@@ -11,11 +11,11 @@
   "aperture_validity": {
    "state": "NO_STOP",
    "stop_blocks_light": false,
-   "basis": "The Project declares no aperture-stop model, so no stop plate blocks light outside an opening; the clear apertures of the optical surfaces limit the beam.",
+   "basis": "The physical stop is the opaque rim on the L2 rear face. No separate APERTURE_STOP member is present.",
    "eligible_for_stop_dependent_evaluation": false,
    "satisfies_stop_dependent_constraints": false,
    "satisfaction_basis": "No aperture stop is declared, so no stop-dependent match is claimed.",
-   "consequence": "The record is not eligible for stop-dependent evaluation; a stop-dependent constraint stays unconfirmed. First-order and structural facts, and paraxial aperture facts computed from the clear apertures, remain usable."
+   "consequence": "L2/S2 blocks rays outside the 0.65 mm opening up to the modeled 0.75 mm edge. Analyses requiring an independent diaphragm remain unavailable."
   },
   "structure_tags": [
    "fixed_focal_length"
@@ -29,29 +29,28 @@
  },
  "native_project": {
   "path": "records/48/lens-48310b6c8b54/project.json",
-  "sha256": "67888c2bdcc1036fd5fd7365f21be9292ee3a3ceaae0869e29027a9d9f452d17",
-  "engine_version": "0.14.0",
+  "sha256": "9c26c50114439878d779dbfe4e3e20f6b9afbc3c8754fff01932552fe5a9db4a",
+  "engine_version": "0.19.0",
   "catalog_version": null,
   "model_id": "LENS",
-  "opening_outcome": "ACCEPTED",
-  "optical_validation": "PARAXIAL_MATCH"
+  "opening_outcome": "ACCEPTED"
  },
  "spectrum": {
   "sampling_wavelengths_nm": [
-   550.1501905179592
+   550.150191
   ],
   "sampling_wavelengths_basis": "SOURCE_STATED air wavelengths at 20 C and 101325 Pa, converted once to vacuum with the engine's own air model (6432.8 / 2949810 / 25540, material_physics.air_index_exact)",
   "sampling_wavelengths_air_nm": [
    550.0
   ],
   "wavelength_precision": "full precision as used by the Project and its material models; a reviewer may pass these values to the engine unchanged. Rounded values in this document or in prose are for display only",
-  "primary_wavelength_nm": 550.1501905179592,
+  "primary_wavelength_nm": 550.150191,
   "sampling_span_nm": {
-   "min_nm": 549.6501905179592,
-   "max_nm": 550.6501905179592,
+   "min_nm": 550.150191,
+   "max_nm": 550.150191,
    "eligible_for": "DISCOVERY_ONLY",
-   "basis": "SINGLE_WAVELENGTH_BAND",
-   "note": "one stated sampling wavelength; the interval is a 1 nm numerical band around it"
+   "basis": "PROJECT_DECLARED",
+   "note": "Single modeled wavelength."
   },
   "continuous_coverage_nm": {
    "min_nm": null,
@@ -65,59 +64,47 @@
  },
  "first_order": {
   "effective_focal_length_mm": {
-   "value": 0.9559985081520344,
+   "value": 0.9559985081519926,
    "basis": "ENGINE_COMPUTED",
    "definition": "Paraxial effective focal length of the native Project.",
    "conditions": {
-    "wavelength_nm": 550.1501905179592
+    "wavelength_nm": 550.150191
    }
   },
   "back_focal_length_mm": {
-   "value": 0.04851534376031981,
+   "value": 0.048515343760261224,
    "basis": "ENGINE_COMPUTED",
    "definition": "Distance from the last optical surface vertex to the paraxial rear focal point.",
    "conditions": {
-    "wavelength_nm": 550.1501905179592
+    "wavelength_nm": 550.150191
    }
   },
   "total_track_mm": {
-   "value": 8.336,
-   "basis": "SOURCE_STATED",
-   "definition": "first surface vertex to the image plane along the axis"
+   "value": 8.086,
+   "basis": "PROJECT_DERIVED",
+   "definition": "First surface vertex to the native image plane.",
+   "conditions": {
+    "conjugate": "infinite_to_finite"
+   }
   },
   "engine_check": {
-   "engine_version": "0.14.0",
+   "engine_version": "0.19.0",
    "method": "thick-lens paraxial ABCD through the committed Project's COMPOUND unit",
-   "wavelength_nm": 550.1501905179592,
-   "effective_focal_length_mm": 0.9559985081520344,
-   "back_focal_length_mm": 0.04851534376031981,
+   "wavelength_nm": 550.150191,
+   "effective_focal_length_mm": 0.9559985081519926,
+   "back_focal_length_mm": 0.048515343760261224,
    "basis": "ENGINE_COMPUTED"
   }
  },
  "aperture": {
   "entrance_pupil_diameter_mm": {
    "value": 0.5,
-   "definition": "entrance pupil diameter, the system aperture the design file states",
-   "basis": "SOURCE_STATED",
-   "system_aperture": true
-  },
-  "image_space_f_number": {
-   "value": 1.911997,
-   "basis": "SOURCE_STATED",
-   "system_aperture": false
-  },
-  "paraxial_working_f_number_from_dump": {
-   "value": 1.911997,
-   "basis": "SOURCE_STATED",
-   "system_aperture": false
-  },
-  "working_f_number": {
-   "value": 1.90799,
+   "definition": "Nominal entrance pupil diameter.",
    "basis": "SOURCE_STATED",
    "system_aperture": false
   },
   "entrance_pupil_f_number": {
-   "value": 1.848659457318402,
+   "value": 1.625422077011195,
    "basis": "PROJECT_DERIVED",
    "conditions": {
     "method": "axial_paraxial_clear_apertures",
@@ -127,6 +114,68 @@
     "wavelength_nm": 550.150191
    },
    "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
+  },
+  "prescription_dump_check": {
+   "definition": "External f-numbers retained for comparison only. These values do not establish the admitted aperture.",
+   "image_space_f_number": 1.911997,
+   "paraxial_working_f_number_from_dump": 1.911997,
+   "working_f_number": 1.90799
+  },
+  "nominal_f_number": {
+   "value": 1.92,
+   "definition": "Rounded ratio for a nominal 0.96 mm focal length and a 0.5 mm entrance pupil.",
+   "basis": "SOURCE_STATED"
+  },
+  "sampled_entrance_pupil_diameter_mm": {
+   "value": 0.5766284680366517,
+   "basis": "PROJECT_DERIVED",
+   "definition": "Twice the last transmitted launch radius for collimated input and image in air.",
+   "conditions": {
+    "method": "axial_geometric_pupil",
+    "field": "on_axis",
+    "conjugate": "infinite_to_finite",
+    "wavelength_nm": 550.150191,
+    "convention": "twice_entrance_height"
+   },
+   "system_aperture": true
+  },
+  "sampled_entrance_pupil_f_number": {
+   "value": 1.657910701854608,
+   "basis": "PROJECT_DERIVED",
+   "definition": "EFL divided by the sampled pupil diameter for collimated input and image in air.",
+   "conditions": {
+    "method": "axial_geometric_pupil",
+    "field": "on_axis",
+    "conjugate": "infinite_to_finite",
+    "wavelength_nm": 550.150191,
+    "sampled_entrance_pupil_diameter_mm": 0.5766284680366517,
+    "convention": "efl_over_sampled_entrance_pupil_diameter"
+   }
+  },
+  "sampled_working_f_number": {
+   "value": 1.6522735605145182,
+   "basis": "PROJECT_DERIVED",
+   "definition": "Reciprocal of twice the marginal image NA for collimated input and image in air.",
+   "conditions": {
+    "method": "axial_geometric_pupil",
+    "field": "on_axis",
+    "conjugate": "infinite_to_finite",
+    "wavelength_nm": 550.150191,
+    "sampled_entrance_pupil_diameter_mm": 0.5766284680366517,
+    "convention": "reciprocal_twice_image_na"
+   }
+  },
+  "verification": {
+   "method": "Four axial scans of 65 uniformly spaced collimated launch heights, refining the first loss of full-sequence transmission to the native plane. Initial upper bound is 1.01 times the first clear radius.",
+   "engine_version": "0.19.0",
+   "wavelength_nm": 550.150191,
+   "transmitted_radius_mm": 0.28831423401832584,
+   "rejected_radius_mm": 0.2883142972290516,
+   "image_na": 0.3026133274469997,
+   "project_revision": 4,
+   "wavelength_medium": "vacuum",
+   "first_clipping_surface": "L3/S2",
+   "native_evaluation": "The Gaussian waist is at the launch plane at 80 percent of the last transmitted radius. All 96 pupil samples reached the receiver."
   }
  },
  "field": {
@@ -140,7 +189,74 @@
    50.0,
    85.0
   ],
-  "basis": "SOURCE_STATED"
+  "basis": "SOURCE_STATED",
+  "verification": {
+   "state": "CLIPPED",
+   "project_revision": 4,
+   "engine_version": "0.19.0",
+   "wavelength_nm": 550.150191,
+   "wavelength_medium": "vacuum",
+   "basis": "Collimated bundles at object angles in degrees. Chief rays aim at the physical opening centre. Transmission requires the full surface sequence to the active image plane. Counts sample 10 equal-area annuli in the physical opening at radial area midpoints and 24 azimuths starting in the field meridian. A separate rim ring uses 0.999999999 of the opening radius. Counts are geometric samples only.",
+   "columns": [
+    "field_deg",
+    "chief_height_mm",
+    "passed_of_240",
+    "rim_passed_of_24",
+    "unresolved_aim_count"
+   ],
+   "rows": [
+    [
+     0,
+     0.0,
+     216,
+     0,
+     0
+    ],
+    [
+     25,
+     0.409194543,
+     207,
+     7,
+     0
+    ],
+    [
+     50,
+     0.7550283,
+     92,
+     0,
+     0
+    ],
+    [
+     65,
+     null,
+     5,
+     0,
+     0
+    ],
+    [
+     75,
+     null,
+     0,
+     0,
+     0
+    ],
+    [
+     80,
+     null,
+     0,
+     0,
+     0
+    ],
+    [
+     85,
+     null,
+     0,
+     0,
+     0
+    ]
+   ],
+   "verified_half_field_deg": 50
+  }
  },
  "materials": {
   "model_glasses": [
@@ -221,21 +337,30 @@
  "approximations": [
   {
    "code": "NO_MECHANICAL_EDGE_DATA",
-   "detail": "the source gives clear semi-diameters only, so each surface is edged at its own clear semi-diameter"
+   "detail": "The printed semi-apertures set the clears, including 0.65 mm on both plate faces. The assumed L2 edge extends to the next lens radius of 0.75 mm. The other faces end at their listed clears."
   },
   {
    "code": "SURFACE_FIGURE_NOMINAL",
    "detail": "nominal prescription surfaces; no figure, centring or surface-roughness error is modelled"
+  },
+  {
+   "code": "INTEGRATED_STOP",
+   "detail": "The stop lies on the rear of the 1.440 mm plate. The model uses its opaque annulus directly, avoiding coincident components and preserving the 0.100 mm vertex gap. L3/S2 limits the paraxial axial beam. The sampled axial limit is also L3/S2. The chief ray passes through 50 degrees, the largest confirmed sample, and misses at 65 degrees and above. No rays in the tested 85 degree bundle traverse the prescription."
+  },
+  {
+   "code": "COLLIMATED_INPUT",
+   "detail": "The table begins with a plane 15 mm before the front vertex. This model retains collimated input for angular fields. Finite working distance and reference projection are unconfirmed."
   }
  ],
  "unsupported_constructs": [],
  "validation": {
   "project_check": "ACCEPTED",
   "optical_solids": "VALID",
-  "paraxial": "MATCHED",
-  "field": "NOT_CHECKED",
-  "notes": []
+  "paraxial": "NOT_CHECKED",
+  "field": "CLIPPED",
+  "notes": [],
+  "engine_version": "0.19.0"
  },
- "record_hash": "a3a4ad451cdf297b1a690bd6e55546a9c597eccc5ca4fd83e9329c97e5ee9ff3",
+ "record_hash": "16b2aa118ec871478350e21c5c7c31314d8b842fbc177b2fadd4698906ab9126",
  "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(..., sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline. Recompute it from the committed record.json after parsing the JSON, not from the file's bytes."
 }

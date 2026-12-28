@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-ab63cb83fb9e",
- "record_revision": 1,
+ "record_revision": 3,
  "title": "11-element f/5.91 lens, 147.004 mm, 4.17 deg half field, zoom position 3",
  "design": {
   "lens_type": "camera_lens",
@@ -31,7 +31,7 @@
   "aperture_validity": {
    "state": "stop_blocking",
    "stop_blocks_light": true,
-   "basis": "The imported aperture stop is an opaque plate with a finite opening.",
+   "basis": "The modeled aperture stop is an opaque plate with a finite opening.",
    "eligible_for_stop_dependent_evaluation": true,
    "satisfies_stop_dependent_constraints": false,
    "satisfaction_basis": "No field-dependent MTF, relative-illumination or pupil measurement is recorded for this record, so a stop-dependent match is not claimed.",
@@ -52,9 +52,9 @@
    587.56
   ],
   "sampling_wavelengths_air_nm": [
-   587.56
+   587.399978076
   ],
-  "sampling_wavelengths_basis": "The model uses the helium d line at 587.56 nm.",
+  "sampling_wavelengths_basis": "The Project uses 587.56 nm in vacuum as a modelling wavelength. The air equivalent is computed at 20 C and 101325 Pa. The helium d line at 587.5618 nm in air is a different wavelength.",
   "incident_weights": [
    1
   ],
@@ -67,11 +67,11 @@
    "max_nm": 700.0,
    "basis": "MODELLING_CONVENTION: the prescription states a reference wavelength but no design band, so the model glasses are fitted over 400-700 nm and no wider validity is claimed."
   },
-  "wavelength_precision": "One reference wavelength at the printed precision; no rounding is applied.",
+  "wavelength_precision": "Vacuum sample as configured. Air equivalent rounded to 9 decimal places in nm.",
   "sampling_span_nm": {
-   "min_nm": 587.06,
-   "max_nm": 588.06,
-   "basis": "SINGLE_WAVELENGTH_BAND",
+   "min_nm": 587.56,
+   "max_nm": 587.56,
+   "basis": "SPAN_OF_STATED_SAMPLING_WAVELENGTHS",
    "eligible_for": "DISCOVERY_ONLY"
   },
   "continuous_coverage_nm": {
@@ -143,7 +143,7 @@
   }
  },
  "materials": {
-  "basis": "Each glass is modelled from the printed nd and Abbe number: a two-term Cauchy curve through (nd, Vd), then a three-term Sellmeier with fixed poles fitted to it over the stated band. The model index is scaled by 1.0002772, the engine's air index at the d line, so that the index ratio at a glass-air surface is the printed nd.",
+  "basis": "A two-term Cauchy curve from the printed nd and Vd is scaled by 1.0002772 for an absolute-index fit using a three-term Sellmeier model with fixed poles over the stated band.",
   "model_glasses": [
    {
     "model_id": "M-1.4875-70.23",
@@ -410,7 +410,7 @@
   },
   {
    "code": "ABSOLUTE_INDEX_CONVENTION",
-   "description": "The engine treats a model glass as an absolute refractive index and a gap as air at 20 C and 101325 Pa (n = 1.0002772 at the d line), so the ratio it uses at a glass-air surface is nd / 1.0002772. The model glasses are fitted to nd * 1.0002772 to make that ratio the printed nd."
+   "description": "At 587.56 nm in vacuum the engine divides the absolute model index by 1.0002724241 for air at 20 C and 101325 Pa. The fit scale of 1.0002772 contributes a relative excess of 4.775 ppm. Including the fit residual, the glass/air ratio minus the nominal nd ranges from -1.903e-06 to +8.395e-05 across the Project glasses."
   },
   {
    "code": "STOP_FROM_DERIVED_APERTURE",
@@ -433,6 +433,6 @@
   "basis": "SOURCE_STATED",
   "definition": "Half angle of view as printed for the example"
  },
- "record_hash": "52b36394fc6010412374528f9f05dbfb15524ba78fc1186242609c196bfa25df",
+ "record_hash": "16473cc64da37ffb3a93d525281c4f7b307a685894c3e5e177cdf63798173aae",
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline."
 }
