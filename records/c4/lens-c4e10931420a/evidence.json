@@ -1,13 +1,13 @@
 {
  "schema": "opensci.lens.evidence_extract",
  "record_id": "lens-c4e10931420a",
- "record_revision": 5,
- "native_project_sha256": "3c72f31f07d81fb935e0d201da7f8a651ef7e5bc6214c336f125d2ae48aacab6",
+ "record_revision": 10,
+ "native_project_sha256": "76df46051272a9f855d901c63679fd32ca111ef67edf0f677945897577c8ddf8",
  "sections": {
   "material_dispersion": {
    "source_glass_data": "The source states each glass by nd to four decimals and vd to one decimal, with no glass name, catalogue, partial dispersion or index at any other line. The original grades and their dispersion cannot be recovered from it.",
    "conventions": "nd, vd and P_g,F = (n_g - n_F)/(n_F - n_C) are relative to air at the air wavelengths d 587.5618, F 486.1327, C 656.2725 and g 435.8343 nm, evaluated from each glass law as its catalogue states it. The normal line is P_g,F = 0.6438 - 0.001682 vd.",
-   "candidate_pool": "The 404 published catalog glasses (catalog release 2026-11-25.1) whose laws are copied verbatim into the committed Projects of this corpus. A grade of the release that no committed Project copies is not ranked.",
+   "candidate_pool": "The 404 published catalog glasses (catalog release 2026-11-25.1) whose laws are copied verbatim into the committed Projects of the original study corpus. A grade of the release that no committed Project copies is not ranked.",
    "window": "Candidates within 0.0015 in nd and 1.0 in vd of the stated pair, the window used to choose the committed glasses, sorted by P_g,F.",
    "neighbourhood_definition": "Pool glasses within 0.05 in nd and 3 in vd of the stated pair. The envelope shifts the model glass P_g,F to the lowest and highest normal-line deviation in that neighbourhood.",
    "glasses": [
@@ -55,8 +55,14 @@
       "pgf_normal_line_deviation_max": 0.0014,
       "pgf_normal_line_deviation_sd": 0.0024
      },
-     "pgf_shift_envelope": [-0.006, 0.0026],
-     "g_index_shift_envelope_at_fixed_fdc": [-8.51e-05, 3.69e-05]
+     "pgf_shift_envelope": [
+      -0.006,
+      0.0026
+     ],
+     "g_index_shift_envelope_at_fixed_fdc": [
+      -8.51e-05,
+      3.69e-05
+     ]
     },
     {
      "material_id": "HIKARI_J-BAK2",
@@ -81,8 +87,14 @@
       "pgf_normal_line_deviation_max": 0.001,
       "pgf_normal_line_deviation_sd": 0.0014
      },
-     "pgf_shift_envelope": [-0.0034, 0.001],
-     "g_index_shift_envelope_at_fixed_fdc": [-3.08e-05, 9.1e-06]
+     "pgf_shift_envelope": [
+      -0.0034,
+      0.001
+     ],
+     "g_index_shift_envelope_at_fixed_fdc": [
+      -3.08e-05,
+      9.1e-06
+     ]
     },
     {
      "material_id": "HIKARI_J-SF7",
@@ -114,8 +126,14 @@
       "pgf_normal_line_deviation_max": 0.0095,
       "pgf_normal_line_deviation_sd": 0.0024
      },
-     "pgf_shift_envelope": [-0.0056, 0.0037],
-     "g_index_shift_envelope_at_fixed_fdc": [-0.0001036, 6.84e-05]
+     "pgf_shift_envelope": [
+      -0.0056,
+      0.0037
+     ],
+     "g_index_shift_envelope_at_fixed_fdc": [
+      -0.0001036,
+      6.84e-05
+     ]
     },
     {
      "material_id": "SCHOTT_FK3",
@@ -140,18 +158,24 @@
       "pgf_normal_line_deviation_max": -0.0003,
       "pgf_normal_line_deviation_sd": 0.0007
      },
-     "pgf_shift_envelope": [-0.0018, 0.0],
-     "g_index_shift_envelope_at_fixed_fdc": [-1.27e-05, 0.0]
+     "pgf_shift_envelope": [
+      -0.0018,
+      0.0
+     ],
+     "g_index_shift_envelope_at_fixed_fdc": [
+      -1.27e-05,
+      0.0
+     ]
     }
    ],
-   "conclusion": "With n_d, n_F and n_C held at the source values, the envelope moves n_g by at most about 1.0e-4. Material maps that share the source nd and vd have identical F, d and C indices, so the unknown partial dispersion cannot change any F, d or C result; it changes g."
+   "conclusion": "At fixed F, d and C, the envelope moves n_g by at most about 1.0e-4. The C perturbation vanishes at these three air lines by construction. Two glass parameters alone fix only n_d and the F-C difference."
   },
   "common_plane_conditions": {
-   "engine": "os-optics 0.18.0 (GitHub main dd23cc1), Python API: project check, run, results imaging",
-   "prescription": "The committed native Project of this revision: surfaces, stop, clear apertures and image plane unchanged.",
+   "engine": "Historical results at revision 5. os-optics 0.18.0 (GitHub main dd23cc1), Python API: project check, run, results imaging. The separate g/F rerun is identified below.",
+   "prescription": "Reproduce the original study prescription by setting the stop outer radius to 12.0205 mm, equal to its opening radius. Keep this reference plane without a blocking annulus in every set and rerun. The current Project has an opaque annulus out to 15.745483603 mm. See observation_plane_strehl.plate_check for the direct-path comparison with that plate. Use the indicated glass sets, vacuum lines, fields and focus shifts.",
    "material_sets": {
     "A": "The committed materials: the nearest catalog glass for each stated nd/vd pair, with its catalogue law.",
-    "B": "Each committed law scaled to the stated nd and vd, n(l) = nd + (nd - 1)/vd / (nF - nC)_glass x (n_glass(l) - nd_glass), so F, d and C indices meet the source and the glass P_g,F is kept; tabulated every 2.5 nm (air) from 380 to 720 nm with PCHIP interpolation (largest interpolation error 1.6e-7).",
+    "B": "Each committed law scaled to the stated nd and vd, n(l) = nd + (nd - 1)/vd / (nF - nC)_glass x (n_glass(l) - nd_glass), so d and the F-C difference match the supplied parameters and the glass P_g,F is kept; tabulated every 2.5 nm (air) from 380 to 720 nm with PCHIP interpolation (originally reported largest interpolation error 1.6e-7).",
     "C": "B plus a cubic in wavelength that is zero at F, d and C and moves P_g,F to an end of the neighbourhood envelope of material_dispersion."
    },
    "lines_vacuum_nm": {
@@ -169,12 +193,13 @@
     "max_launch_radius_beam_radii": 12.0,
     "psf_half_width_um": 40,
     "psf_samples": 160,
-    "reference": "CENTROID"
+    "reference": "CENTROID",
+    "image_plane": "BEAM_NORMAL"
    },
-   "strehl_definition": "The engine Strehl ratio: the peak of the point spread function on the image plane through the ray centroid, against that of the same rays without their phase.",
+   "strehl_definition": "Earlier runs used the engine default BEAM_NORMAL. The observation at z = 107.37 mm plus the set shift locates each centroid. Each PSF lies in the plane through its own centroid perpendicular to its mean image-space ray. These tangent planes generally tilt off axis and can differ with wavelength. They do not give a registered image on a flat receiver.",
    "threshold": 0.8,
    "coverage_definition": "radial_fraction: share of the 0-21.635 mm image-height interval in sampled segments whose two ends pass (lower) or that have an end passing or unresolved (upper). frame_area_fraction: the same segments weighted by the share of the 36 x 24 mm frame area between their radii.",
-   "polychromatic_bound_definition": "Upper bound on the F/d/C polychromatic Strehl ratio with the record's spectrum.incident_weights 1:2:1 (the Project's three sources emit equal power, 0.001 W each): the weighted mean of the line Strehl ratios with weights w/lambda^2 (vacuum line wavelengths; each line's diffraction-limited peak on the same pupil), an unresolved line counted as 1. Each line Strehl ratio is the peak of that line's own point spread function wherever it lies, so the mean is not a combination of registered point spread functions: the weighted sum of the line PSFs peaks no higher than the weighted sum of their peaks, and off axis the F, d and C peaks do not coincide (lateral colour), so the polychromatic Strehl ratio of the combined PSF is at most this value and can be well below it there. A registered-PSF combination is not computed here. The line values are F from the grid-256 convergence run and d and C from grid 128; every line resolves, so no line is counted as 1.",
+   "polychromatic_bound_definition": "Historical independent-peak bound with a common-pupil approximation. Average the separate line maxima in Strehl units with weights w/lambda^2 for vacuum wavelengths and w = (1, 2, 1), or equal w where indicated. The Project sources have equal power. F uses grid 512, d and C use 128. All three resolve. The sum of separate peaks bounds the peak of a sum for those PSFs and ideal weights. Tilting the planes or changing the pupil weights changes the comparison. Use observation_plane_strehl for the flat receiver and its matched bound.",
    "imaging_request_g_F": {
     "launch_grid": 256,
     "convergence": true,
@@ -183,11 +208,30 @@
     "psf_samples": 160,
     "reference": "CENTROID",
     "engine": "os-optics 0.19.0 (GitHub main d1c3d60), CLI: project run, results imaging",
-    "scope": "g and F Strehl ratios of the four common-plane sets; same fields, planes, sources, material sets and widened model bands as above (set B re-tabulated from the committed laws by the stated rule, largest interpolation error 7.9e-8), checked by reproducing grid-128 d and C rows of A and B. The engine caps launch_grid at 256; convergence true traces the doubled 512 grid."
-   }
+    "scope": "g and F Strehl ratios of the four common-plane sets; same fields, planes, sources, material sets and widened model bands as above (set B re-tabulated from the committed laws by the stated rule, largest interpolation error 7.9e-8), checked by reproducing grid-128 d and C rows of A and B. The engine caps launch_grid at 256; convergence true traces the doubled 512 grid.",
+    "image_plane": "BEAM_NORMAL"
+   },
+   "study_project_sha256": "3c72f31f07d81fb935e0d201da7f8a651ef7e5bc6214c336f125d2ae48aacab6",
+   "source_override": "Keep the historical vacuum lines below in every run, including observation_plane_strehl, for a like-for-like sampling and plane comparison. Relative to the current Project, add 0.000002, 0.000001 and 0.000001 nm respectively to F, d and C. The g-only cases use the first source with its wavelength replaced. The study Project hash identifies the original prescription before iterative air conversion and the new stop annulus.",
+   "set_B_interpolation": "Two separate tabulations were reported for the same scaled law. The grid-128 study gives 1.6e-7 and the g/F repeat gives 7.9e-8. Rebuilding the nominal 380 to 720 nm table on 2.5 nm air knots and probing every 0.001 nm against the analytic scaled law gives a largest absolute index difference of 7.8833e-8 for HIKARI_J-SF7 at 380.839 nm, below its catalog range. This reproduces the latter number. The former is consistent with twice this difference rounded, but neither original table nor the earlier error convention survives in the extract. Table identity and the reason for the factor of two are unconfirmed. The new tabulation starts at 400 nm to avoid extrapolation. The same probe gives 4.8600e-8 at 400.836 nm. Both reconstructions give identical PCHIP values at the four air lines, within 1.7e-10 of the analytic law there."
   },
   "common_plane_strehl": {
-   "columns": ["field_fraction", "image_height_mm", "g_strehl", "g_opd_rms_waves", "g_spot_rms_um", "F_strehl", "F_opd_rms_waves", "F_spot_rms_um", "d_strehl", "d_opd_rms_waves", "d_spot_rms_um", "C_strehl", "C_opd_rms_waves", "C_spot_rms_um"],
+   "columns": [
+    "field_fraction",
+    "image_height_mm",
+    "g_strehl",
+    "g_opd_rms_waves",
+    "g_spot_rms_um",
+    "F_strehl",
+    "F_opd_rms_waves",
+    "F_spot_rms_um",
+    "d_strehl",
+    "d_opd_rms_waves",
+    "d_spot_rms_um",
+    "C_strehl",
+    "C_opd_rms_waves",
+    "C_spot_rms_um"
+   ],
    "unresolved": "A null Strehl ratio is OUT_OF_MODEL_SCOPE with reason PUPIL_UNDERSAMPLED at its sampling; its wavefront and spot are known. The g and F Strehl ratios come from launch grid 256 with the engine's convergence repeat (each value is that of the doubled 512-ray-per-axis trace; g_F_convergence gives its difference from grid 256); the d and C Strehl ratios and every wavefront and spot value are those of launch grid 128 above. Every g and F sample resolves.",
    "A_committed_plane": {
     "material_set": "A",
@@ -259,7 +303,11 @@
    },
    "g_F_convergence": {
     "grid": "256 and 512 rays per axis (launch_grid 256, convergence true)",
-    "columns": ["field_fraction", "g_strehl_grid_difference", "F_strehl_grid_difference"],
+    "columns": [
+     "field_fraction",
+     "g_strehl_grid_difference",
+     "F_strehl_grid_difference"
+    ],
     "largest_difference": 0.00075,
     "tolerance": "relative 0.01 (the engine converged flag: difference at most 1 percent of the larger value)",
     "note": "Absolute difference between the Strehl ratios of the 256 and 512 grids; each listed value is the 512 grid one. The engine reports every sample as converged except 4 (not_converged), whose absolute differences are at most 0.0008, far below the 0.8 threshold.",
@@ -357,20 +405,57 @@
      "HIKARI_J-SF7": "low",
      "SCHOTT_FK3": "low"
     },
-    "columns": ["field_fraction", "g_strehl", "g_opd_rms_waves", "g_spot_rms_um"],
+    "historical_grid_128": {
+     "columns": [
+      "field_fraction",
+      "g_strehl",
+      "g_opd_rms_waves",
+      "g_spot_rms_um"
+     ],
+     "rows": [
+      [0.0, null, 1.197, 51.2],
+      [0.1, null, 1.203, 51.3],
+      [0.2, null, 1.239, 47.5],
+      [0.3, null, 1.504, 44.5],
+      [0.4, null, 1.795, 43.4],
+      [0.5, null, 2.035, 43.2],
+      [0.6, null, 2.234, 44.2],
+      [0.7, null, 2.398, 45.7],
+      [0.8, null, 2.454, 46.4],
+      [0.9, null, 2.413, 46.1],
+      [1.0, null, 2.325, 45.2]
+     ],
+     "scope": "Revision 5 beam-normal study, os-optics 0.18.0 dd23cc1. All 11 g peaks unresolved with PUPIL_UNDERSAMPLED."
+    },
+    "z_mm": 107.15,
+    "conditions": "Set C at B refocus, g only. Use observation_plane_strehl.conditions and the same search about the g centroid. No g sample contributes to the F/d/C result. The two envelope endpoints retain their original glass assignments.",
+    "columns": [
+     "field_fraction",
+     "g_strehl",
+     "g_opd_rms_waves",
+     "g_spot_rms_um",
+     "g_strehl_difference"
+    ],
     "rows": [
-     [0.0, null, 1.197, 51.2],
-     [0.1, null, 1.203, 51.3],
-     [0.2, null, 1.239, 47.5],
-     [0.3, null, 1.504, 44.5],
-     [0.4, null, 1.795, 43.4],
-     [0.5, null, 2.035, 43.2],
-     [0.6, null, 2.234, 44.2],
-     [0.7, null, 2.398, 45.7],
-     [0.8, null, 2.454, 46.4],
-     [0.9, null, 2.413, 46.1],
-     [1.0, null, 2.325, 45.2]
-    ]
+     [0.0, 0.02092799, 1.18458, 50.5498, 2.056e-05],
+     [0.1, 0.02417439, 1.20281, 51.247, 2.554e-05],
+     [0.2, 0.02288887, 1.24111, 47.6212, 7.257e-05],
+     [0.3, 0.01057131, 1.50296, 44.6398, 1.56e-05],
+     [0.4, 0.01342049, 1.79837, 43.7118, 3.041e-05],
+     [0.5, 0.00824111, 2.04645, 44.0555, 1.436e-05],
+     [0.6, 0.0066795, 2.24279, 45.1829, 8.996e-05],
+     [0.7, 0.00881052, 2.39431, 46.7955, 5.897e-05],
+     [0.8, 0.00705635, 2.44855, 47.7566, 1.556e-05],
+     [0.9, 0.00639024, 2.41, 47.7329, 8e-06],
+     [1.0, 0.0080819, 2.31998, 47.0938, 2.014e-05]
+    ],
+    "nonconverged_field_fractions": [
+     0.6
+    ],
+    "unresolved_samples": 0,
+    "minimum_window_light_share": 0.879087,
+    "max_fine_phase_step_rad": 1.52662,
+    "coarse_phase_exceeds_pi": []
    },
    "highest_axial_g_error": {
     "pgf_ends": {
@@ -379,25 +464,75 @@
      "HIKARI_J-SF7": "high",
      "SCHOTT_FK3": "high"
     },
-    "columns": ["field_fraction", "g_strehl", "g_opd_rms_waves", "g_spot_rms_um"],
+    "historical_grid_128": {
+     "columns": [
+      "field_fraction",
+      "g_strehl",
+      "g_opd_rms_waves",
+      "g_spot_rms_um"
+     ],
+     "rows": [
+      [0.0, null, 1.543, 60.2],
+      [0.1, null, 1.543, 60.2],
+      [0.2, null, 1.496, 56.1],
+      [0.3, null, 1.671, 52.4],
+      [0.4, null, 1.914, 50.8],
+      [0.5, null, 2.127, 50.2],
+      [0.6, null, 2.31, 50.9],
+      [0.7, null, 2.459, 52.2],
+      [0.8, null, 2.491, 52.7],
+      [0.9, null, 2.41, 52.0],
+      [1.0, null, 2.278, 50.8]
+     ],
+     "scope": "Revision 5 beam-normal study, os-optics 0.18.0 dd23cc1. All 11 g peaks unresolved with PUPIL_UNDERSAMPLED."
+    },
+    "z_mm": 107.15,
+    "conditions": "Set C at B refocus, g only. Use observation_plane_strehl.conditions and the same search about the g centroid. No g sample contributes to the F/d/C result. The two envelope endpoints retain their original glass assignments.",
+    "columns": [
+     "field_fraction",
+     "g_strehl",
+     "g_opd_rms_waves",
+     "g_spot_rms_um",
+     "g_strehl_difference"
+    ],
     "rows": [
-     [0.0, null, 1.543, 60.2],
-     [0.1, null, 1.543, 60.2],
-     [0.2, null, 1.496, 56.1],
-     [0.3, null, 1.671, 52.4],
-     [0.4, null, 1.914, 50.8],
-     [0.5, null, 2.127, 50.2],
-     [0.6, null, 2.31, 50.9],
-     [0.7, null, 2.459, 52.2],
-     [0.8, null, 2.491, 52.7],
-     [0.9, null, 2.41, 52.0],
-     [1.0, null, 2.278, 50.8]
+     [0.0, 0.07021494, 1.52059, 59.514, 0.00016743],
+     [0.1, 0.06379835, 1.54416, 60.2459, 5.585e-05],
+     [0.2, 0.04474052, 1.49933, 56.2051, 7.119e-05],
+     [0.3, 0.0252359, 1.66803, 52.625, 2.795e-05],
+     [0.4, 0.02330284, 1.91635, 51.1915, 1.562e-05],
+     [0.5, 0.0166494, 2.1405, 51.1215, 9.168e-05],
+     [0.6, 0.01667142, 2.3196, 51.9702, 8.778e-05],
+     [0.7, 0.01233621, 2.45462, 53.3881, 9.87e-06],
+     [0.8, 0.01122905, 2.48222, 54.1449, 4.628e-05],
+     [0.9, 0.01360963, 2.40545, 53.8562, 1.89e-06],
+     [1.0, 0.01592717, 2.27271, 52.8786, 3.159e-05]
+    ],
+    "nonconverged_field_fractions": [],
+    "unresolved_samples": 0,
+    "minimum_window_light_share": 0.840376,
+    "max_fine_phase_step_rad": 1.69445,
+    "coarse_phase_exceeds_pi": [
+     0.1,
+     0.2,
+     0.3,
+     0.4,
+     0.5,
+     0.6,
+     0.7,
+     0.8,
+     0.9,
+     1.0
     ]
    }
   },
   "focus_and_color": {
    "rule": "One image plane for every field and line of a material set: the axial plane, normal to the axis, that maximises the on-axis d-line Strehl ratio over shifts sampled every 0.01 mm from the committed plane (launch_grid 128). The same rule is applied to each material set.",
-   "scan_columns": ["image_plane_shift_mm", "strehl", "opd_rms_waves"],
+   "scan_columns": [
+    "image_plane_shift_mm",
+    "strehl",
+    "opd_rms_waves"
+   ],
    "A_on_axis_d": [
     [-0.22, 0.207, 0.542],
     [-0.21, 0.2396, 0.485],
@@ -506,12 +641,17 @@
     "envelope_max": 1.543,
     "combinations": 16,
     "definition": "B with every glass moved to either end of its P_g,F envelope (2^4 combinations), image plane of B_refocused."
-   }
+   },
+   "scope": "Historical calculations through revision 5. The g envelope OPD values and focus scan in this section use the original sampling. See g_line_partial_dispersion_envelope for the denser check at the same two assigned endpoints."
   },
   "d_line_convergence": {
    "grid": "128 and 256 rays per axis",
    "tolerance": 0.01,
-   "columns": ["field_fraction", "strehl", "strehl_grid_difference"],
+   "columns": [
+    "field_fraction",
+    "strehl",
+    "strehl_grid_difference"
+   ],
    "sets": {
     "A_refocused": [
      [0.0, 0.2876, 0.00133],
@@ -546,125 +686,270 @@
    "sets": {
     "A_committed_plane": {
      "g": {
-      "radial_fraction": [0.0, 0.0],
-      "frame_area_fraction": [0.0, 0.0],
+      "radial_fraction": [
+       0.0,
+       0.0
+      ],
+      "frame_area_fraction": [
+       0.0,
+       0.0
+      ],
       "unresolved_samples": 0,
       "max_resolved_strehl": 0.0152
      },
      "F": {
-      "radial_fraction": [0.0, 0.0],
-      "frame_area_fraction": [0.0, 0.0],
+      "radial_fraction": [
+       0.0,
+       0.0
+      ],
+      "frame_area_fraction": [
+       0.0,
+       0.0
+      ],
       "unresolved_samples": 0,
       "max_resolved_strehl": 0.0293
      },
      "d": {
-      "radial_fraction": [0.0, 0.0],
-      "frame_area_fraction": [0.0, 0.0],
+      "radial_fraction": [
+       0.0,
+       0.0
+      ],
+      "frame_area_fraction": [
+       0.0,
+       0.0
+      ],
       "unresolved_samples": 0,
       "max_resolved_strehl": 0.0553
      },
      "C": {
-      "radial_fraction": [0.0, 0.0],
-      "frame_area_fraction": [0.0, 0.0],
+      "radial_fraction": [
+       0.0,
+       0.0
+      ],
+      "frame_area_fraction": [
+       0.0,
+       0.0
+      ],
       "unresolved_samples": 0,
       "max_resolved_strehl": 0.1778
      },
      "polychromatic_fdc_upper_bound": {
-      "per_field": [0.0683, 0.0582, 0.0478, 0.0487, 0.0366, 0.0245, 0.0243, 0.0242, 0.0193, 0.0191, 0.0203],
+      "per_field": [
+       0.0683,
+       0.0582,
+       0.0478,
+       0.0487,
+       0.0366,
+       0.0245,
+       0.0243,
+       0.0242,
+       0.0193,
+       0.0191,
+       0.0203
+      ],
       "max": 0.0683
      }
     },
     "A_refocused": {
      "g": {
-      "radial_fraction": [0.0, 0.0],
-      "frame_area_fraction": [0.0, 0.0],
+      "radial_fraction": [
+       0.0,
+       0.0
+      ],
+      "frame_area_fraction": [
+       0.0,
+       0.0
+      ],
       "unresolved_samples": 0,
       "max_resolved_strehl": 0.0319
      },
      "F": {
-      "radial_fraction": [0.0, 0.0],
-      "frame_area_fraction": [0.0, 0.0],
+      "radial_fraction": [
+       0.0,
+       0.0
+      ],
+      "frame_area_fraction": [
+       0.0,
+       0.0
+      ],
       "unresolved_samples": 0,
       "max_resolved_strehl": 0.0636
      },
      "d": {
-      "radial_fraction": [0.0, 0.0],
-      "frame_area_fraction": [0.0, 0.0],
+      "radial_fraction": [
+       0.0,
+       0.0
+      ],
+      "frame_area_fraction": [
+       0.0,
+       0.0
+      ],
       "unresolved_samples": 0,
       "max_resolved_strehl": 0.2862
      },
      "C": {
-      "radial_fraction": [0.0, 0.0],
-      "frame_area_fraction": [0.0, 0.0],
+      "radial_fraction": [
+       0.0,
+       0.0
+      ],
+      "frame_area_fraction": [
+       0.0,
+       0.0
+      ],
       "unresolved_samples": 0,
       "max_resolved_strehl": 0.0795
      },
      "polychromatic_fdc_upper_bound": {
-      "per_field": [0.1578, 0.1398, 0.1005, 0.0605, 0.0654, 0.0401, 0.0426, 0.0439, 0.0324, 0.038, 0.0359],
+      "per_field": [
+       0.1578,
+       0.1398,
+       0.1005,
+       0.0605,
+       0.0654,
+       0.0401,
+       0.0426,
+       0.0439,
+       0.0324,
+       0.038,
+       0.0359
+      ],
       "max": 0.1578
      }
     },
     "B_committed_plane": {
      "g": {
-      "radial_fraction": [0.0, 0.0],
-      "frame_area_fraction": [0.0, 0.0],
+      "radial_fraction": [
+       0.0,
+       0.0
+      ],
+      "frame_area_fraction": [
+       0.0,
+       0.0
+      ],
       "unresolved_samples": 0,
       "max_resolved_strehl": 0.0142
      },
      "F": {
-      "radial_fraction": [0.0, 0.0],
-      "frame_area_fraction": [0.0, 0.0],
+      "radial_fraction": [
+       0.0,
+       0.0
+      ],
+      "frame_area_fraction": [
+       0.0,
+       0.0
+      ],
       "unresolved_samples": 0,
       "max_resolved_strehl": 0.0224
      },
      "d": {
-      "radial_fraction": [0.0, 0.0],
-      "frame_area_fraction": [0.0, 0.0],
+      "radial_fraction": [
+       0.0,
+       0.0
+      ],
+      "frame_area_fraction": [
+       0.0,
+       0.0
+      ],
       "unresolved_samples": 0,
       "max_resolved_strehl": 0.0265
      },
      "C": {
-      "radial_fraction": [0.0, 0.0],
-      "frame_area_fraction": [0.0, 0.0],
+      "radial_fraction": [
+       0.0,
+       0.0
+      ],
+      "frame_area_fraction": [
+       0.0,
+       0.0
+      ],
       "unresolved_samples": 0,
       "max_resolved_strehl": 0.1061
      },
      "polychromatic_fdc_upper_bound": {
-      "per_field": [0.0354, 0.0354, 0.0254, 0.0313, 0.0252, 0.0274, 0.0217, 0.0187, 0.0187, 0.0174, 0.0184],
+      "per_field": [
+       0.0354,
+       0.0354,
+       0.0254,
+       0.0313,
+       0.0252,
+       0.0274,
+       0.0217,
+       0.0187,
+       0.0187,
+       0.0174,
+       0.0184
+      ],
       "max": 0.0354
      }
     },
     "B_refocused": {
      "g": {
-      "radial_fraction": [0.0, 0.0],
-      "frame_area_fraction": [0.0, 0.0],
+      "radial_fraction": [
+       0.0,
+       0.0
+      ],
+      "frame_area_fraction": [
+       0.0,
+       0.0
+      ],
       "unresolved_samples": 0,
       "max_resolved_strehl": 0.0393
      },
      "F": {
-      "radial_fraction": [0.0, 0.0],
-      "frame_area_fraction": [0.0, 0.0],
+      "radial_fraction": [
+       0.0,
+       0.0
+      ],
+      "frame_area_fraction": [
+       0.0,
+       0.0
+      ],
       "unresolved_samples": 0,
       "max_resolved_strehl": 0.0499
      },
      "d": {
-      "radial_fraction": [0.0, 0.0],
-      "frame_area_fraction": [0.0, 0.0],
+      "radial_fraction": [
+       0.0,
+       0.0
+      ],
+      "frame_area_fraction": [
+       0.0,
+       0.0
+      ],
       "unresolved_samples": 0,
       "max_resolved_strehl": 0.2833
      },
      "C": {
-      "radial_fraction": [0.0, 0.0],
-      "frame_area_fraction": [0.0, 0.0],
+      "radial_fraction": [
+       0.0,
+       0.0
+      ],
+      "frame_area_fraction": [
+       0.0,
+       0.0
+      ],
       "unresolved_samples": 0,
       "max_resolved_strehl": 0.081
      },
      "polychromatic_fdc_upper_bound": {
-      "per_field": [0.1518, 0.1338, 0.0961, 0.0625, 0.0662, 0.039, 0.0466, 0.0437, 0.0332, 0.0373, 0.0371],
+      "per_field": [
+       0.1518,
+       0.1338,
+       0.0961,
+       0.0625,
+       0.0662,
+       0.039,
+       0.0466,
+       0.0437,
+       0.0332,
+       0.0373,
+       0.0371
+      ],
       "max": 0.1518
      }
     }
-   }
+   },
+   "scope": "Historical beam-normal line ratios and independent-peak bounds. The coverage intervals refer to these measurements."
   },
   "summary": {
    "d_line_coverage_all_sets": "0 of the radial field and 0 of the frame area in every set and plane; every d-line sample is resolved.",
@@ -688,7 +973,195 @@
    },
    "material_effect": "B moves the refocused plane by -0.03 mm and changes no resolved Strehl ratio by more than 0.01 at the refocused planes; the P_g,F envelope changes only g. No material set brings any field to 0.8.",
    "interpretation": "The deficit is monochromatic and chromatic in the committed geometry: the on-axis d-line Strehl ratio peaks near 0.29 over the focus scan (A: -0.22 to -0.08 mm, B: -0.31 to -0.08 mm), and the paraxial F-C focus difference is about 0.41 mm in both sets. Material recovery cannot close it; focus, clear apertures and the prescription geometry are the next things to check.",
-   "g_F_resolution": "At launch grid 256 with the convergence repeat every g and F sample of the four sets resolves; the largest 256-512 difference is 0.0008, and 4 small samples miss the engine's 1 percent relative tolerance (common_plane_strehl.g_F_convergence.not_converged). No F or g Strehl ratio exceeds 0.064, and no upper bound on the F/d/C polychromatic Strehl ratio exceeds 0.1578, so no line or polychromatic Strehl ratio reaches 0.8 anywhere in the field."
+   "g_F_resolution": "At launch grid 256 with the convergence repeat every g and F sample of the four sets resolves; the largest 256-512 difference is 0.0008, and 4 small samples miss the engine's 1 percent relative tolerance (common_plane_strehl.g_F_convergence.not_converged). No F or g Strehl ratio exceeds 0.064, and no upper bound on the F/d/C polychromatic Strehl ratio exceeds 0.1578, so no line or polychromatic Strehl ratio reaches 0.8 at the sampled fields.",
+   "scope": "Except for registered_fdc, historical beam-normal measurements and independent-peak estimates through revision 5. See observation_plane_strehl for the new registered results.",
+   "registered_fdc": {
+    "A_committed_plane": 0.06858319,
+    "A_refocused": 0.15859638,
+    "B_committed_plane": 0.02832323,
+    "B_refocused": 0.15284726
+   }
+  },
+  "observation_plane_strehl": {
+   "conditions": {
+    "engine": "os-optics 0.19.0 b44a33d23a0570e1cec385b791cf21ddf06bafed, Python API",
+    "project": "Unconfigured Project, infinite object, 20 C and 101325 Pa. Use the field angles, entrance-pupil aim, wavelengths and widened model bands of common_plane_conditions. Set the waist centre at z = -100 mm, y = -134.459 mm times the field slope.",
+    "image_plane": "OBSERVATION",
+    "reference": "CENTROID",
+    "launch_grid": 256,
+    "convergence": true,
+    "pupil": "Use trace_scene_fields for each line. Survey 256 across a disc of 6.75 beam radii, widening to 10.125 if arrivals reach within one pitch of the rim. Add two survey pitches to the largest arriving radius and trace both grids across that disc. Shift each ray to the specified receiver along its final direction, including the corresponding optical path change.",
+    "psf_samples": 800,
+    "psf_half_width_um": 80,
+    "lines": "F, d, C in that order. Set C envelope measurements use g only, at the B refocused plane.",
+    "grid": "Strehl values are from 512 per axis. Differences are absolute versus 256. Nonconverged means the difference exceeds 1% of the larger magnitude. A numerical value can miss convergence. The coarser grid serves as a sensitivity check even when its phase steps exceed half a wave.",
+    "material_B": "Use the scaling in common_plane_conditions on 2.5 nm air nodes from 400 to 720 nm with PCHIP, keeping each reference temperature, bulk loss and thermo-optic law. This avoids extrapolating any glass law. Tables are rounded to 14 decimal places.",
+    "material_C": "Add the tabulated g_index_shift_envelope_at_fixed_fdc for the indicated end, multiplied by the product of (wavelength - line)/(g - line) over F, d and C in air before tabulation. Use the recorded axial extremes, without selecting new combinations.",
+    "symmetry": "The centered, isotropic rotationally symmetric system and y-z fields are invariant in irradiance and optical path under reflection in x. For the half-grid traces, reflect x coordinates and x direction cosines to reconstruct the other half of the full disc. Verify the arrival mask, points, directions, optical path and irradiance on mirrored probes from every sampled grid."
+   },
+   "method": "Use native observation-plane Debye PSFs P_i of unit integral on the plane. For weights w = (1, 2, 1) from spectrum.incident_weights, evaluate max_xy sum(w_i P_i(x,y)) / sum(w_i D_i), where D_i is the peak without phase of the same vignetted pupil at that wavelength. The ideal peaks coincide. No extra throughput, pixel response or lambda weighting. The matched upper bound replaces the numerator by sum(w_i max_xy P_i).",
+   "registration": "Use the d centroid as origin. Keep signed world x,y offsets of each actual ray centroid in the observation plane. Rotate axes into the common frame and sum the displaced PointImages with CombinedImage. Search a square of half-width 80 um at 0.2 um pitch. Sample the native _Level.image() sums by FINUFFT (type 1, tolerance 2e-10). Refine local maxima above 85% of the sampled peak by quintic spline interpolation of 13 by 13 patches within one pitch. Evaluate the best candidate by the direct native CombinedImage.at Debye sum. Peak x and y are offsets from the d centroid in world axes. Symmetric peaks can give either sign of x. Window fractions measure captured light before any cropping correction. No renormalization to the search window. These are peak estimates within the stated square. Light outside it does not enter the search. No MTF or encircled-energy result is inferred.",
+   "columns": [
+    "field_fraction",
+    "F_strehl",
+    "d_strehl",
+    "C_strehl",
+    "F_difference",
+    "d_difference",
+    "C_difference",
+    "registered_strehl",
+    "registered_difference",
+    "line_peak_bound",
+    "d_centroid_y_mm",
+    "F_minus_d_y_um",
+    "C_minus_d_y_um",
+    "peak_x_um",
+    "peak_y_um",
+    "ideal_F_per_mm2",
+    "ideal_d_per_mm2",
+    "ideal_C_per_mm2"
+   ],
+   "sets": {
+    "A_committed_plane": {
+     "minimum_window_light_share": 0.988835,
+     "z_mm": 107.37,
+     "rows": [
+      [0.0, 0.02919698, 0.05597274, 0.17209754, 1.581e-05, 0.0001548, 0.00023414, 0.06858319, 0.00010962, 0.06858319, -0.0, -0.0, 0.0, 0.0, 0.0, 370164.0, 253215.39, 202538.82],
+      [0.1, 0.02651173, 0.04735996, 0.14192026, 3.544e-05, 6.034e-05, 1.707e-05, 0.05282797, 3.737e-05, 0.05795645, 2.16126625, -0.53062, 0.15134, 1e-05, -0.53638, 369641.32, 252880.85, 202260.49],
+      [0.2, 0.01024673, 0.04207934, 0.13037657, 1.486e-05, 2.21e-05, 7.41e-05, 0.04549233, 7.01e-06, 0.04775372, 4.32246559, -1.68125, 0.2616, 0.0, 2.38174, 359886.56, 246546.77, 197236.75],
+      [0.3, 0.00819853, 0.02665841, 0.17685472, 2.77e-05, 3.6e-07, 8.447e-05, 0.04460836, 3.4e-06, 0.04853378, 6.4854893, -2.77309, 0.21494, 0.0, 3.46306, 344001.31, 235535.31, 188435.52],
+      [0.4, 0.0061618, 0.0252951, 0.11888176, 1.723e-05, 7.308e-05, 0.00013021, 0.02451806, 2.598e-05, 0.03630052, 8.65170348, -3.69309, 0.06294, 0.0, 4.30828, 325935.44, 223035.05, 178399.7],
+      [0.5, 0.00490691, 0.02007579, 0.07058831, 1.182e-05, 1.713e-05, 8.596e-05, 0.01806795, 3.249e-05, 0.0243507, 10.82166645, -4.47002, -0.15438, -1.81505, 4.99128, 306448.85, 209664.99, 167636.75],
+      [0.6, 0.0049536, 0.02115909, 0.06643702, 2.03e-05, 0.00010279, 8.91e-06, 0.0157581, 2.56e-06, 0.02409373, 12.99586238, -5.18599, -0.44303, 1.62977, 4.38446, 286185.11, 195688.15, 156486.85],
+      [0.7, 0.00523174, 0.0177509, 0.07425365, 4.35e-06, 6.348e-05, 3.28e-06, 0.01836694, 1.275e-05, 0.02405339, 15.17466667, -5.88497, -0.72855, -0.0, 4.70608, 265388.41, 181430.34, 145058.51],
+      [0.8, 0.00404493, 0.01361236, 0.06114001, 2.124e-05, 1.344e-05, 0.00022738, 0.01286427, 3.505e-05, 0.01924765, 17.35855454, -6.55148, -1.03228, 0.0, 4.73117, 243837.18, 166721.19, 133342.55],
+      [0.9, 0.00525137, 0.01519909, 0.05562909, 1.775e-05, 2.509e-05, 0.00013833, 0.01390159, 7.3e-06, 0.01937431, 19.54799213, -7.28006, -1.28847, -2.19561, 3.51398, 221364.58, 151397.13, 121102.63],
+      [1.0, 0.00524889, 0.01769921, 0.05379881, 2.492e-05, 4.322e-05, 2e-07, 0.01282181, 3.72e-06, 0.02020424, 21.7429363, -8.17954, -1.46332, 2.22822, 2.67936, 198841.32, 136020.06, 108803.62]
+     ],
+     "nonconverged_field_fractions": {
+      "F": [],
+      "d": [],
+      "C": [],
+      "registered": []
+     },
+     "unresolved_samples": 0,
+     "maximum_registered": 0.06858319,
+     "max_fine_phase_step_rad": 0.81994,
+     "coarse_phase_exceeds_pi": {
+      "F": [],
+      "d": [],
+      "C": []
+     }
+    },
+    "A_refocused": {
+     "minimum_window_light_share": 0.973055,
+     "z_mm": 107.18,
+     "rows": [
+      [0.0, 0.06360111, 0.28808912, 0.00897719, 0.00010026, 0.00037449, 7.95e-06, 0.15859638, 0.00020123, 0.15869979, 0.0, -0.0, 0.0, 0.0, 0.0, 370164.0, 253215.39, 202538.82],
+      [0.1, 0.05099872, 0.25656006, 0.00926051, 0.00012461, 8.894e-05, 3.613e-05, 0.13096936, 3.58e-06, 0.13963776, 2.15649022, -0.52743, 0.15087, -0.0, -0.31781, 369641.32, 252880.85, 202260.49],
+      [0.2, 0.02373408, 0.19221276, 0.01036798, 1.391e-05, 0.00025179, 4.51e-06, 0.09175013, 0.00010434, 0.10032727, 4.31226232, -1.72532, 0.27387, -0.0, 1.28699, 359886.56, 246546.77, 197236.75],
+      [0.3, 0.02001656, 0.10946658, 0.01515953, 1.063e-05, 1.85e-05, 3.77e-05, 0.05282186, 9.44e-06, 0.06109452, 6.46945437, -2.81385, 0.229, 0.0, 3.50163, 344001.31, 235535.31, 188435.52],
+      [0.4, 0.02239234, 0.11493022, 0.02181141, 2.052e-05, 5.31e-05, 6.083e-05, 0.05758741, 5.64e-06, 0.0657157, 8.62976735, -3.73056, 0.07504, 0.0, 2.1019, 325935.44, 223035.05, 178399.7],
+      [0.5, 0.01868884, 0.05967234, 0.02969357, 4.879e-05, 7.582e-05, 8.148e-05, 0.02969741, 1.76e-05, 0.03998957, 10.79377765, -4.50179, -0.13669, -0.0, 3.7801, 306448.85, 209664.99, 167636.75],
+      [0.6, 0.01383985, 0.07055285, 0.03770018, 7e-08, 1.027e-05, 2.649e-05, 0.03602279, 9.5e-06, 0.04492912, 12.96198747, -5.21585, -0.43245, -1e-05, 10.49899, 286185.11, 195688.15, 156486.85],
+      [0.7, 0.01200199, 0.06763079, 0.04869642, 1.123e-05, 5.84e-06, 2.111e-05, 0.0382234, 1.989e-05, 0.04498801, 15.13476637, -5.91059, -0.713, -0.0, 11.80086, 265388.41, 181430.34, 145058.51],
+      [0.8, 0.01058259, 0.03733464, 0.06528179, 9.47e-06, 7.576e-05, 1.441e-05, 0.02743028, 1.36e-06, 0.03339921, 17.31264214, -6.55074, -1.02263, 0.0, 12.41123, 243837.18, 166721.19, 133342.55],
+      [0.9, 0.01354266, 0.03870108, 0.08172562, 4.03e-06, 6.766e-05, 1.81e-05, 0.0228016, 5.9e-07, 0.03814503, 19.4961633, -7.2739, -1.28404, 1e-05, 11.66552, 221364.58, 151397.13, 121102.63],
+      [1.0, 0.01491628, 0.03775981, 0.07242805, 3.263e-05, 7.02e-06, 2.191e-05, 0.02607455, 1.243e-05, 0.03643114, 21.68521403, -8.16482, -1.4597, 0.0, 10.37998, 198841.32, 136020.06, 108803.62]
+     ],
+     "nonconverged_field_fractions": {
+      "F": [],
+      "d": [],
+      "C": [],
+      "registered": []
+     },
+     "unresolved_samples": 0,
+     "maximum_registered": 0.15859638,
+     "max_fine_phase_step_rad": 1.05474,
+     "coarse_phase_exceeds_pi": {
+      "F": [],
+      "d": [],
+      "C": []
+     }
+    },
+    "B_committed_plane": {
+     "minimum_window_light_share": 0.990156,
+     "z_mm": 107.37,
+     "rows": [
+      [0.0, 0.02234773, 0.0250734, 0.08527292, 4.294e-05, 7.94e-06, 2.713e-05, 0.02796958, 3.73e-06, 0.03543674, -0.0, 0.0, 0.0, 0.0, 0.0, 370542.42, 253471.84, 202737.62],
+      [0.1, 0.02150647, 0.02657326, 0.08336839, 3.353e-05, 5.81e-05, 1.373e-05, 0.02372482, 3.405e-05, 0.03549429, 2.16121286, -0.53134, 0.15063, -0.0, 1.96045, 370034.09, 253123.1, 202451.93],
+      [0.2, 0.00776697, 0.0216235, 0.06668463, 2.922e-05, 8.477e-05, 0.00010365, 0.01917486, 7.9e-07, 0.02533726, 4.3224922, -1.65466, 0.25609, -2.01245, 0.76095, 360303.56, 246802.45, 197443.38],
+      [0.3, 0.00609508, 0.0265512, 0.08985411, 3.099e-05, 5.315e-05, 0.00012211, 0.02832323, 3.257e-05, 0.03142376, 6.48567286, -2.72824, 0.20052, 1e-05, 5.12438, 344406.55, 235791.7, 188620.79],
+      [0.4, 0.00437602, 0.01575184, 0.08732221, 3.13e-05, 5.479e-05, 6.461e-05, 0.02147483, 2.924e-05, 0.02528374, 8.65205647, -3.62989, 0.04075, -2e-05, 4.9059, 326312.34, 223272.98, 178580.85],
+      [0.5, 0.00408949, 0.01314375, 0.10727638, 1.669e-05, 6.868e-05, 9.67e-05, 0.02172458, 3.63e-05, 0.02769812, 10.82219774, -4.38886, -0.18649, -0.0, 4.97541, 306811.57, 209889.11, 167797.2],
+      [0.6, 0.00361424, 0.01143554, 0.07956546, 4.368e-05, 2.748e-05, 6.406e-05, 0.01524428, 1.973e-05, 0.02153429, 12.9965756, -5.08009, -0.47854, -0.0, 4.21998, 286496.16, 195905.26, 156654.09],
+      [0.7, 0.00406288, 0.0110586, 0.06516387, 2.456e-05, 2.046e-05, 4.229e-05, 0.01536589, 7.22e-06, 0.01880585, 15.17556987, -5.76796, -0.7737, -1.9361, 4.18403, 265721.58, 181628.08, 145212.42],
+      [0.8, 0.0041174, 0.01171292, 0.06115943, 1.844e-05, 2.671e-05, 5.79e-05, 0.0128393, 1.49e-05, 0.01838399, 17.35964444, -6.40589, -1.08505, -2.0358, 3.98264, 244096.22, 166897.54, 133468.87],
+      [0.9, 0.00428479, 0.01183986, 0.05623152, 3.656e-05, 2.347e-05, 4.597e-05, 0.01369299, 6.68e-06, 0.01757892, 19.54925343, -7.11711, -1.3521, -0.0, 3.38834, 221600.0, 151558.34, 121222.97],
+      [1.0, 0.00504839, 0.01467218, 0.05110547, 7.59e-06, 9.477e-05, 2.425e-05, 0.01150027, 1.728e-05, 0.01820897, 21.74435974, -7.99604, -1.53435, 0.0, 2.36114, 199050.41, 136164.25, 108910.92]
+     ],
+     "nonconverged_field_fractions": {
+      "F": [
+       0.6
+      ],
+      "d": [],
+      "C": [],
+      "registered": []
+     },
+     "unresolved_samples": 0,
+     "maximum_registered": 0.02832323,
+     "max_fine_phase_step_rad": 0.76825,
+     "coarse_phase_exceeds_pi": {
+      "F": [],
+      "d": [],
+      "C": []
+     }
+    },
+    "B_refocused": {
+     "minimum_window_light_share": 0.974246,
+     "z_mm": 107.15,
+     "rows": [
+      [0.0, 0.04990221, 0.28552137, 0.00924888, 9.064e-05, 0.00032384, 2.768e-05, 0.15284726, 0.00017654, 0.15284726, 0.0, -0.0, -0.0, -0.0, -0.0, 370542.42, 253471.84, 202737.62],
+      [0.1, 0.03797792, 0.25296697, 0.00967618, 9.672e-05, 1.382e-05, 2.62e-06, 0.12676511, 2.877e-05, 0.13356016, 2.15568278, -0.52781, 0.14953, -0.0, -0.29619, 370034.09, 253123.1, 202451.93],
+      [0.2, 0.0179061, 0.18598914, 0.0116743, 1.407e-05, 0.00017484, 1.329e-05, 0.08931698, 6.383e-05, 0.09564999, 4.31067987, -1.70419, 0.27174, 0.0, 1.2497, 360303.56, 246802.45, 197443.38],
+      [0.3, 0.02169291, 0.11053623, 0.01752925, 1.642e-05, 0.00022851, 2.823e-05, 0.05227158, 0.00010169, 0.0626159, 6.46710949, -2.77551, 0.21542, 0.0, 0.34937, 344406.55, 235791.7, 188620.79],
+      [0.4, 0.02304808, 0.11483521, 0.02441998, 5.111e-05, 9e-07, 4.025e-05, 0.05744302, 2.656e-05, 0.06638471, 8.62665865, -3.67351, 0.0546, 0.0, 2.03297, 326312.34, 223272.98, 178580.85],
+      [0.5, 0.01796405, 0.05844539, 0.03157875, 1.349e-05, 0.00027045, 6.518e-05, 0.02887933, 0.00012793, 0.03951813, 10.78990719, -4.42499, -0.16824, 0.0, 0.37382, 306811.57, 209889.11, 167797.2],
+      [0.6, 0.01553914, 0.07568885, 0.04121557, 4.27e-05, 4.378e-05, 8.89e-06, 0.03890389, 3.291e-05, 0.04858214, 12.95735345, -5.11638, -0.46565, 0.0, 10.35182, 286496.16, 195905.26, 156654.09],
+      [0.7, 0.01190782, 0.06386612, 0.0533652, 1.44e-05, 3.375e-05, 6.306e-05, 0.03700818, 1.383e-05, 0.0440631, 15.12936868, -5.79949, -0.75495, -0.0, 11.5121, 265721.58, 181628.08, 145212.42],
+      [0.8, 0.00990906, 0.0411736, 0.06998804, 4.07e-06, 6.402e-05, 5.362e-05, 0.0253859, 8.78e-06, 0.03585179, 17.30648171, -6.40575, -1.07433, 0.0, 12.07673, 244096.22, 166897.54, 133468.87],
+      [0.9, 0.01229346, 0.03616663, 0.08176231, 1.367e-05, 1.508e-05, 2.369e-05, 0.02335666, 2.567e-05, 0.03653346, 19.48924056, -7.11192, -1.34793, 1e-05, 11.53461, 221600.0, 151558.34, 121222.97],
+      [1.0, 0.01479572, 0.04230296, 0.06743024, 3.485e-05, 2.082e-05, 5.28e-06, 0.02719, 8.04e-06, 0.03758343, 21.67752189, -7.98071, -1.53057, -0.0, 10.29178, 199050.41, 136164.25, 108910.92]
+     ],
+     "nonconverged_field_fractions": {
+      "F": [],
+      "d": [],
+      "C": [],
+      "registered": []
+     },
+     "unresolved_samples": 0,
+     "maximum_registered": 0.15284726,
+     "max_fine_phase_step_rad": 1.04219,
+     "coarse_phase_exceeds_pi": {
+      "F": [],
+      "d": [],
+      "C": []
+     }
+    }
+   },
+   "interpretation": "An on-axis centroid shared by three lines need not be a common maximum. Defocused peaks can lie at different radii. For example, B on the saved plane has registered Strehl near 0.028 and a matched bound near 0.035 on axis. At half field, A on the saved plane has a 4.47 um F-to-d centroid shift. Its registered Strehl is 0.01807 compared with a matched bound of 0.02435.",
+   "plate_check": {
+    "opening_radius_mm": 12.0205,
+    "outer_radii_mm": [
+     12.0205,
+     15.745483603
+    ],
+    "scope": "In this engine the imaging tracer keeps the direct route through the stop opening. It does not follow separate paths beside finite elements (_ImagingTracer._follows_beside is false). With a physical chief through the opening, a ray missing the reference plate leaves this route. A ray at the same radius intercepted by the opaque annulus is clipped. Only the transmitted pupil enters the direct image calculation. The Debye sum uses relative irradiance normalized over the usable arrival set, with total integral one for OBSERVATION. This equivalence concerns the direct image only. Total transmitted power, light passing around a plate and stray paths may depend on plate extent.",
+    "psf_comparison": "Recompute with the physical plate at field fractions 0, 0.5 and 1 on grids 256 and 512. Compare all four sets at F, d, C and their registered peak and both g envelope endpoints. The same direct-route sampling applies at both plate extents.",
+    "strehl_pairs": 108,
+    "max_absolute_strehl_difference": 0.0,
+    "pupil_comparison": "For 88 pairs (A and B at F/d/C and both g endpoints, 11 fields each), launch 64 across a disc of radius 6.75 beam radii. The same 284064 pupil positions are sampled for each plate. The reference plate encounters 190264 and passes them all. The physical plate intercepts 194692 and clips 4428. These rays formerly missed the reference plate and left the direct path. Maximum chief height is 0.09859 mm. The same 162048 samples arrive for either plate, with identical coordinates, directions, optical paths, irradiance and path power. The centroid, OPD, usable mask, solid angle and phase-on and phase-free Debye inputs agree exactly for all 154 plane comparisons."
+   }
   }
  }
 }
