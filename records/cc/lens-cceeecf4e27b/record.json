@@ -1,0 +1,187 @@
+{
+  "schema": "opensci.lens.record",
+  "record_schema_version": "1.0",
+  "record_id": "lens-cceeecf4e27b",
+  "record_revision": 1,
+  "title": "Line-scan reduction triplet for a 32 mm line",
+  "design": {
+    "lens_type": "relay_lens",
+    "design_family_id": "fam-709d882a10c0",
+    "design_scope": "COMPLETE_SYSTEM",
+    "function_tags": [
+      "imaging"
+    ],
+    "application_tags": [
+      "machine_vision"
+    ],
+    "structure_tags": [
+      "refractive",
+      "fixed_focal_length"
+    ],
+    "conjugate": "FINITE_TO_FINITE",
+    "configuration_count": 1,
+    "powered_element_count": 3,
+    "powered_group_count": 3,
+    "aspheric_element_count": 0,
+    "aperture_validity": {
+      "state": "STOP_BLOCKING",
+      "stop_blocks_light": true,
+      "eligible_for_stop_dependent_evaluation": true,
+      "basis": "Centered absorbing diaphragm extends beyond the clear opening. Outside-pupil probes terminate there.",
+      "consequence": "The physical stop defines the geometric entrance pupil.",
+      "satisfies_stop_dependent_constraints": false,
+      "satisfaction_basis": "Geometric sampling only. Throughput remains unconfirmed."
+    }
+  },
+  "native_project": {
+    "path": "records/cc/lens-cceeecf4e27b/project.json",
+    "sha256": "772635164e010baa646f27d543fcc20be11587292f3d489295779d9f8af14fd7",
+    "engine_version": "0.19.0"
+  },
+  "spectrum": {
+    "sampling_wavelengths_nm": [
+      532
+    ],
+    "primary_wavelength_nm": 532,
+    "wavelength_precision": "Exact vacuum nanometres.",
+    "band_facets": [
+      "visible"
+    ],
+    "sampling_span_nm": {
+      "min_nm": 532,
+      "max_nm": 532,
+      "eligible_for": "DISCOVERY_ONLY"
+    },
+    "continuous_coverage_nm": {
+      "state": "UNCONFIRMED",
+      "min_nm": null,
+      "max_nm": null
+    }
+  },
+  "first_order": {
+    "effective_focal_length_mm": {
+      "value": 58.17473423705647,
+      "definition": "Paraxial effective focal length.",
+      "basis": "ENGINE_COMPUTED",
+      "conditions": {
+        "wavelength_nm": 532,
+        "medium": "air",
+        "temperature_c": 20,
+        "pressure_pa": 101325
+      }
+    },
+    "back_focal_length_mm": {
+      "value": 50.97594176756426,
+      "definition": "Last surface vertex to the paraxial rear focal point.",
+      "basis": "ENGINE_COMPUTED",
+      "conditions": {
+        "wavelength_nm": 532,
+        "medium": "air",
+        "temperature_c": 20,
+        "pressure_pa": 101325,
+        "distance_kind": "paraxial_focal_distance",
+        "from": "final_optical_surface_vertex",
+        "to": "paraxial_rear_focal_point"
+      }
+    },
+    "working_distance_mm": {
+      "value": 162,
+      "definition": "Axial object distance to the first glass vertex. The closer front diaphragm sets the free space before the assembly.",
+      "basis": "PROJECT_DERIVED",
+      "conditions": {
+        "object_z_mm": -160,
+        "stop_z_mm": 0,
+        "first_vertex_z_mm": 2
+      }
+    },
+    "engine_check": {
+      "engine_version": "0.19.0",
+      "wavelength_nm": 532,
+      "basis": "ENGINE_COMPUTED",
+      "effective_focal_length_mm": 58.17473423705647,
+      "back_focal_length_mm": 50.97594176756426
+    }
+  },
+  "aperture": {
+    "stop_opening_diameter_mm": {
+      "value": 8,
+      "basis": "PROJECT_DECLARED",
+      "system_aperture": true,
+      "definition": "Diameter of the front diaphragm."
+    },
+    "object_numerical_aperture": {
+      "value": 0.02499902506081627,
+      "definition": "Axial object-space n sin θ at the physical entrance pupil.",
+      "basis": "PROJECT_DERIVED",
+      "conditions": {
+        "wavelength_nm": 532,
+        "medium": "air",
+        "temperature_c": 20,
+        "pressure_pa": 101325,
+        "object_z_mm": -160,
+        "entrance_pupil_z_mm": 0,
+        "field": "on_axis"
+      }
+    },
+    "paraxial_working_f_number": {
+      "value": 10.005709596402227,
+      "basis": "PROJECT_DERIVED",
+      "conditions": {
+        "method": "axial_paraxial_clear_apertures",
+        "convention": "paraxial_image_space_marginal_ray",
+        "conjugate": "finite_to_finite",
+        "field": "on_axis",
+        "wavelength_nm": 532.0,
+        "object_distance_mm": 162.0
+      },
+      "definition": "Reciprocal of twice the admitted axial marginal ray's reduced image angle."
+    }
+  },
+  "field": {
+    "kind": "OBJECT_HEIGHT",
+    "max_object_height_mm": 16,
+    "field_points_mm": [
+      0,
+      4.0,
+      8.0,
+      12.0,
+      16
+    ],
+    "basis": "PROJECT_DECLARED",
+    "definition": "Object radius in the transverse object plane. See the sampled XY coordinates for orientations.",
+    "verification": {
+      "state": "TRACED",
+      "engine_version": "0.19.0",
+      "basis": "Geometric pupil trace at 532 nm on the saved image plane.",
+      "source": {
+        "path": "records/cc/lens-cceeecf4e27b/evidence.json",
+        "sha256": "99d2508a1368a6d9a76e1ca3ae8c1fde1ce030b44fa84da9e329cd888634df52",
+        "section": "finite_field"
+      }
+    }
+  },
+  "evidence_extract": {
+    "path": "records/cc/lens-cceeecf4e27b/evidence.json",
+    "sha256": "99d2508a1368a6d9a76e1ca3ae8c1fde1ce030b44fa84da9e329cd888634df52"
+  },
+  "materials": {
+    "basis": "Three N-BK7 singlets with standard-air Sellmeier dispersion. Only 532 nm vacuum was evaluated."
+  },
+  "approximations": [
+    {
+      "code": "GEOMETRIC_POINT_CONE",
+      "detail": "Point pupils probe monochromatic imaging geometry. The 32 mm object line lies along Y. A 16.4 × 0.10 mm strip along V models the active line receiver. Pixel response and line resolution are unconfirmed."
+    }
+  ],
+  "unsupported_constructs": [],
+  "validation": {
+    "project_check": "ACCEPTED",
+    "optical_solids": "VALID",
+    "solids_findings": [],
+    "engine_version": "0.19.0",
+    "paraxial": "NOT_CHECKED",
+    "field": "TRACED"
+  },
+  "record_hash_method": "SHA-256 of json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8 after excluding record_hash and record_hash_method.",
+  "record_hash": "8541704fa55f674e8d5ec75107ec55c15a45ff687e9ab53073a7d594c96f3701"
+}

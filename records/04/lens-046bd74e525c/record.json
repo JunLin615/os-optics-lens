@@ -1,0 +1,191 @@
+{
+  "schema": "opensci.lens.record",
+  "record_schema_version": "1.0",
+  "record_id": "lens-046bd74e525c",
+  "record_revision": 1,
+  "title": "Endoscope objective with three positive menisci",
+  "design": {
+    "lens_type": "endoscope_objective",
+    "design_family_id": "fam-72598ee11d68",
+    "design_scope": "COMPLETE_SYSTEM",
+    "function_tags": [
+      "imaging"
+    ],
+    "application_tags": [
+      "endoscopy"
+    ],
+    "structure_tags": [
+      "refractive",
+      "fixed_focal_length"
+    ],
+    "conjugate": "FINITE_TO_FINITE",
+    "configuration_count": 1,
+    "powered_element_count": 3,
+    "powered_group_count": 3,
+    "aspheric_element_count": 0,
+    "aperture_validity": {
+      "state": "STOP_BLOCKING",
+      "stop_blocks_light": true,
+      "eligible_for_stop_dependent_evaluation": true,
+      "basis": "Centered absorbing diaphragm extends beyond the clear opening. Outside-pupil probes terminate there.",
+      "consequence": "The physical stop defines the geometric entrance pupil.",
+      "satisfies_stop_dependent_constraints": false,
+      "satisfaction_basis": "Geometric sampling only. Throughput remains unconfirmed."
+    }
+  },
+  "native_project": {
+    "path": "records/04/lens-046bd74e525c/project.json",
+    "sha256": "b9878dadcb956010027fdf57424da5d2eacfdc96211e73fc58a118747afce851",
+    "engine_version": "0.19.0"
+  },
+  "spectrum": {
+    "sampling_wavelengths_nm": [
+      532
+    ],
+    "primary_wavelength_nm": 532,
+    "wavelength_precision": "Exact vacuum nanometres.",
+    "band_facets": [
+      "visible"
+    ],
+    "sampling_span_nm": {
+      "min_nm": 532,
+      "max_nm": 532,
+      "eligible_for": "DISCOVERY_ONLY"
+    },
+    "continuous_coverage_nm": {
+      "state": "UNCONFIRMED",
+      "min_nm": null,
+      "max_nm": null
+    }
+  },
+  "first_order": {
+    "effective_focal_length_mm": {
+      "value": 2.9632926181238823,
+      "definition": "Paraxial effective focal length.",
+      "basis": "ENGINE_COMPUTED",
+      "conditions": {
+        "wavelength_nm": 532,
+        "medium": "air",
+        "temperature_c": 20,
+        "pressure_pa": 101325
+      }
+    },
+    "back_focal_length_mm": {
+      "value": 2.119414254434459,
+      "definition": "Last surface vertex to the paraxial rear focal point.",
+      "basis": "ENGINE_COMPUTED",
+      "conditions": {
+        "wavelength_nm": 532,
+        "medium": "air",
+        "temperature_c": 20,
+        "pressure_pa": 101325,
+        "distance_kind": "paraxial_focal_distance",
+        "from": "final_optical_surface_vertex",
+        "to": "paraxial_rear_focal_point"
+      }
+    },
+    "working_distance_mm": {
+      "value": 10.3,
+      "definition": "Axial object distance to the first glass vertex. The closer front diaphragm sets the free space before the assembly.",
+      "basis": "PROJECT_DERIVED",
+      "conditions": {
+        "object_z_mm": -10,
+        "stop_z_mm": 0,
+        "first_vertex_z_mm": 0.3
+      }
+    },
+    "engine_check": {
+      "engine_version": "0.19.0",
+      "wavelength_nm": 532,
+      "basis": "ENGINE_COMPUTED",
+      "effective_focal_length_mm": 2.9632926181238823,
+      "back_focal_length_mm": 2.119414254434459
+    }
+  },
+  "aperture": {
+    "stop_opening_diameter_mm": {
+      "value": 0.42,
+      "basis": "PROJECT_DECLARED",
+      "system_aperture": true,
+      "definition": "Diameter of the front diaphragm."
+    },
+    "object_numerical_aperture": {
+      "value": 0.02100111203535711,
+      "definition": "Axial object-space n sin θ at the physical entrance pupil.",
+      "basis": "PROJECT_DERIVED",
+      "conditions": {
+        "wavelength_nm": 532,
+        "medium": "air",
+        "temperature_c": 20,
+        "pressure_pa": 101325,
+        "object_z_mm": -10,
+        "entrance_pupil_z_mm": 0,
+        "field": "on_axis"
+      }
+    },
+    "paraxial_working_f_number": {
+      "value": 7.866442966393541,
+      "basis": "PROJECT_DERIVED",
+      "conditions": {
+        "method": "axial_paraxial_clear_apertures",
+        "convention": "paraxial_image_space_marginal_ray",
+        "conjugate": "finite_to_finite",
+        "field": "on_axis",
+        "wavelength_nm": 532.0,
+        "object_distance_mm": 10.3
+      },
+      "definition": "Reciprocal of twice the admitted axial marginal ray's reduced image angle."
+    }
+  },
+  "field": {
+    "kind": "OBJECT_HEIGHT",
+    "max_object_height_mm": 2.8,
+    "field_points_mm": [
+      0,
+      0.7,
+      1.4,
+      2.0999999999999996,
+      2.8
+    ],
+    "basis": "PROJECT_DECLARED",
+    "definition": "Object radius in the transverse object plane. See the sampled XY coordinates for orientations.",
+    "verification": {
+      "state": "TRACED",
+      "engine_version": "0.19.0",
+      "basis": "Geometric pupil trace at 532 nm on the saved image plane.",
+      "source": {
+        "path": "records/04/lens-046bd74e525c/evidence.json",
+        "sha256": "6a3cd1b8c4a822ae91f3ad1fafc13340fc0bfd1ca5ec1f51fab6cf555a51268e",
+        "section": "finite_field"
+      }
+    }
+  },
+  "evidence_extract": {
+    "path": "records/04/lens-046bd74e525c/evidence.json",
+    "sha256": "6a3cd1b8c4a822ae91f3ad1fafc13340fc0bfd1ca5ec1f51fab6cf555a51268e"
+  },
+  "materials": {
+    "basis": "Three N-BK7 singlets with standard-air Sellmeier dispersion. Only 532 nm vacuum was evaluated."
+  },
+  "approximations": [
+    {
+      "code": "GEOMETRIC_POINT_CONE",
+      "detail": "Point pupils probe monochromatic imaging geometry. An objective alone forms a real image of a 5.6 mm object diameter in air. The half field is measured at the diaphragm. The 2.84 mm diameter excludes housing. There is no integral relay, cover window or eyepiece."
+    },
+    {
+      "code": "FIELD_REFERENCE",
+      "detail": "Half angle 15.642246 degrees at the stop center. Rectilinear reference with signed design magnification -0.32."
+    }
+  ],
+  "unsupported_constructs": [],
+  "validation": {
+    "project_check": "ACCEPTED",
+    "optical_solids": "VALID",
+    "solids_findings": [],
+    "engine_version": "0.19.0",
+    "paraxial": "NOT_CHECKED",
+    "field": "TRACED"
+  },
+  "record_hash_method": "SHA-256 of json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8 after excluding record_hash and record_hash_method.",
+  "record_hash": "856b47d4b6835ea7ad845376555d58fec12deb2c897b3664f803dcd774dd348d"
+}
