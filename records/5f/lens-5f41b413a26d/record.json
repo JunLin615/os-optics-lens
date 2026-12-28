@@ -2,10 +2,10 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-5f41b413a26d",
- "record_revision": 3,
- "title": "Eyepiece -20606 mm",
+ "record_revision": 4,
+ "title": "Near-afocal telescope with 3 mm eye-side pupil",
  "design": {
-  "lens_type": "eyepiece",
+  "lens_type": "telescope",
   "design_family_id": "fam-31b3ae918ddc",
   "design_scope": "COMPLETE_SYSTEM",
   "function_tags": [
@@ -19,8 +19,8 @@
   ],
   "conjugate": "INFINITE_TO_FINITE",
   "configuration_count": 1,
-  "powered_element_count": 7,
-  "powered_group_count": 3,
+  "powered_element_count": 9,
+  "powered_group_count": 5,
   "aspheric_element_count": 0,
   "aperture_validity": {
    "state": "STOP_BLOCKING",
@@ -34,7 +34,7 @@
  },
  "native_project": {
   "path": "records/5f/lens-5f41b413a26d/project.json",
-  "sha256": "a7210aa7c9d46b3b170a3dea16840968e59ac4031ca218fc03e09b2f698e5b64",
+  "sha256": "b83a58a404c3e70445ad845da5e35f4172ca03328d79739a86d5e2684686447d",
   "engine_version": "0.19.0"
  },
  "spectrum": {
@@ -67,7 +67,7 @@
   "effective_focal_length_mm": {
    "value": -20606.207594445015,
    "basis": "ENGINE_COMPUTED",
-   "definition": "Paraxial effective focal length in air.",
+   "definition": "Paraxial effective focal length in air for the complete near-afocal train from the eye side through the objective.",
    "conditions": {
     "wavelength_nm": 550.150191
    }
@@ -153,7 +153,7 @@
    "state": "TRACED",
    "basis": "Probe the stated angles below 90 degrees, adding an intermediate angle for a single off-axis sample. Angles at or above 90 degrees cannot launch forward through the pupil. At each vacuum wavelength and field angle sample the projected primary pupil center and four cardinal points at each of 0.5 and 0.999 radius. Count only the complete axial surface sequence reaching the active image plane. RMS radius is unweighted about the centroid of the arriving samples. It does not establish resolution or illumination.",
    "engine_version": "0.19.0",
-   "project_revision": 3,
+   "project_revision": 4,
    "wavelength_medium": "vacuum",
    "wavelength_nm": [
     550.150191
@@ -241,6 +241,10 @@
   {
    "code": "NEAR_AFOCAL_TRAIN",
    "description": "Very low net power at the sampled wavelength. Focal lengths describe the complete train, depend strongly on the modeled glasses and do not locate a focus at the fixed receiver."
+  },
+  {
+   "code": "REVERSED_TELESCOPE",
+   "description": "Collimated light enters the eyepiece and traverses two plane-parallel glass paths representing unfolded prisms before exiting through the objective. Focal lengths refer to the complete train. Prism folding, image inversion and actual angular performance remain unconfirmed."
   }
  ],
  "unsupported_constructs": [],
@@ -294,5 +298,5 @@
   "field": "TRACED"
  },
  "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline",
- "record_hash": "c35979c24b88a5e06ee8701fb4aec1173958e321cc94e219c58f4e69a1c79b05"
+ "record_hash": "f748c15239bd4533b78d9e993b24a0492d0dfd8e4e6df2a33204d66c176fea83"
 }
