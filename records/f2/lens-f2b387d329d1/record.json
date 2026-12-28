@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-f2b387d329d1",
- "record_revision": 3,
+ "record_revision": 4,
  "title": "Endoscope objective optical system",
  "design": {
   "lens_type": "endoscope_objective",
@@ -146,7 +146,13 @@
    "value": 7.87,
    "definition": "image-space f-number as the prescription's parameter table 1 states it (Fno 7.87)",
    "basis": "SOURCE_STATED",
-   "system_aperture": true
+   "system_aperture": false
+  },
+  "stop_opening_diameter_mm": {
+   "value": 0.3234,
+   "basis": "PROJECT_DERIVED",
+   "system_aperture": true,
+   "definition": "Twice the opening radius of the modeled stop at the fifth surface. This stop defines the projected pupil."
   }
  },
  "field": {
@@ -174,7 +180,7 @@
    "maximum_absolute_relative_difference": 1.254695322324134e-06,
    "source": {
     "path": "records/f2/lens-f2b387d329d1/evidence.json",
-    "sha256": "c8571383e6e37d7e4e6d7ded7f5e7e9c135c0e29034f4b9b82bb92a8f8e1188b",
+    "sha256": "069d62874e9ad633114bfdaaed93cb8bfb6433802299aaa21e7a6314d13acff9",
     "section": "field_verification"
    }
   }
@@ -285,12 +291,74 @@
   "paraxial": "MATCHED",
   "field": "CLIPPED",
   "notes": [],
-  "engine_version": "0.19.0"
+  "engine_version": "0.19.0",
+  "solids_findings": [
+   {
+    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+    "severity": "INFO",
+    "instance_id": "LENS",
+    "member_id": "L1",
+    "surface_id": "S1",
+    "other_surface_id": "S2",
+    "value_mm": 0.846451,
+    "limit_mm": 0.434
+   },
+   {
+    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+    "severity": "INFO",
+    "instance_id": "LENS",
+    "member_id": "L2",
+    "surface_id": "S1",
+    "other_surface_id": "S2",
+    "value_mm": 1.3649,
+    "limit_mm": 0.49
+   },
+   {
+    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+    "severity": "INFO",
+    "instance_id": "LENS",
+    "member_id": "L3",
+    "surface_id": "S1",
+    "other_surface_id": "S2",
+    "value_mm": 0.64,
+    "limit_mm": 0.245
+   },
+   {
+    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+    "severity": "INFO",
+    "instance_id": "LENS",
+    "member_id": "L4",
+    "surface_id": "S1",
+    "other_surface_id": "S2",
+    "value_mm": 0.79417,
+    "limit_mm": 0.539
+   },
+   {
+    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+    "severity": "INFO",
+    "instance_id": "LENS",
+    "member_id": "L5",
+    "surface_id": "S1",
+    "other_surface_id": "S2",
+    "value_mm": 0.75,
+    "limit_mm": 0.686
+   },
+   {
+    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+    "severity": "INFO",
+    "instance_id": "LENS",
+    "member_id": "L5",
+    "surface_id": "S2",
+    "other_surface_id": "S3",
+    "value_mm": 0.75,
+    "limit_mm": 0.686
+   }
+  ]
  },
- "record_hash": "35daf79dafe6c405782bed87c350c9491b1a419cc80280605ebc8d815b0fc900",
+ "record_hash": "191af0ca1c6b218449d5cb1d4b1c6e71ba54c10b310a4d2dc36533621a1520c6",
  "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(..., sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline. Recompute it from the committed record.json after parsing the JSON, not from the file's bytes.",
  "evidence_extract": {
   "path": "records/f2/lens-f2b387d329d1/evidence.json",
-  "sha256": "c8571383e6e37d7e4e6d7ded7f5e7e9c135c0e29034f4b9b82bb92a8f8e1188b"
+  "sha256": "069d62874e9ad633114bfdaaed93cb8bfb6433802299aaa21e7a6314d13acff9"
  }
 }
