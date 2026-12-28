@@ -426,6 +426,34 @@ checks](../CONTRIBUTING.md#choose-the-checks) for contributor and maintainer com
 No value of it blocks intake, and the index omits it. New comparisons follow [Compare with source
 values](../CONTRIBUTING.md#compare-with-source-values).
 
+### Optical-solids observations
+
+`validation.solids_findings` is the historical observation. Its `validation.engine_version` names
+the build version when known. A missing list leaves the observation unknown. An empty list states
+that the check reported no issues.
+
+The [solids snapshot](../maintenance/solids.json) records a separate check of the
+corpus at `corpus_commit`. It names the Engine by `engine_commit` and `engine_version`. To reproduce
+it, check the Projects at that corpus commit with the named Engine's `check_project`, using the
+default 0.35 edge-thickness review ratio. See [Compare optical solids](../CONTRIBUTING.md#compare-optical-solids)
+for the comparison rules.
+
+`comparison_counts` summarizes the original comparisons against historical record entries.
+The `observations` object is keyed by record ID and includes every checked Project. Each row
+identifies the checked `record_revision` and `project_sha256`, the historical
+`stored_engine_version` if present, the `comparison` and all checked configurations. Each
+configuration gives the structured `issues` from the Engine, omitting the message and text
+location. The unconfigured Project has a null configuration ID. For
+`EDGE_THICKNESS_IMPLAUSIBLE`, `value_mm` is the edge thickness and `limit_mm` the review
+threshold (35% of the smaller clear diameter at INFO, 150% at WARNING). For
+`EDGE_FAR_BEYOND_CLEAR_APERTURE`, the values are the glass outline radius and three times the
+surface clear radius. The excess over the clear radius must also exceed 2 mm. Both findings
+flag dimensions for review and can accompany a valid solid.
+
+Look up the historical record at the specified corpus commit. Intake uses the snapshot as a
+per-configuration baseline only for identical Project bytes. A change to a Project needs its
+own check. These observations are maintenance evidence and do not enter the search index.
+
 ## Intake manifests
 
 The numbered files under `maintenance/manifests/` retain the accepted record IDs and aggregate

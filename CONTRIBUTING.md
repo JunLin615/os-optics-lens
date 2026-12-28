@@ -73,8 +73,14 @@ Run intake without `--base` for a snapshot on one engine commit. Each configurat
 message and location prose). The Project's `stored_solids_findings` comes from the record's
 `validation.solids_findings`. Both finding lists contain distinct, sorted
 `[code, instance_id, member_id, surface_id, other_instance_id, other_member_id, other_surface_id]`
-keys. The comparison concerns the union of keys across configurations. It does not compare
-severity or measured dimensions.
+keys. The comparison concerns keys only. Severity and dimensions are available for review.
+
+For a record ID and Project hash in the [solids snapshot](docs/RECORD_FORMAT.md#optical-solids-observations),
+`solids_reference` gives the Engine commit and version, revision, Project hash and measurements
+used as the baseline. Intake compares each configuration separately against this baseline.
+`historical_solids_comparison` retains the comparison of the new findings against the record's
+historical list. Without a matching snapshot entry, that historical comparison is the only one
+reported. It uses the union of keys across configurations because the record stores one list.
 
 | Project `solids_comparison` | `solids_findings_differ` | Interpretation |
 |---|---|---|
@@ -91,7 +97,7 @@ These comparisons are advisory. An invalid optical solid still fails intake.
 With `--base`, the check compares the working tree with the merge base of that commit and `HEAD`, so a branch behind `main` is not charged with the files `main` changed since the branch point, and the report's `base` names that merge base. It opens the Projects of records whose record directory, Project or evidence file changed. It checks every record when:
 
 - there is no `--base`;
-- `scripts/check_intake.py` or `.github/workflows/intake.yml` changed;
+- `scripts/check_intake.py`, `.github/workflows/intake.yml` or `maintenance/solids.json` changed;
 - `pyproject.toml` changed in anything other than the `[project]` keys `urls`, `classifiers`, `description`, `readme`, `keywords`, `authors`, `maintainers` and `version`. The check parses the base and head files with `tomllib`. A missing or unparsable file also checks every record;
 - a file under `src/os_optics_lens/` changed that the check can load. Such a file is a module in the check's import closure, a data file directly in the package directory, or a data file in a package subdirectory that a closure module names in a string literal. The check computes the closure from the checked-out code each time it runs. A change to `src/os_optics_lens/__init__.py` that changes only the string assigned to `__version__` does not count; the check compares the base and head modules with `ast`.
 
