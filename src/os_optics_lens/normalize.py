@@ -38,7 +38,7 @@ RESERVED_DEVICE_NAMES = frozenset(
 
 UNIT_SUFFIXES = (("_lp_mm", "lp/mm"), ("_percent", "percent"), ("_deg", "deg"), ("_um", "um"),
                  ("_nm", "nm"), ("_mm", "mm"))
-DIMENSIONLESS_ENDINGS = ("f_number", "numerical_aperture", "_count", "_fraction", "_weight")
+DIMENSIONLESS_ENDINGS = ("f_number", "numerical_aperture", "angular_magnification", "_count", "_fraction", "_weight")
 FROM_SUFFIX = re.compile(r"_from_[a-z0-9]+$")
 VALUE_FIELD = re.compile(r"value(_[a-z_]+)?")
 BASIS_CLASSES = ("PROJECT_DECLARED", "PROJECT_DERIVED", "DERIVED", "ENGINE_COMPUTED")
@@ -264,8 +264,8 @@ def unit_for(name: str) -> str | None:
 
     A name containing `_fraction_of_` is a ratio, so dimensionless ("1"). Otherwise a trailing
     `_from_<word>` is stripped, then the longest unit suffix wins (`_lp_mm` -> lp/mm, `_percent`,
-    `_deg`, `_um`, `_nm`, `_mm`); names ending in f_number, numerical_aperture, `_count`,
-    `_fraction` or `_weight` are dimensionless ("1"); otherwise None.
+    `_deg`, `_um`, `_nm`, `_mm`); names ending in f_number, numerical_aperture,
+    angular_magnification, `_count`, `_fraction` or `_weight` are dimensionless ("1"); otherwise None.
     """
     if "_fraction_of_" in name:
         return "1"
