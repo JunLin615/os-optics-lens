@@ -284,6 +284,15 @@ A stop-centred check gives its per-point results in one of two forms:
   point that does not arrive, where its chief ray stops. Its rows do not list the surfaces each chief
   ray met.
 
+  For a finite conjugate, `axial_object_point_mm` locates the object plane in Project coordinates.
+  An `OBJECT_HEIGHT` row uses radial `object_height_mm` and the magnitude of the signed paraxial
+  chief-ray magnification on the fixed receiver. An `IMAGE_HEIGHT` row uses
+  `requested_image_height_mm` as the radial target. Its `solved_object_height_mm` is the object
+  radius that produces that image height within `height_tolerance_mm`. Leave the solved value
+  and measured height null when the solve fails. Record the reason in `not_evaluated`.
+  A Project with several configurations can name a separate evidence section per configuration.
+  The section's `configuration_id` identifies the native state used for the trace.
+
   An optional `field_verification_lines` section, named by `field.verification.wavelength_aggregation`,
   repeats the trace once per sampling wavelength, with the chief ray aimed at the stop centre at that
   wavelength. It gives `surface_sequence`, the surfaces the on-axis chief ray meets in order, which are
