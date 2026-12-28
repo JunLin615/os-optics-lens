@@ -1,0 +1,402 @@
+{
+  "schema": "opensci.project",
+  "project_schema_version": "2.0",
+  "components": [
+    {
+      "instance_id": "LENS",
+      "optical_role": "lens",
+      "custom_part": {
+        "custom_part_key": "LENS",
+        "description": "MWIR germanium front asphere 25 mm f/2.5"
+      },
+      "nominal_pose": {
+        "position_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "quaternion_wxyz": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "selected_parameters": [],
+      "retained_dofs": [],
+      "optical_model_id": "LENS"
+    },
+    {
+      "instance_id": "SRC1",
+      "custom_part": {
+        "custom_part_key": "SRC1",
+        "description": "Axial beam at 3750 nm in vacuum"
+      },
+      "nominal_pose": {
+        "position_mm": [
+          0.0,
+          0.0,
+          -100.0
+        ],
+        "quaternion_wxyz": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "optical_role": "source",
+      "retained_dofs": [],
+      "selected_parameters": [],
+      "source_model": {
+        "model_kind": "GAUSSIAN_BEAM",
+        "wavelength_nm": 3750,
+        "power_w": 0.001,
+        "waist_radius_mm": 3.5,
+        "waist_position_mm": 0.0,
+        "m2": 1.0,
+        "polarization": {
+          "kind": "UNPOLARIZED"
+        }
+      }
+    },
+    {
+      "instance_id": "SRC2",
+      "custom_part": {
+        "custom_part_key": "SRC2",
+        "description": "Axial beam at 4250 nm in vacuum"
+      },
+      "nominal_pose": {
+        "position_mm": [
+          0.0,
+          0.0,
+          -100.0
+        ],
+        "quaternion_wxyz": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "optical_role": "source",
+      "retained_dofs": [],
+      "selected_parameters": [],
+      "source_model": {
+        "model_kind": "GAUSSIAN_BEAM",
+        "wavelength_nm": 4250,
+        "power_w": 0.001,
+        "waist_radius_mm": 3.5,
+        "waist_position_mm": 0.0,
+        "m2": 1.0,
+        "polarization": {
+          "kind": "UNPOLARIZED"
+        }
+      }
+    },
+    {
+      "instance_id": "SRC3",
+      "custom_part": {
+        "custom_part_key": "SRC3",
+        "description": "Axial beam at 4750 nm in vacuum"
+      },
+      "nominal_pose": {
+        "position_mm": [
+          0.0,
+          0.0,
+          -100.0
+        ],
+        "quaternion_wxyz": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "optical_role": "source",
+      "retained_dofs": [],
+      "selected_parameters": [],
+      "source_model": {
+        "model_kind": "GAUSSIAN_BEAM",
+        "wavelength_nm": 4750,
+        "power_w": 0.001,
+        "waist_radius_mm": 3.5,
+        "waist_position_mm": 0.0,
+        "m2": 1.0,
+        "polarization": {
+          "kind": "UNPOLARIZED"
+        }
+      }
+    }
+  ],
+  "observations": [
+    {
+      "observation_id": "image_plane",
+      "pose": {
+        "position_mm": [
+          0,
+          0,
+          28.00324786545658
+        ],
+        "quaternion_wxyz": [
+          1.0,
+          0,
+          0.0,
+          0
+        ]
+      },
+      "aperture": {
+        "shape": "rectangle",
+        "half_width_mm": 1.92,
+        "half_height_mm": 1.536
+      },
+      "absorbing": true,
+      "medium": "air",
+      "detection": {
+        "detector": {
+          "pixel_pitch_mm": [
+            0.012,
+            0.012
+          ],
+          "pixel_count": [
+            320,
+            256
+          ]
+        }
+      }
+    }
+  ],
+  "targets": [],
+  "optical_models": [
+    {
+      "model_id": "LENS",
+      "display_name": "MWIR germanium front asphere 25 mm f/2.5",
+      "model": {
+        "model_kind": "COMPOUND",
+        "model_version": "1",
+        "members": [
+          {
+            "member_id": "L1",
+            "model_id": "LENS-L1",
+            "pose": {
+              "position_mm": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "quaternion_wxyz": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          },
+          {
+            "member_id": "STOP",
+            "model_id": "LENS-STOP",
+            "pose": {
+              "position_mm": [
+                0,
+                0,
+                15.50324786545658
+              ],
+              "quaternion_wxyz": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        ],
+        "envelope": {
+          "kind": "CYLINDER",
+          "diameter_mm": "24",
+          "z_min_mm": "0",
+          "z_max_mm": "15.603247865456579",
+          "status": "DERIVED"
+        },
+        "ports": [
+          {
+            "port_id": "IN",
+            "role": "INPUT",
+            "point_mm": [
+              "0",
+              "0",
+              "0"
+            ],
+            "direction": [
+              "0",
+              "0",
+              "1"
+            ],
+            "status": "DERIVED"
+          },
+          {
+            "port_id": "OUT",
+            "role": "OUTPUT",
+            "point_mm": [
+              "0",
+              "0",
+              "15.50324786545658"
+            ],
+            "direction": [
+              "0",
+              "0",
+              "1"
+            ],
+            "status": "DERIVED"
+          }
+        ]
+      }
+    },
+    {
+      "model_id": "LENS-L1",
+      "display_name": "Germanium plano-convex asphere",
+      "model": {
+        "model_kind": "SURFACE_SEQUENCE",
+        "model_version": "2",
+        "fidelity": "SURFACE_PRESCRIPTION",
+        "surfaces": [
+          {
+            "surface_id": "S1",
+            "vertex_z_mm": "0",
+            "clear_radius_mm": "10",
+            "traced": "TRANSMITTED",
+            "status": "SPECIFIED",
+            "radius_mm": "75.32584484587701",
+            "conic": "-0.062094676107304146"
+          },
+          {
+            "surface_id": "S2",
+            "vertex_z_mm": "4",
+            "clear_radius_mm": "10",
+            "traced": "TRANSMITTED",
+            "status": "SPECIFIED"
+          }
+        ],
+        "media": [
+          "GE_FREY2006"
+        ],
+        "edge_radius_mm": "10",
+        "valid_band_nm": {
+          "min_nm": "3750",
+          "max_nm": "4750",
+          "status": "SPECIFIED"
+        },
+        "approximations": [
+          "EDGE_AS_OPAQUE_RIM",
+          "GHOST_REFLECTIONS_NOT_TRACED",
+          "IDEAL_SURFACE_FIGURE",
+          "NOMINAL_PRESCRIPTION"
+        ],
+        "status": "SPECIFIED"
+      }
+    },
+    {
+      "model_id": "LENS-STOP",
+      "display_name": "Cold stop, 5 mm opening",
+      "model": {
+        "model_kind": "APERTURE_STOP",
+        "model_version": "1",
+        "opening_radius_mm": "2.5",
+        "edge_radius_mm": "12",
+        "plane_z_mm": "0",
+        "status": "SPECIFIED"
+      }
+    }
+  ],
+  "model_materials": [
+    {
+      "basis": "Temperature-dependent Sellmeier law of Germanium (single crystal) (NASA CHARMS: B. J. Frey, D. B. Leviton, T. J. Madison, Temperature-dependent refractive index of silicon and germanium, Proc. SPIE 6273, 62732J (2006); NASA NTRS 20070021411 (scanned paper), Table 10 (coefficients); temperature and wavelength ranges from the Table 10 heading): absolute index measured in vacuum, fitted over 20-300 K and 1.9-5.5 um (measurement uncertainty 6.4e-5 to 2.3e-4 (Table 6); average absolute residual of the fit 1e-4 (Table 10 caption)); valid only inside both ranges: a mid-wave law measured from 20 K to room temperature, not a long-wave (8-12 um) law, refused above 300 K; evaluated at 295 K when no temperature is given; no stated bulk loss (the source states no bulk loss); copied from public optical catalog 2026-12-03.1",
+      "dispersion": {
+        "kind": "TEMPERATURE_SELLMEIER",
+        "pole_coefficients_um": [
+          [
+            "0.386367",
+            "0.000201871",
+            "-0.000000593448",
+            "-0.000000000227923",
+            "0.00000000000537423"
+          ],
+          [
+            "1.08843",
+            "0.0011651",
+            "-0.00000497284",
+            "0.0000000112357",
+            "0.00000000000940201"
+          ],
+          [
+            "-2893.19",
+            "-0.967948",
+            "-0.527016",
+            "0.00649364",
+            "-0.0000195162"
+          ]
+        ],
+        "reference_temperature_k": "295",
+        "s_coefficients": [
+          [
+            "13.9723",
+            "0.00252809",
+            "-0.00000502195",
+            "0.0000000222604",
+            "-0.00000000000486238"
+          ],
+          [
+            "0.452096",
+            "-0.00309197",
+            "0.0000216895",
+            "-0.000000060229",
+            "0.0000000000412038"
+          ],
+          [
+            "751.447",
+            "-14.2843",
+            "-0.238093",
+            "0.00296047",
+            "-0.00000773454"
+          ]
+        ],
+        "temperature_k_range": [
+          "20",
+          "300"
+        ]
+      },
+      "display_name": "Germanium, Frey 2006 (NASA CHARMS, 20-300 K)",
+      "index_reference": {
+        "basis": "the source states: CHARMS measures 'in the absolute sense (in vacuum)'; the paper reports 'absolute refractive index' (section 1, Tables 2 and 7)",
+        "index": "ABSOLUTE",
+        "source_band_nm": [
+          "1900",
+          "5500"
+        ],
+        "stated_by": "SOURCE_TEXT",
+        "wavelength": "VACUUM"
+      },
+      "material_id": "GE_FREY2006",
+      "valid_band_nm": {
+        "max_nm": "5500",
+        "min_nm": "1900",
+        "status": "SPECIFIED"
+      },
+      "copied_from": {
+        "catalog_version": "2026-12-03.1",
+        "material_id": "GE_FREY2006",
+        "source_edition": "B. J. Frey, D. B. Leviton, T. J. Madison, Temperature-dependent refractive index of silicon and germanium, Proc. SPIE 6273, 62732J (2006); NASA NTRS 20070021411 (scanned paper)"
+      }
+    }
+  ],
+  "environment": {
+    "temperature_c": "0",
+    "pressure_pa": "101325"
+  },
+  "system_aperture": {
+    "kind": "ENTRANCE_PUPIL_DIAMETER",
+    "object_conjugate": "INFINITE",
+    "primary_wavelength_nm": 4250,
+    "value": 10,
+    "entrance_pupil_z_mm": 25
+  }
+}

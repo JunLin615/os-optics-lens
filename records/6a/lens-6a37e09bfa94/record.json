@@ -1,0 +1,142 @@
+{
+  "schema": "opensci.lens.record",
+  "record_schema_version": "1.0",
+  "record_id": "lens-6a37e09bfa94",
+  "record_revision": 1,
+  "title": "16 mm aperture Galilean telescope with 3× upright view at 632.8 nm",
+  "native_project": {
+    "path": "records/6a/lens-6a37e09bfa94/project.json",
+    "sha256": "a8af51f8cebbbcf8206948ed0b61ab72216e73b14bfd3643cdc29684b4539869",
+    "engine_version": "0.19.0",
+    "opening_outcome": "ACCEPTED"
+  },
+  "design": {
+    "design_scope": "COMPLETE_SYSTEM",
+    "lens_type": "telescope",
+    "design_family_id": "fam-6a37e09bfa94",
+    "function_tags": [
+      "imaging"
+    ],
+    "application_tags": [
+      "astronomy"
+    ],
+    "structure_tags": [
+      "refractive",
+      "fixed_focal_length"
+    ],
+    "conjugate": "INFINITE_TO_INFINITE",
+    "configuration_count": 1,
+    "powered_element_count": 2,
+    "powered_group_count": 2,
+    "aperture_validity": {
+      "state": "STOP_BLOCKING",
+      "stop_blocks_light": true,
+      "basis": "A front diaphragm has an 8 mm opening radius and a 10 mm plate radius.",
+      "consequence": "The entrance pupil coincides with the front diaphragm.",
+      "eligible_for_stop_dependent_evaluation": true,
+      "satisfies_stop_dependent_constraints": false,
+      "satisfaction_basis": "Five sampled meridional axes per field reach the output plane. Full pupil coverage is unconfirmed."
+    }
+  },
+  "spectrum": {
+    "sampling_wavelengths_nm": [
+      632.8
+    ],
+    "sampling_wavelengths_basis": "PROJECT_DECLARED",
+    "primary_wavelength_nm": 632.8,
+    "band_facets": [
+      "visible"
+    ],
+    "wavelength_precision": "Vacuum nanometres at computational precision.",
+    "sampling_span_nm": {
+      "min_nm": 632.8,
+      "max_nm": 632.8,
+      "basis": "SPAN_OF_STATED_SAMPLING_WAVELENGTHS",
+      "eligible_for": "DISCOVERY_ONLY"
+    },
+    "continuous_coverage_nm": {
+      "state": "UNCONFIRMED",
+      "min_nm": null,
+      "max_nm": null
+    }
+  },
+  "first_order": {
+    "angular_magnification": {
+      "value": 3,
+      "basis": "PROJECT_DERIVED",
+      "conditions": {
+        "method": "paraxial_abcd",
+        "wavelength_nm": 632.8,
+        "conjugate": "infinite_to_infinite",
+        "convention": "signed_output_over_input_angle"
+      },
+      "definition": "Signed paraxial angle ratio in air. The positive D element of the afocal matrix gives an upright view."
+    }
+  },
+  "aperture": {
+    "entrance_pupil_diameter_mm": {
+      "value": 16,
+      "basis": "PROJECT_DECLARED",
+      "system_aperture": true,
+      "definition": "Diameter of the circular front diaphragm, 2 mm ahead of the objective."
+    },
+    "exit_pupil_diameter_mm": {
+      "value": 5.333333333333333,
+      "basis": "PROJECT_DERIVED",
+      "conditions": {
+        "method": "paraxial_abcd",
+        "wavelength_nm": 632.8,
+        "conjugate": "infinite_to_infinite"
+      },
+      "definition": "Diameter of the paraxial image of the front opening."
+    },
+    "exit_pupil_distance_mm": {
+      "value": -30.222222222222225,
+      "basis": "PROJECT_DERIVED",
+      "conditions": {
+        "method": "paraxial_abcd",
+        "wavelength_nm": 632.8,
+        "conjugate": "infinite_to_infinite",
+        "reference": "last_optical_surface_vertex"
+      },
+      "definition": "Signed distance along +Z from the last eyepiece vertex to the paraxial image of the front diaphragm."
+    }
+  },
+  "field": {
+    "kind": "ANGULAR",
+    "basis": "PROJECT_DECLARED",
+    "half_field_deg": 1,
+    "full_field_deg": 2,
+    "field_points_deg": [
+      0,
+      0.5,
+      1
+    ],
+    "definition": "Object-space angles in the XZ plane relative to +Z. Full field is twice the largest configured angle by rotational symmetry.",
+    "verification": {
+      "state": "MATCHED",
+      "engine_version": "0.19.0",
+      "basis": "At 632.8 nm launch beam axes in XZ through 0, ±0.5 and ±0.95 of the 8 mm opening radius. All 15 reach the monitor at z = 100.5 mm. A second plane 100 mm farther along +Z gives stop-center output angles of 0°, 1.501555° and 3.012523°. Over these samples the largest deviation from the field’s stop-center direction is below 0.030°."
+    },
+    "half_field_basis": "PROJECT_DECLARED",
+    "field_points_basis": "PROJECT_DECLARED",
+    "full_field_basis": "PROJECT_DERIVED"
+  },
+  "approximations": [
+    {
+      "code": "PARAXIAL_AFOCAL_OUTPUT",
+      "detail": "The +135 mm objective and -45 mm eyepiece have a paraxial matrix [[1/3, 90], [0, 3]] between outer vertices. With 2 mm before the objective the virtual exit pupil is -(90 + 2/3)/3 mm from the last vertex. The output monitor samples air 8 mm beyond that vertex. No eye or acuity model."
+    },
+    {
+      "code": "IDEAL_MONOCHROMATIC_GLASS",
+      "detail": "Both elements have index 1.5 relative to air at the design wavelength. Chromatic behavior is unconfirmed."
+    }
+  ],
+  "validation": {
+    "engine_version": "0.19.0",
+    "project_check": "ACCEPTED",
+    "field": "MATCHED"
+  },
+  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline.",
+  "record_hash": "6cda44509c99bbb59fabc3c7b4f8be91a4ac447c856824cc69763306d7cfa04a"
+}

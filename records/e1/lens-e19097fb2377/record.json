@@ -1,0 +1,183 @@
+{
+  "schema": "opensci.lens.record",
+  "record_schema_version": "1.0",
+  "record_id": "lens-e19097fb2377",
+  "record_revision": 1,
+  "title": "5× Keplerian beam expander at 532 nm",
+  "design": {
+    "lens_type": "beam_expander",
+    "design_family_id": "fam-e19097fb2377",
+    "design_scope": "COMPLETE_SYSTEM",
+    "function_tags": [
+      "beam_shaping",
+      "collimation",
+      "illumination"
+    ],
+    "application_tags": [],
+    "structure_tags": [
+      "refractive"
+    ],
+    "conjugate": "INFINITE_TO_INFINITE",
+    "configuration_count": 1,
+    "powered_element_count": 2,
+    "powered_group_count": 2,
+    "aspheric_element_count": 0,
+    "aperture_validity": {
+      "state": "NO_STOP",
+      "stop_blocks_light": false,
+      "basis": "Two clear lens apertures without a stop plate.",
+      "consequence": "The lens rims limit collection.",
+      "eligible_for_stop_dependent_evaluation": false,
+      "satisfies_stop_dependent_constraints": false,
+      "satisfaction_basis": "No stop-dependent result claimed."
+    }
+  },
+  "native_project": {
+    "path": "records/e1/lens-e19097fb2377/project.json",
+    "sha256": "11451b4a91e49f616df93b9676c8b71663132cbb73e668948280c1d6a8b6b86b",
+    "engine_version": "0.19.0"
+  },
+  "spectrum": {
+    "sampling_wavelengths_nm": [
+      532
+    ],
+    "sampling_wavelengths_basis": "PROJECT_DECLARED",
+    "primary_wavelength_nm": 532,
+    "band_facets": [
+      "visible"
+    ],
+    "wavelength_precision": "Vacuum nanometres at computational precision.",
+    "sampling_span_nm": {
+      "min_nm": 532,
+      "max_nm": 532,
+      "basis": "SPAN_OF_STATED_SAMPLING_WAVELENGTHS",
+      "eligible_for": "DISCOVERY_ONLY"
+    },
+    "continuous_coverage_nm": {
+      "state": "UNCONFIRMED",
+      "min_nm": null,
+      "max_nm": null
+    }
+  },
+  "first_order": {
+    "total_track_mm": {
+      "value": 192.5,
+      "basis": "PROJECT_DERIVED",
+      "definition": "First vertex to the output plane along the optical axis.",
+      "conditions": {
+        "from": "first_optical_surface_vertex",
+        "to": "output"
+      }
+    }
+  },
+  "performance": [
+    {
+      "metric": "beam_expansion_ratio",
+      "value": 5.0,
+      "basis": "PROJECT_DERIVED",
+      "definition": "Output to input Gaussian waist diameter ratio, using the 1/e^2 intensity convention and paraxial propagation.",
+      "conditions": {
+        "wavelength_nm": 532,
+        "wavelength_medium": "vacuum",
+        "input_waist_radius_mm": 0.4,
+        "input_waist_z_mm": -10,
+        "input_power_mw": 1,
+        "m2": 1,
+        "polarization": "linear along x",
+        "axis": "+z",
+        "temperature_c": 20,
+        "pressure_pa": 101325,
+        "observation": "output",
+        "distance_after_last_vertex_mm": 10
+      }
+    },
+    {
+      "metric": "output_beam_diameter",
+      "value_mm": 4.00146716,
+      "basis": "PROJECT_DERIVED",
+      "definition": "Gaussian 1/e^2 intensity diameter in the output plane by paraxial propagation.",
+      "conditions": {
+        "wavelength_nm": 532,
+        "wavelength_medium": "vacuum",
+        "input_waist_radius_mm": 0.4,
+        "input_waist_z_mm": -10,
+        "input_power_mw": 1,
+        "m2": 1,
+        "polarization": "linear along x",
+        "axis": "+z",
+        "temperature_c": 20,
+        "pressure_pa": 101325,
+        "observation": "output",
+        "distance_after_last_vertex_mm": 10
+      }
+    },
+    {
+      "metric": "far_field_half_angle",
+      "value_deg": 0.004849932091131259,
+      "basis": "PROJECT_DERIVED",
+      "definition": "Gaussian 1/e^2 intensity half-angle from the axis in air by paraxial propagation.",
+      "conditions": {
+        "wavelength_nm": 532,
+        "wavelength_medium": "vacuum",
+        "input_waist_radius_mm": 0.4,
+        "input_waist_z_mm": -10,
+        "input_power_mw": 1,
+        "m2": 1,
+        "polarization": "linear along x",
+        "axis": "+z",
+        "temperature_c": 20,
+        "pressure_pa": 101325,
+        "observation": "output",
+        "distance_after_last_vertex_mm": 10
+      }
+    },
+    {
+      "metric": "detected_power_fraction",
+      "value": 0.849346559,
+      "basis": "PROJECT_DERIVED",
+      "definition": "Detected power divided by launch power for the 8 mm radius output disk. Includes uncoated interfaces and zero absorption. Ghosts excluded.",
+      "conditions": {
+        "wavelength_nm": 532,
+        "wavelength_medium": "vacuum",
+        "input_waist_radius_mm": 0.4,
+        "input_waist_z_mm": -10,
+        "input_power_mw": 1,
+        "m2": 1,
+        "polarization": "linear along x",
+        "axis": "+z",
+        "temperature_c": 20,
+        "pressure_pa": 101325,
+        "observation": "output",
+        "distance_after_last_vertex_mm": 10
+      }
+    }
+  ],
+  "materials": {
+    "policy": "Ideal lossless glass at the specified wavelength.",
+    "model_glasses": []
+  },
+  "approximations": [
+    {
+      "code": "IDEAL_MONOCHROMATIC_GLASS",
+      "description": "The glass has relative index 1.5 at 532 nm. Its constant absolute index is limited to the design line. Glass grade and broadband dispersion are unconfirmed."
+    },
+    {
+      "code": "PARAXIAL_GAUSSIAN",
+      "description": "The beam size and divergence follow first-order Gaussian propagation. No claim of diffraction-limited performance or measured far-field intensity."
+    }
+  ],
+  "unsupported_constructs": [],
+  "validation": {
+    "project_check": "ACCEPTED",
+    "engine_version": "0.19.0",
+    "paraxial": "NOT_CHECKED",
+    "optical_solids": "VALID",
+    "solids_findings": [],
+    "evidence_notes": [
+      "At 532 nm in air the native paraxial matrix between outer vertices is [[-5, 180], [0, -0.2]]. The +30 and +150 mm elements invert the transverse beam through a real internal focus. The stated expansion is unsigned.",
+      "An input waist of radius 0.4 mm at z = -10 mm yields a 2 mm output waist and a 23627.4564 mm Rayleigh range. The angular metric uses their ratio in radians. The output monitor at z = 192.5 mm reports 0.849346559 mW from 1 mW. Power at the internal focus and damage thresholds are unconfirmed."
+    ]
+  },
+  "record_hash": "8ff74c1bf39c096ad468b9c6a8fc43084647dc4528a9ad09e4df1ab9c217ad5b",
+  "record_hash_method": "SHA-256 over the parsed record with record_hash and record_hash_method removed, serialized as json.dumps(body, sort_keys=True, ensure_ascii=False) in UTF-8 with no trailing newline"
+}

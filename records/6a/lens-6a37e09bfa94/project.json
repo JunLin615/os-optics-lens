@@ -1,0 +1,400 @@
+{
+  "schema": "opensci.project",
+  "project_schema_version": "2.0",
+  "components": [
+    {
+      "instance_id": "Stop",
+      "optical_role": "aperture",
+      "optical_model_id": "Stop",
+      "nominal_pose": {
+        "position_mm": [
+          0,
+          0,
+          -2
+        ],
+        "quaternion_wxyz": [
+          1.0,
+          0,
+          0.0,
+          0
+        ]
+      },
+      "custom_part": {
+        "custom_part_key": "Stop",
+        "description": "16 mm clear entrance stop"
+      },
+      "selected_parameters": [],
+      "retained_dofs": []
+    },
+    {
+      "instance_id": "LENS",
+      "optical_role": "lens",
+      "custom_part": {
+        "custom_part_key": "LENS",
+        "description": "16 mm aperture Galilean telescope with 3× upright view at 632.8 nm"
+      },
+      "nominal_pose": {
+        "position_mm": [
+          0,
+          0,
+          0
+        ],
+        "quaternion_wxyz": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "selected_parameters": [],
+      "retained_dofs": [],
+      "optical_model_id": "LENS"
+    },
+    {
+      "instance_id": "Axis",
+      "optical_role": "source",
+      "custom_part": {
+        "custom_part_key": "Axis",
+        "description": "Input at 0 degrees through stop center"
+      },
+      "nominal_pose": {
+        "position_mm": [
+          -0.0,
+          0,
+          -22
+        ],
+        "quaternion_wxyz": [
+          1.0,
+          0,
+          0.0,
+          0
+        ]
+      },
+      "selected_parameters": [],
+      "retained_dofs": [],
+      "source_model": {
+        "model_kind": "GAUSSIAN_BEAM",
+        "wavelength_nm": 632.8,
+        "power_w": 0.001,
+        "waist_radius_mm": 4,
+        "waist_position_mm": 0.0,
+        "m2": 1.0,
+        "polarization": {
+          "kind": "LINEAR",
+          "angle_deg": 0.0
+        }
+      }
+    },
+    {
+      "instance_id": "HalfField",
+      "optical_role": "source",
+      "custom_part": {
+        "custom_part_key": "HalfField",
+        "description": "Input at 0.5 degrees through stop center"
+      },
+      "nominal_pose": {
+        "position_mm": [
+          -0.1745373558151758,
+          0,
+          -22
+        ],
+        "quaternion_wxyz": [
+          0.9999904807207345,
+          0,
+          0.004363309284746571,
+          0
+        ]
+      },
+      "selected_parameters": [],
+      "retained_dofs": [],
+      "source_model": {
+        "model_kind": "GAUSSIAN_BEAM",
+        "wavelength_nm": 632.8,
+        "power_w": 0.001,
+        "waist_radius_mm": 4,
+        "waist_position_mm": 0.0,
+        "m2": 1.0,
+        "polarization": {
+          "kind": "LINEAR",
+          "angle_deg": 0.0
+        }
+      }
+    },
+    {
+      "instance_id": "EdgeField",
+      "optical_role": "source",
+      "custom_part": {
+        "custom_part_key": "EdgeField",
+        "description": "Input at 1 degrees through stop center"
+      },
+      "nominal_pose": {
+        "position_mm": [
+          -0.3491012985643517,
+          0,
+          -22
+        ],
+        "quaternion_wxyz": [
+          0.9999619230641713,
+          0,
+          0.008726535498373935,
+          0
+        ]
+      },
+      "selected_parameters": [],
+      "retained_dofs": [],
+      "source_model": {
+        "model_kind": "GAUSSIAN_BEAM",
+        "wavelength_nm": 632.8,
+        "power_w": 0.001,
+        "waist_radius_mm": 4,
+        "waist_position_mm": 0.0,
+        "m2": 1.0,
+        "polarization": {
+          "kind": "LINEAR",
+          "angle_deg": 0.0
+        }
+      }
+    }
+  ],
+  "observations": [
+    {
+      "observation_id": "output",
+      "pose": {
+        "position_mm": [
+          0,
+          0,
+          100.5
+        ],
+        "quaternion_wxyz": [
+          1.0,
+          0,
+          0.0,
+          0
+        ]
+      },
+      "aperture": {
+        "shape": "circle",
+        "radius_mm": 6,
+        "center_offset_mm": [
+          0.0,
+          0.0
+        ],
+        "obstruction_radius_mm": 0.0
+      },
+      "absorbing": true,
+      "medium": "air"
+    }
+  ],
+  "targets": [],
+  "materials": [],
+  "design_intent": "OPTICAL_SYSTEM",
+  "optical_models": [
+    {
+      "model_id": "LENS",
+      "display_name": "16 mm aperture Galilean telescope with 3× upright view at 632.8 nm",
+      "model": {
+        "model_kind": "COMPOUND",
+        "model_version": "1",
+        "members": [
+          {
+            "member_id": "L1",
+            "model_id": "LENS-L1",
+            "pose": {
+              "position_mm": [
+                0,
+                0,
+                0
+              ],
+              "quaternion_wxyz": [
+                1,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          {
+            "member_id": "L2",
+            "model_id": "LENS-L2",
+            "pose": {
+              "position_mm": [
+                0,
+                0,
+                88
+              ],
+              "quaternion_wxyz": [
+                1,
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        ],
+        "envelope": {
+          "kind": "CYLINDER",
+          "diameter_mm": "20",
+          "z_min_mm": "0",
+          "z_max_mm": "94",
+          "status": "DERIVED"
+        },
+        "ports": [
+          {
+            "port_id": "IN",
+            "role": "INPUT",
+            "point_mm": [
+              "0",
+              "0",
+              "0"
+            ],
+            "direction": [
+              "0",
+              "0",
+              "1"
+            ],
+            "status": "DERIVED"
+          },
+          {
+            "port_id": "OUT",
+            "role": "OUTPUT",
+            "point_mm": [
+              "0",
+              "0",
+              "94"
+            ],
+            "direction": [
+              "0",
+              "0",
+              "1"
+            ],
+            "status": "DERIVED"
+          }
+        ]
+      }
+    },
+    {
+      "model_id": "LENS-L1",
+      "display_name": "Plano-convex objective",
+      "model": {
+        "model_kind": "SURFACE_SEQUENCE",
+        "model_version": "2",
+        "fidelity": "SURFACE_PRESCRIPTION",
+        "surfaces": [
+          {
+            "surface_id": "S1",
+            "vertex_z_mm": "0",
+            "radius_mm": "67.5",
+            "clear_radius_mm": "9",
+            "traced": "TRANSMITTED",
+            "status": "SPECIFIED"
+          },
+          {
+            "surface_id": "S2",
+            "vertex_z_mm": "3",
+            "clear_radius_mm": "9",
+            "traced": "TRANSMITTED",
+            "status": "SPECIFIED"
+          }
+        ],
+        "media": [
+          "G"
+        ],
+        "edge_radius_mm": "10",
+        "valid_band_nm": {
+          "min_nm": "632.799",
+          "max_nm": "632.801",
+          "status": "SPECIFIED"
+        },
+        "approximations": [
+          "EDGE_AS_OPAQUE_RIM",
+          "GHOST_REFLECTIONS_NOT_TRACED",
+          "IDEAL_SURFACE_FIGURE",
+          "NOMINAL_PRESCRIPTION"
+        ],
+        "status": "SPECIFIED"
+      }
+    },
+    {
+      "model_id": "LENS-L2",
+      "display_name": "Plano-concave eyepiece",
+      "model": {
+        "model_kind": "SURFACE_SEQUENCE",
+        "model_version": "2",
+        "fidelity": "SURFACE_PRESCRIPTION",
+        "surfaces": [
+          {
+            "surface_id": "S1",
+            "vertex_z_mm": "0",
+            "clear_radius_mm": "6.5",
+            "traced": "TRANSMITTED",
+            "status": "SPECIFIED"
+          },
+          {
+            "surface_id": "S2",
+            "vertex_z_mm": "4.5",
+            "radius_mm": "22.5",
+            "clear_radius_mm": "6.5",
+            "traced": "TRANSMITTED",
+            "status": "SPECIFIED"
+          }
+        ],
+        "media": [
+          "G"
+        ],
+        "edge_radius_mm": "7",
+        "valid_band_nm": {
+          "min_nm": "632.799",
+          "max_nm": "632.801",
+          "status": "SPECIFIED"
+        },
+        "approximations": [
+          "EDGE_AS_OPAQUE_RIM",
+          "GHOST_REFLECTIONS_NOT_TRACED",
+          "IDEAL_SURFACE_FIGURE",
+          "NOMINAL_PRESCRIPTION"
+        ],
+        "status": "SPECIFIED"
+      }
+    },
+    {
+      "model_id": "Stop",
+      "display_name": "Entrance stop",
+      "model": {
+        "model_kind": "APERTURE_STOP",
+        "model_version": "1",
+        "opening_radius_mm": "8",
+        "edge_radius_mm": "10",
+        "plane_z_mm": "0",
+        "status": "SPECIFIED"
+      }
+    }
+  ],
+  "model_materials": [
+    {
+      "material_id": "G",
+      "display_name": "Ideal glass at 632.8 nm",
+      "dispersion": {
+        "kind": "CONSTANT_INDEX",
+        "refractive_index": "1.5004076878964434"
+      },
+      "valid_band_nm": {
+        "min_nm": "632.799",
+        "max_nm": "632.801",
+        "status": "SPECIFIED"
+      },
+      "basis": "Absolute index chosen for n = 1.5 relative to ambient air at 632.8 nm.",
+      "absorption_coefficient_per_mm": "0"
+    }
+  ],
+  "environment": {
+    "temperature_c": "20",
+    "pressure_pa": "101325",
+    "air_model": "EDLEN_1953_OPTICSTUDIO"
+  },
+  "system_aperture": {
+    "kind": "FLOAT_BY_STOP",
+    "object_conjugate": "INFINITE",
+    "primary_wavelength_nm": 632.8,
+    "stop_surface_id": "Stop/stop"
+  }
+}
