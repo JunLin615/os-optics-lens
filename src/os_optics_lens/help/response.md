@@ -50,6 +50,7 @@ A candidate (one record, at its best configuration):
  "family_hidden"?: 4,                          on the family's best listed record: members the
                                                per_family cap left out; filter family=<id> to list them
  "configuration_id": null,                     null = the Project as written
+ "native_orientation"?: "REVERSED_TUBE_TO_SPECIMEN",  objective traced from tube to specimen
  "outcome": "MATCH",
  "counts": {"MATCH": 2, "UNCONFIRMED": 0, "DOES_NOT_MATCH": 0},
  "constraints": {"c0": {"outcome": "MATCH", "unpinned": {"_text": "Primary wavelength 587.0 nm (vacuum)."}},
@@ -117,7 +118,9 @@ A batch returns `"results": [{"index": 0, "ok": true, "result": {...}}, {"index"
   must name distinct configurations; `ID@` (empty configuration id) is `INVALID_REQUEST`.
 * `inspect` returns identity, `design`, `native_project`,
   `configuration`, `configurations`, `facets`, `fact_keys`, `evidence` and `next`. Use `--fields`,
-  `--sections` and `--prescription` for Project details. `--evidence` returns `evidence_sections`
+  `--sections` and `--prescription` for Project details. For reversed objectives,
+  `design.native_orientation` gives the same direction as the candidate. An absent value
+  leaves orientation unconfirmed. `--evidence` returns `evidence_sections`
   keyed by path, with `sha256` and `sections {name: content}` for each file. `evidence` lists
   `refs {path, section, status, count}`, `sections {path: [names]}` and files with their
   configuration IDs. A damaged file has a `status` and lists no sections. `--configuration`
