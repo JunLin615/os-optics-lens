@@ -7,7 +7,7 @@
    "optical_role": "lens",
    "custom_part": {
     "custom_part_key": "LENS",
-    "description": "Camera lens 27.023 mm (6 elements, 1 aperture stop)"
+    "description": "Projection lens in reduction 25.204 mm"
    },
    "nominal_pose": {
     "position_mm": [
@@ -30,13 +30,13 @@
    "instance_id": "SRC1",
    "custom_part": {
     "custom_part_key": "SRC1",
-    "description": "on-axis source at 486.266176 nm (vacuum)"
+    "description": "Geometric point pupil at the finite object plane, without Gaussian or power claims."
    },
    "nominal_pose": {
     "position_mm": [
      0.0,
      0.0,
-     -100.0
+     -231.60434856571305
     ],
     "quaternion_wxyz": [
      1.0,
@@ -52,25 +52,26 @@
     "model_kind": "GAUSSIAN_BEAM",
     "wavelength_nm": 486.266176,
     "power_w": 0.001,
-    "waist_radius_mm": 4.715668678327599,
+    "waist_radius_mm": 0.008918196511714365,
     "waist_position_mm": 0.0,
     "m2": 1.0,
     "polarization": {
      "kind": "UNPOLARIZED"
-    }
+    },
+    "point_pupil_sine": 0.021687220135811296
    }
   },
   {
    "instance_id": "SRC2",
    "custom_part": {
     "custom_part_key": "SRC2",
-    "description": "on-axis source at 550.150191 nm (vacuum)"
+    "description": "Geometric point pupil at the finite object plane, without Gaussian or power claims."
    },
    "nominal_pose": {
     "position_mm": [
      0.0,
      0.0,
-     -100.0
+     -231.60434856571305
     ],
     "quaternion_wxyz": [
      1.0,
@@ -86,25 +87,26 @@
     "model_kind": "GAUSSIAN_BEAM",
     "wavelength_nm": 550.150191,
     "power_w": 0.001,
-    "waist_radius_mm": 4.698235700858527,
+    "waist_radius_mm": 0.01011843366071398,
     "waist_position_mm": 0.0,
     "m2": 1.0,
     "polarization": {
      "kind": "UNPOLARIZED"
-    }
+    },
+    "point_pupil_sine": 0.021625974338588438
    }
   },
   {
    "instance_id": "SRC3",
    "custom_part": {
     "custom_part_key": "SRC3",
-    "description": "on-axis source at 587.721865 nm (vacuum)"
+    "description": "Geometric point pupil at the finite object plane, without Gaussian or power claims."
    },
    "nominal_pose": {
     "position_mm": [
      0.0,
      0.0,
-     -100.0
+     -231.60434856571305
     ],
     "quaternion_wxyz": [
      1.0,
@@ -120,25 +122,26 @@
     "model_kind": "GAUSSIAN_BEAM",
     "wavelength_nm": 587.721865,
     "power_w": 0.001,
-    "waist_radius_mm": 4.690587304828157,
+    "waist_radius_mm": 0.010822965858132397,
     "waist_position_mm": 0.0,
     "m2": 1.0,
     "polarization": {
      "kind": "UNPOLARIZED"
-    }
+    },
+    "point_pupil_sine": 0.021598999336417696
    }
   },
   {
    "instance_id": "SRC4",
    "custom_part": {
     "custom_part_key": "SRC4",
-    "description": "on-axis source at 656.450687 nm (vacuum)"
+    "description": "Geometric point pupil at the finite object plane, without Gaussian or power claims."
    },
    "nominal_pose": {
     "position_mm": [
      0.0,
      0.0,
-     -100.0
+     -231.60434856571305
     ],
     "quaternion_wxyz": [
      1.0,
@@ -154,12 +157,13 @@
     "model_kind": "GAUSSIAN_BEAM",
     "wavelength_nm": 656.450687,
     "power_w": 0.001,
-    "waist_radius_mm": 4.679571197922595,
+    "waist_radius_mm": 0.012110472178424193,
     "waist_position_mm": 0.0,
     "m2": 1.0,
     "polarization": {
      "kind": "UNPOLARIZED"
-    }
+    },
+    "point_pupil_sine": 0.021560042798432145
    }
   }
  ],
@@ -170,7 +174,7 @@
     "position_mm": [
      0.0,
      0.0,
-     41.34085444070886
+     42.57561126424136
     ],
     "quaternion_wxyz": [
      1.0,
@@ -196,7 +200,7 @@
  "optical_models": [
   {
    "model_id": "LENS",
-   "display_name": "Camera lens 27.023 mm",
+   "display_name": "Projection lens in reduction 25.204 mm",
    "model": {
     "model_kind": "COMPOUND",
     "model_version": "1",
@@ -600,15 +604,15 @@
      {
       "surface_id": "S1",
       "vertex_z_mm": "0",
-      "radius_mm": "12.0647888752",
-      "clear_radius_mm": "5",
+      "radius_mm": "-12.0647888752",
+      "clear_radius_mm": "6.5",
       "traced": "TRANSMITTED",
       "status": "SPECIFIED"
      },
      {
       "surface_id": "S2",
       "vertex_z_mm": "1.43002",
-      "clear_radius_mm": "5",
+      "clear_radius_mm": "6.5",
       "traced": "TRANSMITTED",
       "status": "SPECIFIED"
      }
@@ -616,7 +620,7 @@
     "media": [
      "SCHOTT_BK7"
     ],
-    "edge_radius_mm": "5",
+    "edge_radius_mm": "6.5",
     "valid_band_nm": {
      "min_nm": "380",
      "max_nm": "1200",
@@ -838,10 +842,9 @@
   }
  ],
  "system_aperture": {
-  "kind": "ENTRANCE_PUPIL_DIAMETER",
-  "object_conjugate": "INFINITE",
-  "primary_wavelength_nm": 587.721865,
-  "value": 11.726468262070393,
-  "entrance_pupil_z_mm": 35.528011081761875
+  "kind": "FLOAT_BY_STOP",
+  "stop_surface_id": "LENS/STOP-stop",
+  "object_conjugate": "FINITE",
+  "primary_wavelength_nm": 587.721865
  }
 }
