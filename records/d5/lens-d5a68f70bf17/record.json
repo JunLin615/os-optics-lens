@@ -1,0 +1,278 @@
+{
+ "schema": "opensci.lens.record",
+ "record_schema_version": "1.0",
+ "record_id": "lens-d5a68f70bf17",
+ "record_revision": 1,
+ "title": "Two-stop telephoto 9.57 mm",
+ "design": {
+  "lens_type": "camera_lens",
+  "design_family_id": "fam-b3fe0ddc07f2",
+  "design_scope": "COMPLETE_SYSTEM",
+  "function_tags": [
+   "imaging"
+  ],
+  "application_tags": [
+   "mobile_imaging"
+  ],
+  "structure_tags": [
+   "fixed_focal_length",
+   "refractive",
+   "aspheric"
+  ],
+  "module_role": "telephoto",
+  "folded": false,
+  "focus": "FIXED_AT_INFINITY",
+  "conjugate": "INFINITE_TO_FINITE",
+  "configuration_count": 1,
+  "powered_element_count": 5,
+  "powered_group_count": 5,
+  "aspheric_element_count": 5,
+  "aperture_validity": {
+   "state": "STOP_BLOCKING",
+   "stop_blocks_light": true,
+   "basis": "Two annular stops block light beyond their openings.",
+   "eligible_for_stop_dependent_evaluation": true,
+   "satisfies_stop_dependent_constraints": false,
+   "satisfaction_basis": "Pupil sampling establishes geometric transmission only. Relative illumination and MTF remain unconfirmed.",
+   "consequence": "Use the axial pupil value only at its stated wavelength. Outer field rays can be vignetted."
+  }
+ },
+ "native_project": {
+  "path": "records/d5/lens-d5a68f70bf17/project.json",
+  "sha256": "10ac516d9770a33b87869d812243ac6406605f1dd24f2173cc1ada2cd22ec3c7",
+  "engine_version": "0.19.0",
+  "opening_outcome": "ACCEPTED"
+ },
+ "spectrum": {
+  "sampling_wavelengths_nm": [
+   587.760075
+  ],
+  "sampling_wavelengths_air_nm": [
+   587.6
+  ],
+  "primary_wavelength_nm": 587.760075,
+  "band_facets": [
+   "visible"
+  ],
+  "wavelength_precision": "Computational vacuum wavelength converted once from air at 20 C and 101325 Pa.",
+  "continuous_coverage_nm": {
+   "state": "UNCONFIRMED",
+   "min_nm": null,
+   "max_nm": null
+  },
+  "sampling_span_nm": {
+   "min_nm": 587.760075,
+   "max_nm": 587.760075,
+   "basis": "SPAN_OF_STATED_SAMPLING_WAVELENGTHS",
+   "eligible_for": "DISCOVERY_ONLY"
+  }
+ },
+ "first_order": {
+  "effective_focal_length_mm": {
+   "value": 9.570528316197402,
+   "basis": "ENGINE_COMPUTED",
+   "definition": "Paraxial effective focal length in air.",
+   "conditions": {
+    "wavelength_nm": 587.760075
+   }
+  },
+  "back_focal_length_mm": {
+   "value": 2.0420200927888796,
+   "basis": "ENGINE_COMPUTED",
+   "definition": "Paraxial distance from last optical vertex to rear focal point.",
+   "conditions": {
+    "wavelength_nm": 587.760075,
+    "distance_kind": "paraxial_focal_distance",
+    "from": "final_optical_surface_vertex",
+    "to": "paraxial_rear_focal_point"
+   }
+  },
+  "total_track_mm": {
+   "value": 9.59,
+   "basis": "PROJECT_DERIVED",
+   "definition": "First lens vertex to image_plane including the filter.",
+   "conditions": {
+    "from": "first_optical_surface_vertex",
+    "to": "fixed_image_plane"
+   }
+  },
+  "engine_check": {
+   "engine_version": "0.19.0",
+   "basis": "ENGINE_COMPUTED",
+   "method": "Native paraxial analysis through all five lenses and the filter.",
+   "effective_focal_length_mm": 9.570528316197402,
+   "back_focal_length_mm": 2.0420200927888796,
+   "wavelength_nm": 587.760075
+  }
+ },
+ "aperture": {
+  "nominal_f_number": {
+   "value": 2.8,
+   "basis": "SOURCE_STATED",
+   "definition": "Nominal infinity f-number."
+  },
+  "stop_opening_diameter_mm": {
+   "value": 3.425,
+   "basis": "PROJECT_DECLARED",
+   "definition": "Primary annular stop opening."
+  },
+  "entrance_pupil_f_number": {
+   "value": 2.79840009245538,
+   "basis": "PROJECT_DERIVED",
+   "conditions": {
+    "method": "axial_paraxial_clear_apertures",
+    "convention": "efl_over_admitted_entrance_pupil_diameter",
+    "conjugate": "infinite_to_finite",
+    "field": "on_axis",
+    "wavelength_nm": 587.760075
+   },
+   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter. The front face of L1 sets the paraxial limit."
+  }
+ },
+ "field": {
+  "kind": "ANGULAR",
+  "full_field_deg": 30.0,
+  "half_field_deg": 15.0,
+  "max_image_height_mm": 2.613342736,
+  "basis": "PROJECT_DERIVED",
+  "definition": "Traced chief-ray field at 587.760075 nm vacuum for an object at infinity, with pupil clipping.",
+  "traced_chief_rays": {
+   "basis": "PROJECT_DERIVED",
+   "conditions": {
+    "wavelength_nm": 587.760075,
+    "conjugate": "INFINITE_TO_FINITE"
+   },
+   "definition": "Parallel launches in air with the chief ray aimed at the first stop center to 1e-6 mm. Each field has 16 azimuths in 22.5 degree steps from +Y on each of five rings at 0.25, 0.50, 0.75, 0.90 and 0.999 times the axial paraxial entrance radius about the chief launch. Require both stops, all 12 refracting faces in order and detection at image_plane. Counts out of 80 in increasing field order were 80, 73, 73, 73, 72, 70, 68, 68, 68. CRA is the angle to the receiver normal.",
+   "samples": [
+    {
+     "field_deg": 0.0,
+     "image_height_mm": 0.0,
+     "cra_deg": 0.0
+    },
+    {
+     "field_deg": 3.0,
+     "image_height_mm": 0.504284117,
+     "cra_deg": 4.350166
+    },
+    {
+     "field_deg": 6.0,
+     "image_height_mm": 1.014129949,
+     "cra_deg": 8.66744
+    },
+    {
+     "field_deg": 9.0,
+     "image_height_mm": 1.532554602,
+     "cra_deg": 12.877522
+    },
+    {
+     "field_deg": 10.5,
+     "image_height_mm": 1.796685592,
+     "cra_deg": 14.927418
+    },
+    {
+     "field_deg": 12.0,
+     "image_height_mm": 2.064605868,
+     "cra_deg": 16.926172
+    },
+    {
+     "field_deg": 13.5,
+     "image_height_mm": 2.33648188,
+     "cra_deg": 18.860867
+    },
+    {
+     "field_deg": 14.25,
+     "image_height_mm": 2.474192713,
+     "cra_deg": 19.803727
+    },
+    {
+     "field_deg": 15.0,
+     "image_height_mm": 2.613342736,
+     "cra_deg": 20.731409
+    }
+   ]
+  },
+  "verification": {
+   "state": "TRACED",
+   "basis": "Translate the parallel launch to aim each field at the primary stop center. Require transmission through both openings and every refracting face to image_plane.",
+   "wavelength_nm": 587.760075,
+   "wavelength_medium": "vacuum",
+   "project_revision": 1,
+   "traced_by": "os-optics 0.19.0 b44a33d, sequential geometric rays"
+  },
+  "field_points_deg": [
+   0.0,
+   3.0,
+   6.0,
+   9.0,
+   10.5,
+   12.0,
+   13.5,
+   14.25,
+   15.0
+  ]
+ },
+ "image_format": {
+  "image_circle_diameter_mm": {
+   "basis": "PROJECT_DERIVED",
+   "value": 5.226685472,
+   "eligible_for": "DISCOVERY_ONLY",
+   "conditions": {
+    "wavelength_nm": 587.760075,
+    "field_deg": 15.0,
+    "image_plane": "image_plane",
+    "conjugate": "infinite_to_finite"
+   },
+   "definition": "Twice the outer chief-ray height on the modeled receiver. Sensor dimensions and illumination are unconfirmed."
+  }
+ },
+ "approximations": [
+  {
+   "code": "MONOCHROMATIC",
+   "description": "Use the stated d indices as constants relative to air at 20 C and 101325 Pa. Retain each Abbe number without inferring chromatic correction."
+  },
+  {
+   "code": "ANNULAR_STOPS",
+   "description": "Estimate the primary clear radius from the stated focal length divided by twice the nominal f-number. Retain the specified secondary clear radius of 1.309 mm. Both stop plates extend 0.18 mm beyond their openings. Both positions follow signed axial spacings."
+  },
+  {
+   "code": "DERIVED_APERTURES",
+   "description": "Estimate the clear radii from a 17-field meridional survey of 201 rays across the nominal entrance diameter at each angle. Apply a 2% allowance rounded up to 0.01 mm, capped by asphere domain, slope and clearance. Use 1.71 mm as the maximum lens radius at L1 and estimate the L5 rear radius from 0.98 times the nominal entrance radius. Use the wider face for each element outline, with flat lands outside narrower profiles. The receiver radius of 4 mm is a modeling choice."
+  }
+ ],
+ "unsupported_constructs": [],
+ "validation": {
+  "engine_version": "0.19.0",
+  "project_check": "ACCEPTED",
+  "optical_solids": "VALID",
+  "field": "TRACED",
+  "evidence_notes": [
+   "Sample 3001 common radii per adjacent face pair including flat lands and 601 over each overlapping annulus. The smallest axial air gap between lenses is 0.005221 mm. The front annulus clears the first lens by 0.002500 mm radially. Axial clearances to the secondary annulus are 0.034621 mm and 0.146847 mm. Assembly tolerances remain unconfirmed."
+  ],
+  "solids_findings": [
+   {
+    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+    "severity": "INFO",
+    "message": "element L1: the M1 between S1 and S2 is 1.1833 mm thick at its edge, 38% of its clear diameter 3.1 mm, above the review ratio 35%. For comparison, a typical mounted lens has an edge thickness of 4% to 12% of its clear diameter.",
+    "instance_id": "L1",
+    "surface_id": "S1",
+    "other_surface_id": "S2",
+    "value_mm": 1.183322,
+    "limit_mm": 1.085,
+    "location": "component L1 surface S1"
+   },
+   {
+    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+    "severity": "INFO",
+    "message": "element L2: the M2 between S1 and S2 is 1.2281 mm thick at its edge, 46% of its clear diameter 2.66 mm, above the review ratio 35%. For comparison, a typical mounted lens has an edge thickness of 4% to 12% of its clear diameter.",
+    "instance_id": "L2",
+    "surface_id": "S1",
+    "other_surface_id": "S2",
+    "value_mm": 1.228065,
+    "limit_mm": 0.931,
+    "location": "component L2 surface S1"
+   }
+  ]
+ },
+ "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline.",
+ "record_hash": "952c935a7040fcfc159d28e79da553a63c0b345e96dfc7e80dd0d3aa9c5b4fa3"
+}

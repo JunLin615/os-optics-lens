@@ -44,6 +44,27 @@ class PhoneVariants(unittest.TestCase):
         self.assertEqual((my, mz), tuple(lens["nominal_pose"]["position_mm"][1:]))
         self.assertLess(mx, lens["nominal_pose"]["position_mm"][0])
 
+    def test_two_stop_telephotos_retain_signed_air_spacings(self):
+        for record_id, offsets, openings in (
+            ("lens-d5a68f70bf17", (0.507, 3.114), (9.59 / 5.60, 1.309)),
+            ("lens-8bd7db36f4c2", (0.515, 4.710), (11.20 / 6.10, 1.462)),
+        ):
+            with self.subTest(record_id=record_id):
+                project, view = self.load(record_id)
+                self.assertEqual(view["design"]["module_role"], "telephoto")
+                models = {row["model_id"]: row["model"] for row in project["optical_models"]}
+                assembly = [c for c in project["components"] if c["optical_role"] in ("lens", "filter")]
+                self.assertEqual(len(assembly), 6)
+                plates = [c for c in project["components"] if c["optical_role"] == "aperture"]
+                self.assertEqual(len(plates), 2)
+                for plate, position, radius in zip(plates, offsets, openings, strict=True):
+                    model = models[plate["optical_model_id"]]
+                    self.assertEqual(model["model_kind"], "APERTURE_STOP")
+                    self.assertEqual(plate["nominal_pose"]["position_mm"], [position, 0, 0])
+                    self.assertEqual(float(model["plane_z_mm"]), 0)
+                    self.assertAlmostEqual(float(model["opening_radius_mm"]), radius)
+                    self.assertGreater(float(model["edge_radius_mm"]), radius)
+
     def test_two_physical_openings(self):
         project, view = self.load("lens-ff187c3d0062")
         self.assertEqual(view["design"]["module_role"], "main_camera")
