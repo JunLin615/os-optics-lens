@@ -108,6 +108,11 @@ interpret it. Source targets and side-by-side numerical comparisons belong to co
   fact with its own endpoints.
 - `total_track_mm` — geometric distance from the first surface vertex to the Project's image plane
   along the stated axis or path.
+- `working_distance_mm` — axial distance with explicit endpoints and medium. For a dry objective
+  state whether the object plane is the exposed specimen or a cover surface. For immersion,
+  distinguish the liquid gap from the full specimen-to-objective distance and record the cover
+  thickness and specimen depth when applicable. If an external diaphragm is closer than the
+  first glass vertex, give its location separately. Compare only like endpoints.
 
 Record the wavelength and medium of each calculation. Use a geometric vertex-to-sensor measurement
 only with explicit endpoints and image plane.
@@ -118,6 +123,13 @@ Preserve each quantity's convention and conjugate. `f_number` denotes image-spac
 `paraxial_working_f_number` denotes a paraxial working f-number, `entrance_pupil_diameter_mm`
 is a length and `object_numerical_aperture` is an object-side NA. Include the declared system
 aperture where the native model establishes one.
+
+For an immersed object, `object_numerical_aperture` is the absolute object-medium index times
+the sine of the cone half-angle. It can exceed one. State the medium, index, vacuum wavelength,
+temperature and field. Keep the declared cone separate from the transmitted pupil samples.
+A geometric point source launches in its native medium. Trace from the specimen through every
+downstream interface, excluding any cell wall behind the source. An external air-to-air focal
+length through the entire cell does not describe that conjugate.
 
 ### Axial paraxial aperture
 
