@@ -2,8 +2,8 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-897cc5576cc7",
- "record_revision": 3,
- "title": "Eyepiece 25.253 mm",
+ "record_revision": 4,
+ "title": "Eyepiece 24.915 mm",
  "design": {
   "lens_type": "eyepiece",
   "design_family_id": "fam-5e7066102de4",
@@ -11,18 +11,16 @@
   "function_tags": [
    "imaging"
   ],
-  "application_tags": [
-   "astronomy"
-  ],
+  "application_tags": [],
   "structure_tags": [
    "aspheric",
    "refractive"
   ],
   "conjugate": "INFINITE_TO_FINITE",
   "configuration_count": 1,
-  "powered_element_count": 5,
-  "powered_group_count": 5,
-  "aspheric_element_count": 4,
+  "powered_element_count": 3,
+  "powered_group_count": 3,
+  "aspheric_element_count": 3,
   "aperture_validity": {
    "state": "STOP_BLOCKING",
    "stop_blocks_light": true,
@@ -35,7 +33,7 @@
  },
  "native_project": {
   "path": "records/89/lens-897cc5576cc7/project.json",
-  "sha256": "40c455503ddddb4f39ea25912135a41f85c973d45421b1295987f748f65b48f2",
+  "sha256": "835bc5820c09566d157313a61a189f06d5d0160c6f180a5c6ee4f903b1125223",
   "engine_version": "0.19.0"
  },
  "spectrum": {
@@ -72,7 +70,7 @@
  },
  "first_order": {
   "effective_focal_length_mm": {
-   "value": 25.252563660321055,
+   "value": 24.91539232248135,
    "basis": "ENGINE_COMPUTED",
    "definition": "Paraxial effective focal length in air.",
    "conditions": {
@@ -80,7 +78,7 @@
    }
   },
   "back_focal_length_mm": {
-   "value": -0.39193068439946527,
+   "value": -0.6351739292280321,
    "basis": "ENGINE_COMPUTED",
    "definition": "Paraxial distance from the final surface vertex to the rear focal point",
    "conditions": {
@@ -103,8 +101,8 @@
    "engine_version": "0.19.0",
    "basis": "ENGINE_COMPUTED",
    "method": "Paraxial ray transfer through the native Project in air.",
-   "effective_focal_length_mm": 25.252563660321055,
-   "back_focal_length_mm": -0.39193068439946527,
+   "effective_focal_length_mm": 24.91539232248135,
+   "back_focal_length_mm": -0.6351739292280321,
    "wavelength_nm": 587.721865
   }
  },
@@ -113,7 +111,7 @@
    "value": 8.0,
    "basis": "PROJECT_DECLARED",
    "system_aperture": false,
-   "definition": "Clear diameter of the aperture stop as prescribed"
+   "definition": "Diameter of the stop opening."
   },
   "nominal_entrance_pupil_diameter_mm": {
    "value": 8.0,
@@ -148,7 +146,7 @@
    "state": "TRACED",
    "basis": "Probe the stated angles below 90 degrees, adding an intermediate angle for a single off-axis sample. Angles at or above 90 degrees cannot launch forward through the pupil. At each vacuum wavelength and field angle sample the projected primary pupil center and four cardinal points at each of 0.5 and 0.999 radius. Count only the complete axial surface sequence reaching the active image plane. RMS radius is unweighted about the centroid of the arriving samples. It does not establish resolution or illumination.",
    "engine_version": "0.19.0",
-   "project_revision": 3,
+   "project_revision": 4,
    "wavelength_medium": "vacuum",
    "wavelength_nm": [
     486.266176,
@@ -172,10 +170,10 @@
       0.0
      ],
      "sample_rms_radius_mm": [
-      0.09281953,
-      0.08015201,
-      0.07421556,
-      0.06554165
+      0.12549768,
+      0.11036536,
+      0.10372585,
+      0.09445023
      ]
     },
     {
@@ -187,16 +185,16 @@
       9
      ],
      "center_height_mm": [
-      1.79369197,
-      1.7941712,
-      1.79454191,
-      1.7952229
+      1.77894793,
+      1.78050918,
+      1.78118002,
+      1.78210229
      ],
      "sample_rms_radius_mm": [
-      0.09409878,
-      0.08103937,
-      0.0749433,
-      0.06606612
+      0.12692793,
+      0.11137373,
+      0.10455942,
+      0.09505331
      ]
     },
     {
@@ -208,16 +206,16 @@
       9
      ],
      "center_height_mm": [
-      2.69411514,
-      2.69500102,
-      2.69563275,
-      2.6967623
+      2.67174434,
+      2.67427069,
+      2.67535726,
+      2.67685217
      ],
      "sample_rms_radius_mm": [
-      0.09564657,
-      0.08206792,
-      0.07575943,
-      0.06661076
+      0.12868558,
+      0.11257391,
+      0.10552816,
+      0.0957165
      ]
     }
    ],
@@ -246,21 +244,40 @@
   }
  },
  "materials": {
-  "policy": "Named media use the dispersion laws and reference conditions saved in the Project. Grade assignments are modeled from the designations. The exact glass identities and performance of the original prescription remain unconfirmed.",
-  "model_glasses": []
+  "policy": "Use the prescribed d-line data with a relative two-term Cauchy approximation over 435 to 701 nm in air. Actual material identity, partial dispersion, chromatic correction and losses are unconfirmed.",
+  "model_glasses": [
+   {
+    "material_id": "GLASS_1P51633_64P14",
+    "dispersion_model": "POWER_SERIES",
+    "basis": "SOURCE_STATED",
+    "written_as": "nd 1.51633, Vd 64.14"
+   },
+   {
+    "material_id": "GLASS_1P52542_55P78",
+    "dispersion_model": "POWER_SERIES",
+    "basis": "SOURCE_STATED",
+    "written_as": "nd 1.52542, Vd 55.78"
+   },
+   {
+    "material_id": "GLASS_1P58423_30P49",
+    "dispersion_model": "POWER_SERIES",
+    "basis": "SOURCE_STATED",
+    "written_as": "nd 1.58423, Vd 30.49"
+   }
+  ]
  },
  "approximations": [
   {
-   "code": "SOLVES_AS_STORED",
-   "description": "The Project uses the solved thicknesses or apertures in the prescription as fixed values."
+   "code": "REVERSED_DISPLAY_PROBE",
+   "description": "The fixed spacings are the +1 diopter setting. The Project traces collimated light from the eye side through both windows. The display location is the outer face of the final plate. The separate propagation monitor does not measure the display conjugate or verify a diopter adjustment. The physical stop approximates the eye pupil."
   },
   {
-   "code": "ASPHERE_EVEN_TERMS",
-   "description": "The Project uses even aspheric coefficients a4..a18. The prescription gives no odd terms for these surfaces."
+   "code": "MODEL_DISPERSION",
+   "description": "Use the prescribed d-line data with a relative two-term Cauchy approximation over 435 to 701 nm in air. Actual material identity, partial dispersion, chromatic correction and losses are unconfirmed."
   },
   {
-   "code": "MATERIAL_ASSIGNMENT",
-   "description": "Assumed material assignments from the named grades, with each law limited to its Project band in vacuum nm. 480R as APPROX_480R, BK7 as SCHOTT_BK7, POLYSTYR as PS_SULTANOVA2009."
+   "code": "REVERSED_ASPHERE",
+   "description": "Reverse the prescribed axis and negate the radii and even sag coefficients. Retain the conic constants."
   },
   {
    "code": "FIXED_OBSERVATION",
@@ -272,7 +289,7 @@
   },
   {
    "code": "NO_EXTERNAL_REAR_FOCUS",
-   "description": "The rear paraxial focus is at or before the last vertex. The saved observation samples propagated rays. No external real image is established."
+   "description": "The rear paraxial focus of the collimated probe lies upstream of the last vertex. No real external image is established."
   }
  ],
  "unsupported_constructs": [],
@@ -285,26 +302,27 @@
    {
     "code": "EDGE_THICKNESS_IMPLAUSIBLE",
     "severity": "INFO",
-    "message": "element LENS member L3: the PS_SULTANOVA2009 between S1 and S2 is 4.2474 mm thick at its edge, 47% of its clear diameter 9 mm, above the review ratio 35%. For comparison, a typical mounted lens has an edge thickness of 4% to 12% of its clear diameter.",
+    "message": "element LENS member L3: the GLASS_1P58423_30P49 between S1 and S2 is 4.2473 mm thick at its edge, 47% of its clear diameter 9 mm, above the review ratio 35%. For comparison, a typical mounted lens has an edge thickness of 4% to 12% of its clear diameter.",
     "instance_id": "LENS",
     "member_id": "L3",
     "surface_id": "S1",
     "other_surface_id": "S2",
-    "value_mm": 4.247376,
+    "value_mm": 4.247269,
     "limit_mm": 3.15,
     "location": "component LENS member L3 surface S1"
    }
   ],
   "evidence_notes": [
-   "Paraxial f-number unconfirmed because the rear focus is upstream of the last vertex.",
+   "Paraxial f-number unconfirmed because the collimated probe has no downstream rear focus.",
    "Axial geometric probe at each source wavelength, as fractions of its own paraxial entrance radius (0, 0.25, 0.5, 0.7, 0.8, 0.9, 0.944, 0.975, 0.999, 1.001). A 1 means passage through the complete axial surface sequence and detection at image_plane. Gaussian waist factors refer to this radius.",
    "486.266176 nm, radius 4 mm limited by STOP, 1111111110, waist factor 0.8.",
    "550.150191 nm, radius 4 mm limited by STOP, 1111111110, waist factor 0.8.",
    "587.721865 nm, radius 4 mm limited by STOP, 1111111110, waist factor 0.8.",
-   "656.450687 nm, radius 4 mm limited by STOP, 1111111110, waist factor 0.8."
+   "656.450687 nm, radius 4 mm limited by STOP, 1111111110, waist factor 0.8.",
+   "Display conjugate at 587.721865 nm in vacuum. Transfer paraxial ray height and slope from STOP to L5/S2 in air. Zero height at this outer plate face requires an input slope divided by height of +1.006890 per metre, positive for divergence toward the lens. The collimated field probe has zero input slope variation across the pupil."
   ],
   "field": "TRACED"
  },
  "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline",
- "record_hash": "21a6ef575cac63be18bfd83e327c38f37e57b0ff62c3e933e6cfe972d0d327e2"
+ "record_hash": "250390bc108ef9b0d2ba5b1540a18eea0558184e508136a038e762a519d8f9f7"
 }
