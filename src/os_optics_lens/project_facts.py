@@ -445,6 +445,8 @@ def project_view(record: dict[str, Any], project: Any, *, as_written: bool,
     view = _pick(record, "record_id", "record_revision", "configuration")
     design = _object(record.get("design"))
     view["design"] = _pick(design, *DESIGN_CLASSIFICATION)
+    if any(item.get("code") == "REVERSED_OBJECTIVE_MODEL" for item in _objects(record.get("approximations"))):
+        view["design"]["native_orientation"] = "REVERSED_TUBE_TO_SPECIMEN"
     view["design"]["configuration_count"] = design.get("configuration_count", 1)
     validity = _object(design.get("aperture_validity"))
     view["design"]["aperture_validity"] = _pick(
