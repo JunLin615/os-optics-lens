@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-26451a767291",
- "record_revision": 3,
+ "record_revision": 5,
  "title": "Sonnar 135 mm f/1.8",
  "design": {
   "lens_type": "camera_lens",
@@ -29,7 +29,7 @@
   "aperture_validity": {
    "state": "STOP_BLOCKING",
    "stop_blocks_light": true,
-   "basis": "The imported stop plate reaches the clear aperture of the glass beside it, so it limits the beam.",
+   "basis": "The modeled stop plate reaches the clear aperture of the adjacent glass and blocks light outside its opening.",
    "consequence": "The Project is eligible for stop-dependent evaluation, but no pupil sample or illumination result is recorded.",
    "eligible_for_stop_dependent_evaluation": true,
    "satisfies_stop_dependent_constraints": false,
@@ -38,8 +38,8 @@
  },
  "native_project": {
   "path": "records/26/lens-26451a767291/project.json",
-  "sha256": "b6701459bf81183bcdf0e8c6d80364613e4b9ee371ff1170778b14773b07534e",
-  "engine_version": "0.14.0",
+  "sha256": "ac0c2be859b1618877a914eb4d524bad708af8fef016d7107c1a8020369c3290",
+  "engine_version": "0.19.0",
   "catalog_version": "2026-11-25.1",
   "instance_id": "LENS",
   "model_id": "LENS",
@@ -48,9 +48,9 @@
  },
  "spectrum": {
   "sampling_wavelengths_nm": [
-   486.266178,
-   587.721866,
-   656.450688
+   486.266176,
+   587.721865,
+   656.450687
   ],
   "sampling_wavelengths_basis": "DERIVED: the prescription states its glasses by nd and vd, which define the helium d line and the hydrogen F and C lines; those three vacuum wavelengths are the Project's sampling set",
   "incident_weights": [
@@ -58,14 +58,14 @@
    2,
    1
   ],
-  "primary_wavelength_nm": 587.721866,
+  "primary_wavelength_nm": 587.721865,
   "band_facets": [
    "visible"
   ],
-  "wavelength_precision": "Vacuum nanometres, full precision, as the engine evaluates them.",
+  "wavelength_precision": "Vacuum samples rounded to 0.000001 nm after iterating the air conversion at 20 C and 101325 Pa.",
   "sampling_span_nm": {
-   "min_nm": 486.266178,
-   "max_nm": 656.450688,
+   "min_nm": 486.266176,
+   "max_nm": 656.450687,
    "basis": "SPAN_OF_STATED_SAMPLING_WAVELENGTHS",
    "eligible_for": "DISCOVERY_ONLY"
   },
@@ -74,24 +74,29 @@
    "min_nm": null,
    "max_nm": null,
    "note": "the prescription states no operating band; only the three sampling wavelengths exist."
-  }
+  },
+  "sampling_wavelengths_air_nm": [
+   486.1327,
+   587.5618,
+   656.2725
+  ]
  },
  "first_order": {
   "effective_focal_length_mm": {
-   "value": 133.3114006469464,
+   "value": 133.3114006457459,
    "basis": "ENGINE_COMPUTED",
-   "definition": "Paraxial EFL at 587.721866 nm",
-   "conditions": "Primary wavelength 587.721866 nm (vacuum), object at infinity."
+   "definition": "Paraxial EFL at 587.721865 nm",
+   "conditions": "Primary wavelength 587.721865 nm (vacuum), object at infinity."
   },
   "back_focal_length_mm": {
-   "value": 33.69770966753236,
+   "value": 33.69770966649735,
    "basis": "ENGINE_COMPUTED",
    "definition": "Paraxial distance from the final surface vertex to the rear focal point",
    "conditions": {
     "distance_kind": "paraxial_focal_distance",
     "from": "final_optical_surface_vertex",
     "to": "paraxial_rear_focal_point",
-    "wavelength_nm": 587.721866
+    "wavelength_nm": 587.721865
    }
   },
   "total_track_mm": {
@@ -105,12 +110,12 @@
   },
   "scale_factor_to_nominal": 1.0,
   "engine_check": {
-   "engine_version": "0.14.0",
+   "engine_version": "0.19.0",
    "basis": "ENGINE_COMPUTED",
    "method": "Thick-lens ABCD at the primary wavelength through the committed Project, composed from the members' poses",
-   "effective_focal_length_mm": 133.3114006469464,
-   "back_focal_length_mm": 33.69770966753236,
-   "wavelength_nm": 587.721866
+   "effective_focal_length_mm": 133.3114006457459,
+   "back_focal_length_mm": 33.69770966649735,
+   "wavelength_nm": 587.721865
   }
  },
  "aperture": {
@@ -128,14 +133,14 @@
    "system_aperture": false
   },
   "entrance_pupil_f_number": {
-   "value": 1.7204608348237873,
+   "value": 1.720460834765943,
    "basis": "PROJECT_DERIVED",
    "conditions": {
     "method": "axial_paraxial_clear_apertures",
     "convention": "efl_over_admitted_entrance_pupil_diameter",
     "conjugate": "infinite_to_finite",
     "field": "on_axis",
-    "wavelength_nm": 587.721866
+    "wavelength_nm": 587.721865
    },
    "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
   }
@@ -241,10 +246,29 @@
   "project_check": "ACCEPTED",
   "optical_solids": "VALID",
   "paraxial": "DIFFERS",
-  "engine_version": "0.14.0",
-  "solids_findings": [],
+  "engine_version": "0.19.0",
+  "solids_findings": [
+   {
+    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+    "severity": "INFO",
+    "message": "element LENS member L3: the OHARA_S-TIM22 between S2 and S3 is 16.5845 mm thick at its edge, 37% of its clear diameter 44.62 mm, above the review ratio 35%. For comparison, a typical mounted lens has an edge thickness of 4% to 12% of its clear diameter.",
+    "instance_id": "LENS",
+    "member_id": "L3",
+    "surface_id": "S2",
+    "other_surface_id": "S3"
+   },
+   {
+    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+    "severity": "INFO",
+    "message": "element LENS member L8: the CDGM_D-QK3L-25 between S1 and S2 is 16.1015 mm thick at its edge, 69% of its clear diameter 23.2406 mm, above the review ratio 35%. For comparison, a typical mounted lens has an edge thickness of 4% to 12% of its clear diameter.",
+    "instance_id": "LENS",
+    "member_id": "L8",
+    "surface_id": "S1",
+    "other_surface_id": "S2"
+   }
+  ],
   "evidence_notes": []
  },
  "record_hash_method": "SHA-256 over the parsed record with record_hash and record_hash_method removed, serialized as json.dumps(body, sort_keys=True, ensure_ascii=False) in UTF-8 with no trailing newline",
- "record_hash": "cf13f872d8cfe2efc8a97c5acb6187d9895d89a258fe3ebae75e027382eed038"
+ "record_hash": "cc0969bc2c231da4aafaa51102369749340e62dc4824569c66f3acfafa44fb1c"
 }

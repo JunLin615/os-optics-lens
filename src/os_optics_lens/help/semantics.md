@@ -102,7 +102,7 @@ An image-space f-number (`aperture.f_number`), a paraxial working f-number, a ra
 f-number (`aperture.working_f_number`), an entrance-pupil f-number from EFL and pupil diameter
 (`aperture.entrance_pupil_f_number`, with a `convention` condition), an entrance pupil diameter
 and an object-side numerical aperture are different quantities. None is derived from or
-substituted for another. The `system_aperture` facet names the one the design file declares.
+substituted for another. The `system_aperture` facet names the aperture fact marked as the system aperture for this configuration.
 Constrain the quantity your brief means; a record without it is FACT_MISSING.
 
 ## Back focus endpoints
