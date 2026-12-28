@@ -119,6 +119,8 @@ Preserve each quantity's convention and conjugate. `f_number` denotes image-spac
 is a length and `object_numerical_aperture` is an object-side NA. Include the declared system
 aperture where the native model establishes one.
 
+A geometric point pupil can establish an on-axis sampled `object_numerical_aperture` when the native trace includes its rim. Record the wavelength, object medium index, launch sine and pupil arrivals. If the outer rays clip, keep the nominal target separate from the supported NA. The sampled pupil does not establish transmitted power or off-axis acceptance.
+
 ### Axial paraxial aperture
 
 The intake report's `paraxial_aperture.samples` supplies `PROJECT_DERIVED` f-numbers per native configuration. Copy the sample's `data` under the named `aperture` field. In schema 1.1, put it in the matching `configurations[].aperture`. The calculation traces an on-axis paraxial ray through the Engine-resolved surfaces and materials and finds the tightest clear aperture along that path.
@@ -128,7 +130,7 @@ The intake report's `paraxial_aperture.samples` supplies `PROJECT_DERIVED` f-num
 | `infinite_to_finite` | `aperture.entrance_pupil_f_number` | `efl_over_admitted_entrance_pupil_diameter` |
 | `finite_to_finite` | `aperture.paraxial_working_f_number` | `paraxial_image_space_marginal_ray` |
 
-Both facts carry `conditions.method: axial_paraxial_clear_apertures`, `field: on_axis`, the `conjugate`, `convention` and numerical vacuum `wavelength_nm`. The finite-conjugate fact also gives `object_distance_mm`, from the configured axial Gaussian waist to the first optical surface vertex. Its f-number is the reciprocal of twice the magnitude of the reduced paraxial image-space marginal-ray angle. A centered lens rim can limit the admitted cone and support these two facts.
+Both facts carry `conditions.method: axial_paraxial_clear_apertures`, `field: on_axis`, the `conjugate`, `convention` and numerical vacuum `wavelength_nm`. The finite-conjugate fact also gives `object_distance_mm`, from the axial geometric point source (or the axial Gaussian waist for a Gaussian launch) to the first optical surface vertex. Its f-number is the reciprocal of twice the magnitude of the reduced paraxial image-space marginal-ray angle. A centered lens rim can limit the admitted cone and support these two facts.
 
 A stop plate whose outline ends at its opening blocks no light outside it, so the calculation leaves it out. The Engine does not follow a pupil ray that passes outside such a plate, so its trace can admit a slower cone. Where counting the plate changes the f-number, the sample gives `flush_stop_limit` with the plate's `limiting_aperture` and that `value`. Where the change is 1 % or more at any sampled wavelength, the check reports `FLUSH_STOP_LIMITS_ENGINE_CONE` as a warning, once for each configuration, aperture fact and plate, naming the sampled wavelengths and the largest change; a smaller change appears only in the sample. Extend the plate beyond its opening when it is meant to block light.
 
