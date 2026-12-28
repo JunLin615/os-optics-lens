@@ -143,6 +143,33 @@ diameter (`SOLVED_STOP_SOURCE_STATED`) or a solved diameter different from twice
 opening radius (`SOLVED_STOP_DIAMETER_MISMATCH`). Retrieval takes the native geometry where supported.
 The nominal target, physical diameter and admitted paraxial cone are separate quantities.
 
+### Sampled geometric aperture
+
+The intake report's `paraxial_aperture.limitation` explains the scope of a successful sample.
+A rim at the paraxial ray height can still pass the real marginal ray. Preserve the clear radii
+and check the real pupil before attributing a limit to clipping.
+
+The following `aperture` facts use `basis: PROJECT_DERIVED` and `conditions.method:
+axial_geometric_pupil`. They describe the outer transmitted sample of the working cone,
+bounded by the declared launch and the first failure found from the axis outwards. Require
+the full transmitted surface sequence and a counted crossing at the image plane. An element
+rim can set the limit without an explicit stop. These facts do not establish a continuous
+clear aperture, field coverage, image quality, Gaussian validity or throughput.
+
+| Member | Convention |
+|---|---|
+| `sampled_object_numerical_aperture` | Finite object, object index times sine of the launch half-angle |
+| `sampled_entrance_pupil_diameter_mm` | Infinite object, twice the collimated ray's entrance height |
+| `sampled_entrance_pupil_f_number` | Infinite object, magnitude of EFL divided by that diameter |
+| `sampled_working_f_number` | Reciprocal of twice the traced image-side numerical aperture, including the image medium index |
+
+Give the conjugate, on-axis field, vacuum `wavelength_nm`, convention and finite
+`object_distance_mm` where applicable. Keep the launch and sampled cone separate.
+`aperture.verification` can record the pupil grid, first failed sample, limiting surface,
+arrival counts and field checks for this revision. This check stays outside search.
+Sampling a plane chosen from the paraxial entrance image of a rim does not establish a
+physical diaphragm there.
+
 ### Stop validity: `design.aperture_validity`
 
 A record's eligibility for stop-dependent evaluation is machine-readable, not prose:
@@ -225,11 +252,8 @@ A stop-centred check gives its per-point results in one of two forms:
   it, or with `true`, is the stop-centred chief ray: aimed through the surfaces' profiles, without
   their rims and walls, it crosses the stop plane at the stop centre, so a rim that cuts it in front
   of or behind the stop leaves it the chief ray. `stop_centred: false` marks a field for which no ray
-  through the profiles reaches the stop centre; the reported ray is then the field source's own beam
-  axis. Rays traced before this definition carry `stop_centred: false` also where the source was
-  aimed by moving it and a rim cut the ray before the stop plane (#313); there, too, the flag says
-  only that the reported ray is the source's beam axis, which can differ from the stop-centred chief
-  ray. `wavelength_nm`, `wavelength_medium`, `project_revision` and
+  through the profiles reaches the stop centre. The reported ray is then the field source's own
+  beam axis. `wavelength_nm`, `wavelength_medium`, `project_revision` and
   `traced_by` state the conditions. `traced_by` names the `os-optics` release and how the ray was
   aimed.
 - Evidence extract: `field.verification` gives `method`, `engine_version`, `wavelength_nm`,
@@ -301,6 +325,28 @@ unconfirmed. A `CLIPPED`, `DIFFERS` or `NOT_CHECKED` record gains no `PROJECT_DE
 from this check. An image circle such a record carries rests on another basis, such as a
 source-stated value or a paraxial `DERIVED` estimate. The per-point chief-ray angle in the evidence
 is not a CRA search fact, and the check evaluates no MTF.
+
+### Sampled angular fields at the entrance pupil
+
+A `TRACED` field check with `fields[].arrivals` uses the saved Project's primary entrance pupil.
+For each positive-Y field angle in degrees, launch parallel rays from the source plane through
+the pupil center and the four cardinal points at 0.5 and 0.999 times its radius. Repeat at each
+source wavelength, including on axis. Count a ray only when it follows the complete axial
+surface sequence in order and reaches the active area of the saved receiver.
+
+Each row gives arrays in `verification.wavelength_nm` order. `arrivals` counts the rays that pass.
+`center_height_mm` is the radial image height of the pupil-center ray, or null if it fails.
+`sample_rms_radius_mm` is the unweighted RMS distance of the arriving samples from their
+centroid, or null for fewer than two arrivals. The pupil center is a paraxial aiming point.
+Real rays can miss the stop center. The sample counts and radii describe geometric clipping
+and spread only. They cannot establish illumination, resolution or image quality across the field.
+
+A `PROJECT_DERIVED` angular field with this check ends at the last consecutive sample from
+the axis where the pupil center and at least five of nine rays in total arrive at every line.
+This gives a reproducible sampled extent even when the outer pupil clips. It does not
+guarantee transmission between samples. `verification.stated_field` preserves any original
+field targets separately. Where an image height suggests a test angle from the primary EFL,
+the angle is a probe and the stated image height remains unconfirmed.
 
 ### Evidence carried over from an earlier revision
 

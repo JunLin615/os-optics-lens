@@ -591,7 +591,8 @@ that the record has the value but its stop does not allow the value to be used.
 
 Stop-dependent facts are listed in `vocabulary.json`:
 
-- eligible `aperture.*` facts other than `stop_opening_diameter_mm`;
+- eligible `aperture.*` facts except the opening diameter, the checked axial paraxial facts
+  and the four sampled geometric facts below
 - `performance.mtf`, `performance.mtf_field_minimum` and `performance.relative_illumination`.
 
 A new aperture member is stop-dependent by default. A predicate that compares a whole object or
@@ -642,8 +643,28 @@ by a modeled stop or a lens surface's clear aperture. They remain scoped to thei
 configuration and vacuum wavelength. A source-stated nominal target supplies no searchable
 value on its own.
 
-The `system_aperture` facet names the aperture fact marked as the system aperture for this configuration. Constrain the quantity
-the brief means. A record without it is FACT_MISSING, and `available_alternatives` shows which
+A paraxial limiting rim cannot establish real clipping. Use
+`aperture.sampled_entrance_pupil_diameter_mm` or `aperture.sampled_entrance_pupil_f_number`
+for an infinite object and `aperture.sampled_object_numerical_aperture` for a finite object.
+`aperture.sampled_working_f_number` uses the traced image-side NA at the same marginal sample.
+These on-axis facts require transmission through the prescription to the receiver. An element
+rim can limit the cone even without a blocking stop. Pin the wavelength and, for finite objects,
+the object distance. See [sampling conditions](RECORD_FORMAT.md#sampled-geometric-aperture).
+
+The `system_aperture` facet names the aperture fact that corresponds to the native system
+aperture. A configuration’s declaration overrides the Project default. A declared entrance
+pupil diameter, object NA or image f-number selects the matching value of
+`entrance_pupil_diameter_mm`, `object_numerical_aperture` or `f_number`, respectively.
+When that quantity is absent from the record, retrieval uses the native launch setting with
+`basis: PROJECT_DECLARED` and the primary vacuum wavelength. Its `conditions` also include
+`object_conjugate` and `entrance_pupil_z_mm` when declared. This setting does not establish
+the admitted cone. A measured cone with a different value or wavelength stays available
+without a system aperture marker. With `FLOAT_BY_STOP` the system aperture is the
+`stop_opening_diameter_mm` fact. Without a declaration, existing record
+markers and the single native stop fallback apply. The physical stop opening stays available
+for a diameter constraint even when it does not define the system aperture.
+
+Constrain the quantity the brief means. A record without it is FACT_MISSING, and `available_alternatives` shows which
 aperture facts it has.
 
 ### Back-focus endpoints

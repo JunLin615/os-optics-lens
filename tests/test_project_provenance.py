@@ -44,6 +44,23 @@ class ProjectProvenanceCli(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         return json.loads(proc.stdout)["result"]
 
+    def test_prism_spectrometer_search_and_handoff(self) -> None:
+        rid = "lens-40c66e1b8f9a"
+        [candidate] = self.cli("search", "-", request={
+            "mode": "specification",
+            "filters": {"record_ids": [rid], "facets": {
+                "design_type": ["spectrometer"], "structure": ["prism_based"],
+                "function": ["spectral_dispersion"], "application": ["spectroscopy"],
+            }},
+            "constraints": [{"fact": "aperture.slit_width_mm", "op": "lte", "value": 0.025}],
+        })["candidates"]
+        self.assertEqual(candidate["outcome"], "MATCH")
+        self.assertNotIn("original_reference", candidate)
+        exported = self.index.parent / "spectrometer.json"
+        self.cli("project", rid, "--out", str(exported))
+        self.assertEqual(exported.read_bytes(), (ROOT / "records" / "40" / rid / "project.json").read_bytes())
+        self.assertEqual(self.cli("inspect", rid, "--provenance")["provenance"]["type"], "self_built")
+
     def test_miniature_objective_cites_its_original_prescription_table(self) -> None:
         record_id = "lens-a47c3c455333"
         citation = self.cli("inspect", record_id)["original_reference"]

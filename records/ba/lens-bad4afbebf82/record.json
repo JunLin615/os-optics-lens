@@ -2,10 +2,10 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-bad4afbebf82",
- "record_revision": 4,
+ "record_revision": 5,
  "title": "Petzval 99.97 mm f/1.9",
  "design": {
-  "lens_type": "camera",
+  "lens_type": "projection_lens",
   "design_family_id": "fam-bad4afbebf82",
   "design_scope": "COMPLETE_SYSTEM",
   "aperture_validity": {
@@ -21,7 +21,7 @@
    "fixed_focal_length"
   ],
   "application_tags": [
-   "photography"
+   "projection_display"
   ],
   "conjugate": "INFINITE_TO_FINITE",
   "configuration_count": 1
@@ -94,12 +94,6 @@
   }
  },
  "aperture": {
-  "f_number": {
-   "value": 1.9,
-   "definition": "Relative aperture stated for the numerical example (aperture ratio 1:1.9).",
-   "basis": "SOURCE_STATED",
-   "system_aperture": true
-  },
   "entrance_pupil_f_number": {
    "value": 1.8344035388413538,
    "basis": "PROJECT_DERIVED",
@@ -111,6 +105,12 @@
     "wavelength_nm": 550.150191
    },
    "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
+  },
+  "nominal_f_number": {
+   "value": 1.9,
+   "definition": "Relative aperture stated for the numerical example (aperture ratio 1:1.9).",
+   "basis": "SOURCE_STATED",
+   "system_aperture": true
   }
  },
  "field": {
@@ -162,7 +162,7 @@
  "approximations": [
   {
    "code": "NO_MECHANICAL_EDGE_DATA",
-   "detail": "the source gives clear semi-diameters only, so each surface is edged at its own clear semi-diameter"
+   "detail": "The lens diameters are 54.5 and 39.0 mm. The model uses their halves for the two mechanical radii and the stated 37.2 mm free diameter for L2/S1. Additional mounting allowances are unknown."
   },
   {
    "code": "SURFACE_FIGURE_NOMINAL",
@@ -170,7 +170,7 @@
   },
   {
    "code": "APERTURE_FROM_SOURCE_DIAMETERS",
-   "detail": "The source's example states an aperture ratio of 1:1.9 and the lens diameters D1 = 54.5 (first partial system) and D2 = 39.0 (second), with a free aperture of 37.2 on the exterior surface of lens L3; it names no diaphragm. The earlier revision carried an f/2.2 aperture (the source's description speaks of an aperture ratio of approximately 1:2.2 and over) and a 22.274 mm clear radius on the plane rear surface of the first partial system, which the stated D1 does not support. The Project now gives every surface of the first partial system 27.25 mm and the front surface of the second 18.6 mm (half of 37.2), so the front lens rim sets the axial cone at f/1.834 (paraxial, d line), within 3.5 % of the stated 1:1.9."
+   "detail": "The example gives an aperture ratio of 1:1.9 and no diaphragm. The 27.25 mm front rim sets the paraxial axial cone at f/1.834 at 550.150191 nm in vacuum."
   }
  ],
  "unsupported_constructs": [],
@@ -181,6 +181,6 @@
   "field": "NOT_CHECKED",
   "notes": []
  },
- "record_hash": "0d7cd2b409f50ab9277d2b2c1080a2480a4dbdfed4bb75c025f5742ae6c84370",
+ "record_hash": "5054e57e7029dcde944e2cd4e820494c14c222a8ec2cab2e60890b0ad1f3739d",
  "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(..., sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline. Recompute it from the committed record.json after parsing the JSON, not from the file's bytes."
 }
