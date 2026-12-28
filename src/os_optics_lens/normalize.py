@@ -685,7 +685,7 @@ def record_facets(record: dict[str, Any], vocabulary: Vocabulary | None = None) 
 
 
 def configuration_facets(view: dict[str, Any], vocabulary: Vocabulary | None = None) -> tuple[list[FacetValue], list[Issue]]:
-    """Configuration-level facets of one view (band, image_format, conjugate, field_kind,
+    """Configuration-level facets of one view (band, image_format, conjugate, native_orientation, field_kind,
     system_aperture, evidence) and UNKNOWN_TERM warnings (field paths are record-level paths)."""
     vocab = vocabulary or load_vocabulary()
     values: set[FacetValue] = set()
@@ -701,9 +701,10 @@ def configuration_facets(view: dict[str, Any], vocabulary: Vocabulary | None = N
                 issues.append(Issue("warning", "UNKNOWN_TERM", f"{section}.{member}[{index}]",
                                     f"{facet} term {tag!r} is not in the vocabulary; it is indexed as {term!r}"))
     design = view.get("design") if isinstance(view.get("design"), dict) else {}
-    conjugate = _lower(design.get("conjugate"))
-    if conjugate:
-        values.add(FacetValue("conjugate", conjugate, RECORD_BASIS))
+    for name in ("conjugate", "native_orientation"):
+        term = _lower(design.get(name))
+        if term:
+            values.add(FacetValue(name, term, RECORD_BASIS))
     field = view.get("field") if isinstance(view.get("field"), dict) else {}
     kind = _lower(field.get("kind"))
     if kind:

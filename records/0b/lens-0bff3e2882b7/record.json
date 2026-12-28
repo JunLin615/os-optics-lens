@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-0bff3e2882b7",
- "record_revision": 3,
+ "record_revision": 6,
  "title": "Camera lens 35 mm f/1.4",
  "design": {
   "lens_type": "camera_lens",
@@ -29,7 +29,7 @@
   "aperture_validity": {
    "state": "STOP_BLOCKING",
    "stop_blocks_light": true,
-   "basis": "The imported stop is an annulus whose edge radius exceeds its opening radius, so it blocks light outside the opening. The other surfaces carry derived clear apertures, and the stop opening is not claimed to be the smallest aperture in the system.",
+   "basis": "The modeled stop is an annulus whose edge radius exceeds its opening radius, so it blocks light outside the opening. The other surfaces carry derived clear apertures, and the stop opening is not claimed to be the smallest aperture in the system.",
    "consequence": "The record may be evaluated against stop-dependent constraints, but no field-resolved pupil or illumination evidence is claimed.",
    "eligible_for_stop_dependent_evaluation": true,
    "satisfies_stop_dependent_constraints": false,
@@ -89,7 +89,7 @@
    "definition": "Twice the paraxial image height at the outer modelled field. Geometric coverage remains unconfirmed.",
    "calculation_conditions": {
     "method_basis": "PARAXIAL",
-    "project_revision": 3,
+    "project_revision": 6,
     "wavelength_nm": 587.721865,
     "wavelength_medium": "vacuum",
     "efl_mm": 36.16988523234138,
@@ -186,9 +186,9 @@
     656.450687
    ],
    "wavelength_medium": "vacuum",
-   "project_revision": 3,
+   "project_revision": 6,
    "paraxial_reference": "image height = EFL * tan(theta) for a rectilinear projection",
-   "traced_by": "os-optics 0.18.0 run of this revision's Project: each field source moved across its beam until its chief ray crosses the aperture-stop plane at the stop centre (within 1e-06 mm), traced separately at each sampling wavelength.",
+   "traced_by": "os-optics 0.19.0 (main b44a33d) geometric rays at each source angle and vacuum wavelength. Solve launch height by tracing backward from the stop centre through the profiles without rims or walls (aim tolerance 1e-06 mm), then trace forward with all physical openings and check the surface order.",
    "verified_half_field_deg": 0.0,
    "fields": [
     {
@@ -215,7 +215,7 @@
     },
     {
      "field_deg": 15.2172,
-     "paraxial_image_height_mm": 9.838801,
+     "paraxial_image_height_mm": 9.838792,
      "chief_rays": [
       {
        "wavelength_nm": 486.266176,
@@ -237,25 +237,22 @@
     },
     {
      "field_deg": 21.7388,
-     "paraxial_image_height_mm": 14.422126,
+     "paraxial_image_height_mm": 14.422154,
      "chief_rays": [
       {
        "wavelength_nm": 486.266176,
-       "outcome": "CLIPPED",
-       "surface_id": "LENS/L1-S2",
-       "stop_centred": false
+       "outcome": "BYPASSES_SURFACE",
+       "surface_id": "LENS/L1-S1"
       },
       {
        "wavelength_nm": 587.721865,
-       "outcome": "CLIPPED",
-       "surface_id": "LENS/L1-S2",
-       "stop_centred": false
+       "outcome": "BYPASSES_SURFACE",
+       "surface_id": "LENS/L1-S1"
       },
       {
        "wavelength_nm": 656.450687,
-       "outcome": "CLIPPED",
-       "surface_id": "LENS/L1-S2",
-       "stop_centred": false
+       "outcome": "BYPASSES_SURFACE",
+       "surface_id": "LENS/L1-S1"
       }
      ],
      "distortion_percent": null
@@ -463,7 +460,7 @@
  "approximations": [
   {
    "code": "APERTURES_DERIVED",
-   "description": "the prescription file states one outline per element and no clear aperture. The stop is sized for the stated f-number; each surface's clear semi-diameter is the unvignetted envelope of the axial marginal ray and the chief ray of the modelled field, capped where the surface profile stops being defined, and reduced 7 per cent at each retry while the Engine refuses the geometry."
+   "description": "The prescription states one outline per element and no clear aperture. The stop is sized for the stated f-number; each surface's clear semi-diameter is the unvignetted envelope of the axial marginal ray and the chief ray of the modelled field, capped where the surface profile stops being defined, and reduced 7 per cent at each retry while the Engine refuses the geometry."
   },
   {
    "code": "GLASS_MODELLED_FROM_ND_VD",
@@ -493,5 +490,5 @@
  },
  "performance": [],
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False)",
- "record_hash": "138a5d7b4850b6069ecd9161645c6995d5add161bbca1588bc83ae4d16c712c2"
+ "record_hash": "701d4b678c7624b2d0017308d237245fdb9e4574d8bd66dd6edf8a8507e8ea2e"
 }

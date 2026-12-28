@@ -2,8 +2,8 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-1de563c73ec8",
- "record_revision": 1,
- "title": "10× nominal object-side NA 0.8 dry microscope objective, 0.1757 mm cover glass",
+ "record_revision": 2,
+ "title": "Dry microscope objective, sampled axial NA 0.608, 0.1757 mm nominal cover glass",
  "design": {
   "lens_type": "microscope_objective",
   "design_family_id": "fam-3a7575d13e88",
@@ -35,14 +35,14 @@
    "basis": "The source states no aperture stop; the beam is limited by the element clear apertures.",
    "eligible_for_stop_dependent_evaluation": false,
    "satisfies_stop_dependent_constraints": false,
-   "satisfaction_basis": "No field-dependent measurement or pupil sample is recorded, so a stop-dependent match is not claimed.",
+   "satisfaction_basis": "No aperture stop is modeled. The axial trace checks the clear apertures only.",
    "consequence": "A stop-dependent constraint stays unconfirmed for this record."
   }
  },
  "native_project": {
   "path": "records/1d/lens-1de563c73ec8/project.json",
-  "sha256": "f8338abd5f4d482fb844a64924a9ecd6fd3eb3da0837e57d237720d52af64ee5",
-  "engine_version": "0.14.0",
+  "sha256": "0c63d7c4f0d4ef295e5ffe0020bbda55addff2b5d98c55824cbf93639c3aa5e9",
+  "engine_version": "0.19.0",
   "catalog_version": null,
   "instance_id": "LENS",
   "model_id": "LENS",
@@ -127,7 +127,7 @@
    "value": 1.4974165341521,
    "basis": "PROJECT_DERIVED",
    "conditions": {
-    "from": "specimen_waist",
+    "from": "specimen_point",
     "to": "first_optical_surface_vertex"
    },
    "definition": "Distance from the configured specimen to the first native optical surface, including a cover-glass face when present."
@@ -135,10 +135,23 @@
  },
  "aperture": {
   "object_numerical_aperture": {
+   "value": 0.608,
+   "basis": "PROJECT_DERIVED",
+   "system_aperture": true,
+   "definition": "Axial working NA in air supported by the sampled point pupil through the clear apertures. The physical limit may lie between samples or beyond the launch.",
+   "conditions": {
+    "wavelength_nm": 587.7200655182216,
+    "field": "on_axis",
+    "air_index": 1.0002724216175654,
+    "point_pupil_sine": 0.7997821220606084,
+    "observation_id": "exit_collimation"
+   }
+  },
+  "nominal_object_numerical_aperture": {
    "value": 0.8,
    "basis": "SOURCE_STATED",
    "definition": "Object-side numerical aperture as printed for the example; an NA is not an f-number and is not converted to one",
-   "system_aperture": true
+   "system_aperture": false
   }
  },
  "object_space": {
@@ -351,11 +364,15 @@
   },
   {
    "code": "CLEAR_APERTURES_DERIVED",
-   "description": "the prescription states no clear apertures. Each semi-diameter is the height of the real meridional marginal ray at the stated object-side NA with a mechanical allowance, reduced where an element edge or an air gap would otherwise be impossible. They are estimates, not the source's own apertures."
+   "description": "The clear apertures are modeled. Extend undersized clear faces to the existing physical outline of each element to admit the axial cone. Keep all spherical profiles and physical edges unchanged. No off-axis acceptance claim."
   },
   {
    "code": "AFOCAL_OUTPUT_OBSERVATION",
    "description": "The design is corrected for an infinite image distance, so the Project places the observation plane at a finite standoff instead of at a focal point; no image-side quantity is claimed."
+  },
+  {
+   "code": "POINT_PUPIL",
+   "detail": "The native train starts at the first powered surface. The cover plate is absent. Keep the existing effective object point in air, with its offset given by object_to_first_optical_surface_mm. The nominal cover correction is unconfirmed. The axial geometric launch does not establish Gaussian validity, field coverage or throughput."
   }
  ],
  "unsupported_constructs": [],
@@ -364,12 +381,12 @@
   "optical_solids": "VALID",
   "paraxial": "MATCHED",
   "paraxial_scope": "effective focal length",
-  "engine_version": "0.14.0",
+  "engine_version": "0.19.0",
   "solids_findings": [
    {
     "code": "EDGE_THICKNESS_IMPLAUSIBLE",
     "severity": "INFO",
-    "message": "element LENS member L1: the M-1.7880-47.37 between S1 and S2 is 9.4143 mm thick at its edge, 78% of its clear diameter 12.0492 mm, above the review ratio 35%",
+    "message": "element LENS member L1: the M-1.7880-47.37 between S1 and S2 is 9.4143 mm thick at its edge, 78% of its clear diameter 12.0492 mm, above the review ratio 35%. For comparison, a typical mounted lens has an edge thickness of 4% to 12% of its clear diameter.",
     "instance_id": "LENS",
     "member_id": "L1",
     "surface_id": "S1",
@@ -381,7 +398,7 @@
    {
     "code": "EDGE_THICKNESS_IMPLAUSIBLE",
     "severity": "INFO",
-    "message": "element LENS member L2: the M-1.6030-65.44 between S1 and S2 is 6.9971 mm thick at its edge, 42% of its clear diameter 16.6567 mm, above the review ratio 35%",
+    "message": "element LENS member L2: the M-1.6030-65.44 between S1 and S2 is 6.9971 mm thick at its edge, 42% of its clear diameter 16.6567 mm, above the review ratio 35%. For comparison, a typical mounted lens has an edge thickness of 4% to 12% of its clear diameter.",
     "instance_id": "LENS",
     "member_id": "L2",
     "surface_id": "S1",
@@ -393,33 +410,21 @@
    {
     "code": "EDGE_THICKNESS_IMPLAUSIBLE",
     "severity": "INFO",
-    "message": "element LENS member L7: the M-1.6134-44.27 between S2 and S3 is 6.6262 mm thick at its edge, 44% of its clear diameter 14.9797 mm, above the review ratio 35%",
+    "message": "element LENS member L7: the M-1.6134-44.27 between S2 and S3 is 6.6262 mm thick at its edge, 35.29210028% of its clear diameter 18.7754 mm, above the review ratio 35%. For comparison, a typical mounted lens has an edge thickness of 4% to 12% of its clear diameter.",
     "instance_id": "LENS",
     "member_id": "L7",
     "surface_id": "S2",
     "other_surface_id": "S3",
     "value_mm": 6.626218,
-    "limit_mm": 5.24291,
+    "limit_mm": 6.571375,
     "location": "component LENS member L7 surface S2"
-   },
-   {
-    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
-    "severity": "INFO",
-    "message": "element LENS member L8: the M-1.7880-47.37 between S1 and S2 is 6.3315 mm thick at its edge, 42% of its clear diameter 14.9797 mm, above the review ratio 35%",
-    "instance_id": "LENS",
-    "member_id": "L8",
-    "surface_id": "S1",
-    "other_surface_id": "S2",
-    "value_mm": 6.331478,
-    "limit_mm": 5.24291,
-    "location": "component LENS member L8 surface S1"
    }
   ]
  },
- "record_hash": "635ab993f07b7a3a528bb7ba1e4c0fe09a7230158d0bc8c04560e9e9678c274a",
+ "record_hash": "84071d9c377c22a704d00874c65d239751ed50447f5e0268bfc59122bc794da5",
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline.",
  "evidence_extract": {
   "path": "records/1d/lens-1de563c73ec8/evidence.json",
-  "sha256": "cac766634636a7890e638b753317d58dd84802d06e6723e551034fcaff34b579"
+  "sha256": "5517ebfc33f092c26cd7649384ecc1ccc5854b73b5953eaf967949d64f4261b7"
  }
 }

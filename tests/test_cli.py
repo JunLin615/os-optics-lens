@@ -218,7 +218,10 @@ class EnvelopeTest(unittest.TestCase):
                                   "SNAPSHOT_MISMATCH")
         self.assertEqual(error["details"]["snapshot"], SNAPSHOT)
         mismatch = self.cursor_with(q="f" * 16)
-        self.assert_error(run_cli("search", "--mode", "starting_point", "--cursor", mismatch), "CURSOR_MISMATCH")
+        error = self.assert_error(run_cli("search", "--mode", "starting_point", "--cursor", mismatch),
+                                  "CURSOR_MISMATCH")
+        for key in ("hard_shortfall", "per_family"):
+            self.assertIn(key, error["hint"])
 
     def test_explain_request_rejects_a_bad_cursor(self) -> None:
         for cursor, code in (("garbage", "CURSOR_INVALID"),

@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-c241d086ad5c",
- "record_revision": 3,
+ "record_revision": 5,
  "title": "Camera lens zoom position at 90.92 mm f/2.8",
  "design": {
   "lens_type": "camera_lens",
@@ -29,7 +29,7 @@
   "aperture_validity": {
    "state": "STOP_BLOCKING",
    "stop_blocks_light": true,
-   "basis": "The imported stop is an annulus whose edge radius exceeds its opening radius, so it blocks light outside the opening. The other surfaces carry derived clear apertures, and the stop opening is not claimed to be the smallest aperture in the system.",
+   "basis": "The modeled stop is an annulus whose edge radius exceeds its opening radius, so it blocks light outside the opening. The other surfaces carry derived clear apertures, and the stop opening is not claimed to be the smallest aperture in the system.",
    "consequence": "The record may be evaluated against stop-dependent constraints, but no field-resolved pupil or illumination evidence is claimed.",
    "eligible_for_stop_dependent_evaluation": true,
    "satisfies_stop_dependent_constraints": false,
@@ -89,7 +89,7 @@
    "definition": "Twice the traced chief-ray image height at the outer modelled field, so it carries the modelled distortion. Geometric coverage remains unconfirmed.",
    "trace_conditions": {
     "method_basis": "TRACED",
-    "project_revision": 3,
+    "project_revision": 5,
     "wavelength_nm": 587.721865,
     "wavelength_medium": "vacuum",
     "paraxial_reference_efl_mm": 90.92270119882788,
@@ -185,7 +185,7 @@
     656.450687
    ],
    "wavelength_medium": "vacuum",
-   "project_revision": 3,
+   "project_revision": 5,
    "paraxial_reference": "image height = EFL * tan(theta) for a rectilinear projection",
    "traced_by": "os-optics 0.18.0 run of this revision's Project: each field source moved across its beam until its chief ray crosses the aperture-stop plane at the stop centre (within 1e-06 mm), traced separately at each sampling wavelength.",
    "fields": [
@@ -213,7 +213,7 @@
     },
     {
      "field_deg": 4.7491,
-     "paraxial_image_height_mm": 7.553656,
+     "paraxial_image_height_mm": 7.553612,
      "chief_rays": [
       {
        "wavelength_nm": 486.266176,
@@ -231,11 +231,11 @@
        "image_height_mm": 7.558296
       }
      ],
-     "distortion_percent": 0.0439
+     "distortion_percent": 0.0445
     },
     {
      "field_deg": 6.7844,
-     "paraxial_image_height_mm": 10.816769,
+     "paraxial_image_height_mm": 10.816752,
      "chief_rays": [
       {
        "wavelength_nm": 486.266176,
@@ -253,7 +253,7 @@
        "image_height_mm": 10.825637
       }
      ],
-     "distortion_percent": 0.0586
+     "distortion_percent": 0.0588
     }
    ]
   }
@@ -578,7 +578,7 @@
  "approximations": [
   {
    "code": "APERTURES_DERIVED",
-   "description": "the prescription file states one outline per element and no clear aperture. The stop is sized for the stated f-number; each surface's clear semi-diameter is the unvignetted envelope of the axial marginal ray and the chief ray of the modelled field, capped where the surface profile stops being defined, and reduced 7 per cent at each retry while the Engine refuses the geometry."
+   "description": "The prescription states one outline per element and no clear aperture. The stop is sized for the stated f-number; each surface's clear semi-diameter is the unvignetted envelope of the axial marginal ray and the chief ray of the modelled field, capped where the surface profile stops being defined, and reduced 7 per cent at each retry while the Engine refuses the geometry."
   },
   {
    "code": "GLASS_MODELLED_FROM_ND_VD",
@@ -611,13 +611,13 @@
    "metric": "distortion",
    "basis": "DERIVED",
    "field_deg": 4.7491,
-   "value_percent": 0.0439,
+   "value_percent": 0.0445,
    "definition": "signed radial distortion at the stated field angle: the traced chief ray's image height against the paraxial reference, positive outward",
    "reference_projection": "RECTILINEAR",
    "condition": "nominal configuration, object at infinity, at the image plane the Project places",
    "trace_conditions": {
     "method_basis": "TRACED",
-    "project_revision": 3,
+    "project_revision": 5,
     "wavelength_nm": 587.721865,
     "wavelength_medium": "vacuum",
     "paraxial_reference_efl_mm": 90.92270119882788,
@@ -628,13 +628,13 @@
    "metric": "distortion",
    "basis": "DERIVED",
    "field_deg": 6.7844,
-   "value_percent": 0.0586,
+   "value_percent": 0.0588,
    "definition": "signed radial distortion at the stated field angle: the traced chief ray's image height against the paraxial reference, positive outward",
    "reference_projection": "RECTILINEAR",
    "condition": "nominal configuration, object at infinity, at the image plane the Project places",
    "trace_conditions": {
     "method_basis": "TRACED",
-    "project_revision": 3,
+    "project_revision": 5,
     "wavelength_nm": 587.721865,
     "wavelength_medium": "vacuum",
     "paraxial_reference_efl_mm": 90.92270119882788,
@@ -643,5 +643,5 @@
   }
  ],
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False)",
- "record_hash": "3550068e665d6772d250dc3a339f22878e71bf592c94fcbe441d3443996a1d1d"
+ "record_hash": "db33e46ce3d420672f053685fb151709866f3845204474ec13c86f30162c9bbf"
 }
