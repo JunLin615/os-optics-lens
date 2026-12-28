@@ -313,6 +313,20 @@ check of the current revision:
 These members are review evidence. They sit inside `verification`, which is a check member, or on
 `DERIVED` values that the retrieval projection does not admit, so they add no search facts.
 
+## Gaussian beam expansion
+
+For an afocal beam expander, the following `performance` metrics refer to one input beam and
+output observation. State the vacuum wavelength, input waist radius and location, beam quality
+factor M², power, polarization, ambient conditions and output plane. The Gaussian metrics use
+paraxial propagation and the 1/e² intensity convention.
+
+| Metric | Value | Definition |
+|---|---|---|
+| `beam_expansion_ratio` | `value` | Output waist diameter divided by input waist diameter. |
+| `output_beam_diameter` | `value_mm` | Diameter at the specified observation. It can exceed the output waist diameter. |
+| `far_field_half_angle` | `value_deg` | Gaussian far-field divergence from the axis in the output medium. |
+| `detected_power_fraction` | `value` | Power detected in the stated active area divided by input power. Identify included losses. |
+
 ## Sampling grids
 
 `sampled_field_fractions` on a performance entry (or another fact object) lists the ordered
