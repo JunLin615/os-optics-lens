@@ -414,7 +414,7 @@ SYSTEM_APERTURE_FACTS = {
 }
 
 
-def _mark_system_aperture(project: dict[str, Any], view: dict[str, Any]) -> None:
+def _native_system_aperture(project: dict[str, Any], view: dict[str, Any]) -> None:
     """Resolve the aperture declaration independently of the physical stop geometry."""
     declaration = _object(project.get("system_aperture"))
     cid = _object(view.get("configuration")).get("configuration_id")
@@ -427,16 +427,28 @@ def _mark_system_aperture(project: dict[str, Any], view: dict[str, Any]) -> None
     if not isinstance(kind, str) or kind not in SYSTEM_APERTURE_FACTS:
         return
     selected = SYSTEM_APERTURE_FACTS[kind]
-    for name, fact in _object(view.get("aperture")).items():
+    aperture = _object(view.get("aperture"))
+    value = _number(declaration.get("value"))
+    primary = _number(declaration.get("primary_wavelength_nm"))
+    # A record may carry only a physical diameter. Equal sizes do not imply equal roles.
+    if (kind != "FLOAT_BY_STOP" and selected not in aperture and value is not None and value > 0
+            and primary is not None and primary > 0):
+        conditions = _pick(declaration, "object_conjugate", "entrance_pupil_z_mm")
+        conditions["wavelength_nm"] = primary
+        aperture[selected] = {
+            "value": value, "basis": "PROJECT_DECLARED", "conditions": conditions,
+            "definition": "Native system aperture setting for ray launch. Other surfaces can clip the beam.",
+        }
+        view["aperture"] = aperture
+    for name, fact in aperture.items():
         if not isinstance(fact, dict):
             continue
         if name == selected:
             # A measured cone can differ from the launch setting even for the same quantity.
-            value = _number(declaration.get("value"))
             wavelength = _object(fact.get("conditions")).get("wavelength_nm")
             fact["system_aperture"] = kind == "FLOAT_BY_STOP" or (
                 value is not None and value == _number(fact.get("value"))
-                and (wavelength is None or wavelength == declaration.get("primary_wavelength_nm"))
+                and (wavelength is None or wavelength == primary)
             )
         elif fact.get("system_aperture") is True:
             fact["system_aperture"] = False
@@ -521,7 +533,7 @@ def project_view(record: dict[str, Any], project: Any, *, as_written: bool,
             projected_spectrum.update(spectrum)
             projected_spectrum.setdefault("continuous_coverage_nm", {"state": "UNCONFIRMED", "min_nm": None,
                                                                     "max_nm": None})
-    _mark_system_aperture(_object(project), view)
+    _native_system_aperture(_object(project), view)
     if bound_camera:
         key = "final_powered_vertex_to_sensor_mm"
         geometry = _object(view.get("first_order")).get(key)

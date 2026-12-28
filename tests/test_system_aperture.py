@@ -62,6 +62,24 @@ class SystemApertureTest(unittest.TestCase):
                 self.assertEqual(system_aperture_names(view), names)
                 self.assertEqual(view["aperture"]["object_numerical_aperture"]["value"], 0.12)
 
+    def test_native_setting_supplies_a_missing_record_quantity(self):
+        for kind, name, value in (("ENTRANCE_PUPIL_DIAMETER", "entrance_pupil_diameter_mm", 8),
+                                  ("OBJECT_NA", "object_numerical_aperture", 0.12),
+                                  ("IMAGE_F_NUMBER", "f_number", 4)):
+            with self.subTest(kind=kind):
+                project = {"system_aperture": {"kind": kind, "value": value, "object_conjugate": "FINITE",
+                                               "primary_wavelength_nm": 532, "entrance_pupil_z_mm": 0}}
+                record = {"aperture": {"stop_opening_diameter_mm": {
+                    "basis": "PROJECT_DECLARED", "value": 8, "system_aperture": True,
+                }}}
+                view = project_view(record, project, as_written=True, applies=lambda ref: True, camera_evidence=False)
+                self.assertEqual(system_aperture_names(view), [name])
+                fact = view["aperture"][name]
+                self.assertEqual((fact["basis"], fact["value"]), ("PROJECT_DECLARED", value))
+                self.assertEqual(fact["conditions"], {"wavelength_nm": 532, "object_conjugate": "FINITE",
+                                                      "entrance_pupil_z_mm": 0})
+                self.assertEqual(view["aperture"]["stop_opening_diameter_mm"]["value"], 8)
+
     def test_single_stop_fallback_without_system_aperture(self):
         project = {
             "components": [{"optical_role": "lens", "optical_model_id": "stop"}],
