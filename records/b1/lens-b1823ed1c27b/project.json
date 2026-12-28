@@ -7,7 +7,7 @@
    "optical_role": "lens",
    "custom_part": {
     "custom_part_key": "LENS",
-    "description": "Camera lens 52.07 mm (3 elements, 1 aperture stop)"
+    "description": "Camera lens 25.627 mm (3 elements, 1 aperture stop)"
    },
    "nominal_pose": {
     "position_mm": [
@@ -30,7 +30,7 @@
    "instance_id": "SRC1",
    "custom_part": {
     "custom_part_key": "SRC1",
-    "description": "on-axis source at 486.266178 nm (vacuum)"
+    "description": "on-axis source at 486.266176 nm (vacuum)"
    },
    "nominal_pose": {
     "position_mm": [
@@ -50,9 +50,9 @@
    "selected_parameters": [],
    "source_model": {
     "model_kind": "GAUSSIAN_BEAM",
-    "wavelength_nm": 486.266178,
+    "wavelength_nm": 486.266176,
     "power_w": 0.001,
-    "waist_radius_mm": 3.0,
+    "waist_radius_mm": 2.7478925887638432,
     "waist_position_mm": 0.0,
     "m2": 1.0,
     "polarization": {
@@ -64,7 +64,7 @@
    "instance_id": "SRC2",
    "custom_part": {
     "custom_part_key": "SRC2",
-    "description": "on-axis source at 550.150192 nm (vacuum)"
+    "description": "on-axis source at 550.150191 nm (vacuum)"
    },
    "nominal_pose": {
     "position_mm": [
@@ -84,9 +84,9 @@
    "selected_parameters": [],
    "source_model": {
     "model_kind": "GAUSSIAN_BEAM",
-    "wavelength_nm": 550.150192,
+    "wavelength_nm": 550.150191,
     "power_w": 0.001,
-    "waist_radius_mm": 3.0,
+    "waist_radius_mm": 2.7423284363958116,
     "waist_position_mm": 0.0,
     "m2": 1.0,
     "polarization": {
@@ -98,7 +98,7 @@
    "instance_id": "SRC3",
    "custom_part": {
     "custom_part_key": "SRC3",
-    "description": "on-axis source at 587.721866 nm (vacuum)"
+    "description": "on-axis source at 587.721865 nm (vacuum)"
    },
    "nominal_pose": {
     "position_mm": [
@@ -118,9 +118,9 @@
    "selected_parameters": [],
    "source_model": {
     "model_kind": "GAUSSIAN_BEAM",
-    "wavelength_nm": 587.721866,
+    "wavelength_nm": 587.721865,
     "power_w": 0.001,
-    "waist_radius_mm": 3.0,
+    "waist_radius_mm": 2.7396892668970274,
     "waist_position_mm": 0.0,
     "m2": 1.0,
     "polarization": {
@@ -132,7 +132,7 @@
    "instance_id": "SRC4",
    "custom_part": {
     "custom_part_key": "SRC4",
-    "description": "on-axis source at 656.450688 nm (vacuum)"
+    "description": "on-axis source at 656.450687 nm (vacuum)"
    },
    "nominal_pose": {
     "position_mm": [
@@ -152,9 +152,9 @@
    "selected_parameters": [],
    "source_model": {
     "model_kind": "GAUSSIAN_BEAM",
-    "wavelength_nm": 656.450688,
+    "wavelength_nm": 656.450687,
     "power_w": 0.001,
-    "waist_radius_mm": 3.0,
+    "waist_radius_mm": 2.7357148958587625,
     "waist_position_mm": 0.0,
     "m2": 1.0,
     "polarization": {
@@ -170,7 +170,7 @@
     "position_mm": [
      0.0,
      0.0,
-     61.418454080916945
+     35.38603971499482
     ],
     "quaternion_wxyz": [
      1.0,
@@ -196,7 +196,7 @@
  "optical_models": [
   {
    "model_id": "LENS",
-   "display_name": "Camera lens 52.07 mm",
+   "display_name": "Camera lens 25.627 mm",
    "model": {
     "model_kind": "COMPOUND",
     "model_version": "1",
@@ -337,12 +337,12 @@
      }
     ],
     "media": [
-     "MODEL_LAK9_ND1P5_VD40P0"
+     "LAK9"
     ],
     "edge_radius_mm": "7.5",
     "valid_band_nm": {
-     "min_nm": "380",
-     "max_nm": "1200",
+     "min_nm": "400.112",
+     "max_nm": "700.189",
      "status": "DERIVED"
     },
     "approximations": [
@@ -380,12 +380,12 @@
      }
     ],
     "media": [
-     "MODEL_SF12_ND1P5_VD40P0"
+     "SF12"
     ],
     "edge_radius_mm": "4",
     "valid_band_nm": {
-     "min_nm": "380",
-     "max_nm": "1200",
+     "min_nm": "400.112",
+     "max_nm": "700.189",
      "status": "DERIVED"
     },
     "approximations": [
@@ -443,13 +443,13 @@
      }
     ],
     "media": [
-     "MODEL_LAK9_ND1P5_VD40P0",
-     "MODEL_BAF5_ND1P5_VD40P0"
+     "LAK9",
+     "BAF5"
     ],
     "edge_radius_mm": "4.5",
     "valid_band_nm": {
-     "min_nm": "380",
-     "max_nm": "1200",
+     "min_nm": "400.112",
+     "max_nm": "700.189",
      "status": "DERIVED"
     },
     "approximations": [
@@ -464,73 +464,131 @@
  ],
  "model_materials": [
   {
-   "material_id": "MODEL_BAF5_ND1P5_VD40P0",
-   "display_name": "MODEL_BAF5_ND1P5_VD40P0",
+   "material_id": "BAF5",
+   "display_name": "BAF5",
    "dispersion": {
-    "kind": "SELLMEIER",
-    "b": [
-     "1.1673979242168149",
-     "0.11348121655967502",
-     "12.222418539761255"
+    "kind": "POWER_SERIES",
+    "coefficients": [
+     "2.5308158",
+     "-0.0075473263",
+     "0.018976732",
+     "-0.00018623526",
+     "0.000082468218",
+     "-0.0000032975868"
     ],
-    "c_um2": [
-     "0.0035",
-     "0.0125",
-     "90"
+    "exponents": [
+     0,
+     2,
+     -2,
+     -4,
+     -6,
+     -8
     ]
    },
-   "valid_band_nm": {
-    "min_nm": "380",
-    "max_nm": "1200",
-    "status": "SPECIFIED"
+   "basis": "HOYA BAF5 historical glass coefficients (glass code 607493). Assumed visible use at 400-700 nm in air. No thermal or loss correction supplied.",
+   "index_reference": {
+    "wavelength": "AIR",
+    "index": "RELATIVE_TO_AIR",
+    "reference_air": {
+     "model": "EDLEN_1953_OPTICSTUDIO",
+     "temperature_c": "20",
+     "pressure_pa": "101325"
+    },
+    "source_band_nm": [
+     "400",
+     "700"
+    ],
+    "stated_by": "PUBLISHER",
+    "basis": "Air wavelengths and relative indices assumed at 20 C and one atmosphere."
    },
-   "basis": "nd 1.5 vd 40 solved to the vacuum C d and F lines"
+   "valid_band_nm": {
+    "min_nm": "400.112",
+    "max_nm": "700.189",
+    "status": "SPECIFIED"
+   }
   },
   {
-   "material_id": "MODEL_LAK9_ND1P5_VD40P0",
-   "display_name": "MODEL_LAK9_ND1P5_VD40P0",
+   "material_id": "LAK9",
+   "display_name": "LAK9",
    "dispersion": {
     "kind": "SELLMEIER",
     "b": [
-     "1.1673979242168149",
-     "0.11348121655967502",
-     "12.222418539761255"
+     "1.46231905",
+     "0.344399589",
+     "1.15508372"
     ],
     "c_um2": [
-     "0.0035",
-     "0.0125",
-     "90"
+     "0.00724270156",
+     "0.0243353131",
+     "85.4686868"
     ]
    },
-   "valid_band_nm": {
-    "min_nm": "380",
-    "max_nm": "1200",
-    "status": "SPECIFIED"
+   "basis": "SCHOTT LAK9 historical glass coefficients (glass code 691547). Assumed visible use at 400-700 nm in air. No thermal or loss correction supplied.",
+   "index_reference": {
+    "wavelength": "AIR",
+    "index": "RELATIVE_TO_AIR",
+    "reference_air": {
+     "model": "EDLEN_1953_OPTICSTUDIO",
+     "temperature_c": "20",
+     "pressure_pa": "101325"
+    },
+    "source_band_nm": [
+     "400",
+     "700"
+    ],
+    "stated_by": "PUBLISHER",
+    "basis": "Air wavelengths and relative indices assumed at 20 C and one atmosphere."
    },
-   "basis": "nd 1.5 vd 40 solved to the vacuum C d and F lines"
+   "valid_band_nm": {
+    "min_nm": "400.112",
+    "max_nm": "700.189",
+    "status": "SPECIFIED"
+   }
   },
   {
-   "material_id": "MODEL_SF12_ND1P5_VD40P0",
-   "display_name": "MODEL_SF12_ND1P5_VD40P0",
+   "material_id": "SF12",
+   "display_name": "SF12",
    "dispersion": {
     "kind": "SELLMEIER",
     "b": [
-     "1.1673979242168149",
-     "0.11348121655967502",
-     "12.222418539761255"
+     "1.39867348",
+     "0.238403762",
+     "1.03604466"
     ],
     "c_um2": [
-     "0.0035",
-     "0.0125",
-     "90"
+     "0.0103415646",
+     "0.0492696913",
+     "118.327782"
     ]
    },
-   "valid_band_nm": {
-    "min_nm": "380",
-    "max_nm": "1200",
-    "status": "SPECIFIED"
+   "basis": "SCHOTT SF12 historical glass coefficients (glass code 648338). Assumed visible use at 400-700 nm in air. No thermal or loss correction supplied.",
+   "index_reference": {
+    "wavelength": "AIR",
+    "index": "RELATIVE_TO_AIR",
+    "reference_air": {
+     "model": "EDLEN_1953_OPTICSTUDIO",
+     "temperature_c": "20",
+     "pressure_pa": "101325"
+    },
+    "source_band_nm": [
+     "400",
+     "700"
+    ],
+    "stated_by": "PUBLISHER",
+    "basis": "Air wavelengths and relative indices assumed at 20 C and one atmosphere."
    },
-   "basis": "nd 1.5 vd 40 solved to the vacuum C d and F lines"
+   "valid_band_nm": {
+    "min_nm": "400.112",
+    "max_nm": "700.189",
+    "status": "SPECIFIED"
+   }
   }
- ]
+ ],
+ "system_aperture": {
+  "kind": "ENTRANCE_PUPIL_DIAMETER",
+  "object_conjugate": "INFINITE",
+  "primary_wavelength_nm": 587.721865,
+  "value": 6.8492231672425685,
+  "entrance_pupil_z_mm": 13.819866363801678
+ }
 }
