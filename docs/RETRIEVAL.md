@@ -642,8 +642,20 @@ by a modeled stop or a lens surface's clear aperture. They remain scoped to thei
 configuration and vacuum wavelength. A source-stated nominal target supplies no searchable
 value on its own.
 
-The `system_aperture` facet names the aperture the design file declares. Constrain the quantity
-the brief means. A record without it is FACT_MISSING, and `available_alternatives` shows which
+The `system_aperture` facet names the aperture fact that corresponds to the native system
+aperture. A configuration’s declaration overrides the Project default. A declared entrance
+pupil diameter, object NA or image f-number selects the matching value of
+`entrance_pupil_diameter_mm`, `object_numerical_aperture` or `f_number`, respectively.
+When that quantity is absent from the record, retrieval uses the native launch setting with
+`basis: PROJECT_DECLARED` and the primary vacuum wavelength. Its `conditions` also include
+`object_conjugate` and `entrance_pupil_z_mm` when declared. This setting does not establish
+the admitted cone. A measured cone with a different value or wavelength stays available
+without a system aperture marker. With `FLOAT_BY_STOP` the system aperture is the
+`stop_opening_diameter_mm` fact. Without a declaration, existing record
+markers and the single native stop fallback apply. The physical stop opening stays available
+for a diameter constraint even when it does not define the system aperture.
+
+Constrain the quantity the brief means. A record without it is FACT_MISSING, and `available_alternatives` shows which
 aperture facts it has.
 
 ### Back-focus endpoints
