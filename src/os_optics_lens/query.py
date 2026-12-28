@@ -1157,6 +1157,9 @@ def _candidate_forms(s: _Session, q: dict[str, Any], options: _Options, named: l
         "configuration_id": config["configuration_id"], "outcome": best.evaluation["outcome"],
         "counts": dict(best.evaluation["counts"]),
     }
+    orientation = s.view(config)["design"].get("native_orientation")
+    if orientation:
+        head["native_orientation"] = orientation
     compact_constraints = {e["id"]: _compact_constraint(e) for e in best.evaluation["constraints"]}
     if full_detail:
         constraints = {e["id"]: {k: v for k, v in e.items() if k != "id"} for e in best.evaluation["constraints"]}
@@ -2215,7 +2218,7 @@ def inspect(index: Index, record_id: str, *, revision: int | None = None, config
         "record_id": row["record_id"], "revision": row["revision"], "title": row["title"],
         "record_schema_version": row["record_schema_version"], "record_hash": row["record_hash"],
         "design": {k: design.get(k) for k in ("design_family_id", "design_scope", "lens_type", "conjugate",
-                                              "configuration_count") if k in design},
+                                              "native_orientation", "configuration_count") if k in design},
         "native_project": {"path": row["project_path"], "sha256": project_meta["sha256"],
                            "size_bytes": project_meta["size_bytes"], "engine_version": row["engine_version"],
                            "native_configuration_ids": project_meta["native_configuration_ids"]},

@@ -139,6 +139,31 @@ class Facets(unittest.TestCase):
                 self.assertIn([value, expected], scoped["facets"][facet]["values"])
         self.assertGreaterEqual(mobile, 6)
 
+    def test_reversed_objective_orientation(self) -> None:
+        key = "design.native_orientation"
+        value = "REVERSED_TUBE_TO_SPECIMEN"
+        marked = {r["record_id"] for r in committed_records()
+                  if any(a["code"] == "REVERSED_OBJECTIVE_MODEL" for a in r.get("approximations") or [])}
+        self.assertIn("lens-a30b625d7a66", marked)
+        self.assertIn([value.lower(), len(marked)],
+                      query.facets(INDEX, facets=["native_orientation"])["result"]["facets"]["native_orientation"]["values"])
+        candidates = search_all({"mode": "specification", "per_family": 0,
+                                 "filters": {"facets": {"native_orientation": [value.lower()]}},
+                                 "constraints": [{"fact": key, "op": "eq", "value": value}]})
+        self.assertEqual({c["record_id"] for c in candidates}, marked)
+        for candidate in candidates:
+            self.assertEqual(candidate["native_orientation"], value)
+            self.assertEqual(candidate["outcome"], "MATCH")
+            result = query.inspect(INDEX, candidate["record_id"])["result"]
+            self.assertEqual(result["design"]["native_orientation"], value)
+            self.assertEqual(result["design"]["conjugate"], "INFINITE_TO_FINITE")
+            self.assertIn(key, result["fact_keys"])
+            self.assertNotIn("approximations", result)
+        other = query.inspect(INDEX, P2B)["result"]
+        self.assertEqual(other["design"]["conjugate"], "INFINITE_TO_FINITE")
+        self.assertNotIn("native_orientation", other["design"])
+        self.assertNotIn("native_orientation", other["facets"])
+
     def test_alias_filter_scope_and_more(self) -> None:
         by_alias = query.facets(INDEX, filters={"facets": {"application": ["Smartphone"]}}, facets=["design_type"])
         by_term = query.facets(INDEX, filters={"facets": {"application": ["mobile_imaging"]}}, facets=["design_type"])

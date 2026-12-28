@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-fe6418b3152c",
- "record_revision": 2,
+ "record_revision": 5,
  "title": "Distagon 40 mm f/1.4",
  "design": {
   "lens_type": "camera_lens",
@@ -29,7 +29,7 @@
   "aperture_validity": {
    "state": "STOP_BLOCKING",
    "stop_blocks_light": true,
-   "basis": "The imported stop plate reaches the clear aperture of the glass beside it, so it limits the beam.",
+   "basis": "The modeled stop plate reaches the clear aperture of the adjacent glass and blocks light outside its opening.",
    "consequence": "The Project is eligible for stop-dependent evaluation, but no pupil sample or illumination result is recorded.",
    "eligible_for_stop_dependent_evaluation": true,
    "satisfies_stop_dependent_constraints": false,
@@ -38,8 +38,8 @@
  },
  "native_project": {
   "path": "records/fe/lens-fe6418b3152c/project.json",
-  "sha256": "0e46d13d7039c3310b60ceb87761906875ce5cee9ad393df93eed7413ba35eaf",
-  "engine_version": "0.14.0",
+  "sha256": "2d3950602bd65ed48eb5522f3aa447c6d2fb240cc317f324cabcc949c064ea87",
+  "engine_version": "0.19.0",
   "catalog_version": "2026-11-25.1",
   "instance_id": "LENS",
   "model_id": "LENS",
@@ -48,9 +48,9 @@
  },
  "spectrum": {
   "sampling_wavelengths_nm": [
-   486.266178,
-   587.721866,
-   656.450688
+   486.266176,
+   587.721865,
+   656.450687
   ],
   "sampling_wavelengths_basis": "DERIVED: the prescription states its glasses by nd and vd, which define the helium d line and the hydrogen F and C lines; those three vacuum wavelengths are the Project's sampling set",
   "incident_weights": [
@@ -58,14 +58,14 @@
    2,
    1
   ],
-  "primary_wavelength_nm": 587.721866,
+  "primary_wavelength_nm": 587.721865,
   "band_facets": [
    "visible"
   ],
-  "wavelength_precision": "Vacuum nanometres, full precision, as the engine evaluates them.",
+  "wavelength_precision": "Vacuum samples rounded to 0.000001 nm after iterating the air conversion at 20 C and 101325 Pa.",
   "sampling_span_nm": {
-   "min_nm": 486.266178,
-   "max_nm": 656.450688,
+   "min_nm": 486.266176,
+   "max_nm": 656.450687,
    "basis": "SPAN_OF_STATED_SAMPLING_WAVELENGTHS",
    "eligible_for": "DISCOVERY_ONLY"
   },
@@ -74,24 +74,29 @@
    "min_nm": null,
    "max_nm": null,
    "note": "the prescription states no operating band; only the three sampling wavelengths exist."
-  }
+  },
+  "sampling_wavelengths_air_nm": [
+   486.1327,
+   587.5618,
+   656.2725
+  ]
  },
  "first_order": {
   "effective_focal_length_mm": {
-   "value": 39.85736272173045,
+   "value": 39.85736272143361,
    "basis": "ENGINE_COMPUTED",
-   "definition": "Paraxial EFL at 587.721866 nm",
-   "conditions": "Primary wavelength 587.721866 nm (vacuum), object at infinity."
+   "definition": "Paraxial EFL at 587.721865 nm",
+   "conditions": "Primary wavelength 587.721865 nm (vacuum), object at infinity."
   },
   "back_focal_length_mm": {
-   "value": 40.88457642362317,
+   "value": 40.884576422406525,
    "basis": "ENGINE_COMPUTED",
    "definition": "Paraxial distance from the final surface vertex to the rear focal point",
    "conditions": {
     "distance_kind": "paraxial_focal_distance",
     "from": "final_optical_surface_vertex",
     "to": "paraxial_rear_focal_point",
-    "wavelength_nm": 587.721866
+    "wavelength_nm": 587.721865
    }
   },
   "total_track_mm": {
@@ -105,12 +110,12 @@
   },
   "scale_factor_to_nominal": 1.0,
   "engine_check": {
-   "engine_version": "0.14.0",
+   "engine_version": "0.19.0",
    "basis": "ENGINE_COMPUTED",
    "method": "Thick-lens ABCD at the primary wavelength through the committed Project, composed from the members' poses",
-   "effective_focal_length_mm": 39.85736272173045,
-   "back_focal_length_mm": 40.88457642362317,
-   "wavelength_nm": 587.721866
+   "effective_focal_length_mm": 39.85736272143361,
+   "back_focal_length_mm": 40.884576422406525,
+   "wavelength_nm": 587.721865
   }
  },
  "aperture": {
@@ -128,20 +133,20 @@
    "system_aperture": false
   },
   "entrance_pupil_f_number": {
-   "value": 1.4420576788301247,
+   "value": 1.4420576787720885,
    "basis": "PROJECT_DERIVED",
    "conditions": {
     "method": "axial_paraxial_clear_apertures",
     "convention": "efl_over_admitted_entrance_pupil_diameter",
     "conjugate": "infinite_to_finite",
     "field": "on_axis",
-    "wavelength_nm": 587.721866
+    "wavelength_nm": 587.721865
    },
    "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
   }
  },
  "materials": {
-  "basis": "The Project uses named catalog glasses as approximations to the source nd and vd values.",
+  "basis": "Named catalog glasses approximate stated nd and Vd. Catalog values use the Project laws relative to air at 20 C and 101325 Pa at the air F, d and C lines. Differences are catalog minus stated.",
   "model_glasses": [
    {
     "material_id": "SCHOTT_N-PSK3",
@@ -149,9 +154,10 @@
     "stated_nd": 1.55235,
     "stated_vd": 63.46,
     "basis": "SOURCE_STATED (nd, vd). The Project substitutes the nearest named catalog glass and uses its catalog dispersion curve.",
-    "catalog_nd": 1.55235,
-    "index_difference": 0.000395,
-    "abbe_difference": -0.0071
+    "catalog_nd": 1.55232187,
+    "index_difference": -2.813e-05,
+    "abbe_difference": -0.0037466,
+    "catalog_vd": 63.4562534
    },
    {
     "material_id": "OHARA_L-TIH53",
@@ -159,9 +165,10 @@
     "stated_nd": 1.84676,
     "stated_vd": 23.83,
     "basis": "SOURCE_STATED (nd, vd). The Project substitutes the nearest named catalog glass and uses its catalog dispersion curve.",
-    "catalog_nd": 1.84676,
-    "index_difference": 0.000387,
-    "abbe_difference": -0.0437
+    "catalog_nd": 1.846643909,
+    "index_difference": -0.000116091,
+    "abbe_difference": -0.0475145,
+    "catalog_vd": 23.7824855
    },
    {
     "material_id": "HOYA_M-BACD15",
@@ -169,9 +176,10 @@
     "stated_nd": 1.62299,
     "stated_vd": 58.02,
     "basis": "SOURCE_STATED (nd, vd). The Project substitutes the nearest named catalog glass and uses its catalog dispersion curve.",
-    "catalog_nd": 1.62299,
-    "index_difference": 7.7e-05,
-    "abbe_difference": 0.1425
+    "catalog_nd": 1.62262509,
+    "index_difference": -0.00036491,
+    "abbe_difference": 0.1440142,
+    "catalog_vd": 58.1640142
    },
    {
     "material_id": "SCHOTT_N-LAF2",
@@ -179,9 +187,10 @@
     "stated_nd": 1.74402,
     "stated_vd": 44.85,
     "basis": "SOURCE_STATED (nd, vd). The Project substitutes the nearest named catalog glass and uses its catalog dispersion curve.",
-    "catalog_nd": 1.74402,
-    "index_difference": 0.000427,
-    "abbe_difference": 0.0024
+    "catalog_nd": 1.743972267,
+    "index_difference": -4.7733e-05,
+    "abbe_difference": 0.0004011,
+    "catalog_vd": 44.8504011
    },
    {
     "material_id": "CDGM_D-FK61A-25",
@@ -189,9 +198,10 @@
     "stated_nd": 1.49702,
     "stated_vd": 81.54,
     "basis": "SOURCE_STATED (nd, vd). The Project substitutes the nearest named catalog glass and uses its catalog dispersion curve.",
-    "catalog_nd": 1.49702,
-    "index_difference": 3.8e-05,
-    "abbe_difference": -0.0074
+    "catalog_nd": 1.496650238,
+    "index_difference": -0.000369762,
+    "abbe_difference": 0.0091165,
+    "catalog_vd": 81.5491165
    },
    {
     "material_id": "SCHOTT_N-LAF7",
@@ -199,9 +209,10 @@
     "stated_nd": 1.74956,
     "stated_vd": 34.82,
     "basis": "SOURCE_STATED (nd, vd). The Project substitutes the nearest named catalog glass and uses its catalog dispersion curve.",
-    "catalog_nd": 1.74956,
-    "index_difference": 0.000416,
-    "abbe_difference": 0.0039
+    "catalog_nd": 1.749499865,
+    "index_difference": -6.0135e-05,
+    "abbe_difference": -4.5e-05,
+    "catalog_vd": 34.819955
    },
    {
     "material_id": "HOYA_FD225",
@@ -209,9 +220,10 @@
     "stated_nd": 1.80819,
     "stated_vd": 22.76,
     "basis": "SOURCE_STATED (nd, vd). The Project substitutes the nearest named catalog glass and uses its catalog dispersion curve.",
-    "catalog_nd": 1.80819,
-    "index_difference": 0.000391,
-    "abbe_difference": 0.0084
+    "catalog_nd": 1.808088569,
+    "index_difference": -0.000101431,
+    "abbe_difference": 0.0043406,
+    "catalog_vd": 22.7643406
    },
    {
     "material_id": "OHARA_S-LAM7",
@@ -219,9 +231,10 @@
     "stated_nd": 1.74956,
     "stated_vd": 35.28,
     "basis": "SOURCE_STATED (nd, vd). The Project substitutes the nearest named catalog glass and uses its catalog dispersion curve.",
-    "catalog_nd": 1.74956,
-    "index_difference": 0.000385,
-    "abbe_difference": 0.0198
+    "catalog_nd": 1.749468247,
+    "index_difference": -9.1753e-05,
+    "abbe_difference": 0.0158461,
+    "catalog_vd": 35.2958461
    },
    {
     "material_id": "OHARA_S-NBH8",
@@ -229,9 +242,10 @@
     "stated_nd": 1.72053,
     "stated_vd": 34.71,
     "basis": "SOURCE_STATED (nd, vd). The Project substitutes the nearest named catalog glass and uses its catalog dispersion curve.",
-    "catalog_nd": 1.72053,
-    "index_difference": 0.000388,
-    "abbe_difference": 0.0145
+    "catalog_nd": 1.720449521,
+    "index_difference": -8.0479e-05,
+    "abbe_difference": 0.0101924,
+    "catalog_vd": 34.7201924
    },
    {
     "material_id": "OHARA_S-BSM14",
@@ -239,9 +253,10 @@
     "stated_nd": 1.60314,
     "stated_vd": 60.64,
     "basis": "SOURCE_STATED (nd, vd). The Project substitutes the nearest named catalog glass and uses its catalog dispersion curve.",
-    "catalog_nd": 1.60314,
-    "index_difference": 0.000393,
-    "abbe_difference": 0.0135
+    "catalog_nd": 1.603096496,
+    "index_difference": -4.3504e-05,
+    "abbe_difference": 0.0159804,
+    "catalog_vd": 60.6559804
    },
    {
     "material_id": "HIKARI_J-LAF05",
@@ -249,9 +264,10 @@
     "stated_nd": 1.76206,
     "stated_vd": 40.1,
     "basis": "SOURCE_STATED (nd, vd). The Project substitutes the nearest named catalog glass and uses its catalog dispersion curve.",
-    "catalog_nd": 1.76206,
-    "index_difference": 0.000393,
-    "abbe_difference": 0.0264
+    "catalog_nd": 1.761973236,
+    "index_difference": -8.6764e-05,
+    "abbe_difference": 0.0234231,
+    "catalog_vd": 40.1234231
    }
   ]
  },
@@ -274,10 +290,20 @@
   "project_check": "ACCEPTED",
   "optical_solids": "VALID",
   "paraxial": "MATCHED",
-  "engine_version": "0.14.0",
-  "solids_findings": [],
+  "engine_version": "0.19.0",
+  "solids_findings": [
+   {
+    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+    "severity": "INFO",
+    "message": "element LENS member L2: the OHARA_L-TIH53 between S1 and S2 is 7.1862 mm thick at its edge, 37% of its clear diameter 19.4296 mm, above the review ratio 35%. For comparison, a typical mounted lens has an edge thickness of 4% to 12% of its clear diameter.",
+    "instance_id": "LENS",
+    "member_id": "L2",
+    "surface_id": "S1",
+    "other_surface_id": "S2"
+   }
+  ],
   "evidence_notes": []
  },
  "record_hash_method": "SHA-256 over the parsed record with record_hash and record_hash_method removed, serialized as json.dumps(body, sort_keys=True, ensure_ascii=False) in UTF-8 with no trailing newline",
- "record_hash": "5048e8258556a0d30c35b06ea96315a39e4eb603cc3d49891808b80231aca1c8"
+ "record_hash": "f14ed6a4d5018a5024bfd935937e233e75d6c55cef29b79405cd76d9a28ce3e6"
 }

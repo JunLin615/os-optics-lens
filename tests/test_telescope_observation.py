@@ -226,7 +226,8 @@ class ValidationTest(unittest.TestCase):
     def test_engine_check_repeats_the_first_order_values(self):
         for name, record in RECORDS.items():
             check = record["first_order"]["engine_check"]
-            self.assertEqual(check["engine_version"], "0.14.0", name)
+            self.assertRegex(check["engine_version"], r"^\d+\.\d+\.\d+$", name)
+            self.assertEqual(check["wavelength_nm"], record["spectrum"]["primary_wavelength_nm"], name)
             self.assertAlmostEqual(check["effective_focal_length_mm"],
                                    record["first_order"]["effective_focal_length_mm"]["engine_value_mm"],
                                    places=9, msg=name)

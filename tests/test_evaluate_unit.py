@@ -44,11 +44,11 @@ NONBLOCKING_STOP = {"state": "STOP_NOT_BLOCKING", "stop_blocks_light": False,
 
 
 def nonblocking_stop_record() -> dict:
-    """US7821720 endoscope objective with its stop forced non-blocking. No committed record has a
-    non-blocking stop and stores working, image-space f-numbers or the entrance pupil, and this
-    record's own stop blocks light since #231 group A (issue #350), so the gate tests copy it."""
+    """Exercise stop eligibility on a copy with synthetic aperture facts."""
     record = load_record("lens-1509bddc863d")
     record["design"]["aperture_validity"] = dict(NONBLOCKING_STOP)
+    record["aperture"]["image_space_f_number"] = {"value": 2.8}
+    record["aperture"]["working_f_number"] = {"value": 2.9}
     return record
 
 
@@ -263,6 +263,7 @@ class StopGates(unittest.TestCase):
 
     def test_paraxial_working_convention_record(self):
         record = load_record("lens-4b0f1b325f72")
+        record["aperture"]["paraxial_working_f_number"] = {"value": 4.0}
         declared = run(record, {"fact": "aperture.paraxial_working_f_number", "op": "lte", "value": 4})
         self.assertEqual(declared["reason"], "STOP_MATCH_NOT_SUPPORTED")
         self.assertEqual(declared["id"], "c0")
