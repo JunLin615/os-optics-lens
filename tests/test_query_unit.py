@@ -428,10 +428,16 @@ class StartingPoint(unittest.TestCase):
         self.assertEqual(p2b["constraints"]["fno"]["reason"], "FACT_MISSING")
         self.assertIn("first_order.effective_focal_length_mm", p2b["facts"])
         excluded = result["total"]["excluded"]["hard_shortfall"]
-        allowed = query.run_request(INDEX, dict(self.REQUEST, hard_shortfall="allow"))["result"]
-        self.assertEqual(allowed["total"]["listed"], result["total"]["listed"] + excluded)
+        allow = dict(self.REQUEST, hard_shortfall="allow", per_family=0)
+        total = query.run_request(INDEX, allow)["result"]["total"]
+        self.assertEqual(total["excluded"]["hard_shortfall"], 0)
+        self.assertEqual(total["excluded"]["per_family"], 0)
+        self.assertEqual(total["listed"], result["total"]["listed"] + result["total"]["excluded"]["per_family"] + excluded)
         if excluded:
-            worst = allowed["candidates"][-1]
+            # Jump to the last uncapped result, even when the byte budget cuts the first page short.
+            digest = query.normalize_request(INDEX, allow)["query_digest"]
+            cursor = output.encode_cursor(INDEX.snapshot_id, digest, total["listed"] - 1)
+            [worst] = query.run_request(INDEX, dict(allow, cursor=cursor))["result"]["candidates"]
             self.assertGreater(worst["counts"]["DOES_NOT_MATCH"], 0)
             self.assertTrue(any("shortfall" in s for s in worst["shortfalls"]))
 

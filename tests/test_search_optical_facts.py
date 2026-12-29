@@ -88,8 +88,13 @@ class Searches(unittest.TestCase):
                    "limit": 50, "max_output_bytes": 262144}
         response = query.search(INDEX, request)
         wire(response)
-        candidates = response["result"]["candidates"]
-        self.assertEqual(len(candidates), response["result"]["total"]["listed"])
+        candidates = list(response["result"]["candidates"])
+        listed = response["result"]["total"]["listed"]
+        while cursor := response["result"]["page"]["next_cursor"]:
+            response = query.search(INDEX, dict(request, cursor=cursor))
+            wire(response)
+            candidates.extend(response["result"]["candidates"])
+        self.assertEqual(len(candidates), listed)
         self.assertTrue(candidates)
         keys = [c["rank"]["key"] for c in candidates]
         comparable = [(k[0], k[1], k[2], k[3], tuple(k[4]) if k[4][1] is not None else (1, 0.0), k[5]) for k in keys]
@@ -101,7 +106,13 @@ class Searches(unittest.TestCase):
                 deviation = candidate["shortfalls"][0]
                 self.assertAlmostEqual(deviation["normalized"], abs(deviation["value"] - 0.5) / 0.1, places=9)
             else:
-                self.assertEqual(reasons.get("t0"), "FACT_MISSING")
+                rid = candidate["record_id"]
+                record = json.loads((ROOT / "records" / rid[5:7] / rid / "record.json").read_bytes())
+                if "object_numerical_aperture" in record.get("aperture", {}):
+                    self.assertFalse(record["design"]["aperture_validity"]["stop_blocks_light"])
+                    self.assertEqual(reasons.get("t0"), "STOP_NOT_ELIGIBLE")
+                else:
+                    self.assertEqual(reasons.get("t0"), "FACT_MISSING")
 
     def test_endoscope_specification(self) -> None:
         objective, clipped = "lens-b43b78066318", "lens-48310b6c8b54"
