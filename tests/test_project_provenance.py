@@ -16,6 +16,7 @@ if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
 from os_optics_lens.build import build_index  # noqa: E402
+from os_optics_lens.canonical import lf  # noqa: E402
 from os_optics_lens.store import open_index  # noqa: E402
 
 DISTAGON = "lens-453e2ecf2f80"
@@ -58,7 +59,8 @@ class ProjectProvenanceCli(unittest.TestCase):
         self.assertNotIn("original_reference", candidate)
         exported = self.index.parent / "spectrometer.json"
         self.cli("project", rid, "--out", str(exported))
-        self.assertEqual(exported.read_bytes(), (ROOT / "records" / "40" / rid / "project.json").read_bytes())
+        checkout = (ROOT / "records" / "40" / rid / "project.json").read_bytes()
+        self.assertEqual(exported.read_bytes(), lf(checkout))
         self.assertEqual(self.cli("inspect", rid, "--provenance")["provenance"]["type"], "self_built")
 
     def test_miniature_objective_cites_its_original_prescription_table(self) -> None:

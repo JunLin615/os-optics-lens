@@ -8,6 +8,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from urllib.request import url2pathname
 
 from scripts import engine_env
 
@@ -16,7 +17,7 @@ COMMIT = "0123456789abcdef0123456789abcdef01234567"
 
 class EngineSource(unittest.TestCase):
     def setUp(self):
-        scratch = tempfile.TemporaryDirectory(prefix="os-optics-lens-engine-test-")
+        scratch = tempfile.TemporaryDirectory(prefix="lens engine test ")
         self.addCleanup(scratch.cleanup)
         self.root = Path(scratch.name).resolve()
 
@@ -49,7 +50,7 @@ class EngineSource(unittest.TestCase):
 
     @staticmethod
     def exported(url):
-        return {path.name: path.read_text() for path in Path(url.removeprefix("file://")).iterdir()}
+        return {path.name: path.read_text() for path in Path(url2pathname(url.removeprefix("file://"))).iterdir()}
 
     def test_a_selected_commit_is_installed_from_its_repository(self):
         for entry in (COMMIT, {"commit": COMMIT, "repo": engine_env.ENGINE_REPOSITORY}):
