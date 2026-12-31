@@ -2,8 +2,8 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-74e0a8d9a583",
- "record_revision": 2,
- "title": "Camera lens 15.65 mm f/3.4",
+ "record_revision": 3,
+ "title": "Camera lens 15.64 mm f/3.4",
  "design": {
   "lens_type": "camera_lens",
   "design_family_id": "fam-26fb2946e2da",
@@ -35,8 +35,8 @@
  },
  "native_project": {
   "path": "records/74/lens-74e0a8d9a583/project.json",
-  "sha256": "12abafb3e998679d615b9858a0f3847806b05d391942b32920613ac348328cf6",
-  "engine_version": "0.14.0"
+  "sha256": "fbed85d90edf2ea159a64bac2d538cc8e18dd8586ea21763c0413ed7e8bb8d8a",
+  "engine_version": "0.19.0"
  },
  "spectrum": {
   "sampling_wavelengths_nm": [
@@ -92,13 +92,13 @@
  },
  "first_order": {
   "effective_focal_length_mm": {
-   "value": 15.649514529643112,
+   "value": 15.643346747558171,
    "basis": "ENGINE_COMPUTED",
    "definition": "Paraxial EFL at 587.721865 nm",
    "conditions": "Primary wavelength (vacuum), object at infinity."
   },
   "back_focal_length_mm": {
-   "value": 29.62133264067603,
+   "value": 29.624885313790113,
    "basis": "ENGINE_COMPUTED",
    "definition": "Paraxial distance from the final surface vertex to the rear focal point",
    "conditions": {
@@ -109,7 +109,7 @@
    }
   },
   "total_track_mm": {
-   "value": 107.89464609074803,
+   "value": 107.8981987638621,
    "basis": "DERIVED",
    "definition": "First surface vertex to the image plane along the axis",
    "conditions": {
@@ -118,11 +118,11 @@
    }
   },
   "engine_check": {
-   "engine_version": "0.14.0",
+   "engine_version": "0.19.0",
    "basis": "ENGINE_COMPUTED",
    "method": "Thick-lens ABCD through the committed Project at the primary wavelength",
-   "effective_focal_length_mm": 15.649514529643112,
-   "back_focal_length_mm": 29.62133264067603,
+   "effective_focal_length_mm": 15.643346747558171,
+   "back_focal_length_mm": 29.624885313790113,
    "wavelength_nm": 587.721865
   }
  },
@@ -140,7 +140,7 @@
    "definition": "Clear diameter of the aperture stop as prescribed"
   },
   "entrance_pupil_f_number": {
-   "value": 1.827863768368963,
+   "value": 1.8277713572944427,
    "basis": "PROJECT_DERIVED",
    "conditions": {
     "method": "axial_paraxial_clear_apertures",
@@ -149,7 +149,7 @@
     "field": "on_axis",
     "wavelength_nm": 587.721865
    },
-   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
+   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter. The axial paraxial limit is STOP."
   }
  },
  "field": {
@@ -233,11 +233,36 @@
  "validation": {
   "project_check": "ACCEPTED",
   "optical_solids": "VALID",
-  "paraxial": "DIFFERS",
-  "engine_version": "0.14.0",
-  "solids_findings": [],
+  "paraxial": "NOT_CHECKED",
+  "engine_version": "0.19.0",
+  "solids_findings": [
+   {
+    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+    "severity": "INFO",
+    "message": "element LENS member L2: the MODEL_S_LAM60_ND1P51633_VD64P142 between S1 and S2 is 14.6627 mm thick at its edge, 52% of its clear diameter 28.3267 mm, above the review ratio 35%. For comparison, a typical mounted lens has an edge thickness of 4% to 12% of its clear diameter.",
+    "instance_id": "LENS",
+    "member_id": "L2",
+    "surface_id": "S1",
+    "other_surface_id": "S2",
+    "value_mm": 14.66273,
+    "limit_mm": 9.914343,
+    "location": "component LENS member L2 surface S1"
+   },
+   {
+    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+    "severity": "INFO",
+    "message": "element LENS member L3: the MODEL_S_LAL59_ND1P48749_VD70P2363 between S2 and S3 is 14.4905 mm thick at its edge, 80% of its clear diameter 18.0478 mm, above the review ratio 35%. For comparison, a typical mounted lens has an edge thickness of 4% to 12% of its clear diameter.",
+    "instance_id": "LENS",
+    "member_id": "L3",
+    "surface_id": "S2",
+    "other_surface_id": "S3",
+    "value_mm": 14.490466,
+    "limit_mm": 6.316733,
+    "location": "component LENS member L3 surface S2"
+   }
+  ],
   "evidence_notes": []
  },
  "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline",
- "record_hash": "94e3fc35273a43fcb968609b905e1b7219fbe82e19184527500ba3824848aebb"
+ "record_hash": "dd7d7336989b9dcf7d467101716541da023219d37ede49e3527b8774c291f2cd"
 }

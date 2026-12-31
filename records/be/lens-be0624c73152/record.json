@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-be0624c73152",
- "record_revision": 3,
+ "record_revision": 4,
  "title": "Camera lens 35 mm f/4",
  "design": {
   "lens_type": "camera_lens",
@@ -35,7 +35,7 @@
  },
  "native_project": {
   "path": "records/be/lens-be0624c73152/project.json",
-  "sha256": "d2427c84d00a869f937fbe59575a634bb25b48f2292003e6dec02846bdefc487",
+  "sha256": "5a8e9a3d5c97ff31a1bf20361cab1fa95955868417fc818da2d7fc9e88946f25",
   "engine_version": "0.19.0"
  },
  "spectrum": {
@@ -72,13 +72,13 @@
  },
  "first_order": {
   "effective_focal_length_mm": {
-   "value": 34.6636291560117,
+   "value": 34.62594685354194,
    "basis": "ENGINE_COMPUTED",
    "definition": "Paraxial EFL at 587.721865 nm",
    "conditions": "Primary wavelength (vacuum), object at infinity."
   },
   "back_focal_length_mm": {
-   "value": 43.44083297302748,
+   "value": 43.39910402685135,
    "basis": "ENGINE_COMPUTED",
    "definition": "Paraxial distance from the final surface vertex to the rear focal point",
    "conditions": {
@@ -89,7 +89,7 @@
    }
   },
   "total_track_mm": {
-   "value": 88.98983297395056,
+   "value": 88.94810402685133,
    "basis": "DERIVED",
    "definition": "First surface vertex to the image plane along the axis",
    "conditions": {
@@ -101,8 +101,8 @@
    "engine_version": "0.19.0",
    "basis": "ENGINE_COMPUTED",
    "method": "Thick-lens ABCD through the committed Project at the primary wavelength",
-   "effective_focal_length_mm": 34.6636291560117,
-   "back_focal_length_mm": 43.44083297302748,
+   "effective_focal_length_mm": 34.62594685354194,
+   "back_focal_length_mm": 43.39910402685135,
    "wavelength_nm": 587.721865
   }
  },
@@ -120,7 +120,7 @@
    "definition": "Clear diameter of the aperture stop as prescribed"
   },
   "entrance_pupil_f_number": {
-   "value": 3.8827744035279514,
+   "value": 3.879079201292848,
    "basis": "PROJECT_DERIVED",
    "conditions": {
     "method": "axial_paraxial_clear_apertures",
@@ -129,7 +129,7 @@
     "field": "on_axis",
     "wavelength_nm": 587.721865
    },
-   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
+   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter. The axial paraxial limit is L6/S1."
   }
  },
  "field": {
@@ -195,7 +195,7 @@
  "validation": {
   "project_check": "ACCEPTED",
   "optical_solids": "VALID",
-  "paraxial": "MATCHED",
+  "paraxial": "NOT_CHECKED",
   "engine_version": "0.19.0",
   "solids_findings": [
    {
@@ -205,7 +205,10 @@
     "instance_id": "LENS",
     "member_id": "L3",
     "surface_id": "S1",
-    "other_surface_id": "S2"
+    "other_surface_id": "S2",
+    "value_mm": 5.532362,
+    "limit_mm": 5.138,
+    "location": "component LENS member L3 surface S1"
    },
    {
     "code": "EDGE_THICKNESS_IMPLAUSIBLE",
@@ -214,11 +217,14 @@
     "instance_id": "LENS",
     "member_id": "L4",
     "surface_id": "S1",
-    "other_surface_id": "S2"
+    "other_surface_id": "S2",
+    "value_mm": 6.255248,
+    "limit_mm": 3.731,
+    "location": "component LENS member L4 surface S1"
    }
   ],
   "evidence_notes": []
  },
  "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline",
- "record_hash": "1a309649e4a500c9d9e908c3ed1308054c5ea94365891752ebc4f284fe206a0a"
+ "record_hash": "9cc39d2fa5ad3cabfee217af34a37f02304a2b3ae5f0973f8182eee489ff5283"
 }

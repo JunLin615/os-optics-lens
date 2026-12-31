@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-84080affda31",
- "record_revision": 3,
+ "record_revision": 4,
  "title": "7-element f/1.75 main-camera lens, 34.5° half field",
  "design": {
   "lens_type": "camera_lens",
@@ -37,7 +37,7 @@
  },
  "native_project": {
   "path": "records/84/lens-84080affda31/project.json",
-  "sha256": "f8990241763d725418230613fe0c9e906f17267275279963d8a6647371fa90c5",
+  "sha256": "ce8c2a929200d756ba175de48d93819d412fffd6ef35e48edbe100c20d836d3c",
   "engine_version": "0.19.0",
   "catalog_version": null,
   "instance_id": "LENS",
@@ -78,13 +78,13 @@
   "format_facets": [],
   "width_mm": null,
   "height_mm": null,
-  "image_circle_diameter_mm": 7.8287,
-  "basis": "Geometric chief-ray span only. Sensor size, relative illumination and edge resolution are unconfirmed.",
+  "image_circle_diameter_mm": 7.8273,
+  "basis": "Geometric span of the outermost transmitted chief-ray sample. Sensor coverage and resolution are unconfirmed.",
   "field_fraction_of_stated_half_field": 1
  },
  "first_order": {
   "effective_focal_length_mm": {
-   "value": 5.600230972525264,
+   "value": 5.593355852387434,
    "basis": "ENGINE_COMPUTED",
    "definition": "Paraxial effective focal length of the native Project.",
    "conditions": {
@@ -92,7 +92,7 @@
    }
   },
   "back_focal_length_mm": {
-   "value": 0.3606954715546277,
+   "value": 0.35663183260394365,
    "basis": "ENGINE_COMPUTED",
    "definition": "Distance from the last optical surface vertex to the paraxial rear focal point.",
    "conditions": {
@@ -100,16 +100,20 @@
    }
   },
   "total_track_mm": {
-   "value": 6.763,
+   "value": 6.713,
    "basis": "DERIVED",
-   "definition": "Sum of the tabulated thicknesses from the first surface to the image plane in the committed Project. Where the stop standoff was adjusted, the 0.05 mm stop gap is included, so the value is 0.05 mm longer than the prescription's own track."
+   "definition": "First optical surface vertex to the fixed image plane along the optical axis. The stop lies 0.05 mm before the first vertex and is excluded.",
+   "conditions": {
+    "from": "first_optical_surface_vertex",
+    "to": "fixed_image_plane"
+   }
   },
   "engine_check": {
    "engine_version": "0.19.0",
    "basis": "ENGINE_COMPUTED",
    "method": "Thick-lens ABCD through the committed Project at the reference wavelength.",
-   "effective_focal_length_mm": 5.600230972525264,
-   "back_focal_length_mm": 0.3606954715546277,
+   "effective_focal_length_mm": 5.593355852387434,
+   "back_focal_length_mm": 0.35663183260394365,
    "wavelength_nm": 587.720064
   }
  },
@@ -121,21 +125,21 @@
    "system_aperture": true
   },
   "entrance_pupil_f_number": {
-   "value": 1.7521528604359127,
+   "value": 1.7500018310454397,
    "basis": "PROJECT_DERIVED",
    "conditions": {
     "method": "axial_paraxial_clear_apertures",
     "convention": "efl_over_admitted_entrance_pupil_diameter",
     "conjugate": "infinite_to_finite",
     "field": "on_axis",
-    "wavelength_nm": 587.7200640456302
+    "wavelength_nm": 587.720064
    },
-   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
+   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter. The axial paraxial limit is STOP."
   },
   "stop_opening_diameter_mm": {
    "value": 3.1962,
    "basis": "DERIVED",
-   "definition": "Diameter of the modelled stop opening that reproduces the stated f-number",
+   "definition": "Diameter of the modeled stop opening. The admitted f-number uses all clear apertures.",
    "system_aperture": false
   }
  },
@@ -150,51 +154,51 @@
    {
     "field_fraction": 1,
     "field_deg": 34.5,
-    "image_height_mm": 3.91436574,
-    "cra_deg": 30.147522
+    "image_height_mm": 3.91367267,
+    "cra_deg": 30.14217
    },
    {
     "field_fraction": 0.95,
     "field_deg": 32.775,
-    "image_height_mm": 3.659701,
-    "cra_deg": 29.842113
+    "image_height_mm": 3.65913101,
+    "cra_deg": 29.84016
    },
    {
     "field_fraction": 0.9,
     "field_deg": 31.05,
-    "image_height_mm": 3.42361356,
-    "cra_deg": 29.885229
+    "image_height_mm": 3.42312582,
+    "cra_deg": 29.886085
    },
    {
     "field_fraction": 0.85,
     "field_deg": 29.325,
-    "image_height_mm": 3.19566112,
-    "cra_deg": 30.021431
+    "image_height_mm": 3.19522713,
+    "cra_deg": 30.024114
    },
    {
     "field_fraction": 0.7,
     "field_deg": 24.15,
-    "image_height_mm": 2.54288077,
-    "cra_deg": 29.130847
+    "image_height_mm": 2.54257909,
+    "cra_deg": 29.136597
    },
    {
     "field_fraction": 0.5,
     "field_deg": 17.25,
-    "image_height_mm": 1.74644441,
-    "cra_deg": 25.013492
+    "image_height_mm": 1.7462347,
+    "cra_deg": 25.019479
    },
    {
     "field_fraction": 0.3,
     "field_deg": 10.35,
-    "image_height_mm": 1.01274248,
-    "cra_deg": 15.90048
+    "image_height_mm": 1.01261369,
+    "cra_deg": 15.90356
    }
   ],
   "verification": {
    "state": "TRACED",
-   "basis": "os-optics 0.19.0 (b44a33d), collimated input at 587.7200640456302 nm vacuum. Chief ray aimed to within 1e-6 mm of stop centre. Each of four rings at 0.25, 0.5, 0.75 and 0.999 of the axial paraxial entrance radius around that launch samples eight azimuths 45° apart. Counts require every face in order and detection on image_plane. These samples show vignetting without measuring relative illumination. Pupil rays transmitted by object half angle (chief excluded) — 0° 32/32, 10.35° 31/32, 17.25° 29/32, 24.15° 29/32, 29.325° 29/32, 31.05° 29/32, 32.775° 28/32, 34.5° 23/32.",
+   "basis": "Sequential geometric trace with the modeled conics, aspheres, apertures and receiver. Stop-centered chief rays at the primary vacuum wavelength. At each angle sample eight azimuths on each of four rings at 0.25, 0.5, 0.75 and 0.999 of the axial paraxial entrance radius around the chief launch. Count complete paths to the receiver. Pupil arrivals excluding the chief — 0° 32/32, 34.5° 23/32, 32.775° 28/32, 31.05° 29/32, 29.325° 29/32, 24.15° 29/32, 17.25° 29/32, 10.35° 31/32.",
    "wavelength_nm": 587.7200640456302,
-   "project_revision": 3
+   "project_revision": 4
   },
   "max_image_height_mm": 3.91436574
  },
@@ -269,15 +273,15 @@
  "approximations": [
   {
    "code": "ND_VD_DISPERSION_MODEL",
-   "description": "the prescription states nd and Vd only. A two-term Cauchy curve is solved exactly from those two values and a three-term Sellmeier with fixed poles is fitted to it over 450-660 nm. The index at the reference wavelength is the source's nd; the dispersion curve is a model."
+   "description": "A two-term Cauchy model uses the nominal nd and Vd. Its three-term Sellmeier approximation with fixed poles over 450–660 nm retains small residuals at the reference lines. These inputs do not determine the full dispersion curve."
   },
   {
    "code": "INDEX_REFERENCE_AIR",
-   "description": "The Project's environment is air, so the engine reports the effective focal length relative to the air index at the reference wavelength; the source's own focal length is a design value. The difference is about 0.13 % and is inside the stated comparison tolerance."
+   "description": "The fitted indices are interpreted relative to air at 20 °C and 101325 Pa by the nd/Vd convention. The Sellmeier argument is the vacuum wavelength."
   },
   {
    "code": "CLEAR_APERTURES_DERIVED",
-   "description": "Modelled apertures. The original beam-envelope estimate included a 2% allowance subject to geometry and slope limits. Retain the solved stop and axial cone. At L6 cap the front profile and clear radius at 2.0348 mm and assume an opaque flat land to a 2.6 mm cylindrical wall. This avoids extending the steep front polynomial under the wider rear face. The rear profile and clear radius reach that wall. Maximum sampled transmitted front and rear intercept radii are 2.03324 and 2.59312 mm. Minimum finite thickness is 0.505388 mm. The land and allowance are design choices."
+   "description": "Keep the modeled clear apertures and physical edges from the earlier beam envelope. Chief-ray transmission is checked separately at the listed fields. Full pupil transmission remains unconfirmed."
   },
   {
    "code": "STOP_STANDOFF_ADJUSTED",
@@ -292,12 +296,14 @@
   "paraxial_scope": "effective focal length only; the prescription prints no back focal length",
   "engine_version": "0.19.0",
   "solids_findings": [],
-  "evidence_notes": []
+  "evidence_notes": [
+   "The modeled EFL differs from the 5.59 mm nominal target by 0.003356 mm at 587.720064 nm vacuum. The comparison uses 0.005 mm (half of 0.01 mm)."
+  ]
  },
- "record_hash": "7f03a25bc62a7f0cc3ab22c877731b12b142297f868b4294de521b7c7596ace6",
+ "record_hash": "223396cd0204b24f9b0c1ad05283d44d8c63dffb1695181e5d07fbb0ff608221",
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline.",
  "evidence_extract": {
   "path": "records/84/lens-84080affda31/evidence.json",
-  "sha256": "872dc348d66a857ec5b00166af3db05a939e0f89380cd1c08412bfb5d6f7a3d2"
+  "sha256": "b5eec6619e0853c7a22f9e9dcf5712c25610f209c17659686cc58373d5a242de"
  }
 }

@@ -2,8 +2,8 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-0d4973b4a3bc",
- "record_revision": 3,
- "title": "Camera lens 35 mm, admitted f/1.82",
+ "record_revision": 4,
+ "title": "Camera lens 35.38 mm, admitted f/1.82",
  "design": {
   "lens_type": "camera_lens",
   "design_family_id": "fam-e1eee933dc0c",
@@ -36,8 +36,8 @@
  },
  "native_project": {
   "path": "records/0d/lens-0d4973b4a3bc/project.json",
-  "sha256": "c73ae43030c0dcb28202bfb827e777948078d1b77074c5effc81abbddb2737ff",
-  "engine_version": "0.14.0"
+  "sha256": "4f945541974d8d4fe815b17e325bf547ac9a52524b8650f4b3f421e6b81a9c49",
+  "engine_version": "0.19.0"
  },
  "spectrum": {
   "sampling_wavelengths_nm": [
@@ -93,13 +93,13 @@
  },
  "first_order": {
   "effective_focal_length_mm": {
-   "value": 35.40809963891006,
+   "value": 35.375699082569085,
    "basis": "ENGINE_COMPUTED",
    "definition": "Paraxial EFL at 587.721865 nm",
    "conditions": "Primary wavelength (vacuum), object at infinity."
   },
   "back_focal_length_mm": {
-   "value": 1.003607314084445,
+   "value": 0.9736788152422994,
    "basis": "ENGINE_COMPUTED",
    "definition": "Paraxial distance from the final surface vertex to the rear focal point",
    "conditions": {
@@ -110,7 +110,7 @@
    }
   },
   "total_track_mm": {
-   "value": 102.52360731408446,
+   "value": 102.49367881524236,
    "basis": "DERIVED",
    "definition": "First surface vertex to the image plane along the axis",
    "conditions": {
@@ -119,11 +119,11 @@
    }
   },
   "engine_check": {
-   "engine_version": "0.14.0",
+   "engine_version": "0.19.0",
    "basis": "ENGINE_COMPUTED",
    "method": "Thick-lens ABCD through the committed Project at the primary wavelength",
-   "effective_focal_length_mm": 35.40809963891006,
-   "back_focal_length_mm": 1.003607314084445,
+   "effective_focal_length_mm": 35.375699082569085,
+   "back_focal_length_mm": 0.9736788152422994,
    "wavelength_nm": 587.721865
   }
  },
@@ -135,7 +135,7 @@
    "definition": "Twice the native stop opening radius."
   },
   "entrance_pupil_f_number": {
-   "value": 1.8192829934626151,
+   "value": 1.8180399854407707,
    "basis": "PROJECT_DERIVED",
    "conditions": {
     "method": "axial_paraxial_clear_apertures",
@@ -244,11 +244,36 @@
  "validation": {
   "project_check": "ACCEPTED",
   "optical_solids": "VALID",
-  "paraxial": "MATCHED",
-  "engine_version": "0.14.0",
-  "solids_findings": [],
+  "paraxial": "NOT_CHECKED",
+  "engine_version": "0.19.0",
+  "solids_findings": [
+   {
+    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+    "severity": "INFO",
+    "message": "element LENS member L1: the MODEL_ND1P5168_VD64P13 between S1 and S2 is 14.0221 mm thick at its edge, 46% of its clear diameter 30.285 mm, above the review ratio 35%. For comparison, a typical mounted lens has an edge thickness of 4% to 12% of its clear diameter.",
+    "instance_id": "LENS",
+    "member_id": "L1",
+    "surface_id": "S1",
+    "other_surface_id": "S2",
+    "value_mm": 14.022136,
+    "limit_mm": 10.59975,
+    "location": "component LENS member L1 surface S1"
+   },
+   {
+    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+    "severity": "INFO",
+    "message": "element LENS member L3: the MODEL_ND1P6889_VD31P16 between S1 and S2 is 10.5121 mm thick at its edge, 43% of its clear diameter 24.66 mm, above the review ratio 35%. For comparison, a typical mounted lens has an edge thickness of 4% to 12% of its clear diameter.",
+    "instance_id": "LENS",
+    "member_id": "L3",
+    "surface_id": "S1",
+    "other_surface_id": "S2",
+    "value_mm": 10.512146,
+    "limit_mm": 8.631,
+    "location": "component LENS member L3 surface S1"
+   }
+  ],
   "evidence_notes": []
  },
  "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline",
- "record_hash": "a0283410451062d0e788ae74a6550d4737797185544a7eee0000895220322290"
+ "record_hash": "4ee757411d7c4aa8d64a8e64221f70249c502e769120f6dccd0b746ee546be96"
 }

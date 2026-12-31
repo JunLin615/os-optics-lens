@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-2feb40a90813",
- "record_revision": 3,
+ "record_revision": 4,
  "title": "Distagon 25 mm f/2.8",
  "design": {
   "lens_type": "camera_lens",
@@ -35,8 +35,8 @@
  },
  "native_project": {
   "path": "records/2f/lens-2feb40a90813/project.json",
-  "sha256": "5f32cd82ad650ce280bfcbeffb994c8950d757f0f4b3ef1c12bbe6218c1f0c3b",
-  "engine_version": "0.14.0"
+  "sha256": "f5987156e2f17733e323460f3d3b525afbd4571ba9862c084d3fb89220a73d68",
+  "engine_version": "0.19.0"
  },
  "spectrum": {
   "sampling_wavelengths_nm": [
@@ -92,13 +92,13 @@
  },
  "first_order": {
   "effective_focal_length_mm": {
-   "value": 25.03698973360442,
+   "value": 25.002946927494417,
    "basis": "ENGINE_COMPUTED",
    "definition": "Paraxial EFL at 587.721865 nm",
    "conditions": "Primary wavelength (vacuum), object at infinity."
   },
   "back_focal_length_mm": {
-   "value": 37.240823739203286,
+   "value": 37.19093485790252,
    "basis": "ENGINE_COMPUTED",
    "definition": "Paraxial distance from the final surface vertex to the rear focal point",
    "conditions": {
@@ -109,7 +109,7 @@
    }
   },
   "total_track_mm": {
-   "value": 95.08582373920328,
+   "value": 95.03593485790253,
    "basis": "DERIVED",
    "definition": "First surface vertex to the image plane along the axis",
    "conditions": {
@@ -118,11 +118,11 @@
    }
   },
   "engine_check": {
-   "engine_version": "0.14.0",
+   "engine_version": "0.19.0",
    "basis": "ENGINE_COMPUTED",
    "method": "Thick-lens ABCD through the committed Project at the primary wavelength",
-   "effective_focal_length_mm": 25.03698973360442,
-   "back_focal_length_mm": 37.240823739203286,
+   "effective_focal_length_mm": 25.002946927494417,
+   "back_focal_length_mm": 37.19093485790252,
    "wavelength_nm": 587.721865
   }
  },
@@ -140,7 +140,7 @@
    "definition": "Twice the native stop opening radius."
   },
   "entrance_pupil_f_number": {
-   "value": 2.6872877450000887,
+   "value": 2.684137618020046,
    "basis": "PROJECT_DERIVED",
    "conditions": {
     "method": "axial_paraxial_clear_apertures",
@@ -221,11 +221,48 @@
  "validation": {
   "project_check": "ACCEPTED",
   "optical_solids": "VALID",
-  "paraxial": "MATCHED",
-  "engine_version": "0.14.0",
-  "solids_findings": [],
+  "paraxial": "NOT_CHECKED",
+  "engine_version": "0.19.0",
+  "solids_findings": [
+   {
+    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+    "severity": "INFO",
+    "message": "element LENS member L1: the MODEL_ND1P62041_VD60P29 between S1 and S2 is 16.0153 mm thick at its edge, 54% of its clear diameter 29.58 mm, above the review ratio 35%. For comparison, a typical mounted lens has an edge thickness of 4% to 12% of its clear diameter.",
+    "instance_id": "LENS",
+    "member_id": "L1",
+    "surface_id": "S1",
+    "other_surface_id": "S2",
+    "value_mm": 16.015274,
+    "limit_mm": 10.353,
+    "location": "component LENS member L1 surface S1"
+   },
+   {
+    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+    "severity": "INFO",
+    "message": "element LENS member L2: the MODEL_ND1P66755_VD41P88 between S1 and S2 is 11.846 mm thick at its edge, 54% of its clear diameter 22 mm, above the review ratio 35%. For comparison, a typical mounted lens has an edge thickness of 4% to 12% of its clear diameter.",
+    "instance_id": "LENS",
+    "member_id": "L2",
+    "surface_id": "S1",
+    "other_surface_id": "S2",
+    "value_mm": 11.845955,
+    "limit_mm": 7.7,
+    "location": "component LENS member L2 surface S1"
+   },
+   {
+    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+    "severity": "INFO",
+    "message": "element LENS member L3: the MODEL_ND1P58913_VD61P24 between S1 and S2 is 7.4359 mm thick at its edge, 50% of its clear diameter 14.92 mm, above the review ratio 35%. For comparison, a typical mounted lens has an edge thickness of 4% to 12% of its clear diameter.",
+    "instance_id": "LENS",
+    "member_id": "L3",
+    "surface_id": "S1",
+    "other_surface_id": "S2",
+    "value_mm": 7.435882,
+    "limit_mm": 5.222,
+    "location": "component LENS member L3 surface S1"
+   }
+  ],
   "evidence_notes": []
  },
  "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline",
- "record_hash": "5362617e492e300d5e032f5426b6c60f4a83a287a9f797ca733a9ba51c04b0ef"
+ "record_hash": "651656ef57a02d2bd9be10e3a593fee11326d1d683766dc30176086ec325b610"
 }

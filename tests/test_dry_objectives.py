@@ -61,13 +61,20 @@ class RecordSemantics(unittest.TestCase):
             v = load(d / "record.json")["validation"]
             self.assertEqual(v["project_check"], "ACCEPTED", d.name)
             self.assertEqual(v["optical_solids"], "VALID", d.name)
-            self.assertEqual(v["paraxial"], "MATCHED", d.name)
+            # The two-decimal nominal EFL of this objective is 17.95 mm.
+            # Its fitted glass model gives 17.92847 mm at the configured line.
+            expected = "DIFFERS" if d.name == "lens-1de563c73ec8" else "MATCHED"
+            self.assertEqual(v["paraxial"], expected, d.name)
 
     def test_paraxial_focal_length_matches_the_nominal_design(self):
         for folder, record in samples(2):
             first = record["first_order"]
             nominal = first["nominal_effective_focal_length_mm"]["value"]
             focal = first["engine_check"]["effective_focal_length_mm"]
+            self.assertEqual(first["nominal_effective_focal_length_mm"]["engine_value_mm"], focal)
+            if folder.name == "lens-1de563c73ec8":
+                self.assertAlmostEqual(focal, 17.9284705713, places=8)
+                self.assertGreater(abs(focal - nominal), 0.005)
             self.assertAlmostEqual(focal, nominal, delta=0.005 + 0.005 * abs(nominal), msg=folder.name)
 
     def test_a_record_never_claims_a_stop_dependent_match(self):
@@ -115,7 +122,7 @@ def _index(material, wavelength_um):
     return math.sqrt(1 + sum(float(b) * l2 / (l2 - float(c)) for b, c in zip(d["b"], d["c_um2"])))
 
 
-def marginal_ray_clips(project, na, n_air=1.000273):
+def marginal_ray_clips(project, na):
     """Meridional real ray from the axial object point at the given object-side NA through the LENS unit's spherical
     and plane surfaces; the first surface whose clear radius it passes, or None."""
     materials = {m["material_id"]: m for m in project["model_materials"]}
@@ -123,6 +130,9 @@ def marginal_ray_clips(project, na, n_air=1.000273):
     (source,) = [c for c in project["components"] if c["optical_role"] == "source"]
     (lens,) = [c for c in project["components"] if c["instance_id"] == "LENS"]
     wavelength_um = source["source_model"]["wavelength_nm"] / 1000
+    # Edlén air at the common operating and reference conditions, 20 °C and 101325 Pa.
+    sigma2 = 1 / wavelength_um**2
+    n_air = 1 + 1e-8 * (6432.8 + 2949810 / (146 - sigma2) + 25540 / (41 - sigma2)) / (1 + 0.0034785 * 5)
     z = (source["nominal_pose"]["position_mm"][0] + source["source_model"]["waist_position_mm"]
          - lens["nominal_pose"]["position_mm"][0])
     y, u = 0.0, math.asin(na / n_air)
@@ -150,7 +160,12 @@ def marginal_ray_clips(project, na, n_air=1.000273):
                 nz, ny = (z - self_z - r) / r, y / r
             if abs(y) > float(surface["clear_radius_mm"]):
                 return member["member_id"] + "/" + surface["surface_id"]
-            n2 = _index(materials[model["media"][i]], wavelength_um) if i < len(model["media"]) else n_air
+            n2 = n_air
+            if i < len(model["media"]):
+                glass = materials[model["media"][i]]
+                ref = glass["index_reference"]
+                assert (ref["wavelength"], ref["index"]) == ("VACUUM", "RELATIVE_TO_AIR")
+                n2 *= _index(glass, wavelength_um)
             if nz * dz + ny * dy < 0:
                 nz, ny = -nz, -ny
             cosi, mu = nz * dz + ny * dy, n / n2

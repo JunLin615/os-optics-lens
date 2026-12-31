@@ -44,6 +44,15 @@ cannot determine broadband dispersion. Identify any fitted or approximate law an
 over which its error is known. A spectral sampling span alone cannot establish continuous coverage
 or chromatic correction.
 
+For a Sellmeier fit to air-relative nd and Vd on vacuum F, d and C samples, use
+`index_reference.index: RELATIVE_TO_AIR` and `wavelength: VACUUM`. Supply the fit's vacuum
+band and reference air conditions. When adopting the glass-table convention as a modeling
+assumption, use `stated_by: PUBLISHER` and explain the inference in `basis`. Check the law at
+its actual fit samples. Some models already include the air factor in their coefficients.
+Applying it twice introduces a second error. Check mixed prescriptions one material at a time.
+After a correction, recompute the paraxial receiver only when the model derives it from
+focus. Retain specified receivers and report the signed back focal distance separately.
+
 ## Apertures and field
 
 An aperture stop needs both an opening and surrounding material that blocks light. Check the

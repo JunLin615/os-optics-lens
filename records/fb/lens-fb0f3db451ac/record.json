@@ -2,8 +2,8 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-fb0f3db451ac",
- "record_revision": 2,
- "title": "Xenon 50.04 mm f/2",
+ "record_revision": 3,
+ "title": "Xenon 50.01 mm f/2",
  "design": {
   "lens_type": "camera_lens",
   "design_family_id": "fam-1610b18b35c3",
@@ -35,8 +35,8 @@
  },
  "native_project": {
   "path": "records/fb/lens-fb0f3db451ac/project.json",
-  "sha256": "ba02a6ffdc76b20af35f83680670f367785d50294a30c73e326de1caf23bc70e",
-  "engine_version": "0.14.0"
+  "sha256": "2b34cc9ae12602f9c87eaea6e9d3d950af4b6fa25cb0b2c6bda79939ac50853c",
+  "engine_version": "0.19.0"
  },
  "spectrum": {
   "sampling_wavelengths_nm": [
@@ -92,13 +92,13 @@
  },
  "first_order": {
   "effective_focal_length_mm": {
-   "value": 50.041711653785306,
+   "value": 50.00927192888265,
    "basis": "ENGINE_COMPUTED",
    "definition": "Paraxial EFL at 587.721865 nm",
    "conditions": "Primary wavelength (vacuum), object at infinity."
   },
   "back_focal_length_mm": {
-   "value": 36.24356228980084,
+   "value": 36.20804471149922,
    "basis": "ENGINE_COMPUTED",
    "definition": "Paraxial distance from the final surface vertex to the rear focal point",
    "conditions": {
@@ -109,7 +109,7 @@
    }
   },
   "total_track_mm": {
-   "value": 67.34356228980084,
+   "value": 67.3080447114992,
    "basis": "DERIVED",
    "definition": "First surface vertex to the image plane along the axis",
    "conditions": {
@@ -118,11 +118,11 @@
    }
   },
   "engine_check": {
-   "engine_version": "0.14.0",
+   "engine_version": "0.19.0",
    "basis": "ENGINE_COMPUTED",
    "method": "Thick-lens ABCD through the committed Project at the primary wavelength",
-   "effective_focal_length_mm": 50.041711653785306,
-   "back_focal_length_mm": 36.24356228980084,
+   "effective_focal_length_mm": 50.00927192888265,
+   "back_focal_length_mm": 36.20804471149922,
    "wavelength_nm": 587.721865
   }
  },
@@ -140,7 +140,7 @@
    "definition": "Clear diameter of the aperture stop as prescribed"
   },
   "entrance_pupil_f_number": {
-   "value": 2.0252177163276976,
+   "value": 2.0236476556689396,
    "basis": "PROJECT_DERIVED",
    "conditions": {
     "method": "axial_paraxial_clear_apertures",
@@ -149,7 +149,7 @@
     "field": "on_axis",
     "wavelength_nm": 587.721865
    },
-   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
+   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter. The axial paraxial limit is L2/S3."
   }
  },
  "field": {
@@ -215,11 +215,36 @@
  "validation": {
   "project_check": "ACCEPTED",
   "optical_solids": "VALID",
-  "paraxial": "MATCHED",
-  "engine_version": "0.14.0",
-  "solids_findings": [],
+  "paraxial": "NOT_CHECKED",
+  "engine_version": "0.19.0",
+  "solids_findings": [
+   {
+    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+    "severity": "INFO",
+    "message": "element LENS member L2: the MODEL_ND1P66446_VD35P9 between S2 and S3 is 10.8959 mm thick at its edge, 58% of its clear diameter 18.76 mm, above the review ratio 35%. For comparison, a typical mounted lens has an edge thickness of 4% to 12% of its clear diameter.",
+    "instance_id": "LENS",
+    "member_id": "L2",
+    "surface_id": "S2",
+    "other_surface_id": "S3",
+    "value_mm": 10.895854,
+    "limit_mm": 6.566,
+    "location": "component LENS member L2 surface S2"
+   },
+   {
+    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+    "severity": "INFO",
+    "message": "element LENS member L3: the MODEL_ND1P6398_VD34P6 between S1 and S2 is 7.3861 mm thick at its edge, 42% of its clear diameter 17.42 mm, above the review ratio 35%. For comparison, a typical mounted lens has an edge thickness of 4% to 12% of its clear diameter.",
+    "instance_id": "LENS",
+    "member_id": "L3",
+    "surface_id": "S1",
+    "other_surface_id": "S2",
+    "value_mm": 7.386085,
+    "limit_mm": 6.097,
+    "location": "component LENS member L3 surface S1"
+   }
+  ],
   "evidence_notes": []
  },
  "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline",
- "record_hash": "49b872761a6cc26ab500c38159e69f5ed55db14875acba7ac290a5db76a55fff"
+ "record_hash": "018119e92d3f5fbdedbc0eaaff1149213853b85e9a64e8bb2035fdb369395a67"
 }

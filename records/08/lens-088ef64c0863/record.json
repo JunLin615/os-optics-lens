@@ -2,8 +2,8 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-088ef64c0863",
- "record_revision": 3,
- "title": "Camera lens --149.2 mm",
+ "record_revision": 4,
+ "title": "Camera lens -149.4 mm",
  "design": {
   "lens_type": "camera_lens",
   "design_family_id": "fam-184ee6793058",
@@ -36,8 +36,8 @@
  },
  "native_project": {
   "path": "records/08/lens-088ef64c0863/project.json",
-  "sha256": "d3e75015214447d8eff8a103689daf296a3a568b3eb1b0ab9afce791ea6ee48b",
-  "engine_version": "0.14.0"
+  "sha256": "b875624a0ab626fdc3c0ccfbd92731f0478e9a1f14273910d6d743861d6def2d",
+  "engine_version": "0.19.0"
  },
  "spectrum": {
   "sampling_wavelengths_nm": [
@@ -93,13 +93,13 @@
  },
  "first_order": {
   "effective_focal_length_mm": {
-   "value": -149.19566935538398,
+   "value": -149.40619459449462,
    "basis": "ENGINE_COMPUTED",
    "definition": "Paraxial EFL at 587.721865 nm",
    "conditions": "Primary wavelength (vacuum), object at infinity."
   },
   "back_focal_length_mm": {
-   "value": -199.0234038691126,
+   "value": -199.29838388797023,
    "basis": "ENGINE_COMPUTED",
    "definition": "Paraxial distance from the final surface vertex to the rear focal point",
    "conditions": {
@@ -205,10 +205,25 @@
   "project_check": "ACCEPTED",
   "optical_solids": "VALID",
   "paraxial": "NOT_CHECKED",
-  "engine_version": "0.14.0",
-  "solids_findings": [],
-  "evidence_notes": []
+  "engine_version": "0.19.0",
+  "solids_findings": [
+   {
+    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+    "severity": "INFO",
+    "message": "element LENS member L2: the MODEL_ND1P883_VD40P8 between S1 and S2 is 10.4902 mm thick at its edge, 37% of its clear diameter 28.72 mm, above the review ratio 35%. For comparison, a typical mounted lens has an edge thickness of 4% to 12% of its clear diameter.",
+    "instance_id": "LENS",
+    "member_id": "L2",
+    "surface_id": "S1",
+    "other_surface_id": "S2",
+    "value_mm": 10.490168,
+    "limit_mm": 10.052,
+    "location": "component LENS member L2 surface S1"
+   }
+  ],
+  "evidence_notes": [
+   "The paraxial rear focus lies before the final optical vertex. The downstream observation is retained independently. A converging image-space cone at that plane is unconfirmed."
+  ]
  },
  "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline",
- "record_hash": "badacb1adc403f7c21a1b572ed9d4f3f080bd3df45a83f10f8fd37d8fe2b495f"
+ "record_hash": "0e6da5ab05000b4a676c76e1d5c9fed69f0d97a169b4359db61447316f9f36f7"
 }

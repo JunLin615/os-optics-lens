@@ -2,8 +2,8 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-3029bb08c307",
- "record_revision": 3,
- "title": "Camera lens 85.004 mm",
+ "record_revision": 4,
+ "title": "Camera lens 85 mm",
  "design": {
   "lens_type": "camera_lens",
   "design_family_id": "fam-65ba39bce7c2",
@@ -36,7 +36,7 @@
  },
  "native_project": {
   "path": "records/30/lens-3029bb08c307/project.json",
-  "sha256": "e21b050a4cb1d946507298e5a0023673bb4e9edf6d4f07c82240c717da30e1b5",
+  "sha256": "a67f5c19dc60363bf417eaf06e87ff94dc0bf0cca7bce4432341256dcbe7588e",
   "engine_version": "0.19.0"
  },
  "spectrum": {
@@ -73,7 +73,7 @@
  },
  "first_order": {
   "effective_focal_length_mm": {
-   "value": 85.00411977722115,
+   "value": 85.00249641221465,
    "basis": "ENGINE_COMPUTED",
    "definition": "Paraxial effective focal length in air.",
    "conditions": {
@@ -81,7 +81,7 @@
    }
   },
   "back_focal_length_mm": {
-   "value": 38.34833072278194,
+   "value": 38.345417001120815,
    "basis": "ENGINE_COMPUTED",
    "definition": "Paraxial distance from the final surface vertex to the rear focal point",
    "conditions": {
@@ -92,7 +92,7 @@
    }
   },
   "total_track_mm": {
-   "value": 122.55833072278195,
+   "value": 122.55541700112082,
    "basis": "PROJECT_DERIVED",
    "definition": "First surface vertex to the image plane along the axis",
    "conditions": {
@@ -104,8 +104,8 @@
    "engine_version": "0.19.0",
    "basis": "ENGINE_COMPUTED",
    "method": "Paraxial ray transfer through the native Project in air.",
-   "effective_focal_length_mm": 85.00411977722115,
-   "back_focal_length_mm": 38.34833072278194,
+   "effective_focal_length_mm": 85.00249641221465,
+   "back_focal_length_mm": 38.345417001120815,
    "wavelength_nm": 587.721865
   }
  },
@@ -123,7 +123,7 @@
    "definition": "Nominal image-space f-number."
   },
   "entrance_pupil_f_number": {
-   "value": 1.3420728897661554,
+   "value": 1.342051658711835,
    "basis": "PROJECT_DERIVED",
    "conditions": {
     "method": "axial_paraxial_clear_apertures",
@@ -132,10 +132,10 @@
     "field": "on_axis",
     "wavelength_nm": 587.721865
    },
-   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
+   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter. The axial paraxial limit is L3/S4."
   },
   "entrance_pupil_diameter_mm": {
-   "value": 63.337930767703945,
+   "value": 63.33772314979594,
    "basis": "PROJECT_DECLARED",
    "system_aperture": true,
    "definition": "Diameter of the Project entrance pupil at the primary wavelength. Off-axis vignetting and real-ray clipping can reduce transmission.",
@@ -161,7 +161,7 @@
    "state": "TRACED",
    "basis": "Probe angles are atan(abs(image height / primary EFL)). The stated image heights are unconfirmed. At each vacuum wavelength and field angle sample the projected primary pupil center and four cardinal points at each of 0.5 and 0.999 radius. Count only the complete axial surface sequence reaching the active image plane. RMS radius is unweighted about the centroid of the arriving samples. It does not establish resolution or illumination.",
    "engine_version": "0.19.0",
-   "project_revision": 3,
+   "project_revision": 4,
    "wavelength_medium": "vacuum",
    "wavelength_nm": [
     486.266176,
@@ -185,14 +185,14 @@
       0.0
      ],
      "sample_rms_radius_mm": [
-      0.14187302,
-      0.12193724,
-      0.12949242,
-      0.16341403
+      0.14136046,
+      0.12143191,
+      0.1289884,
+      0.16291398
      ]
     },
     {
-     "field_deg": 10.00750456368426,
+     "field_deg": 10.007691821958183,
      "arrivals": [
       4,
       4,
@@ -200,20 +200,20 @@
       4
      ],
      "center_height_mm": [
-      14.9681943,
-      14.97234526,
-      14.9763147,
-      14.98422063
+      14.96823283,
+      14.9723796,
+      14.97634701,
+      14.98424977
      ],
      "sample_rms_radius_mm": [
-      0.00385402,
-      0.01013211,
-      0.00600328,
-      0.00982796
+      0.00392001,
+      0.01020939,
+      0.00607828,
+      0.00975646
      ]
     },
     {
-     "field_deg": 13.876883216152088,
+     "field_deg": 13.877137991517461,
      "arrivals": [
       2,
       2,
@@ -221,16 +221,16 @@
       2
      ],
      "center_height_mm": [
-      20.90619266,
-      20.91510382,
-      20.9221598,
-      20.93551167
+      20.9062969,
+      20.91520097,
+      20.92225359,
+      20.93560028
      ],
      "sample_rms_radius_mm": [
-      0.0091715,
-      0.00812841,
-      0.00362054,
-      0.00850344
+      0.00924477,
+      0.00820113,
+      0.0036925,
+      0.00843355
      ]
     }
    ]
@@ -291,13 +291,13 @@
   ],
   "evidence_notes": [
    "Axial geometric probe at each source wavelength, as fractions of its own paraxial entrance radius (0, 0.25, 0.5, 0.7, 0.8, 0.9, 0.944, 0.975, 0.999, 1.001). A 1 means passage through the complete axial surface sequence and detection at image_plane. Gaussian waist factors refer to this radius.",
-   "486.266176 nm, radius 31.9002997 mm limited by L3/S4, 1111111111, waist factor 0.8.",
-   "550.150191 nm, radius 31.7377744 mm limited by L3/S4, 1111111111, waist factor 0.8.",
-   "587.721865 nm, radius 31.6689654 mm limited by L3/S4, 1111111111, waist factor 0.8.",
-   "656.450687 nm, radius 31.5749277 mm limited by L3/S4, 1111111111, waist factor 0.8."
+   "486.266176 nm, radius 31.9001936 mm limited by L3/S4, 1111111111, waist factor 0.8.",
+   "550.150191 nm, radius 31.7376702 mm limited by L3/S4, 1111111111, waist factor 0.8.",
+   "587.721865 nm, radius 31.6688616 mm limited by L3/S4, 1111111111, waist factor 0.8.",
+   "656.450687 nm, radius 31.5748239 mm limited by L3/S4, 1111111111, waist factor 0.8."
   ],
   "field": "TRACED"
  },
  "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline",
- "record_hash": "a87eb428d4d6e9163c2714e9565fc13fa89648a13847bf696826e540b5623570"
+ "record_hash": "eda8f9ced834e6c84b3777f698b463e73a09af00dc83d41a87bd25457d25552d"
 }
