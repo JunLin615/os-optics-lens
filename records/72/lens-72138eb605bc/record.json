@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-72138eb605bc",
- "record_revision": 2,
+ "record_revision": 3,
  "title": "Flektogon 20 mm f/4",
  "design": {
   "lens_type": "camera_lens",
@@ -35,8 +35,8 @@
  },
  "native_project": {
   "path": "records/72/lens-72138eb605bc/project.json",
-  "sha256": "ad959981e5674a7c0f5c567244804756a271fe1547759ae681d1804144283722",
-  "engine_version": "0.14.0"
+  "sha256": "29186ec7da9755ad51bf7d43947236a718b1294753b7f2610b3d6578ba380c8e",
+  "engine_version": "0.19.0"
  },
  "spectrum": {
   "sampling_wavelengths_nm": [
@@ -92,13 +92,13 @@
  },
  "first_order": {
   "effective_focal_length_mm": {
-   "value": 20.03198909458773,
+   "value": 20.002308308023217,
    "basis": "ENGINE_COMPUTED",
    "definition": "Paraxial EFL at 587.721865 nm",
    "conditions": "Primary wavelength (vacuum), object at infinity."
   },
   "back_focal_length_mm": {
-   "value": 36.18313103376055,
+   "value": 36.130202070161594,
    "basis": "ENGINE_COMPUTED",
    "definition": "Paraxial distance from the final surface vertex to the rear focal point",
    "conditions": {
@@ -109,7 +109,7 @@
    }
   },
   "total_track_mm": {
-   "value": 86.81513103376057,
+   "value": 86.76220207016155,
    "basis": "DERIVED",
    "definition": "First surface vertex to the image plane along the axis",
    "conditions": {
@@ -118,11 +118,11 @@
    }
   },
   "engine_check": {
-   "engine_version": "0.14.0",
+   "engine_version": "0.19.0",
    "basis": "ENGINE_COMPUTED",
    "method": "Thick-lens ABCD through the committed Project at the primary wavelength",
-   "effective_focal_length_mm": 20.03198909458773,
-   "back_focal_length_mm": 36.18313103376055,
+   "effective_focal_length_mm": 20.002308308023217,
+   "back_focal_length_mm": 36.130202070161594,
    "wavelength_nm": 587.721865
   }
  },
@@ -140,7 +140,7 @@
    "definition": "Clear diameter of the aperture stop as prescribed"
   },
   "entrance_pupil_f_number": {
-   "value": 3.935042784162675,
+   "value": 3.929731488551481,
    "basis": "PROJECT_DERIVED",
    "conditions": {
     "method": "axial_paraxial_clear_apertures",
@@ -149,7 +149,7 @@
     "field": "on_axis",
     "wavelength_nm": 587.721865
    },
-   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
+   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter. The axial paraxial limit is STOP."
   }
  },
  "field": {
@@ -227,11 +227,36 @@
  "validation": {
   "project_check": "ACCEPTED",
   "optical_solids": "VALID",
-  "paraxial": "MATCHED",
-  "engine_version": "0.14.0",
-  "solids_findings": [],
+  "paraxial": "NOT_CHECKED",
+  "engine_version": "0.19.0",
+  "solids_findings": [
+   {
+    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+    "severity": "INFO",
+    "message": "element LENS member L4: the MODEL_ND1P55_VD45P4 between S2 and S3 is 9.4553 mm thick at its edge, 77% of its clear diameter 12.26 mm, above the review ratio 35%. For comparison, a typical mounted lens has an edge thickness of 4% to 12% of its clear diameter.",
+    "instance_id": "LENS",
+    "member_id": "L4",
+    "surface_id": "S2",
+    "other_surface_id": "S3",
+    "value_mm": 9.455261,
+    "limit_mm": 4.291,
+    "location": "component LENS member L4 surface S2"
+   },
+   {
+    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+    "severity": "INFO",
+    "message": "element LENS member L6: the MODEL_ND1P678_VD32P2 between S1 and S2 is 3.5396 mm thick at its edge, 36% of its clear diameter 9.8 mm, above the review ratio 35%. For comparison, a typical mounted lens has an edge thickness of 4% to 12% of its clear diameter.",
+    "instance_id": "LENS",
+    "member_id": "L6",
+    "surface_id": "S1",
+    "other_surface_id": "S2",
+    "value_mm": 3.539618,
+    "limit_mm": 3.43,
+    "location": "component LENS member L6 surface S1"
+   }
+  ],
   "evidence_notes": []
  },
  "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline",
- "record_hash": "f8763385570c9b31a21fd2990ef38d0133f901753aa6544e654b47dfaa4764b9"
+ "record_hash": "68249f7604e641ecb71e9d503b4df8dd3219b63a4375e22ccc677e6652232e1f"
 }

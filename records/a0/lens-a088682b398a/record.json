@@ -2,8 +2,8 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-a088682b398a",
- "record_revision": 3,
- "title": "Camera lens 24.63 mm f/2.91",
+ "record_revision": 4,
+ "title": "Camera lens 24.6 mm f/2.91",
  "design": {
   "lens_type": "camera_lens",
   "design_family_id": "fam-14a12d89493a",
@@ -36,8 +36,8 @@
  },
  "native_project": {
   "path": "records/a0/lens-a088682b398a/project.json",
-  "sha256": "63f7f5c56a2806ec7c7599b3d094e0a8141a9b7aff4c444be7318df605461bfc",
-  "engine_version": "0.14.0"
+  "sha256": "b89b4acbb20524006b953ceda0db7d3800e1a9b472c96a3faea12f16578a5278",
+  "engine_version": "0.19.0"
  },
  "spectrum": {
   "sampling_wavelengths_nm": [
@@ -93,13 +93,13 @@
  },
  "first_order": {
   "effective_focal_length_mm": {
-   "value": 24.6256077295573,
+   "value": 24.59817909514791,
    "basis": "ENGINE_COMPUTED",
    "definition": "Paraxial EFL at 587.721865 nm",
    "conditions": "Primary wavelength (vacuum), object at infinity."
   },
   "back_focal_length_mm": {
-   "value": 38.32107970459682,
+   "value": 38.28200958353859,
    "basis": "ENGINE_COMPUTED",
    "definition": "Paraxial distance from the final surface vertex to the rear focal point",
    "conditions": {
@@ -110,7 +110,7 @@
    }
   },
   "total_track_mm": {
-   "value": 98.10107970459681,
+   "value": 98.06200958353861,
    "basis": "DERIVED",
    "definition": "First surface vertex to the image plane along the axis",
    "conditions": {
@@ -133,7 +133,7 @@
    "definition": "Twice the native stop opening radius."
   },
   "entrance_pupil_f_number": {
-   "value": 2.844182556934888,
+   "value": 2.841526328782088,
    "basis": "PROJECT_DERIVED",
    "conditions": {
     "method": "axial_paraxial_clear_apertures",
@@ -237,10 +237,35 @@
   "project_check": "ACCEPTED",
   "optical_solids": "VALID",
   "paraxial": "NOT_CHECKED",
-  "engine_version": "0.14.0",
-  "solids_findings": [],
+  "engine_version": "0.19.0",
+  "solids_findings": [
+   {
+    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+    "severity": "INFO",
+    "message": "element LENS member L6: the MODEL_ND1P84666_VD23P9 between S2 and S3 is 5.2157 mm thick at its edge, 39% of its clear diameter 13.54 mm, above the review ratio 35%. For comparison, a typical mounted lens has an edge thickness of 4% to 12% of its clear diameter.",
+    "instance_id": "LENS",
+    "member_id": "L6",
+    "surface_id": "S2",
+    "other_surface_id": "S3",
+    "value_mm": 5.215725,
+    "limit_mm": 4.739,
+    "location": "component LENS member L6 surface S2"
+   },
+   {
+    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+    "severity": "INFO",
+    "message": "element LENS member L8: the MODEL_ND1P7552_VD27P5 between S1 and S2 is 4.491 mm thick at its edge, 36% of its clear diameter 12.64 mm, above the review ratio 35%. For comparison, a typical mounted lens has an edge thickness of 4% to 12% of its clear diameter.",
+    "instance_id": "LENS",
+    "member_id": "L8",
+    "surface_id": "S1",
+    "other_surface_id": "S2",
+    "value_mm": 4.49101,
+    "limit_mm": 4.424,
+    "location": "component LENS member L8 surface S1"
+   }
+  ],
   "evidence_notes": []
  },
  "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline",
- "record_hash": "d5296a406de7d3f6e7b701e04844dba54a92129c9d0924b20955b8eadb9e4f6d"
+ "record_hash": "e7569c4d92b0b1df8267cb3a8fd9a94bb30d84c39a1f5f56687f38d13ba5f7a5"
 }

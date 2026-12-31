@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-2650abfcc09e",
- "record_revision": 5,
+ "record_revision": 6,
  "title": "Dry microscope objective, sampled axial NA 0.4, 0.17 mm nominal cover glass",
  "design": {
   "lens_type": "microscope_objective",
@@ -41,7 +41,7 @@
  },
  "native_project": {
   "path": "records/26/lens-2650abfcc09e/project.json",
-  "sha256": "986324264b917b815e0eda6e595bff71663bee0e5ba9ef3cab8163c43959a6e6",
+  "sha256": "f3e30c8d42c85c38824083c5039fb4e96eae5d88ddbccd1f0a22a4d2d443b9f3",
   "engine_version": "0.19.0",
   "catalog_version": null,
   "instance_id": "LENS",
@@ -80,7 +80,7 @@
  },
  "first_order": {
   "effective_focal_length_mm": {
-   "value": 18.016132707017896,
+   "value": 18.000381774957116,
    "basis": "ENGINE_COMPUTED",
    "conditions": {
     "wavelength_nm": 546.219159
@@ -88,7 +88,7 @@
    "definition": "Signed paraxial effective focal length of the native Project."
   },
   "back_focal_length_mm": {
-   "value": -20.729873078663207,
+   "value": -20.787495621586444,
    "basis": "ENGINE_COMPUTED",
    "conditions": {
     "wavelength_nm": 546.219159,
@@ -103,8 +103,8 @@
    "engine_version": "0.19.0",
    "basis": "ENGINE_COMPUTED",
    "method": "Thick-lens ABCD through the committed Project at the reference wavelength.",
-   "effective_focal_length_mm": 18.016132707017896,
-   "back_focal_length_mm": -20.729873078663207,
+   "effective_focal_length_mm": 18.000381774957116,
+   "back_focal_length_mm": -20.787495621586444,
    "wavelength_nm": 546.219159
   },
   "nominal_effective_focal_length_mm": {
@@ -112,7 +112,7 @@
    "basis": "SOURCE_STATED",
    "definition": "Effective focal length as printed for the example",
    "conditions": "Reference wavelength; the stated object distance.",
-   "engine_value_mm": 18.016132707017896
+   "engine_value_mm": 18.000381774957116
   },
   "optical_length_mm": {
    "value": 46.7993,
@@ -293,11 +293,11 @@
  "approximations": [
   {
    "code": "ND_VD_DISPERSION_MODEL",
-   "description": "the prescription states nd and Vd only. A two-term Cauchy curve is solved exactly from those two values and a three-term Sellmeier with fixed poles is fitted to it over the stated band. The index at the reference wavelength is the source's nd; the dispersion curve is a model."
+   "description": "A two-term Cauchy model uses the nominal nd and Vd. Its three-term Sellmeier approximation with fixed poles over 450–660 nm retains small residuals at the reference lines. These inputs do not determine the full dispersion curve."
   },
   {
    "code": "INDEX_REFERENCE_AIR",
-   "description": "The Project's environment is air, so the engine reports first-order quantities relative to the air index at the reference wavelength; the source's own focal length is a design value."
+   "description": "The fitted indices are interpreted relative to air at 20 °C and 101325 Pa by the nd/Vd convention. The Sellmeier argument is the vacuum wavelength."
   },
   {
    "code": "CLEAR_APERTURES_DERIVED",
@@ -358,10 +358,10 @@
    }
   ]
  },
- "record_hash": "dc20d854ccb8739585ed8b029074dfc010abb7e7fad74c174c6cee27a961c544",
+ "record_hash": "f94bd4c3237d26c5a76d01e99e70ec3de4514cef3ad7a17cfa4c9e2ae41d9447",
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline.",
  "evidence_extract": {
   "path": "records/26/lens-2650abfcc09e/evidence.json",
-  "sha256": "8d0d93aa241f797ab62438a957f785742436c2ccf3d372f0352776a7652ac2b7"
+  "sha256": "13e66d9bce1e55bd9cc108fd5df86ab06726eb75cac06fa51802f345c5ebe280"
  }
 }

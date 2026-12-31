@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-a660f404d199",
- "record_revision": 2,
+ "record_revision": 3,
  "title": "5-element f/2.60 short telephoto lens, 20.5° half field",
  "design": {
   "lens_type": "camera_lens",
@@ -39,13 +39,13 @@
  },
  "native_project": {
   "path": "records/a6/lens-a660f404d199/project.json",
-  "sha256": "80d2c8653aa5b1b19bff68395aec9f4f2e6a4b27cbda9d615da4541cd4cc8a48",
-  "engine_version": "0.14.0",
+  "sha256": "fa91c0f39f42b7512d9a0cd3a60d35e9b299b3168124d69f152104d44919695c",
+  "engine_version": "0.19.0",
   "catalog_version": null,
   "instance_id": "LENS",
   "model_id": "LENS",
   "opening_outcome": "ACCEPTED",
-  "optical_validation": "PARAXIAL_MATCH"
+  "optical_validation": "PARAXIAL_DIFFERS"
  },
  "spectrum": {
   "sampling_wavelengths_nm": [
@@ -80,13 +80,13 @@
   "format_facets": [],
   "width_mm": null,
   "height_mm": null,
-  "image_circle_diameter_mm": 4.4765,
-  "basis": "DERIVED from the traced chief-ray image height at the largest field that the transcribed prescription traces cleanly; the source states field angles, not a sensor format.",
-  "field_fraction_of_stated_half_field": 1.0
+  "image_circle_diameter_mm": 2.959,
+  "basis": "Geometric span of the outermost transmitted chief-ray sample. Sensor coverage and resolution are unconfirmed.",
+  "field_fraction_of_stated_half_field": 0.7
  },
  "first_order": {
   "effective_focal_length_mm": {
-   "value": 5.863145563589616,
+   "value": 5.854396689661065,
    "basis": "ENGINE_COMPUTED",
    "definition": "Paraxial effective focal length of the native Project.",
    "conditions": {
@@ -94,7 +94,7 @@
    }
   },
   "back_focal_length_mm": {
-   "value": 0.5885008327656649,
+   "value": 0.5826247778847587,
    "basis": "ENGINE_COMPUTED",
    "definition": "Distance from the last optical surface vertex to the paraxial rear focal point.",
    "conditions": {
@@ -102,16 +102,20 @@
    }
   },
   "total_track_mm": {
-   "value": 5.453,
+   "value": 5.403,
    "basis": "DERIVED",
-   "definition": "Sum of the tabulated thicknesses from the first surface to the image plane in the committed Project. Where the stop standoff was adjusted, the 0.05 mm stop gap is included, so the value is 0.05 mm longer than the prescription's own track."
+   "definition": "First optical surface vertex to the fixed image plane along the optical axis. The stop lies 0.05 mm before the first vertex and is excluded.",
+   "conditions": {
+    "from": "first_optical_surface_vertex",
+    "to": "fixed_image_plane"
+   }
   },
   "engine_check": {
-   "engine_version": "0.14.0",
+   "engine_version": "0.19.0",
    "basis": "ENGINE_COMPUTED",
    "method": "Thick-lens ABCD through the committed Project at the reference wavelength.",
-   "effective_focal_length_mm": 5.863145563589616,
-   "back_focal_length_mm": 0.5885008327656649,
+   "effective_focal_length_mm": 5.854396689661065,
+   "back_focal_length_mm": 0.5826247778847587,
    "wavelength_nm": 587.720064
   }
  },
@@ -125,20 +129,20 @@
   "stop_opening_diameter_mm": {
    "value": 2.2516,
    "basis": "DERIVED",
-   "definition": "Diameter of the modelled stop opening that reproduces the stated f-number",
+   "definition": "Diameter of the modeled stop opening. The admitted f-number uses all clear apertures.",
    "system_aperture": false
   },
   "entrance_pupil_f_number": {
-   "value": 2.6039907459538196,
+   "value": 2.6001051206524535,
    "basis": "PROJECT_DERIVED",
    "conditions": {
     "method": "axial_paraxial_clear_apertures",
     "convention": "efl_over_admitted_entrance_pupil_diameter",
     "conjugate": "infinite_to_finite",
     "field": "on_axis",
-    "wavelength_nm": 587.7200640456302
+    "wavelength_nm": 587.720064
    },
-   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
+   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter. The axial paraxial limit is STOP."
   }
  },
  "field": {
@@ -151,52 +155,30 @@
   "field_points_basis": "the prescription prints one half field; it lists no field points.",
   "traced_chief_rays": [
    {
-    "field_fraction": 1.0,
-    "field_deg": 20.5,
-    "image_height_mm": 2.23824,
-    "cra_deg": 23.051
-   },
-   {
-    "field_fraction": 0.95,
-    "field_deg": 19.475,
-    "image_height_mm": 2.09657,
-    "cra_deg": 21.612
-   },
-   {
-    "field_fraction": 0.9,
-    "field_deg": 18.45,
-    "image_height_mm": 1.96239,
-    "cra_deg": 20.313
-   },
-   {
-    "field_fraction": 0.85,
-    "field_deg": 17.425,
-    "image_height_mm": 1.83458,
-    "cra_deg": 19.141
-   },
-   {
     "field_fraction": 0.7,
     "field_deg": 14.35,
-    "image_height_mm": 1.47952,
-    "cra_deg": 16.191
+    "image_height_mm": 1.47951792,
+    "cra_deg": 16.190903
    },
    {
     "field_fraction": 0.5,
     "field_deg": 10.25,
-    "image_height_mm": 1.04525,
-    "cra_deg": 12.729
+    "image_height_mm": 1.04524502,
+    "cra_deg": 12.728829
    },
    {
     "field_fraction": 0.3,
     "field_deg": 6.15,
-    "image_height_mm": 0.62772,
-    "cra_deg": 8.548
+    "image_height_mm": 0.62772435,
+    "cra_deg": 8.547819
    }
   ],
   "verification": {
    "state": "TRACED",
-   "basis": "Chief rays traced through the committed prescription at the reference wavelength. the prescription states no image height, so there is no target to compare against; the traced heights are the evidence, not a match verdict.",
-   "wavelength_nm": 587.720064
+   "basis": "Stop-centered chief rays at the primary vacuum wavelength. At each angle sample eight azimuths on each of four rings at 0.25, 0.5, 0.75 and 0.999 of the axial paraxial entrance radius around the chief launch. Count complete paths to the receiver. Pupil arrivals excluding the chief — 0° 32/32, 20.5° 0/32, 19.475° 0/32, 18.45° 0/32, 17.425° 4/32, 14.35° 29/32, 10.25° 31/32, 6.15° 32/32. Chief rays did not complete the path at 20.5°, 19.475°, 18.45°, 17.425°.",
+   "wavelength_nm": 587.7200640456302,
+   "engine_version": "0.19.0",
+   "project_revision": 3
   }
  },
  "materials": {
@@ -270,11 +252,11 @@
  "approximations": [
   {
    "code": "ND_VD_DISPERSION_MODEL",
-   "description": "the prescription states nd and Vd only. A two-term Cauchy curve is solved exactly from those two values and a three-term Sellmeier with fixed poles is fitted to it over 450-660 nm. The index at the reference wavelength is the source's nd; the dispersion curve is a model."
+   "description": "A two-term Cauchy model uses the nominal nd and Vd. Its three-term Sellmeier approximation with fixed poles over 450–660 nm retains small residuals at the reference lines. These inputs do not determine the full dispersion curve."
   },
   {
    "code": "INDEX_REFERENCE_AIR",
-   "description": "The Project's environment is air, so the engine reports the effective focal length relative to the air index at the reference wavelength; the source's own focal length is a design value. The difference is about 0.13 % and is inside the stated comparison tolerance."
+   "description": "The fitted indices are interpreted relative to air at 20 °C and 101325 Pa by the nd/Vd convention. The Sellmeier argument is the vacuum wavelength."
   },
   {
    "code": "CLEAR_APERTURES_DERIVED",
@@ -289,22 +271,31 @@
  "validation": {
   "project_check": "ACCEPTED",
   "optical_solids": "VALID",
-  "paraxial": "MATCHED",
+  "paraxial": "DIFFERS",
   "paraxial_scope": "effective focal length only; the prescription prints no back focal length",
-  "engine_version": "0.14.0",
+  "engine_version": "0.19.0",
   "solids_findings": [
    {
     "code": "EDGE_THICKNESS_IMPLAUSIBLE",
     "severity": "INFO",
-    "message": "element LENS member L5: the M-1.6500-21.40 between S1 and S2 is 1.0492 mm thick at its edge, 49% of its clear diameter 2.1532 mm, above the review ratio 35%"
+    "message": "element LENS member L5: the M-1.6500-21.40 between S1 and S2 is 1.0492 mm thick at its edge, 49% of its clear diameter 2.1532 mm, above the review ratio 35%. For comparison, a typical mounted lens has an edge thickness of 4% to 12% of its clear diameter.",
+    "instance_id": "LENS",
+    "member_id": "L5",
+    "surface_id": "S1",
+    "other_surface_id": "S2",
+    "value_mm": 1.049211,
+    "limit_mm": 0.75362,
+    "location": "component LENS member L5 surface S1"
    }
   ],
-  "evidence_notes": []
+  "evidence_notes": [
+   "The modeled EFL differs from the 5.84 mm nominal target by 0.014397 mm at 587.720064 nm vacuum. The comparison uses 0.005 mm (half of 0.01 mm). The discrepancy exceeds that tolerance. The cause is unconfirmed."
+  ]
  },
- "record_hash": "d814012342b1d9bb3aa22fccbc68660f11df3e792b4994a9296eb473c73b8c5d",
+ "record_hash": "54c9ddaf9771178e93bdbf4f5d36f30508940bff5f58cf19a3564c1c3a3e1a60",
  "record_hash_method": "SHA-256 over parsed JSON with record_hash and record_hash_method removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline.",
  "evidence_extract": {
   "path": "records/a6/lens-a660f404d199/evidence.json",
-  "sha256": "c0ba52eaf25bc6be22a01648c13668a905416207ad81967291dfc8b746f90ee3"
+  "sha256": "bdbf0a0bd9b9a23fab713d0bba6cf6d4b3b0f4983938c9a2bc450d12afdf2024"
  }
 }

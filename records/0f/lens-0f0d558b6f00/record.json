@@ -2,7 +2,7 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-0f0d558b6f00",
- "record_revision": 3,
+ "record_revision": 4,
  "title": "Camera lens 45 mm f/1.28",
  "design": {
   "lens_type": "camera_lens",
@@ -36,8 +36,8 @@
  },
  "native_project": {
   "path": "records/0f/lens-0f0d558b6f00/project.json",
-  "sha256": "02f91e9a38aeffd7626f489dda2b559607927f9c776b20e884a8f243b2e5ae58",
-  "engine_version": "0.14.0"
+  "sha256": "520e53dff3236d7079e980eb853763b6cea4e98e19082f7f70dfd6363c69df82",
+  "engine_version": "0.19.0"
  },
  "spectrum": {
   "sampling_wavelengths_nm": [
@@ -93,13 +93,13 @@
  },
  "first_order": {
   "effective_focal_length_mm": {
-   "value": 44.12113344528876,
+   "value": 44.1055409217274,
    "basis": "ENGINE_COMPUTED",
    "definition": "Paraxial EFL at 587.721865 nm",
    "conditions": "Primary wavelength (vacuum), object at infinity."
   },
   "back_focal_length_mm": {
-   "value": 1.0155738050271625,
+   "value": 1.0005163198315852,
    "basis": "ENGINE_COMPUTED",
    "definition": "Paraxial distance from the final surface vertex to the rear focal point",
    "conditions": {
@@ -110,7 +110,7 @@
    }
   },
   "total_track_mm": {
-   "value": 101.23477380502716,
+   "value": 101.21971631983162,
    "basis": "DERIVED",
    "definition": "First surface vertex to the image plane along the axis",
    "conditions": {
@@ -119,11 +119,11 @@
    }
   },
   "engine_check": {
-   "engine_version": "0.14.0",
+   "engine_version": "0.19.0",
    "basis": "ENGINE_COMPUTED",
    "method": "Thick-lens ABCD through the committed Project at the primary wavelength",
-   "effective_focal_length_mm": 44.12113344528876,
-   "back_focal_length_mm": 1.0155738050271625,
+   "effective_focal_length_mm": 44.1055409217274,
+   "back_focal_length_mm": 1.0005163198315852,
    "wavelength_nm": 587.721865
   }
  },
@@ -141,7 +141,7 @@
    "definition": "Twice the native stop opening radius."
   },
   "entrance_pupil_f_number": {
-   "value": 1.3250873506967025,
+   "value": 1.324427487166036,
    "basis": "PROJECT_DERIVED",
    "conditions": {
     "method": "axial_paraxial_clear_apertures",
@@ -250,11 +250,24 @@
  "validation": {
   "project_check": "ACCEPTED",
   "optical_solids": "VALID",
-  "paraxial": "DIFFERS",
-  "engine_version": "0.14.0",
-  "solids_findings": [],
+  "paraxial": "NOT_CHECKED",
+  "engine_version": "0.19.0",
+  "solids_findings": [
+   {
+    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+    "severity": "INFO",
+    "message": "element LENS member L4: the MODEL_ND1P75211_VD25P05 between S1 and S2 is 9.9312 mm thick at its edge, 38% of its clear diameter 25.85 mm, above the review ratio 35%. For comparison, a typical mounted lens has an edge thickness of 4% to 12% of its clear diameter.",
+    "instance_id": "LENS",
+    "member_id": "L4",
+    "surface_id": "S1",
+    "other_surface_id": "S2",
+    "value_mm": 9.931203,
+    "limit_mm": 9.0475,
+    "location": "component LENS member L4 surface S1"
+   }
+  ],
   "evidence_notes": []
  },
  "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline",
- "record_hash": "76b043f878905dcdbdb6baf7ad5e3265f86e2addaaacbf412aaccdb21bc20aba"
+ "record_hash": "a189d465623b6d3f720222a4c2078ded079c315f18f8e0f949596e066666f543"
 }

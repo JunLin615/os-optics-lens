@@ -2,8 +2,8 @@
  "schema": "opensci.lens.record",
  "record_schema_version": "1.0",
  "record_id": "lens-0e11f92ad8a9",
- "record_revision": 2,
- "title": "Camera lens zoom position at 24.78 mm, admitted f/3.97",
+ "record_revision": 3,
+ "title": "Camera lens zoom position at 24.72 mm, admitted f/3.96",
  "design": {
   "lens_type": "camera_lens",
   "design_family_id": "fam-871d32c791fb",
@@ -36,8 +36,8 @@
  },
  "native_project": {
   "path": "records/0e/lens-0e11f92ad8a9/project.json",
-  "sha256": "789f560e592628eb2a7f9ffab27948a10ce3a8a58b898b497d136cd16c226525",
-  "engine_version": "0.14.0"
+  "sha256": "e809b39d43c77516308b552b4c9d8d04810b4443f8b4d8532a50c54265ef57da",
+  "engine_version": "0.19.0"
  },
  "spectrum": {
   "sampling_wavelengths_nm": [
@@ -93,13 +93,13 @@
  },
  "first_order": {
   "effective_focal_length_mm": {
-   "value": 24.777392927449817,
+   "value": 24.720567950400355,
    "basis": "ENGINE_COMPUTED",
    "definition": "Paraxial EFL at 587.721865 nm",
    "conditions": "Primary wavelength (vacuum), object at infinity."
   },
   "back_focal_length_mm": {
-   "value": 0.17328311273388528,
+   "value": 0.10040819935171261,
    "basis": "ENGINE_COMPUTED",
    "definition": "Paraxial distance from the final surface vertex to the rear focal point",
    "conditions": {
@@ -110,7 +110,7 @@
    }
   },
   "total_track_mm": {
-   "value": 121.65728311273388,
+   "value": 121.58440819935167,
    "basis": "DERIVED",
    "definition": "First surface vertex to the image plane along the axis",
    "conditions": {
@@ -127,7 +127,7 @@
    "definition": "Clear diameter of the aperture stop as prescribed"
   },
   "entrance_pupil_f_number": {
-   "value": 3.9723425132817165,
+   "value": 3.9643549067538837,
    "basis": "PROJECT_DERIVED",
    "conditions": {
     "method": "axial_paraxial_clear_apertures",
@@ -136,7 +136,7 @@
     "field": "on_axis",
     "wavelength_nm": 587.721865
    },
-   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter."
+   "definition": "Magnitude of effective focal length divided by the admitted axial entrance pupil diameter. The axial paraxial limit is STOP."
   }
  },
  "field": {
@@ -253,10 +253,23 @@
   "project_check": "ACCEPTED",
   "optical_solids": "VALID",
   "paraxial": "NOT_CHECKED",
-  "engine_version": "0.14.0",
-  "solids_findings": [],
+  "engine_version": "0.19.0",
+  "solids_findings": [
+   {
+    "code": "EDGE_THICKNESS_IMPLAUSIBLE",
+    "severity": "INFO",
+    "message": "element LENS member L2: the MODEL_ND1P74353_VD49P5 between S1 and S2 is 21.1192 mm thick at its edge, 74% of its clear diameter 28.46 mm, above the review ratio 35%. For comparison, a typical mounted lens has an edge thickness of 4% to 12% of its clear diameter.",
+    "instance_id": "LENS",
+    "member_id": "L2",
+    "surface_id": "S1",
+    "other_surface_id": "S2",
+    "value_mm": 21.119157,
+    "limit_mm": 9.961,
+    "location": "component LENS member L2 surface S1"
+   }
+  ],
   "evidence_notes": []
  },
  "record_hash_method": "SHA-256 over this record's JSON with the record_hash and record_hash_method members removed: json.dumps(body, sort_keys=True, ensure_ascii=False) encoded as UTF-8, no trailing newline",
- "record_hash": "88fa97cab7bf8d974a4eaab83f15414778faa9c47519f0cdbc12a29d4d9bfe98"
+ "record_hash": "892e2d40d87990ee7eb91630e8d22d38b7155c74a10acdc5d0f36009d6f9f629"
 }
