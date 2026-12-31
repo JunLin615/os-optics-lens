@@ -14,6 +14,20 @@ def law_index(material, vacuum_nm):
 
 
 class FittedGlassReference(unittest.TestCase):
+    def test_zoom_last_element_dispersion(self):
+        project = read_json(record_dir("lens-41c581732a51") / "project.json")
+        last = next(m["model"] for m in project["optical_models"] if m["model_id"] == "LENS-L8")
+        material_id, = last["media"]
+        glass = next(m for m in project["model_materials"] if m["material_id"] == material_id)
+        self.assertEqual(material_id, "MODEL_ND1P49171_VD57P4")
+        self.assertEqual(glass["index_reference"]["index"], "RELATIVE_TO_AIR")
+        self.assertEqual(glass["index_reference"]["wavelength"], "VACUUM")
+        n_f, n_d, n_c = (law_index(glass, nm) for nm in (486.266176, 587.721865, 656.450687))
+        gap = (1.49171 - 1) / 57.4
+        self.assertAlmostEqual(n_d, 1.49171, places=10)
+        self.assertAlmostEqual(n_f - n_c, gap, places=10)
+        self.assertAlmostEqual(n_f - n_d, 0.60 * gap, places=10)
+
     def test_relative_fits_keep_vacuum_coordinates(self):
         # Sample both Cauchy families and both generations of three-line fits.
         for folder, _ in samples(2, 11, 14, 15, 19, 22, 26, 33, 34):
