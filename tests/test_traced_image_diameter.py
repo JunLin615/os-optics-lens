@@ -82,7 +82,7 @@ class TracedImageDiameter(unittest.TestCase):
         return 2.0 * height * (1.0 + outer["value_percent"] / 100.0)
 
     def test_every_basis_is_in_the_vocabulary(self):
-        vocabulary = {"SOURCE_STATED", "DERIVED", "ENGINE_COMPUTED"}
+        vocabulary = {"SOURCE_STATED", "DERIVED", "ENGINE_COMPUTED", "PROJECT_DERIVED"}
         for folder, body in samples(*SAMPLES):
             with self.subTest(record=folder.name):
                 self.assertIn(body["first_order"]["effective_focal_length_mm"]["basis"],

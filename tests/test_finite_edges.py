@@ -43,9 +43,10 @@ class FiniteEdges(unittest.TestCase):
                          trace["fields"][-1]["chief_rays"][0]["image_height_mm"])
 
     def test_flat_land_is_outside_front_clear_radius(self):
-        for suffix in ("1145ed4c2d49", "6f28fc99bba0", "84080affda31", "ddadceaa1b5e"):
-            with self.subTest(lens=suffix):
-                members, record, view = load("lens-" + suffix)
+        # Full record IDs, so that scripts/select_record_tests.py selects this module when these records change.
+        for record_id in ("lens-1145ed4c2d49", "lens-6f28fc99bba0", "lens-84080affda31", "lens-ddadceaa1b5e"):
+            with self.subTest(lens=record_id):
+                members, record, view = load(record_id)
                 lens = members["LENS-L6"]
                 front, rear = lens["surfaces"]
                 self.assertEqual(front["rim_finish"], "FLAT")
